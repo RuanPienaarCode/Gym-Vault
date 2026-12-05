@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'data.js'), 'utf8');
 
-/* TRIPWIRE: `trash()` must NOT stamp plugin._lastWrite.
+/* TRIPWIRE: `trash()` must NOT record an own-write (plugin._ownWrites).
 
    Every other write stamps, so the controller's vault watcher can skip the
    echo of our own change instead of reloading twice. Deletion is the
@@ -34,7 +34,7 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'data.js'), 'utf8'
   assert.ok(fn, 'trash() not found in data.js — has it been renamed?');
   assert.ok(
     !/\bstamp\(|\btracked\(/.test(fn[0]),
-    'trash() must not stamp _lastWrite or record an _ownWrites path: stamping suppresses the vault delete event that ' +
+    'trash() must not record an _ownWrites path: stamping suppresses the vault delete event that ' +
     'corrects the stale list, and deleted notes stay on screen. See the comment above trash().',
   );
 }
@@ -45,8 +45,8 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'data.js'), 'utf8'
 {
   const ctrl = fs.readFileSync(path.join(__dirname, '..', 'src', 'controller.js'), 'utf8');
   assert.match(
-    ctrl, /_lastWrite/,
-    'controller no longer references _lastWrite — the trash() tripwire above now guards nothing. ' +
+    ctrl, /_ownWrites/,
+    'controller no longer references _ownWrites — the trash() tripwire above now guards nothing. ' +
     'Re-derive the invariant before deleting it.',
   );
 }
@@ -54,14 +54,17 @@ const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'data.js'), 'utf8'
 /* Writes that are NOT deletions must still stamp, or every save triggers a
    reload storm through the watcher. The stamp is now PER PATH
    (plugin._ownWrites, cross-lane contract #1 — controller.js skips an event
-   only for a path with an own-write in the last 1.5 s) AND still sets the
-   global _lastWrite, which the watcher falls back to when no map exists. */
+   only for a path with an own-write in the last 1.5 s). The global
+   plugin._lastWrite is gone: main.js always makes the map. */
 {
-  const stampFn = src.match(/const stamp = path => \{[\s\S]*?\n  \};/);
+  const stampFn = src.match(/const stamp = path => \{[^\n]*\};/);
   assert.ok(stampFn, 'the stamp(path) helper is gone — writes will no longer be distinguishable from user edits');
-  assert.match(stampFn[0], /plugin\._lastWrite = /, 'stamp() must still set plugin._lastWrite (the watcher fallback)');
-  assert.match(stampFn[0], /plugin\._ownWrites/, 'stamp() must record the path in plugin._ownWrites');
-  assert.match(stampFn[0], /\.set\(path, now\)/, 'stamp() must key the own-write by its PATH');
+  assert.match(stampFn[0], /markOwnWrite\(plugin, path\)/, 'stamp() must record the path through markOwnWrite');
+  const markFn = src.match(/function markOwnWrite\([^)]*\) \{[\s\S]*?\n\}/);
+  assert.ok(markFn, 'markOwnWrite() is gone from data.js');
+  assert.match(markFn[0], /plugin\._ownWrites/, 'markOwnWrite() must record the path in plugin._ownWrites');
+  assert.match(markFn[0], /\.set\(path, now\)/, 'markOwnWrite() must key the own-write by its PATH');
+  assert.ok(!/_lastWrite/.test(src.replace(/\/\*[\s\S]*?\*\//g, '')), 'plugin._lastWrite is dead: nothing in data.js may set it');
   /* Every write goes through stamp() via tracked(); a bare vault write with
      no stamp is the reload storm (or a swallowed outside edit) again. */
   const writeLines = src.split('\n').filter(l => /\bv\.(create|createBinary|modify|modifyBinary|process)\(/.test(l) && !/^\s*(\/\*|\*|\/\/)/.test(l));

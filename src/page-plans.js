@@ -6,7 +6,7 @@
 
 const { el, ico, prose, clickableCard, backButton, toggleRow, emptyLine, clear } = require('./dom');
 const { WEEKDAYS, WEEKDAY_LABELS, startModes } = require('./constants');
-const { addItem, removeItemAt, moveItem, updateItem, isRestDay, parsePrescription, isPaused, isFavourite, planRole, rxLabel, roleOf, startDayFor } = require('./plan-parse');
+const { addItem, removeItemAt, moveItem, updateItem, isRestDay, parsePrescription, isPaused, isFavourite, planRole, rxLabel, roleOf, startDayFor, ROLE_RANK } = require('./plan-parse');
 const { equipmentFor, equipmentKeys, equipmentSummary, planExerciseNames, labelFor } = require('./equipment');
 const { MUSCLE_GROUPS } = require('./constants');
 const { FormModal, ConfirmModal } = require('./modals');
@@ -150,7 +150,6 @@ async function structuralEdit(ctx, plan, mutate) {
    THE RULE ITSELF (planRole) LIVES IN plan-parse.js, pure, so the export labels
    plans by the very same function (finding #40); it is imported above and
    re-exported at the bottom for this page's callers and tests. */
-const ROLE_RANK = { active: 0, alongside: 1, 'fills-gaps': 2, '': 4 };
 const FAVOURITE_RANK = 3;
 const ROLE_BADGE = { active: 'active', alongside: 'add-on', 'fills-gaps': 'backup' };
 /* The badge words for a plan: its role, or "paused". */
@@ -343,26 +342,6 @@ function startCard(ctx, plan, pick, opts = {}) {
   return clickableCard({ class: 'gv-card gv-alsotoday gv-plan-start', 'aria-label': `Open ${plan.name}` }, opts.onOpen, main, pair);
 }
 
-/* The day a REST plan's card logs: today's own day, else its `any` day, else the
-   next day it has, wrapping round the week (the order plan-parse.startDayFor
-   uses, but rest days are what this plan is made of). Null for a plan with no
-   days. */
-function recoveryDayFor(plan, todayKey) {
-  const days = (plan && plan.model && plan.model.days) || [];
-  if (!days.length) return null;
-  const exact = days.find(d => d.weekday === todayKey);
-  if (exact) return { day: exact, weekday: todayKey, today: true };
-  const any = days.find(d => d.weekday === 'any');
-  if (any) return { day: any, weekday: 'any', today: true };
-  const start = WEEKDAYS.indexOf(todayKey);
-  for (let i = 1; i <= 7 && start >= 0; i++) {
-    const wk = WEEKDAYS[(start + i) % 7];
-    const hit = days.find(d => d.weekday === wk);
-    if (hit) return { day: hit, weekday: wk, today: false };
-  }
-  return { day: days[0], weekday: days[0].weekday, today: false };
-}
-
 /* THE PLANS YOU ARE ON, FIRST. Every plan Today uses (main, add-ons, backup)
    as a start card at the top of the list, above search and filters, so the
    plan you follow is never two screens of chips away from its Start.
@@ -381,7 +360,8 @@ function inUseStrip(ctx, plans, activeNow) {
     const base = { kicker: ROLE_KICKER[role], showPlan: true, onOpen: () => ctx.nav('plans', { plan: p.name }) };
     const pick = startDayFor(p, todayKey);
     if (pick) { cards.push(startCard(ctx, p, pick, { ...base, ghost: role !== 'active', linkAlt: true })); continue; }
-    const rest = recoveryDayFor(p, todayKey);
+    /* A plan of nothing but rest days: its card logs one of them. */
+    const rest = startDayFor(p, todayKey, { includeRest: true });
     if (rest) cards.push(startCard(ctx, p, rest, { ...base, recovery: true }));
   }
   if (!cards.length) return null;
@@ -975,8 +955,13 @@ function openAddItem(ctx, plan, day) {
     submitLabel: 'Add',
     validate: v => (!String(v.exercise).trim() ? 'Pick an exercise.' : null),
     onSubmit: async v => {
-      const sets = parseInt(v.sets, 10);
-      addItem(day, { exercise: String(v.exercise).trim(), sets: Number.isFinite(sets) && sets > 0 ? sets : null, target: v.target.trim() });
+      const boxSets = parseInt(v.sets, 10);
+      /* The edit row's rule (see targetInput's change handler): a typed target
+         that starts with "N x" is peeled, and ITS count wins over the Sets box.
+         Sets 3 + Target "4 x 10" used to write `3 x 4 x 10`. */
+      const parsed = parsePrescription(String(v.target == null ? '' : v.target));
+      const sets = parsed.sets != null ? parsed.sets : Number.isFinite(boxSets) && boxSets > 0 ? boxSets : null;
+      addItem(day, { exercise: String(v.exercise).trim(), sets, target: parsed.target });
       await saveThenReload(ctx, plan);
     },
   }).open();

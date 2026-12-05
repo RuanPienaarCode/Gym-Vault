@@ -421,6 +421,11 @@ class RepCounterModal extends Modal {
         /* Anything else means no samples are coming. Fall back to tap mode
            rather than leaving a dead toggle lit, and say why once. */
         this.motion = false;
+        /* Falling back to taps must also let go of the devicemotion listener
+           (a silent-sensor timeout fires with it still attached). Left live,
+           the next tap on Motion started a second one and every rep counted
+           twice. */
+        if (this._stopMotion) { const stopOld = this._stopMotion; this._stopMotion = null; stopOld(); }
         this.syncMotionButton();
         this.renderSensitivity();
         const copy = motionFailureCopy(status, viaGesture);
@@ -433,6 +438,10 @@ class RepCounterModal extends Modal {
     }).then(stop => {
       /* The toggle may have been switched off while the prompt was up. */
       if (!this.motion) { stop(); return; }
+      /* Two starts can overlap (the sensitivity picker restarting while a
+         permission prompt is open): never overwrite a live stop without
+         calling it, or that listener outlives the modal. */
+      if (this._stopMotion) { const stopOld = this._stopMotion; this._stopMotion = null; stopOld(); }
       this._stopMotion = stop;
     });
   }

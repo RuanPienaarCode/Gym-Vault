@@ -60,18 +60,25 @@ function guideSvg(pose, cls) {
   return svg;
 }
 
-/* Draw an image onto a canvas, longest edge capped, and return JPEG bytes. */
+/* Draw an image onto a canvas, longest edge capped, and return JPEG bytes.
+   Throws rather than return nothing: a 0x0 source, or a canvas WebKit could
+   not encode under memory pressure (toDataURL gives the bare "data:,"), would
+   otherwise decode to an empty buffer and be saved as a 0-byte .jpg that the
+   viewer shows as a broken photo. */
 function toJpegBytes(source, width, height) {
+  if (!(width > 0 && height > 0)) throw new Error('could not encode the photo');
   const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
+  if (!canvas.width || !canvas.height) throw new Error('could not encode the photo');
   canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
   const dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
   const b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  if (!bytes.length) throw new Error('could not encode the photo');
   return bytes.buffer;
 }
 
@@ -91,7 +98,9 @@ class PhotoCaptureModal extends Modal {
        closed holds a camera nobody will ever stop — see renderLive. */
     this.streamToken = 0;
     this.closed = false;
-    this.pending = null;          // {bytes, url} awaiting confirm in handoff mode
+    this.pending = null;          // {bytes, url} awaiting confirm in handoff mode, or a failed save to retry
+    this.saveFailed = false;      // the review screen is showing a shot that did not save
+    this.saving = false;          // an onCaptured call is in flight
   }
 
   onOpen() {
@@ -150,7 +159,14 @@ class PhotoCaptureModal extends Modal {
       ico('camera'), el('span', {}, 'Take photo'));
     shoot.addEventListener('click', () => {
       if (!video.videoWidth) { new Notice('Gym: the camera is still warming up.'); return; }
-      const bytes = toJpegBytes(video, video.videoWidth, video.videoHeight);
+      let bytes;
+      try {
+        bytes = toJpegBytes(video, video.videoWidth, video.videoHeight);
+      } catch (e) {
+        /* The camera is still live: leave it running so the next tap retries. */
+        new Notice(`Gym: ${(e && e.message) || 'could not encode the photo'} — try again.`);
+        return;
+      }
       this.stopStream();
       this.commit(bytes);
     });
@@ -213,7 +229,14 @@ class PhotoCaptureModal extends Modal {
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
-        const bytes = toJpegBytes(img, img.naturalWidth, img.naturalHeight);
+        let bytes;
+        try {
+          bytes = toJpegBytes(img, img.naturalWidth, img.naturalHeight);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          new Notice(`Gym: ${(e && e.message) || 'could not encode the photo'} — try again.`);
+          return;
+        }
         URL.revokeObjectURL(url);
         /* Straight to save when there is nothing to compare against — a
            review step with no ghost would be a dead screen. */
@@ -237,22 +260,31 @@ class PhotoCaptureModal extends Modal {
       el('img', { class: 'gv-photo-shot', src: this.pending.url, alt: 'The photo you just took' }));
     if (this.showGhost) stage.append(el('img', { class: 'gv-photo-ghost', src: this.ghostSrc, alt: '' }));
     host.append(stage);
-    host.append(el('p', { class: 'gv-photo-note' }, 'Your previous photo is laid over the new one. Retake if you are out of position.'));
+    host.append(el('p', { class: 'gv-photo-note' }, this.saveFailed
+      ? 'That photo could not be saved, but it has been kept. Try saving it again, or retake it.'
+      : 'Your previous photo is laid over the new one. Retake if you are out of position.'));
 
-    const keep = el('button', { class: 'gv-btn gv-photo-shoot', type: 'button' }, ico('check'), el('span', {}, 'Keep it'));
+    const keep = el('button', { class: 'gv-btn gv-photo-shoot', type: 'button' },
+      ico('check'), el('span', {}, this.saveFailed ? 'Try saving again' : 'Keep it'));
     keep.addEventListener('click', () => {
+      if (this.saving) return;
       const bytes = this.pending.bytes;
       URL.revokeObjectURL(this.pending.url);
       this.pending = null;
+      this.saveFailed = false;
       this.commit(bytes);
     });
     const retake = el('button', { class: 'gv-btn gv-btn-ghost', type: 'button' }, ico('rotate-ccw'), el('span', {}, 'Retake'));
     retake.addEventListener('click', () => {
+      if (this.saving) return;
       URL.revokeObjectURL(this.pending.url);
       this.pending = null;
+      this.saveFailed = false;
       this.render();
     });
-    host.append(el('div', { class: 'gv-photo-actions' }, keep, retake, this.ghostToggle(() => this.render())));
+    const actions = el('div', { class: 'gv-photo-actions' }, keep, retake);
+    if (this.ghostSrc) actions.append(this.ghostToggle(() => this.render()));
+    host.append(actions);
   }
 
   /* The overlay on/off chip. It repaints itself (rebuilt through el(), so a
@@ -277,9 +309,37 @@ class PhotoCaptureModal extends Modal {
     return build();
   }
 
+  /* CONTRACT: onCaptured(bytes, dateISO) may return a promise. Resolving to
+     `false`, or rejecting, means "not saved": the modal stays open on the
+     review screen holding the bytes, with a retry. Anything else (true, or
+     undefined from a caller that does not report) means saved, and the modal
+     closes. A non-promise result closes at once, as it always did. */
   commit(bytes) {
-    this.onCaptured(bytes, todayISO());
-    this.close();
+    if (this.saving) return;
+    let result;
+    try { result = this.onCaptured(bytes, todayISO()); } catch (e) { result = false; }
+    if (!result || typeof result.then !== 'function') {
+      if (result === false) this.keepForRetry(bytes);
+      else this.close();
+      return;
+    }
+    this.saving = true;
+    return result.then(r => r, () => false).then(r => {
+      this.saving = false;
+      if (r === false) { this.keepForRetry(bytes); return; }
+      if (!this.closed) this.close();
+    });
+  }
+
+  /* The save failed: a progress photo is a once-a-month moment that cannot be
+     retaken for free, so keep the shot on screen and let the user try again. */
+  keepForRetry(bytes) {
+    if (this.closed) return;
+    this.stopStream();
+    if (this.pending && this.pending.url) URL.revokeObjectURL(this.pending.url);
+    this.pending = { bytes, url: URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })) };
+    this.saveFailed = true;
+    this.render();
   }
 }
 

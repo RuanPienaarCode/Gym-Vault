@@ -9,7 +9,7 @@
    it is shared from the Files app or Finder. */
 
 const { el, ico, clickableCard, toggleRow } = require('./dom');
-const { todayISO, fmtShort } = require('./dates');
+const { todayISO } = require('./dates');
 const { buildSummary, buildCsv, buildJson } = require('./export');
 
 const FORMATS = [

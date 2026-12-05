@@ -29,10 +29,10 @@
 
 const flow = require('./session-flow');
 
-/* The two skins that wear the poster chrome. Mirrors page-dashboard.js's
-   LOCK_IN_SKINS (Today's "Lock in" slab) and, like it, treats an unset skin
-   as Apex, the default. */
-const LOCK_IN_SKINS = Object.freeze(['apex', 'lockin']);
+/* The skins that wear the poster chrome: constants.js POSTER_SKINS, the one
+   list (page-dashboard.js reads it through here for Today's "Lock in" slab).
+   An unset skin counts as Apex, the default. */
+const { POSTER_SKINS: LOCK_IN_SKINS } = require('./constants');
 const isLockInSkin = skin => LOCK_IN_SKINS.indexOf(skin || 'apex') !== -1;
 
 function tickCopy(skin) {

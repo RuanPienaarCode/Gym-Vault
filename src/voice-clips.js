@@ -17,19 +17,30 @@ const sound = require('./sound');
 
 let lastStamp = '';
 let cache = new Map(); // key -> {stamp, buffer}
+/* Which loadClips call is the latest. Every call (and every invalidate) takes
+   a new number; a call applies its result only while its number is still
+   current. Without it a slow call that began BEFORE a re-record finished LAST
+   and wrote its old map over the new take. */
+let generation = 0;
 
 function stampOf(entry) {
   const st = entry.file && entry.file.stat;
   return `${entry.file.path}:${st ? st.mtime : 0}:${st ? st.size : 0}`;
 }
 
+const snapshot = () => new Map([...cache].map(([k, v]) => [k, v.buffer]));
+
 /* Read + decode whatever changed, then hand the full set to sound.js.
    Returns the Map. A clip that fails to decode is dropped and named in the
    console, not thrown: one bad file must not silence the other forty. */
 async function loadClips(io) {
+  const mine = ++generation;
   const entries = await io.listVoiceClips();
+  /* Superseded (a newer call or an invalidate): hand back what is current and
+     leave the cache, the fingerprint and sound.js to the newer call. */
+  if (mine !== generation) return snapshot();
   const stamp = entries.map(stampOf).sort().join('|');
-  if (stamp === lastStamp) return new Map([...cache].map(([k, v]) => [k, v.buffer]));
+  if (stamp === lastStamp) return snapshot();
 
   const next = new Map();
   for (const entry of entries) {
@@ -43,6 +54,7 @@ async function loadClips(io) {
     } catch (e) {
       console.error(`gym-vault: could not load voice clip ${entry.file.path}`, e);
     }
+    if (mine !== generation) return snapshot(); // superseded mid-decode: stop wasting work
   }
   cache = next;
   lastStamp = stamp;
@@ -54,6 +66,6 @@ async function loadClips(io) {
 /* Forget the fingerprint so the next loadClips reads the folder fresh —
    after a save or a delete from the recorder page, which knows the file
    changed before any vault event has had a chance to fire. */
-function invalidate() { lastStamp = ''; }
+function invalidate() { generation++; lastStamp = ''; }
 
 module.exports = { loadClips, invalidate };

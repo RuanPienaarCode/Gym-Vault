@@ -18,10 +18,21 @@ const { RepCounterModal } = require('./rep-counter-modal');
 const { noteActivity, countedElapsedMs } = require('./draft-store');
 const { secondsFromMinutes } = require('./timed-plan');
 const { ROW_EXTRA } = require('./markdown');
-const { markTyped } = require('./session-flow');
+const { markTyped, takeParked, parkedFigure } = require('./session-flow');
+const { safeName } = require('./data');
 const { motionPref, setMotionPref } = require('./motion-count');
 const rewardsFlow = require('./rewards-flow');
 const { isOpenEnded } = require('./counter-target');
+
+/* THE NOTE BEHIND A PLAN LINE, by the rule data.findMissingExercises uses: the name
+   as written, or its safeName form - "Run/Walk" is saved as the note "Run-Walk"
+   (audit 25 Nov 2026 #45; 5 Dec 2026: the log's own lookups only tried the name as
+   written, so a Run/Walk line got rep sets and no distance). The ONE lookup for
+   every place that turns a plan line into an exercise note: makeEntry,
+   setsInDraft, editDraftFrom here and the setup screen's unitOf. */
+function exerciseFor(exercises, name) {
+  return (exercises || []).find(e => sameName(e.name, name) || sameName(e.name, safeName(name))) || null;
+}
 
 /* `opts.setsPerEntry` (an array, one count per day item) overrides the plan's
    prescribed set count. A TIMED guided session needs it: the schedule decides
@@ -33,6 +44,12 @@ const { isOpenEnded } = require('./counter-target');
    `opts.date` (YYYY-MM-DD) logs the session on that day instead of today -
    the Running page's "Log" on a day earlier this week. A future or unreadable
    date is ignored (it logs today): a session cannot have happened tomorrow.
+
+   `draft.pickedDate` says WHO chose the day: true for a day set on purpose (the
+   `opts.date` above, the date control), false for the day the session started on.
+   A session begun at 23:40 and finished at 00:20 is dated the day it began, which
+   is no longer today - without the flag savedMinutes read that as a back-dated
+   log and wrote no length.
 
    `opts.pickDate` (History's "Log a past session", audit 25 Nov 2026 #21)
    opens the log with its date control focused. A one-shot flag on ctx.state,
@@ -47,8 +64,11 @@ function startDraft(ctx, plan, day, opts) {
       entries.push(makeEntry(ctx, it.exercise, n, it.target));
     });
   }
+  const chosen = pastDate(opts && opts.date);
   ctx.state.logDraft = {
-    date: pastDate(opts && opts.date) || todayISO(),
+    date: chosen || todayISO(),
+    /* An `opts.date` that is today was not a different day. */
+    pickedDate: !!chosen && chosen !== todayISO(),
     plan: plan ? plan.name : '',
     day: day ? day.name : '',
     startedAt: Date.now(),
@@ -146,6 +166,12 @@ const editSignature = draft => JSON.stringify([draft.date, buildRows(draft)]);
    back: buildRows blanks reps and weight on a duration or distance entry, so a
    group holding either is never made one of those. Every set is ticked and
    touched - these are things that happened. */
+const copyRow = r => {
+  const out = Object.assign({}, r);
+  if (r && Array.isArray(r[ROW_EXTRA])) out[ROW_EXTRA] = r[ROW_EXTRA].slice();
+  return out;
+};
+
 function editDraftFrom(ctx, w) {
   const date = w ? workoutDate(w) : null;
   if (!w || !w.file || !w.file.path || !date) return null;
@@ -159,7 +185,7 @@ function editDraftFrom(ctx, w) {
     else groups.push({ exercise: name, rows: [r] });
   }
   const entries = groups.map(g => {
-    const ex = ctx.data.exercises.find(e => sameName(e.name, g.exercise));
+    const ex = exerciseFor(ctx.data.exercises, g.exercise);
     const unit = ex && ex.fm ? ex.fm.unit : null;
     const has = k => g.rows.some(r => cell(r[k]) !== '');
     const lifts = has('reps') || has('weight_kg');
@@ -189,6 +215,13 @@ function editDraftFrom(ctx, w) {
     /* The note's own length: time spent editing is not training time. */
     duration_min: fm.duration_min,
     startedAt: Date.now(),
+    /* The table as it was LOADED, so Save changes can tell that the note was
+       changed outside the app since (data.updateWorkout compares it with what is
+       on disk and refuses, rather than write this copy over the other edit).
+       Copied: ctx.data is replaced by a reload and its rows must not move under
+       the edit. Not in draft-store's whitelist: an edit is never kept on the
+       device (see the note above). */
+    baseRows: (w.rows || []).map(copyRow),
     entries,
   };
   if (typeof fm.kind === 'string' && fm.kind.trim()) draft.kind = fm.kind.trim();
@@ -229,6 +262,7 @@ async function saveEdit(ctx, draft) {
   if (!w) { draft.finishing = false; ctx.notice('That session note was moved or deleted, so nothing was changed.'); return; }
   const session = { date: draft.date, plan: draft.plan, day: draft.day, duration_min: draft.duration_min, rows };
   if (draft.kind) session.kind = draft.kind;
+  if (Array.isArray(draft.baseRows)) session.baseRows = draft.baseRows;
   try {
     await ctx.io.updateWorkout(w.file, session);
   } catch (e) {
@@ -262,6 +296,8 @@ function dateControl(ctx, draft) {
     }
     if (iso === draft.date) return;
     draft.date = iso;
+    /* A day chosen on purpose; picking today again is not a back-dated log. */
+    draft.pickedDate = iso !== todayISO();
     ctx.rerender();
   });
   return input;
@@ -288,12 +324,12 @@ function focusDate(input) {
    six efforts, logged as one row with one distance); every other exercise holds
    one set per planned set, never fewer than one. */
 function setsInDraft(ctx, exercise, sets) {
-  const ex = ctx.data.exercises.find(e => sameName(e.name, exercise));
+  const ex = exerciseFor(ctx.data.exercises, exercise);
   return ex && ex.fm && ex.fm.unit === 'km' ? 1 : Math.max(1, sets);
 }
 
 function makeEntry(ctx, exercise, sets, target) {
-  const ex = ctx.data.exercises.find(e => sameName(e.name, exercise));
+  const ex = exerciseFor(ctx.data.exercises, exercise);
   const unit = ex ? ex.fm.unit : null;
   const distance = unit === 'km';
   /* A WRITTEN duration wins over the note's unit, same as the clock
@@ -762,9 +798,15 @@ function sessionMinutes(draft, now = Date.now()) {
    for an EARLIER day (the date control, audit 25 Nov 2026 #21) has no clock -
    the minutes this page was open today are not how long that workout took, and
    saved a misleading `duration_min: 1`. It keeps only the time actually
-   entered (holds, a run's minutes); with none, no length is written at all. */
+   entered (holds, a run's minutes); with none, no length is written at all.
+
+   BACK-DATED MEANS CHOSEN, NOT "NOT TODAY" (audit 5 Dec 2026, #6): a session
+   started before midnight and saved after it is dated the day it began, which is
+   no longer today, and it has a real clock. startDraft and the date control set
+   `draft.pickedDate` when the day was chosen on purpose; only such a draft is
+   back-dated. */
 function savedMinutes(draft, today = todayISO(), now = Date.now()) {
-  if (draft.date === today) return sessionMinutes(draft, now);
+  if (draft.date === today || !draft.pickedDate) return sessionMinutes(draft, now);
   let workSec = 0;
   for (const r of buildRows(draft)) {
     const sec = parseFloat(r.seconds);
@@ -774,10 +816,34 @@ function savedMinutes(draft, today = todayISO(), now = Date.now()) {
   return min > 0 ? min : undefined;
 }
 
+/* A COUNT OR HOLD PUT ASIDE IS PART OF THE SESSION WHEREVER FINISH IS PRESSED
+   (audit 5 Dec 2026, #3). The guided screen's Save session folds them in through
+   applyCompletion first (page-session.commitParkedSets), but the rest screen's
+   Finish and the log page's Save session have no such step, so a count put aside
+   with Later was dropped from the note. Doing it here, in the one function every
+   Finish goes through, covers them all. Same rule as commitParkedSets (takeParked
+   and parkedFigure, session-flow.js): the figure is written, the set is ticked and
+   - unless it was a hold that left the screen - marked touched, exactly what
+   applyCompletion leaves behind. takeParked deletes `parked`, so nothing is applied
+   twice and a set handled by hand keeps its own figure. Records and goals are not
+   claimed from here: that needs the live session, which only the guided exits have. */
+function foldParkedSets(draft) {
+  for (const entry of (draft && draft.entries) || []) {
+    for (const set of entry.sets) {
+      const fig = parkedFigure(entry, takeParked(set));
+      if (!fig) continue;
+      set[fig.key] = fig.value;
+      set.done = true;
+      if (!fig.away) set.touched = true;
+    }
+  }
+}
+
 async function finishSession(ctx, draft) {
   /* An edit of a saved note is an update, by whatever route it gets here: never
      a second note, never a second award. */
   if (draft && draft.editing) return saveEdit(ctx, draft);
+  foldParkedSets(draft);
   /* stats.setCounts is the one rule for what gets saved: ticked done OR
      holding any typed figure — sweaty thumbs forget ticks, and silently
      dropping three typed sets is worse than saving an untucked one. The
@@ -821,4 +887,4 @@ async function finishSession(ctx, draft) {
   ctx.reload();
 }
 
-module.exports = { render, startDraft, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, saveMotionPref, startEdit, editDraftFrom };
+module.exports = { render, startDraft, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, saveMotionPref, startEdit, editDraftFrom };

@@ -215,6 +215,11 @@ function snapshotDraft(draft, now) {
   const live = plainLive(draft.live);
   if (!hasLoggedWork(entries) && !hasPausedWork(live)) return null;
   const out = { date: str(draft.date), plan: str(draft.plan), day: str(draft.day), startedAt: finite(draft.startedAt) ? draft.startedAt : Date.now(), entries };
+  /* The day was CHOSEN (date control, a past day from Running), as against being the
+     day the session began on (page-log.savedMinutes). Written only when true, so an
+     ordinary draft's stored copy reads exactly as before and a copy without it is a
+     session that began on its own day. */
+  if (draft.pickedDate === true) out.pickedDate = true;
   /* The stale gaps already left out of the live clock (noteActivity). Only when there
      are some, so an ordinary draft reads exactly as before. */
   /* ...plus a stale gap since the last activity that nobody has acted on yet. The
@@ -249,6 +254,7 @@ function restoreDraft(raw, now) {
   startedAt = skipStaleGap(startedAt, raw.savedAt, t);
   if (startedAt > t) startedAt = t; // a clock that moved backwards must not make elapsed negative
   const out = { date: d.date, plan: str(d.plan), day: str(d.day), startedAt, entries };
+  if (d.pickedDate === true) out.pickedDate = true;
   if (finite(d.idleMs) && d.idleMs > 0) out.idleMs = d.idleMs;
   if (live) out.live = live;
   return out;

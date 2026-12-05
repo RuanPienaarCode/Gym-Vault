@@ -376,7 +376,7 @@ function mountApp(view) {
        comment, 0.11.2 journey audit finding L9).
        rewardsCache: the parsed rewards ledger for the data currently loaded,
        read once per render cycle (rewards-flow.js readLedger). */
-    state: { page: 'dashboard', params: {}, session: null, setup: null, setupUi: null, pageCleanup: null, sessionCarry: null, rewardsCache: null },
+    state: { page: 'dashboard', params: {}, session: null, setup: null, setupUi: null, pageCleanup: null, parkLive: null, unparkLive: null, sessionCarry: null, rewardsCache: null },
     _interval: null,
   };
   /* How the NEXT draw was asked for — set by applyNav only, consumed once by
@@ -884,13 +884,13 @@ function mountApp(view) {
      writes (a rename under both names) in plugin._ownWrites, a
      Map<vaultPath, ms>; an event is ours only when ITS path, or on a rename
      its old path, was written inside the window. The map is read at event
-     time because data.js creates it lazily; with none at all the old blanket
-     stamp still applies. */
+     time because data.js creates it lazily (main.js creates it up front); with none
+     at all nothing has been written by us, so no event is ours. */
   const OWN_WRITE_MS = 1500;
   const isOwnWrite = (...paths) => {
     const now = Date.now();
     const own = plugin._ownWrites;
-    if (!(own instanceof Map)) return now - (plugin._lastWrite || 0) < OWN_WRITE_MS;
+    if (!(own instanceof Map)) return false;
     return paths.some(p => !!p && own.has(p) && now - own.get(p) < OWN_WRITE_MS);
   };
   let debounceTimer = null;
@@ -939,13 +939,27 @@ function mountApp(view) {
   const redrawIfNewDay = () => {
     if (shouldRedrawForNewDay(drawnISO, todayISO(), ctx.state.page)) ctx.rerender();
   };
+  /* The live count and a running hold are in the guided screen's session object, not
+     on the draft, so the copy written here would miss them (audit 5 Dec 2026, #12).
+     The session page registers ctx.state.parkLive / unparkLive (page-session.js):
+     park the figure on its set before the write, take it back off when the page is
+     visible again with the live figure still in memory. Nothing is ticked and the
+     session does not end. A hook that throws must not stop the draft being kept. */
+  const parkLive = () => {
+    if (typeof ctx.state.parkLive !== 'function') return;
+    try { ctx.state.parkLive(); } catch (e) { console.error('gym-vault park live set', e); }
+  };
+  const unparkLive = () => {
+    if (typeof ctx.state.unparkLive !== 'function') return;
+    try { ctx.state.unparkLive(); } catch (e) { console.error('gym-vault unpark live set', e); }
+  };
   const onVisibility = () => {
     if (!hostDoc) return;
-    if (hostDoc.visibilityState === 'hidden') keepDraft();
-    else if (hostDoc.visibilityState === 'visible') redrawIfNewDay();
+    if (hostDoc.visibilityState === 'hidden') { parkLive(); keepDraft(); }
+    else if (hostDoc.visibilityState === 'visible') { unparkLive(); redrawIfNewDay(); }
   };
   const onWindowFocus = () => { redrawIfNewDay(); };
-  const onPageHide = () => { keepDraft(); };
+  const onPageHide = () => { parkLive(); keepDraft(); };
 
   /* Another open Gym view already holding a live draft owns it. Restoring the
      stored copy here too would give one session two independent lives, and

@@ -2,10 +2,10 @@
 /* Vault IO — every read and write of the Gym folder goes through here.
 
    Uses the Vault API only (works on desktop and iOS; no Node APIs anywhere in
-   src/). Writes are recorded per PATH in plugin._ownWrites (and stamped on
-   plugin._lastWrite) so the controller's vault watcher can tell our own
-   writes from the user's edits and skip a pointless reload storm without also
-   swallowing a real edit to a DIFFERENT note. Note BODIES the user may have
+   src/). Writes are recorded per PATH in plugin._ownWrites so the
+   controller's vault watcher can tell our own writes from the user's edits
+   and skip a pointless reload storm without also swallowing a real edit to a
+   DIFFERENT note. Note BODIES the user may have
    edited are never rebuilt except where the body IS the plugin's own structure
    (plan day lists, the two flat tables) — and even then prose lines
    round-trip verbatim via plan-parse. A save is applied to the file's CURRENT
@@ -174,6 +174,115 @@ function compareBodyRows(a, b) {
   return x < y ? -1 : x > y ? 1 : 0;
 }
 
+/* ---- file helpers shared with exercise-photo.js ---------------------------
+   One copy of each, taking the vault (and a write callback) so a module that
+   has no io — the exercise photo saver — uses the same rules as the io does. */
+
+/* THE one "is this path taken?" rule. macOS and iOS are case-INsensitive:
+   `bench press.md` and `Bench Press.md` are one file on disk, but
+   getAbstractFileByPath is an exact-key map lookup and misses the clash.
+   Vault.create checks the adapter case-insensitively, so a name picked with the
+   exact lookup threw "File already exists." at the user (L2-10/L2-11), and
+   adding an exercise whose name differs only in case from a hand-written note
+   replaced that note's body with a bare stub. Returns the file or folder that
+   holds the path, whatever its case, or null. */
+function existingAtIn(vault, path) {
+  const exact = vault.getAbstractFileByPath(path);
+  if (exact) return exact;
+  const slash = path.lastIndexOf('/');
+  /* The parent folder may itself be there under another case (Attachments/
+     Bench vs Attachments/bench): resolve it by the same rule. */
+  const dir = slash > 0 ? existingAtIn(vault, path.slice(0, slash)) : null;
+  const lower = path.toLowerCase();
+  return (dir && Array.isArray(dir.children) && dir.children.find(c => String(c.path || '').toLowerCase() === lower)) || null;
+}
+
+/* Is `path` on DISK even though the vault index does not list it yet (a fresh
+   sync)? Asks the adapter; a host without one, or an adapter that fails,
+   answers false and the caller falls back to what create() said. */
+async function onDiskAt(vault, path) {
+  const ad = vault.adapter;
+  if (!ad || typeof ad.exists !== 'function') return false;
+  try { return !!(await ad.exists(path)); } catch (e) { return false; }
+}
+
+/* A folder at `path`, created when missing; resolves the path it really has (a
+   folder that exists in another letter case is used as it is, not doubled).
+   `onWrite(path)` is told before the create so the watcher can skip it. A
+   create that loses a race with another create is not an error; a FILE in the
+   way is. */
+async function ensureFolderAt(vault, path, onWrite) {
+  const isFolder = f => !!f && Array.isArray(f.children);
+  const have = existingAtIn(vault, path);
+  if (isFolder(have)) return have.path;
+  if (typeof onWrite === 'function') onWrite(path);
+  try { await vault.createFolder(path); }
+  catch (e) { if (!isFolder(existingAtIn(vault, path))) throw e; } // swallow create races
+  const made = existingAtIn(vault, path);
+  return made ? made.path : path;
+}
+
+/* Create a NEW file at `<base>.<ext>`, or `<base> 2.<ext>`, `<base> 3.<ext>`…
+   when that name is taken. Taken means in the vault index (existingAtIn, case-
+   insensitive) OR on disk (onDiskAt) — and, because the disk can still change
+   between that check and the write, a create that fails while the name turns
+   out to exist moves on to the next number too. Any other failure throws.
+   `create(path)` does the actual vault call (v.create for text,
+   v.createBinary for a photo); `onWrite(path)` is called before it and again
+   after it succeeds. Never overwrites. Bounded, so a broken host cannot spin. */
+const MAX_NUMBERED = 100;
+async function createNumberedAt(vault, base, ext, create, onWrite) {
+  const note = typeof onWrite === 'function' ? onWrite : () => {};
+  for (let n = 1; n <= MAX_NUMBERED; n++) {
+    const path = n === 1 ? `${base}.${ext}` : `${base} ${n}.${ext}`;
+    if (existingAtIn(vault, path) || await onDiskAt(vault, path)) continue;
+    try {
+      note(path);
+      await create(path);
+      note(path);
+      return path;
+    } catch (e) {
+      const exists = existingAtIn(vault, path) || await onDiskAt(vault, path) || /already exists/i.test(String(e && e.message || e));
+      if (!exists) throw e;
+    }
+  }
+  throw new Error(`could not find a free name for "${base}.${ext}" — nothing was saved.`);
+}
+
+/* Record a write of `path` as the app's own: the watcher (controller.js
+   isOwnWrite) skips a vault event only for a path that has an own-write within
+   the last 1.5 s, so an outside edit to some OTHER note in that window is not
+   dropped. Never throws. */
+function markOwnWrite(plugin, path) {
+  if (!plugin || !path) return;
+  const now = Date.now();
+  if (!(plugin._ownWrites instanceof Map)) plugin._ownWrites = new Map();
+  const own = plugin._ownWrites;
+  own.set(path, now);
+  if (own.size > 200) for (const [k, t] of own) if (now - t > 10000) own.delete(k);
+}
+
+/* What a response says it is, for downloadMedia: true only for a real image.
+   A host that answers 200 with an HTML "hotlink blocked" page is not one, and
+   saving it as x.jpg re-pointed the note at a file nothing can draw. The
+   content-type header decides (key matched case-insensitively); with no header
+   at all the first bytes decide (JPEG, PNG, GIF, WEBP). */
+function isImageResponse(res) {
+  const headers = res && res.headers && typeof res.headers === 'object' ? res.headers : null;
+  let ct = '';
+  if (headers) for (const k of Object.keys(headers)) if (k.toLowerCase() === 'content-type') ct = String(headers[k] === null || headers[k] === undefined ? '' : headers[k]).trim();
+  if (ct) return /^image\//i.test(ct);
+  const buf = res && res.arrayBuffer;
+  if (!buf || typeof buf.byteLength !== 'number') return false;
+  const b = new Uint8Array(buf, 0, Math.min(buf.byteLength, 12));
+  const at = (i, s) => s.every((x, j) => b[i + j] === x);
+  if (b.length >= 3 && at(0, [0xff, 0xd8, 0xff])) return true;                  // JPEG
+  if (b.length >= 4 && at(0, [0x89, 0x50, 0x4e, 0x47])) return true;            // PNG
+  if (b.length >= 3 && at(0, [0x47, 0x49, 0x46])) return true;                  // GIF
+  if (b.length >= 12 && at(0, [0x52, 0x49, 0x46, 0x46]) && at(8, [0x57, 0x45, 0x42, 0x50])) return true; // WEBP: RIFF....WEBP
+  return false;
+}
+
 function makeIo(plugin) {
   const app = plugin.app;
   const v = app.vault;
@@ -193,18 +302,8 @@ function makeIo(plugin) {
     voice: () => `${root()}/Voice`,
   };
 
-  /* Record a write of `path`. The watcher (controller.js) skips a vault event
-     only for a path that has an own-write within the last 1.5 s, so an outside
-     edit to some OTHER note in that window is no longer dropped. _lastWrite
-     stays for the watcher's fallback when no per-path map exists. */
-  const stamp = path => {
-    const now = Date.now();
-    plugin._lastWrite = now;
-    if (!path) return;
-    const own = plugin._ownWrites || (plugin._ownWrites = new Map());
-    own.set(path, now);
-    if (own.size > 200) for (const [k, t] of own) if (now - t > 10000) own.delete(k);
-  };
+  /* Record a write of `path` (see markOwnWrite). */
+  const stamp = path => { markOwnWrite(plugin, path); };
 
   /* Stamp before the write (the vault event can fire before its promise
      resolves) AND after it (a slow iCloud write must not outlive the window). */
@@ -219,8 +318,10 @@ function makeIo(plugin) {
      what the app last knew, and records what it wrote as the new baseline —
      two overlapping saves of one note would see each other's write as an
      outside edit. The tail never rejects, so one failed save does not wedge
-     the queue. */
-  const queues = new Map();
+     the queue. The Map lives on the PLUGIN, so every io made for it (the
+     view's, the settings tab's) queues in the same place: an io of its own
+     would not wait for a save already running. */
+  const queues = plugin._ioQueues instanceof Map ? plugin._ioQueues : (plugin._ioQueues = new Map());
   function exclusive(path, work) {
     const run = (queues.get(path) || Promise.resolve()).then(work);
     const tail = run.catch(() => {});
@@ -256,41 +357,16 @@ function makeIo(plugin) {
   }
 
   async function ensureFolder(path) {
-    if (v.getFolderByPath(path)) return;
-    try { stamp(path); await v.createFolder(path); }
-    catch (e) { if (!v.getFolderByPath(path)) throw e; } // swallow create races
+    await ensureFolderAt(v, path, stamp);
   }
 
-  /* THE one "is this path taken?" rule. macOS and iOS are case-INsensitive:
-     `bench press.md` and `Bench Press.md` are one file on disk, but
-     getFileByPath is an exact-key map lookup and misses the clash. Vault.create
-     checks the adapter case-insensitively, so a name picked with the exact
-     lookup threw "File already exists." at the user (L2-10/L2-11), and adding
-     an exercise whose name differs only in case from a hand-written note
-     replaced that note's body with a bare stub. Returns the file or folder that
-     holds the path, whatever its case, or null. */
-  function existingAt(path) {
-    const exact = v.getAbstractFileByPath(path);
-    if (exact) return exact;
-    const slash = path.lastIndexOf('/');
-    /* The parent folder may itself be there under another case (Attachments/
-       Bench vs Attachments/bench): resolve it by the same rule. */
-    const dir = slash > 0 ? existingAt(path.slice(0, slash)) : null;
-    const lower = path.toLowerCase();
-    return (dir && Array.isArray(dir.children) && dir.children.find(c => (c.path || '').toLowerCase() === lower)) || null;
-  }
+  const existingAt = path => existingAtIn(v, path);
   const taken = path => !!existingAt(path);
 
   async function writeIfAbsent(path, content) {
     if (taken(path)) return false;
     await tracked(path, () => v.create(path, content));
     return true;
-  }
-
-  /* Overwrite-or-create for files the plugin owns structurally. */
-  async function writeFile(path, content) {
-    const f = v.getFileByPath(path);
-    await tracked(path, () => (f ? v.modify(f, content) : v.create(path, content)));
   }
 
   async function readNotesIn(folderPath) {
@@ -830,37 +906,11 @@ function makeIo(plugin) {
     });
   }
 
-  /* Is there a file at `path` on DISK, whatever the vault index says? On a
-     shared vault a note another phone made can be on disk (iCloud) before
-     Obsidian lists it. Asks the adapter; a host without one, or an adapter
-     that fails, answers false and the caller falls back to what create() said. */
-  async function onDisk(path) {
-    const ad = v.adapter;
-    if (!ad || typeof ad.exists !== 'function') return false;
-    try { return !!(await ad.exists(path)); } catch (e) { return false; }
-  }
-
-  /* Create a NEW note at `<base>.<ext>`, or `<base> 2.<ext>`, `<base> 3.<ext>`…
-     when that name is taken. Taken means in the vault index (taken(), case-
-     insensitive) OR on disk (onDisk) — and, because the disk can still change
-     between that check and the write, a create() that fails while the name
-     turns out to exist moves on to the next number too. Any other failure
-     throws. Never overwrites. Bounded, so a broken host cannot spin. */
-  const MAX_NUMBERED = 100;
-  async function createNumbered(base, ext, content) {
-    for (let n = 1; n <= MAX_NUMBERED; n++) {
-      const path = n === 1 ? `${base}.${ext}` : `${base} ${n}.${ext}`;
-      if (taken(path) || await onDisk(path)) continue;
-      try {
-        await tracked(path, () => v.create(path, content));
-        return path;
-      } catch (e) {
-        const exists = taken(path) || await onDisk(path) || /already exists/i.test(String(e && e.message || e));
-        if (!exists) throw e;
-      }
-    }
-    throw new Error(`could not find a free name for "${base}.${ext}" — nothing was saved.`);
-  }
+  /* Create a NEW file at `<base>.<ext>`, `<base> 2.<ext>`… (createNumberedAt:
+     never overwrites, index AND disk). Text by default; `binary` writes the
+     bytes with createBinary. */
+  const createNumbered = (base, ext, content, binary) => createNumberedAt(v, base, ext,
+    p => tracked(p, () => (binary ? v.createBinary(p, content) : v.create(p, content))));
 
   async function saveWorkout(session) {
     await ensureFolder(paths.workouts());
@@ -897,21 +947,40 @@ function makeIo(plugin) {
      file name is only where a note first landed; every reader takes the date
      from the frontmatter (stats.workoutDate). Applied to the note's CURRENT
      text inside vault.process, one save of the note at a time. Resolves the
-     path; throws when the note is gone (it is never re-created). */
+     path; throws when the note is gone (it is never re-created).
+
+     STALE EDIT (audit 5 Dec): the edit form was filled from the table as it
+     was when Edit opened. When the caller passes `session.baseRows` (those
+     rows, as tableByHeader loaded them), the note's CURRENT table is compared
+     with them on the WORKOUT_COLUMNS keys (trimmed text; row count and order
+     matter) and a note that differs is left alone: the throw says it changed
+     outside the app. Without baseRows the old behaviour stands.
+
+     DATE: `date` is written only when the day actually changed. A note whose
+     date is `2026-11-20T09:30` keeps that text on an edit of something else
+     (stats.workoutDate is the one rule for "the day of this note"). */
   async function updateWorkout(file, session) {
     const path = file && file.path;
     if (!path) throw new Error('that workout note is not in the vault any more — nothing was saved.');
     return exclusive(path, async () => {
+      let stale = false;
       const res = await applyToFile(path, current => {
         const text = String(current).replace(/^﻿/, '');
         const { fm, body } = parseFrontmatter(text);
+        if (Array.isArray(session.baseRows)) {
+          const now = tableByHeader(body, WORKOUT_COLUMNS);
+          const cell = (r, k) => String(r && r[k] !== undefined && r[k] !== null ? r[k] : '').trim();
+          const same = now.length === session.baseRows.length
+            && now.every((r, i) => WORKOUT_COLUMNS.every(c => cell(r, c.key) === cell(session.baseRows[i], c.key)));
+          if (!same) { stale = true; return null; }
+        }
         /* Everything before the body: the old block and the blank lines after
            it ('' when the note has no frontmatter). Keep those blank lines
            exactly; swap only the block. */
         const head = text.slice(0, text.length - body.length);
         const gap = head ? /(?:\r?\n)*$/.exec(head)[0] : '';
         const next = { ...fm };
-        next.date = session.date;
+        if (workoutDate({ fm }) !== session.date) next.date = session.date;
         next.plan = session.plan;
         next.day = session.day;
         if (typeof session.kind === 'string' && session.kind.trim() !== '') next.kind = session.kind.trim();
@@ -928,6 +997,7 @@ function makeIo(plugin) {
         return (gap ? block.slice(0, -1) + gap : block + '\n') + nextBody;
       });
       if (res.gone) throw new Error(`"${path}" was deleted or moved outside the app — nothing was saved.`);
+      if (stale) throw new Error(`"${file.basename || path.split('/').pop().replace(/\.[^.]+$/, '')}" changed outside the app — reopen it and make your edit again.`);
       return path;
     });
   }
@@ -941,10 +1011,7 @@ function makeIo(plugin) {
     await ensureFolder(paths.exports());
     const { todayISO } = require('./dates');
     const base = `${todayISO()} gym ${kind}`;
-    let path = `${paths.exports()}/${safeName(base)}.${ext}`;
-    for (let n = 2; taken(path); n++) path = `${paths.exports()}/${safeName(base)} ${n}.${ext}`;
-    await tracked(path, () => v.create(path, text));
-    return path;
+    return createNumbered(`${paths.exports()}/${safeName(base)}`, ext, text);
   }
 
   /* ---- plan library ---------------------------------------------------
@@ -1071,8 +1138,8 @@ function makeIo(plugin) {
         on iOS. trashFile reads that setting and does what the user asked
         for. vault.trash stays as the fallback for older API surfaces.
 
-     3. NOT STAMPED, unlike every other write here — neither _lastWrite nor a
-        path in _ownWrites, since the watcher skips events for both.
+     3. NOT STAMPED, unlike every other write here — no path in _ownWrites,
+        since the watcher skips events for it.
         loadAll() walks the in-memory folder tree, and Obsidian drops a
         deleted file from it a tick after the promise resolves — so a reload
         fired immediately can still list the note. Stamping made that stale
@@ -1160,12 +1227,9 @@ function makeIo(plugin) {
   async function savePhoto(pose, dateISO, data, ext) {
     await ensureFolder(photosRoot(root()));
     await ensureFolder(poseFolder(root(), pose));
-    let path = photoPath(root(), pose, dateISO, ext);
-    const base = path.replace(/\.[^.]+$/, '');
-    const suffix = path.slice(base.length);
-    for (let n = 2; taken(path); n++) path = `${base} ${n}${suffix}`;
-    await tracked(path, () => v.createBinary(path, data));
-    return path;
+    const first = photoPath(root(), pose, dateISO, ext);
+    const dot = first.lastIndexOf('.');
+    return createNumbered(first.slice(0, dot), first.slice(dot + 1), data, true);
   }
 
   /* The src an <img> can actually load. Obsidian's own resource path is the
@@ -1269,23 +1333,32 @@ function makeIo(plugin) {
       const wanted = safeName(seedEx.name).toLowerCase();
       for (const f of notes.filter(n => n.basename.toLowerCase() === wanted)) {
         const path = f.path;
-        const { fm, body } = parseFrontmatter(await v.cachedRead(f));
-        let changed = false;
-        const next = { ...fm };
-        if (seedEx.image && replaceable(fm.image) && !sameList(fm.image, seedEx.image)) { next.image = seedEx.image; changed = true; }
-        if (seedEx.video && replaceable(fm.video) && (fm.video || '') !== seedEx.video) { next.video = seedEx.video; changed = true; }
-        if (!changed) continue;
-        /* Append each attribution/caveat line at most ONCE — gate on the
-           line itself, not a proxy string, or a note that already carries a
-           "Photos show…" caveat gains a duplicate on the next media change. */
-        let nextBody = body;
-        for (const line of (seedEx.note || '').split('\n')) {
-          if ((line.indexOf('wger.de') >= 0 || /^(Photos|Media) show/.test(line)) && nextBody.indexOf(line) < 0) {
-            nextBody = nextBody.replace(/\s*$/, '') + '\n\n' + line + '\n';
+        /* The patch, worked out from `text` alone: the new note text, or null
+           when nothing here needs upgrading. Run once on the (possibly
+           cached) copy to skip untouched notes without a write, and again on
+           the note's CURRENT text inside the save — an edit made since the
+           read is kept, and a note that no longer needs the patch is left. */
+        const patch = text => {
+          const { fm, body } = parseFrontmatter(text);
+          let changed = false;
+          const next = { ...fm };
+          if (seedEx.image && replaceable(fm.image) && !sameList(fm.image, seedEx.image)) { next.image = seedEx.image; changed = true; }
+          if (seedEx.video && replaceable(fm.video) && (fm.video || '') !== seedEx.video) { next.video = seedEx.video; changed = true; }
+          if (!changed) return null;
+          /* Append each attribution/caveat line at most ONCE — gate on the
+             line itself, not a proxy string, or a note that already carries a
+             "Photos show…" caveat gains a duplicate on the next media change. */
+          let nextBody = body;
+          for (const line of (seedEx.note || '').split('\n')) {
+            if ((line.indexOf('wger.de') >= 0 || /^(Photos|Media) show/.test(line)) && nextBody.indexOf(line) < 0) {
+              nextBody = nextBody.replace(/\s*$/, '') + '\n\n' + line + '\n';
+            }
           }
-        }
-        await writeFile(path, serializeFrontmatter(next) + '\n' + nextBody);
-        patched++;
+          return serializeFrontmatter(next) + '\n' + nextBody;
+        };
+        if (patch(await v.cachedRead(f)) === null) continue;
+        const res = await exclusive(path, () => applyToFile(path, patch));
+        if (!res.gone && res.text !== null) patched++;
       }
     }
     return patched;
@@ -1320,15 +1393,15 @@ function makeIo(plugin) {
     };
     const out = { saved: 0, patched: 0, failed: 0 };
     for (const f of await readNotesIn(paths.exercises())) {
-      const { fm, body } = parseFrontmatter(await v.cachedRead(f));
+      const { fm } = parseFrontmatter(await v.cachedRead(f));
       const images = Array.isArray(fm.image) ? fm.image : fm.image ? [fm.image] : [];
       if (!images.some(isRemote)) continue;
       const dir = `${paths.attachments()}/${safeName(f.basename)}`;
-      const next = [];
-      let changed = false;
-      for (let i = 0; i < images.length; i++) {
-        const u = images[i];
-        if (!isRemote(u)) { next.push(u); continue; }
+      /* remote URL -> the link that replaces it, for each URL now held
+         locally. A URL that failed is simply not in here and stays remote. */
+      const local = new Map();
+      for (const u of images) {
+        if (!isRemote(u) || local.has(u)) continue;
         /* Key the cached file on the URL, not the list POSITION. With an
            index key, replacing image B with a new URL reused the file
            already sitting at that index — so the note was re-pointed at the
@@ -1338,6 +1411,10 @@ function makeIo(plugin) {
         if (!have) {
           try {
             const res = await requestUrl({ url: u, throw: true });
+            /* requestUrl only rejects a non-2xx. A 200 that is a "hotlink
+               blocked" HTML page would be saved as x.jpg and the note
+               re-pointed at it for good: only a real image is kept. */
+            if (!isImageResponse(res)) throw new Error('the response was not an image');
             await ensureFolder(paths.attachments());
             await ensureFolder(dir);
             await tracked(localPath, () => v.createBinary(localPath, res.arrayBuffer));
@@ -1345,8 +1422,7 @@ function makeIo(plugin) {
           } catch (e) {
             console.error('gym-vault download', u, e);
             out.failed++;
-            next.push(u);   // keep the remote URL so a retry can pick it up
-            continue;
+            continue;   // keep the remote URL so a retry can pick it up
           }
         }
         /* Stored as a LINK to the path inside the Attachments folder, not as
@@ -1355,14 +1431,23 @@ function makeIo(plugin) {
            the Gym folder is renamed or moved. The one reader of `image:`
            (page-exercise-detail resolveExerciseImages -> vaultFile) resolves
            `[[...]]` values; absolute paths already stored are left alone. */
-        next.push(`[[Attachments${localPath.slice(paths.attachments().length)}]]`);
-        changed = true;
+        local.set(u, `[[Attachments${localPath.slice(paths.attachments().length)}]]`);
       }
-      if (changed) {
-        const nfm = { ...fm, image: next.length > 1 ? next : (next[0] || '') };
-        await writeFile(f.path, serializeFrontmatter(nfm) + '\n' + body);
-        out.patched++;
-      }
+      if (!local.size) continue;
+      /* The network above took time: the note may have been edited since it
+         was read. Apply the re-point to its CURRENT text, one save of the note
+         at a time, swapping only the URLs fetched here — an image list that
+         changed meanwhile and no longer holds them is left as it is. */
+      const res = await exclusive(f.path, () => applyToFile(f.path, current => {
+        const { fm: cfm, body } = parseFrontmatter(current);
+        const list = Array.isArray(cfm.image) ? cfm.image : cfm.image ? [cfm.image] : [];
+        let changed = false;
+        const next = list.map(u => { if (local.has(u)) { changed = true; return local.get(u); } return u; });
+        if (!changed) return null;
+        const nfm = { ...cfm, image: next.length > 1 ? next : (next[0] || '') };
+        return serializeFrontmatter(nfm) + '\n' + body;
+      }));
+      if (!res.gone && res.text !== null) out.patched++;
     }
     return out;
   }
@@ -1377,4 +1462,4 @@ function makeIo(plugin) {
   };
 }
 
-module.exports = { makeIo, safeName, findMissingExercises, tableByHeader, compareBodyRows };
+module.exports = { makeIo, safeName, findMissingExercises, tableByHeader, compareBodyRows, existingAtIn, ensureFolderAt, createNumberedAt, markOwnWrite };

@@ -86,7 +86,7 @@ function background(then) {
     assert.strictEqual(Math.round(s.hold.bankedSeconds), 25);
   });
 
-  await check('F2-2c. a hold that was merely RUNNING when the app died is not resurrected as paused (as before)', async () => {
+  await check('F2-2c. a hold RUNNING when the app died comes back paused at its seconds, marked away (no record claimed) - audit 5 Dec #12', async () => {
     const storage = H.makeStorage();
     const a = await start(storage, PLANK2);
     holdFor(a, 30); H.tapZone(H.page(a.ctx).querySelector('.gv-session-zone'));
@@ -95,7 +95,9 @@ function background(then) {
     const b = await H.boot(opts(storage, PLANK2));
     b.ctx.resumeDraft(); b.ctx.enterGuided();
     const s = b.ctx.state.session;
-    assert.ok(!s.hold || !s.hold.paused, 'a running clock is not carried');
+    assert.ok(s.hold && s.hold.paused, 'the held seconds come back, paused');
+    assert.strictEqual(s.hold.bankedSeconds, 20, 'at the seconds held before the app went away');
+    assert.strictEqual(s.hold.away, true, 'a hold that left the screen claims no record');
   });
 
   await check('F2-2d. the records broken before the kill are on the restored session (so Save session pays them)', async () => {

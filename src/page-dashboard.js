@@ -10,6 +10,7 @@ const { workoutDates, sessionDates, workoutDate, weekStreak, sessionCount, sessi
 const { streakFlame } = require('./streak-flame');
 const { itemSets, isRestDay, targetDurationSeconds, rxLabel } = require('./plan-parse');
 const { equipmentFor } = require('./equipment');
+const { LOCK_IN_SKINS } = require('./live-chrome');
 const { PlanPickerModal } = require('./modals');
 const { pickerRows, WorkoutPickerModal } = require('./workout-picker');
 const { pbInReach, reachText, weekPlan, weekProgress, weekWords, streakRisk, streakRiskText } = require('./progress');
@@ -68,7 +69,6 @@ function estMinutes(load) {
 /* The Start button's words, keyed by skin. Apex and Lock In wear the mockups'
    "Lock in" + an arrow on a day not yet done; every other skin keeps its own
    voice. A day already done is "Log another session" everywhere. */
-const LOCK_IN_SKINS = ['apex', 'lockin'];
 function startCopy(skin, doneToday) {
   if (doneToday) return { label: 'Log another session', arrow: false };
   return LOCK_IN_SKINS.indexOf(skin || 'apex') !== -1

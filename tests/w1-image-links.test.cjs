@@ -12,7 +12,8 @@ const { obsidianStub, loadSrc, makeVault, makePlugin, makeRunner } = require('./
 const { makeDocument } = require('./plans-dom-stub');
 global.document = makeDocument();
 
-obsidianStub.requestUrl = async () => ({ arrayBuffer: new ArrayBuffer(4) });
+/* A real image response: downloadMedia keeps only content-type image/* (audit 5 Dec). */
+obsidianStub.requestUrl = async () => ({ headers: { 'Content-Type': 'image/jpeg' }, arrayBuffer: new ArrayBuffer(4) });
 const { makeIo } = loadSrc('data.js');
 const { resolveExerciseImages } = loadSrc('page-exercise-detail.js');
 const { parseFrontmatter } = require('../src/markdown');

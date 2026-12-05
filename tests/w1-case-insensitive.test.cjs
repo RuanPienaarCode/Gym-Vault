@@ -8,7 +8,7 @@
 const assert = require('node:assert');
 const { obsidianStub, notices, loadSrc, makeVault, makePlugin, makeRunner } = require('./gym-fake-vault');
 
-let handler = async () => ({ text: '---\ntype: strength\n---\n', arrayBuffer: new ArrayBuffer(4) });
+let handler = async () => ({ text: '---\ntype: strength\n---\n', headers: { 'content-type': 'image/jpeg' }, arrayBuffer: new ArrayBuffer(4) });
 const urls = [];
 obsidianStub.requestUrl = async req => { urls.push(req.url); return handler(req); };
 const { makeIo } = loadSrc('data.js');
