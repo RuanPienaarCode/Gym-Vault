@@ -22,7 +22,6 @@ const { applyLook, sharedForSave, makeLookStore, LOOK_FIELDS, applyFolder, makeF
 class GymPlugin extends Plugin {
   async onload() {
     await this.loadSettings();
-    this._lastWrite = 0; // shared write-guard timestamp (see data.js / controller.js)
     /* Per-path own-write record: data.js stamps every path it writes, the
        controller's vault watcher skips an event only for a path in here. */
     this._ownWrites = new Map();

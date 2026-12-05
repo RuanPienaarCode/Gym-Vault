@@ -195,6 +195,11 @@ function render(ctx, root) {
     if (sess.stopCountIn) { sess.stopCountIn(); sess.stopCountIn = null; }
     if (sess.stopMotion) { sess.stopMotion(); sess.stopMotion = null; }
     if (sess.stopAwayWatch) { sess.stopAwayWatch(); sess.stopAwayWatch = null; }
+    ctx.state.parkLive = null;
+    ctx.state.unparkLive = null;
+    /* Leaving with only a weight nudge on the set on screen: it was never lifted, so
+       it goes back to the plan instead of being saved with the prefilled reps. */
+    releaseWeightOnlyTouch(sess, sess.weightOnlyFor);
     sound.cancel();
     /* THE TALLY OUTLIVES THE PAGE; THE POSITION DOES NOT (0.11.2 journey
        audit, finding L9). Leaving this page for ANY reason — the review
@@ -213,6 +218,15 @@ function render(ctx, root) {
     syncLive(ctx.state.logDraft, sess);
     ctx.state.session = null;
   };
+  /* THE PAGE GOING TO THE BACKGROUND (audit 5 Dec 2026, #12). The controller writes the
+     device-local copy of the draft when the view is hidden, but the live count
+     (sess.counter) and a running hold (sess.hold) are not on the draft, so an app iOS
+     evicted in the background lost them. It calls these around that write: park the
+     figure on its set (the same `set.parked` Later uses, so a relaunch resumes from
+     it), and take it back off when the page comes back with the live figure still in
+     memory. Registered per render, dropped by pageCleanup. */
+  ctx.state.parkLive = () => parkOnHide(ctx.state.logDraft, sess);
+  ctx.state.unparkLive = () => unparkOnShow(ctx.state.logDraft, sess);
   if (!sess.wakeLock) sess.wakeLock = holdWakeLock();
 
   /* One wrapping container per render — lets styles.css lay the phase out as
@@ -308,10 +322,19 @@ function noteWeightWrite(sess, set) {
   flow.markTyped(set, 'weight_kg');
 }
 
+/* The figure stays in the weight box, and it stays the USER's: prefillWeight
+   would otherwise carry the previous set's weight over it once the set is a plan
+   prefill again, so a released set is remembered here (never on the draft). */
+const keptWeights = new WeakSet();
+
 function releaseWeightOnlyTouch(sess, set) {
-  if (sess.weightOnlyFor !== set) return;
+  if (!set || sess.weightOnlyFor !== set) return false;
   sess.weightOnlyFor = null;
-  if (!set.done) { set.touched = false; delete set.typed; }
+  if (set.done) return false;
+  set.touched = false;
+  delete set.typed;
+  keptWeights.add(set);
+  return true;
 }
 
 /* The one sheet both ways out of a session go through. X used to nav
@@ -345,7 +368,7 @@ function endSession(ctx, draft, { review } = {}) {
    0, a hold that had begun (heldSeconds, so a hold that left the screen keeps
    its capped figure and its `away` flag). A run writes its boxes as they are
    typed and has nothing to park. */
-function parkLiveSet(draft, sess) {
+function parkLiveSet(draft, sess, hidden) {
   commitOpenTypeIn(); // a typed count still in its box is part of the count
   const cur = flow.currentSet(draft, sess.pos);
   if (!cur || cur.entry.distance) return;
@@ -355,20 +378,50 @@ function parkLiveSet(draft, sess) {
     const hold = sess.hold;
     if (!hold || sess.holdFor !== key || !hold.running) return;
     const secs = Math.round(heldSeconds(hold));
-    if (secs > 0) set.parked = { seconds: secs, away: hold.away === true, targetHit: hold.targetHit === true };
+    /* A hold still RUNNING when the page was hidden was not watched from then on, and
+       if the app is evicted nobody will say for how long: it comes back flagged
+       `away` (no record, no goal - see watchAway), the conservative reading. A
+       paused one is frozen and honest. */
+    const away = hold.away === true || (hidden === true && !hold.paused);
+    if (secs > 0) set.parked = { seconds: secs, away, targetHit: hold.targetHit === true };
     return;
   }
   const counter = sess.counter;
   if (counter && sess.counterFor === key && counter.count > 0) set.parked = { reps: counter.count };
 }
 
-/* The parked figure, once, or null. A set handled in the meantime (ticked or
-   typed on the log page) has its own figure, and the parked one is dropped. */
-function takeParked(set) {
-  const p = set && set.parked;
-  if (!p) return null;
-  delete set.parked;
-  return flow.isHandled(set) ? null : p;
+/* The parked figure, once, or null - the one rule is session-flow's (page-log's
+   finishSession folds a figure no guided exit took by the same function). */
+const takeParked = flow.takeParked;
+
+/* Hide: park what is on screen, so the stored copy the controller writes next holds
+   it. Never ends the session and ticks nothing. Only the set-by-set screen has a live
+   set (same reading as commitLiveSet). */
+function parkOnHide(draft, sess) {
+  if (!draft || !sess || sess.phase !== 'active' || (draft.timed && sess.timed)) return;
+  const cur = flow.currentSet(draft, sess.pos);
+  if (!cur) return;
+  const before = cur.set.parked;
+  parkLiveSet(draft, sess, true);
+  if (cur.set.parked && cur.set.parked !== before) sess.parkedOnHide = cur.set;
+}
+
+/* Visible again on the same mounted screen: the counter / hold in memory is the live
+   figure and carries on, so the copy parked on hide must not ALSO be taken back (it
+   would be counted twice, or resurrect a count since undone). Left in place when the
+   live figure is gone (the screen was rebuilt in between): resuming takes it. */
+function unparkOnShow(draft, sess) {
+  const set = sess && sess.parkedOnHide;
+  if (!sess) return;
+  sess.parkedOnHide = null;
+  if (!set || !set.parked || !draft) return;
+  const cur = flow.currentSet(draft, sess.pos);
+  if (!cur || cur.set !== set) return;
+  const key = setKey(sess.pos);
+  const alive = cur.entry.duration
+    ? !!(sess.hold && sess.holdFor === key && sess.hold.running)
+    : !!(sess.counter && sess.counterFor === key && sess.counter.count > 0);
+  if (alive) delete set.parked;
 }
 
 /* The exits that keep the work (Save session, Back to the log) keep a parked count
@@ -380,13 +433,10 @@ function commitParkedSets(ctx, draft) {
   if (!sess || !draft) return;
   for (const entry of draft.entries) {
     for (const set of entry.sets) {
-      const p = takeParked(set);
-      if (!p) continue;
-      if (entry.duration && p.seconds > 0) {
-        applyCompletion(ctx, draft, sess, set, entry, { seconds: String(p.seconds) }, p.away ? OBSERVED_AWAY : OBSERVED_SECONDS);
-      } else if (!entry.duration && p.reps > 0) {
-        applyCompletion(ctx, draft, sess, set, entry, { reps: String(p.reps) }, OBSERVED_REPS);
-      }
+      const fig = flow.parkedFigure(entry, takeParked(set));
+      if (!fig) continue;
+      const observed = fig.key === 'seconds' ? (fig.away ? OBSERVED_AWAY : OBSERVED_SECONDS) : OBSERVED_REPS;
+      applyCompletion(ctx, draft, sess, set, entry, { [fig.key]: fig.value }, observed);
     }
   }
 }
@@ -663,6 +713,11 @@ function renderActive(ctx, root, draft, sess) {
     laterBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-session-skip gv-session-later', type: 'button', 'aria-label': `Do ${entry.exercise} later` },
       ico('clock'), el('span', {}, 'Later'));
     laterBtn.addEventListener('click', () => {
+      /* A weight nudge alone is not a lift (audit 5 Dec 2026, #1): it touched the set,
+         which made Later's parked count look "handled" (takeParked dropped it) and the
+         plan's prefilled reps worth saving at the nudged weight. Give the set back to the
+         plan first, as commitLiveSet does; the count is parked on it next. */
+      releaseWeightOnlyTouch(sess, set);
       parkLiveSet(draft, sess); // #5: the count waits on the set; nothing is ticked
       flow.markLater(draft, sess.pos);
       keepDraft(ctx);
@@ -1566,7 +1621,9 @@ function carriedWeight(entry, set) {
 }
 
 function prefillWeight(ctx, entry, set) {
-  if (!set.touched) {
+  /* A set with a figure put aside (Later, or the page going to the background) was
+     worked on at the weight in its box: that weight is not the plan's to carry over. */
+  if (!set.touched && !set.parked && !keptWeights.has(set)) {
     const carried = carriedWeight(entry, set);
     if (carried !== null) { set.weight_kg = carried; return; }
   }
@@ -2288,6 +2345,8 @@ function renderRest(ctx, root, draft, sess) {
      second flood: Next is still what most rests end with. */
   const finishBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-session-finish', type: 'button' },
     ico('check'), el('span', {}, 'Finish session'));
+  /* finishSession itself takes in a count put aside with Later (page-log.foldParkedSets,
+     audit 5 Dec 2026, #3), so this needs no step of its own. */
   finishBtn.addEventListener('click', () => finishSession(ctx, draft));
 
   root.append(topBar(ctx, draft, null));

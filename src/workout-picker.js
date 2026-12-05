@@ -8,7 +8,7 @@
 const { Modal } = require('obsidian');
 const { el, ico, emptyLine, clear } = require('./dom');
 const { WEEKDAY_LABELS } = require('./constants');
-const { planRole, startDayFor } = require('./plan-parse');
+const { planRole, startDayFor, ROLE_RANK } = require('./plan-parse');
 
 /* The dialog is appended to <body>, outside the view, so it wears the live
    root's skin and accent classes: modals.js wearApp, the one rule. */
@@ -16,8 +16,6 @@ const { wearApp } = require('./modals');
 
 /* A list this long is worth a search box. */
 const SEARCH_FROM = 11;
-/* In-use plans lead in the Plans list's own order: main, add-on, backup. */
-const ROLE_RANK = { active: 0, alongside: 1, 'fills-gaps': 2 };
 
 /* The rows, pure. Every plan with something to train (switched-off ones too),
    plans in use first, the rest in the order they came. `pick` is the day
@@ -92,4 +90,4 @@ class WorkoutPickerModal extends Modal {
   onClose() { this.contentEl.empty(); }
 }
 
-module.exports = { pickerRows, WorkoutPickerModal, SEARCH_FROM };
+module.exports = { pickerRows, WorkoutPickerModal };

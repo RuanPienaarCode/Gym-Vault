@@ -303,10 +303,33 @@ function rxLabel(it, sep) {
 
 /* An empty target is written as a bare `N x`, which parsePrescription reads
    back as {sets: N, target: ''} — keep the two ends of that in step. */
-function serializeItem(it) {
+function serializeItem(it, marker) {
   const rhs = it.sets != null ? `${it.sets} x ${it.target || ''}`.trim() : (it.target || '');
-  const lead = it.marker && KEPT_MARKER.test(it.marker) ? it.marker : '- ';
+  const own = marker || it.marker;
+  const lead = own && KEPT_MARKER.test(own) ? own : '- ';
   return rhs ? `${lead}${escMd(it.exercise)} | ${rhs}` : `${lead}${escMd(it.exercise)}`;
+}
+
+/* A numbered line keeps its OWN marker (`1.`, `2)`), and moveItem swaps items,
+   so moving "3. Row" up wrote `1. Squat / 3. Row / 2. Bench`. When a day's
+   numbered markers have been put out of order (a number larger than the one
+   after it), they are renumbered by POSITION in the day's list, from the
+   smallest number present, each line keeping its own delimiter (`.` or `)`).
+   A list that is still in order is left exactly as the author wrote it, so
+   `1. 1. 1.` lists, gaps and every unmoved list round-trip byte for byte.
+   Returns a Map(item -> marker) holding only the items that change. */
+const NUMBERED_MARKER = /^(\d+)([.)]) $/;
+function renumbered(day) {
+  const own = [];
+  for (const p of day.parts || []) {
+    const m = p.kind === 'item' && p.item.marker ? NUMBERED_MARKER.exec(p.item.marker) : null;
+    if (m) own.push({ item: p.item, n: +m[1], delim: m[2] });
+  }
+  const out = new Map();
+  if (!own.some((o, i) => i > 0 && own[i - 1].n > o.n)) return out;
+  const start = Math.min(...own.map(o => o.n));
+  own.forEach((o, i) => { if (o.n !== start + i) out.set(o.item, `${start + i}${o.delim} `); });
+  return out;
 }
 
 function serializePlanBody(model) {
@@ -326,7 +349,8 @@ function serializePlanBody(model) {
       ...((d.notes && d.notes.length) ? [{ kind: 'note', line: '' }] : []),
       ...(d.items || []).map(item => ({ kind: 'item', item })),
     ];
-    for (const p of parts) out.push(p.kind === 'item' ? serializeItem(p.item) : p.line);
+    const marks = renumbered({ parts });
+    for (const p of parts) out.push(p.kind === 'item' ? serializeItem(p.item, marks.get(p.item)) : p.line);
     out.push('');
   }
   while (out.length && out[out.length - 1] === '') out.pop();
@@ -431,6 +455,10 @@ function planRole(p, activePlan) {
    which switches the others off, and a bare `active: true` here would leave two
    plans claiming Today. Anything but a boolean is ignored. */
 const PLAN_ROLES = ['main', 'parallel', 'fallback'];
+/* Where a role sorts in the Plans list and the workout picker: the plan Today
+   runs, then add-ons, then the gap-filler; '' (no role) is last. Favourites
+   slot in at 3 (page-plans FAVOURITE_RANK). One table for both lists. */
+const ROLE_RANK = { active: 0, alongside: 1, 'fills-gaps': 2, '': 4 };
 function roleOf(fm) {
   return alongsideKind({ fm: fm || {} }) || 'main';
 }
@@ -462,8 +490,11 @@ function withRole(fm, role, opts) {
    training day. Rest days are never picked. Returns { day, weekday, today }
    (`weekday` is the day it is written for, `today` true when that is today),
    or null for a plan with nothing to train. */
-function startDayFor(plan, todayKey) {
-  const days = ((plan && plan.model && plan.model.days) || []).filter(d => !isRestDay(d));
+function startDayFor(plan, todayKey, opts) {
+  /* { includeRest: true }: rest days count too. The Plans page uses it for a
+     plan made of rest days (Rest & Recovery), whose card logs one of them. */
+  const all = (plan && plan.model && plan.model.days) || [];
+  const days = opts && opts.includeRest ? all : all.filter(d => !isRestDay(d));
   if (!days.length) return null;
   const exact = days.find(d => d.weekday === todayKey);
   if (exact) return { day: exact, weekday: todayKey, today: true };
@@ -479,7 +510,7 @@ function startDayFor(plan, todayKey) {
 }
 
 module.exports = {
-  PLAN_ROLES, roleOf, withRole,
+  ROLE_RANK, roleOf, withRole,
   isPaused, isFavourite, mainPlansOf, activePlanOf, alongsideKind, planRole, rxLabel,
   parsePlanBody, serializePlanBody, parsePrescription, addItem, removeItemAt, moveItem, updateItem, itemSets, isRestDay,
   targetWeight, targetFirstNumber, targetIsDuration, targetDurationSeconds, startDayFor,

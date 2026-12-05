@@ -12,7 +12,8 @@
    Map<vaultPath, msTimestamp> of every path the plugin itself wrote, renames
    under BOTH names. An event is skipped only when its path (or, on a rename,
    its old path) has an own write inside the last 1500 ms. With no map at all
-   the old plugin._lastWrite rule still applies.
+   nothing is treated as an own write (main.js always creates the map, so the
+   old plugin._lastWrite blanket rule is gone).
 
    Drives the REAL controller; the vault events are fired by hand. */
 const assert = require('node:assert');
@@ -117,16 +118,14 @@ const file = p => ({ path: p });
     assert.strictEqual(await t.event('modify', file(B)), true);
   });
 
-  await check('10. no map at all -> the old _lastWrite rule (any path inside 1.5 s is skipped)', async () => {
+  await check('10. no map at all -> nothing is an own write (the old _lastWrite blanket rule is gone)', async () => {
     const plugin = { _lastWrite: H.clock.now };
     const t = await boot(plugin);
     H.advance(300);
-    assert.strictEqual(await t.event('modify', file(B)), false, 'fallback: blanket skip');
-    H.advance(1600);
-    assert.strictEqual(await t.event('modify', file(B)), true, 'and it expires');
+    assert.strictEqual(await t.event('modify', file(B)), true, 'a stale _lastWrite must not hide an outside edit');
   });
 
-  await check('11. onload creates the map beside _lastWrite', async () => {
+  await check('11. onload creates the per-path map', async () => {
     const fs = require('node:fs'), path = require('node:path');
     const main = fs.readFileSync(path.join(H.SRC, 'main.js'), 'utf8');
     assert.ok(/this\._ownWrites\s*=\s*new Map\(\)/.test(main), 'main.js onload must initialise this._ownWrites = new Map()');

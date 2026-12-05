@@ -84,7 +84,7 @@ const settle = async () => { for (let i = 0; i < 6; i++) await H.flush(); };
     assert.strictEqual(calls.update.length, 1, `updateWorkout called ${calls.update.length} times`);
     const [file, session] = calls.update[0];
     assert.strictEqual(file, loaded(b).file, 'updateWorkout was not given the note\'s own file');
-    assert.deepStrictEqual(session, { date: '2026-11-20', plan: 'Synthetic Plan', day: 'Upper', duration_min: 42, rows: ROWS });
+    assert.deepStrictEqual(session, { date: '2026-11-20', plan: 'Synthetic Plan', day: 'Upper', duration_min: 42, rows: ROWS, baseRows: ROWS });
     assert.strictEqual(b.saved.length, 0, 'an edit called saveWorkout (a second note)');
     assert.strictEqual(calls.rewards, 0, 'an edit ran the XP award again');
     assert.strictEqual(b.ctx.state.editDraft, null, 'the edit is still resumable after its save');

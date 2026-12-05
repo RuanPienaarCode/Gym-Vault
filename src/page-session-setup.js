@@ -22,10 +22,9 @@ const { GUIDE_MODES, GUIDE_MINUTES, DEFAULT_SETTINGS } = require('./constants');
 const { equipmentFor } = require('./equipment');
 const { buildSchedule, workIntervals } = require('./timed-plan');
 const { musicRow } = require('./music-picker');
-const { sameName, countLabel } = require('./stats');
+const { countLabel } = require('./stats');
 const { itemSets } = require('./plan-parse');
-const { startDraft, setsInDraft } = require('./page-log');
-const { safeName } = require('./data');
+const { startDraft, setsInDraft, exerciseFor } = require('./page-log');
 const sound = require('./sound');
 
 /* How many moves a warm-up / cool-down block is built from. timed-plan.js
@@ -147,11 +146,11 @@ function levelSets(ui, count, n) {
   return ui.sets;
 }
 
-/* The note behind a plan line, by the rule data.findMissingExercises uses:
-   the name as written, or its safeName form - "90/90 Hip Switch" is saved as
-   the note "90-90 Hip Switch" (audit 25 Nov 2026, #45). */
+/* The note behind a plan line - page-log.exerciseFor, the one lookup the log uses
+   too ("90/90 Hip Switch" is saved as the note "90-90 Hip Switch", audit 25 Nov
+   2026, #45). */
 function unitOf(ctx, name) {
-  const ex = (ctx.data.exercises || []).find(e => sameName(e.name, name) || sameName(e.name, safeName(name)));
+  const ex = exerciseFor(ctx.data.exercises, name);
   return ex && ex.fm ? ex.fm.unit || null : null;
 }
 

@@ -111,7 +111,9 @@ function buildSummary(data, options) {
   L.push('## Athlete');
   L.push('');
   L.push(bits.filter(Boolean).join(' · ') || '—');
-  const notes = (data.profile.body || '').trim();
+  /* The profile's free text is where the seed note asks for injury history, so
+     it is health data: only with includeHealth, like the clinical columns. */
+  const notes = o.includeHealth ? (data.profile.body || '').trim() : '';
   if (notes) { L.push(''); L.push(notes); }
   L.push('');
 
@@ -148,8 +150,11 @@ function buildSummary(data, options) {
     L.push('|---|---|---|---|---|');
     const sctx = { workouts: data.workouts, body: data.body, weekStart: o.weekStart, today: o.today, exercises: data.exercises };
     for (const g of data.goals) {
-      const cur = goalCurrent(g, sctx);
-      const p = goalProgress(g, cur, sctx);
+      /* A body-weight goal's Now and Progress are the body log: with the body
+         switch off they print a dash, not the latest weight. */
+      const hide = !o.includeBody && g.fm.metric === 'body-weight';
+      const cur = hide ? null : goalCurrent(g, sctx);
+      const p = hide ? null : goalProgress(g, cur, sctx);
       L.push(`| ${escMd(g.name)} | ${g.fm.metric}${g.fm.exercise ? ` (${escMd(g.fm.exercise)})` : ''} | ${cur ?? '—'} | ${g.fm.target ?? '—'} | ${p === null ? '—' : Math.round(p * 100) + '%'} |`);
     }
     L.push('');
@@ -207,8 +212,12 @@ function buildSummary(data, options) {
       for (const g of byEx) {
         const parts = g.rows.map(r => {
           if (r.distance_km) return `${r.distance_km} km${r.seconds ? ` in ${Math.round(num(r.seconds) / 60)} min` : ''}`;
-          if (r.seconds) return `${r.seconds}s`;
-          return r.weight_kg ? `${r.reps || '?'}×${r.weight_kg}kg` : `${r.reps || '?'}`;
+          /* Every figure the set has: a timed circuit saves reps (and weight)
+             AND seconds, and the seconds alone used to hide the rest. */
+          const bits = [];
+          if (r.reps || r.weight_kg) bits.push(r.weight_kg ? `${r.reps || '?'}×${r.weight_kg}kg` : `${r.reps}`);
+          if (r.seconds) bits.push(`${r.seconds}s`);
+          return bits.length ? bits.join(' · ') : '?';
         });
         L.push(`- ${g.exercise}: ${parts.join(', ')}`);
       }
@@ -284,10 +293,15 @@ function buildJson(data, options) {
     })),
     goals: data.goals.map(g => {
       const sctx = { workouts: data.workouts, body: data.body, weekStart: o.weekStart, today: o.today, exercises: data.exercises };
-      const cur = goalCurrent(g, sctx);
+      /* Body-weight goal with the body switch off: no weight, and no start_value
+         (also a body weight) or progress that would give it back. */
+      const hide = !o.includeBody && g.fm.metric === 'body-weight';
+      const cur = hide ? null : goalCurrent(g, sctx);
       /* The same third argument Goals and Today pass — without the body log a
          decrease goal with no start_value exported 0% while Goals showed 43%. */
-      return { name: g.name, ...g.fm, current: cur, progress: goalProgress(g, cur, sctx) };
+      const fm = { ...g.fm };
+      if (hide) delete fm.start_value;
+      return { name: g.name, ...fm, current: cur, progress: hide ? null : goalProgress(g, cur, sctx) };
     }),
     exercises: data.exercises.map(e => ({ name: e.name, ...e.fm, bests: claimedBests(data.workouts, e) })),
     workouts: pickWorkouts(data, o).map(w => ({ ...w.fm, rows: w.rows })),

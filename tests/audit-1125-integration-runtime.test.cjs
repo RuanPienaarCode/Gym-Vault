@@ -45,11 +45,11 @@ require('./live-session-harness.js');
   const { savedMinutes, sessionMinutes } = require('../src/page-log');
   assert.strictEqual(typeof savedMinutes, 'function', 'page-log must export savedMinutes');
   const now = Date.parse('2026-11-25T12:00:00');
-  const reps = { date: '2026-11-24', startedAt: now - 60000, entries: [{ exercise: 'Push-ups', target: '3 x 10', sets: [{ reps: '10', done: true }] }] };
+  const reps = { date: '2026-11-24', pickedDate: true, startedAt: now - 60000, entries: [{ exercise: 'Push-ups', target: '3 x 10', sets: [{ reps: '10', done: true }] }] };
   assert.strictEqual(savedMinutes(reps, '2026-11-25', now), undefined, 'a back-dated session with no entered time saves no length, not the minute the page was open');
-  const hold = { date: '2026-11-24', startedAt: now - 60000, entries: [{ exercise: 'Plank', target: '2 x 90s', duration: true, sets: [{ seconds: '90', done: true }, { seconds: '90', done: true }] }] };
+  const hold = { date: '2026-11-24', pickedDate: true, startedAt: now - 60000, entries: [{ exercise: 'Plank', target: '2 x 90s', duration: true, sets: [{ seconds: '90', done: true }, { seconds: '90', done: true }] }] };
   assert.strictEqual(savedMinutes(hold, '2026-11-25', now), 3, 'entered time is kept: two 90 s holds are 3 minutes');
-  const today = { ...reps, date: '2026-11-25' };
+  const today = { ...reps, date: '2026-11-25', pickedDate: undefined };
   assert.strictEqual(savedMinutes(today, '2026-11-25', now), sessionMinutes(today, now), "today's session keeps the one minutes rule");
 }
 

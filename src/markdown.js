@@ -418,5 +418,5 @@ function tableHeaderLabels(text) {
 module.exports = {
   escMd, unescMd, parseFrontmatter, serializeFrontmatter, yamlStr,
   splitBarePipes, parseMdTable, tableToObjects, buildMdTable,
-  firstTableSpan, replaceFirstTable, tableHeaderLabels, ROW_EXTRA,
+  replaceFirstTable, tableHeaderLabels, ROW_EXTRA,
 };

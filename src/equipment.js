@@ -109,4 +109,4 @@ function planExerciseNames(plan) {
   return names;
 }
 
-module.exports = { EQUIPMENT_LABELS, labelFor, equipmentTokens, equipmentKeys, equipmentFor, equipmentSummary, planExerciseNames };
+module.exports = { labelFor, equipmentTokens, equipmentKeys, equipmentFor, equipmentSummary, planExerciseNames };

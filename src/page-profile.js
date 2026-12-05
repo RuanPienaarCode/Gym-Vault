@@ -305,15 +305,25 @@ function openCapture(ctx, pose, list, body, entries, ui) {
   new PhotoCaptureModal(ctx.app, {
     pose,
     ghostSrc: previous ? ctx.io.photoSrc(previous.file) : null,
+    /* Resolves true once the photo is on disk, false if it was not — the
+       modal keeps the shot for a retry on false and only closes on true. A
+       repaint that fails AFTER a good save must not read as a failed save
+       (a retry would write the same photo twice). */
     onCaptured: async (bytes, dateISO) => {
       try {
         await ctx.io.savePhoto(pose, dateISO, bytes);
-        ctx.notice('progress photo saved.');
+      } catch (e) {
+        ctx.notice(`could not save that photo — ${(e && e.message) || e}`);
+        return false;
+      }
+      ctx.notice('progress photo saved.');
+      try {
         const fresh = await ctx.io.listPhotos();
         if (body.isConnected) paint(ctx, body, fresh, ui);
       } catch (e) {
-        ctx.notice(`could not save that photo — ${(e && e.message) || e}`);
+        console.error('gym-vault progress photo list', e);
       }
+      return true;
     },
   }).open();
 }

@@ -191,16 +191,15 @@ check('L2-04 saves of one note never overlap (a save sees the previous one land,
   assert.ok(v._disk.get(PLAN).includes('- Alpha Hold | 5 x 30s'));
 });
 
-check('contract #1 every write is recorded per path in plugin._ownWrites (and _lastWrite is still set)', async () => {
+check('contract #1 every write is recorded per path in plugin._ownWrites ', async () => {
   const { v, plugin, io } = setup();
   const data = await io.loadAll();
   const recent = p => { const t = plugin._ownWrites && plugin._ownWrites.get(p); return typeof t === 'number' && Date.now() - t < 1500; };
-  const fresh = async fn => { plugin._ownWrites = new Map(); plugin._lastWrite = 0; await fn(); };
+  const fresh = async fn => { plugin._ownWrites = new Map(); await fn(); };
 
   const ex = data.exercises[0]; ex.fm.motion_sensitivity = 'high';
   await fresh(() => io.saveExercise(ex));
   assert.ok(recent(EX), 'process write (saveExercise) not recorded under its path');
-  assert.ok(plugin._lastWrite > 0, '_lastWrite must still be set');
 
   await fresh(() => io.createExercise({ name: 'New Move', type: 'strength', muscles: [], equipment: '', unit: 'reps' }));
   assert.ok(recent('Gym/Exercises/New Move.md'), 'create (createExercise) not recorded under its path');
@@ -226,10 +225,9 @@ check('contract #1 every write is recorded per path in plugin._ownWrites (and _l
 check('contract #1 trash() stays UNrecorded: the watcher must still see the delete event', async () => {
   const { plugin, io } = setup();
   const data = await io.loadAll();
-  plugin._ownWrites = new Map(); plugin._lastWrite = 0;
+  plugin._ownWrites = new Map();
   await io.trash(data.exercises[0].file);
   assert.strictEqual(plugin._ownWrites.has(EX), false, 'trash() recorded an own-write: the vault delete event would be suppressed (see the comment above trash() in data.js)');
-  assert.strictEqual(plugin._lastWrite, 0, 'trash() stamped _lastWrite');
 });
 
 run('vault stale writes');

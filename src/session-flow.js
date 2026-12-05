@@ -41,6 +41,32 @@ function isSkipped(set) {
 }
 const isSettled = set => isHandled(set) || isSkipped(set);
 
+/* A COUNT OR HOLD PUT ASIDE (page-session.js parkLiveSet: Later, and the page
+   going to the background) is `set.parked`, plain data that buildRows and
+   stats.setCounts never read. THE ONE RULE for taking it back lives here so the
+   guided screen and Finish cannot disagree (audit 5 Dec 2026, #3):
+
+     takeParked(set)           the parked figure, ONCE (it is deleted), or null. A
+                               set handled in the meantime (ticked or typed on the
+                               log page) has its own figure and the parked one is
+                               dropped.
+     parkedFigure(entry, p)    which figure of `p` the entry keeps: a hold's seconds
+                               on a duration entry, else a count's reps; null when
+                               it has none above zero. `away` marks a hold that was
+                               out of sight (it claims no record). */
+function takeParked(set) {
+  const p = set && set.parked;
+  if (!p) return null;
+  delete set.parked;
+  return isHandled(set) ? null : p;
+}
+
+function parkedFigure(entry, p) {
+  if (!entry || !p) return null;
+  if (entry.duration) return p.seconds > 0 ? { key: 'seconds', value: String(p.seconds), away: p.away === true } : null;
+  return p.reps > 0 ? { key: 'reps', value: String(p.reps), away: false } : null;
+}
+
 function entryCount(draft) { return draft && draft.entries ? draft.entries.length : 0; }
 function setCount(draft, entryIndex) {
   const entry = draft.entries[entryIndex];
@@ -240,4 +266,4 @@ function progress(draft) {
   return { done, total };
 }
 
-module.exports = { isHandled, isSkipped, isSettled, markTyped, typedKinds, markSkipped, markExerciseSkipped, initialPosition, isDone, currentSet, advance, skipSet, skipExercise, isLater, markLater, later, progress };
+module.exports = { isHandled, isSettled, takeParked, parkedFigure, markTyped, typedKinds, markSkipped, markExerciseSkipped, initialPosition, isDone, currentSet, advance, skipSet, skipExercise, isLater, markLater, later, progress };
