@@ -194,6 +194,12 @@ const goalFm = (v, prev, body) => {
     direction: given.direction,
     deadline: v.deadline || '',
   };
+  /* A goal being CREATED (the same `body !== undefined` signal as above) is
+     stamped with its day: stats.goalCreatedISO reads it, so a body-weight
+     goal's baseline is the same on every device. The file's ctime is when the
+     note landed on THIS device. An edit never writes it; it keeps the key the
+     note already has. */
+  if (body !== undefined) fm.created = todayISO();
   if (v.challenge) {
     fm.challenge = 'weekly';
     fm.started = p.started || todayISO();

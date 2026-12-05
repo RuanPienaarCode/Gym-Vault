@@ -101,13 +101,25 @@ class PhotoCaptureModal extends Modal {
     this.pending = null;          // {bytes, url} awaiting confirm in handoff mode, or a failed save to retry
     this.saveFailed = false;      // the review screen is showing a shot that did not save
     this.saving = false;          // an onCaptured call is in flight
+    this.closeRequested = false;  // Escape / X pressed while that save was in flight
   }
 
   onOpen() {
     this.closed = false;
+    this.closeRequested = false;
     this.modalEl.addClass('gv-app');
     this.modalEl.addClass('gv-photo-modal');
     this.render();
+  }
+
+  /* Escape, the X and our own success path all arrive here. While a save is in
+     flight the request is only noted: closing now would drop the bytes if that
+     save then fails (onClose clears the screen and revokes the preview). commit()
+     acts on the note once the save settles: success closes, failure stays open on
+     the retry screen. With nothing in flight this is Modal.close, at once. */
+  close() {
+    if (this.saving) { this.closeRequested = true; return; }
+    super.close();
   }
 
   onClose() {
@@ -326,6 +338,9 @@ class PhotoCaptureModal extends Modal {
     this.saving = true;
     return result.then(r => r, () => false).then(r => {
       this.saving = false;
+      this.closeRequested = false;
+      /* A close asked for mid-save does not outrank a failed save: the shot
+         stays on the retry screen, which says it was not saved. */
       if (r === false) { this.keepForRetry(bytes); return; }
       if (!this.closed) this.close();
     });

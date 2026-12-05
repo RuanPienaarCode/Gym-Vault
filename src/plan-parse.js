@@ -283,9 +283,24 @@ function updateItem(day, idx, patch) {
 
 /* A day whose NAME says rest/recovery is not a session to attack — the
    dashboard renders it calmly and its items are suggestions, not a
-   prescription. Named-based so it needs no schema change and a
-   hand-written plan gets it for free. */
-const isRestDay = day => /\brest\b|\brecovery\b/i.test((day && day.name) || '');
+   prescription (the seed Rest & Recovery plan's days are stretches and a
+   walk). Name-based so it needs no schema change and a hand-written plan gets
+   it for free. The match is on the name's HEAD (before ` · `, ` - `, ` – `,
+   ` — ` or `:`, so "Rest & Recovery · after the long run" is still rest) and
+   is not fooled by a training word that merely contains the word:
+     - `rest-pause` / `rest pause` is a technique ("Rest-pause Upper"), not a rest day
+     - a head that also names an activity ("Recovery Run", "Recovery Ride",
+       "Active Recovery Swim") is a light SESSION, so it keeps its Start card.
+   Items are deliberately not consulted: every real rest day carries walk or
+   stretch items, which look the same as a light run's items. */
+const REST_WORD = /\b(?:rest|recovery)\b(?!-(?!days?\b))/i;
+const ACTIVITY_WORD = /\b(?:runs?|running|jog(?:ging)?|ride|cycle|cycling|bike|swim|swimming|row|rowing|hike|sprints?|session|workout|training|lift|lifting|strength|hiit|intervals?|upper|lower|push|pull|legs|pause)\b/i;
+const isRestDay = day => {
+  const name = (day && day.name) || '';
+  /* A bracketed aside is not the day's activity: "Rest day (no training)". */
+  const head = name.split(/\s[\u00b7\u2013\u2014-]\s|:/)[0].replace(/\([^)]*\)/g, ' ');
+  return REST_WORD.test(head) && !ACTIVITY_WORD.test(head);
+};
 
 /* Prescribed set count with the ONE default — page-log prefill and the
    dashboard's sets-total must never disagree on what "no count" means. */
@@ -310,25 +325,38 @@ function serializeItem(it, marker) {
   return rhs ? `${lead}${escMd(it.exercise)} | ${rhs}` : `${lead}${escMd(it.exercise)}`;
 }
 
-/* A numbered line keeps its OWN marker (`1.`, `2)`), and moveItem swaps items,
-   so moving "3. Row" up wrote `1. Squat / 3. Row / 2. Bench`. When a day's
-   numbered markers have been put out of order (a number larger than the one
-   after it), they are renumbered by POSITION in the day's list, from the
-   smallest number present, each line keeping its own delimiter (`.` or `)`).
-   A list that is still in order is left exactly as the author wrote it, so
-   `1. 1. 1.` lists, gaps and every unmoved list round-trip byte for byte.
+/* A numbered line keeps its OWN marker (`1.`, `2)`), and moveItem swaps items
+   and removeItemAt drops one, so moving "3. Row" up wrote `1. Squat / 3. Row /
+   2. Bench` and deleting "3." from 1-4 wrote `1. 2. 4.`. serializePlanBody only
+   runs when the app rewrites a plan (an in-app edit), and then a day's numbered
+   markers that are not already consecutive (start, start+1, start+2 ... where
+   start is the smallest number present) are renumbered by POSITION, each line
+   keeping its own delimiter (`.` or `)`).
+   Left exactly as written: a list that is already consecutive (so a plan the app
+   did not change reads back byte for byte) and a list whose markers are all the
+   SAME number (`1. 1. 1.`, markdown's auto-numbering style).
+   A heading line inside the day (`### Finisher`, a folded `## Block B`) starts a
+   NEW list: two numbered lists under two headings are numbered on their own.
    Returns a Map(item -> marker) holding only the items that change. */
 const NUMBERED_MARKER = /^(\d+)([.)]) $/;
 function renumbered(day) {
-  const own = [];
+  const lists = [[]];
   for (const p of day.parts || []) {
-    const m = p.kind === 'item' && p.item.marker ? NUMBERED_MARKER.exec(p.item.marker) : null;
-    if (m) own.push({ item: p.item, n: +m[1], delim: m[2] });
+    if (p.kind !== 'item') {
+      if (/^\s*#/.test(p.line || '') && lists[lists.length - 1].length) lists.push([]);
+      continue;
+    }
+    const m = p.item.marker ? NUMBERED_MARKER.exec(p.item.marker) : null;
+    if (m) lists[lists.length - 1].push({ item: p.item, n: +m[1], delim: m[2] });
   }
   const out = new Map();
-  if (!own.some((o, i) => i > 0 && own[i - 1].n > o.n)) return out;
-  const start = Math.min(...own.map(o => o.n));
-  own.forEach((o, i) => { if (o.n !== start + i) out.set(o.item, `${start + i}${o.delim} `); });
+  for (const own of lists) {
+    if (own.length < 2) continue;
+    const start = Math.min(...own.map(o => o.n));
+    if (own.every((o, i) => o.n === start + i)) continue;       // already consecutive
+    if (own.every(o => o.n === own[0].n)) continue;             // auto-numbered `1. 1. 1.`
+    own.forEach((o, i) => { if (o.n !== start + i) out.set(o.item, `${start + i}${o.delim} `); });
+  }
   return out;
 }
 

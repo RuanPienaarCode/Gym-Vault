@@ -1014,7 +1014,10 @@ function mountApp(view) {
     },
     stop() {
       /* Closing the view, unloading or updating the plugin: keep what is on
-         the screen, then let go of the page-level listeners. */
+         the screen, then let go of the page-level listeners. The live count / running
+         hold is parked on its set first (the hook is dropped by pageCleanup below),
+         the same as when the page is hidden. */
+      parkLive();
       keepDraft();
       if (hostDoc) hostDoc.removeEventListener('visibilitychange', onVisibility);
       if (hostWin) hostWin.removeEventListener('pagehide', onPageHide);

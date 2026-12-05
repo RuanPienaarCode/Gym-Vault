@@ -462,6 +462,14 @@ function topBar(ctx, draft, extra) {
 function resetActiveState(sess) {
   sess.counter = null; sess.counterFor = null;
   sess.hold = null; sess.holdFor = null;
+  /* The count-in's clock belongs to the set it was started for, and this is called as
+     that set is left (Later, a skip, Done). Left in place, a set put off during its
+     count-in and returned to after a screen that starts none (a run has no count-in)
+     found the clock still reading its old start, so the 5 s runway was long over and
+     it said "Begin" at once (audit 5 Dec 2026, round 2). Cleared, the next visit starts
+     a fresh one; a re-render ON the set never comes through here, so it still resumes
+     the clock it had (countin-survives-rerender). */
+  sess.countInStartedFor = null; sess.countInStartedAt = null;
   /* countedIn is NOT cleared here. It is keyed by position, and every caller
      of this function is moving to a DIFFERENT position — so the key stops
      matching on its own, and the next set counts in. Clearing it as well
@@ -667,8 +675,13 @@ function restorePaused(sess, draft, snap) {
   }
 }
 
+/* The note behind a plan line, by page-log.exerciseFor's rule (the name as written or
+   its safeName form: "Run/Walk" is the note "Run-Walk"; audit 5 Dec 2026). Looked up on
+   the module at call time and guarded because a few tests stub page-log without it. */
 function findExercise(ctx, name) {
-  return (ctx.data.exercises || []).find(e => sameName(e.name, name));
+  const exercises = ctx.data.exercises || [];
+  if (typeof pageLog.exerciseFor === 'function') return pageLog.exerciseFor(exercises, name) || undefined;
+  return exercises.find(e => sameName(e.name, name));
 }
 
 /* ---------- active state ---------- */
@@ -2345,9 +2358,10 @@ function renderRest(ctx, root, draft, sess) {
      second flood: Next is still what most rests end with. */
   const finishBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-session-finish', type: 'button' },
     ico('check'), el('span', {}, 'Finish session'));
-  /* finishSession itself takes in a count put aside with Later (page-log.foldParkedSets,
-     audit 5 Dec 2026, #3), so this needs no step of its own. */
-  finishBtn.addEventListener('click', () => finishSession(ctx, draft));
+  /* A count put aside with Later is taken in through applyCompletion (commitParkedSets),
+     the same step the End session sheet's Save session takes, so it can claim a record
+     (page-log.foldParkedSets is only the backstop for exits that never pass here). */
+  finishBtn.addEventListener('click', () => { commitParkedSets(ctx, draft); return finishSession(ctx, draft); });
 
   root.append(topBar(ctx, draft, null));
   root.append(el('div', { class: 'gv-session-rest' },
@@ -2467,10 +2481,31 @@ function advanceTimed(ctx, draft, sess, opts) {
      then Skip on one that already finished used to give back its whole length
      again - time already spent - and grew the circuit by an interval and a set. */
   if (iv && skip && iv.kind !== 'cooldown' && !played && !handedBack) {
-    tp.given[tp.index] = true;
-    draft.timed = timedPlan.giveTimeBack(draft.timed, iv.seconds - timedElapsed(tp), tp.index);
+    /* `used` is what the skip spent of the interval, `left` what it handed back: the
+       replay below needs both. */
+    const used = Math.max(0, timedElapsed(tp));
+    tp.given[tp.index] = { used, left: Math.max(0, Math.round(iv.seconds - used)) };
+    draft.timed = timedPlan.giveTimeBack(draft.timed, iv.seconds - used, tp.index);
     growToSchedule(ctx, draft, draft.timed.setsPerEntry);
     keepDraft(ctx);
+  }
+
+  /* THE OTHER HALF (audit 5 Dec 2026, round 2). An interval whose time was handed back
+     by a skip and is then played again (Previous, then let it run) spends that time a
+     second time, so the circuit ended past the length asked for. The seconds the replay
+     runs beyond what the skip had used are taken back off the schedule, never more than
+     was handed back: the interval costs the longer of its two attempts. Whether the
+     replay ends on its own or is skipped again, what it ran is `spent`. */
+  const handed = tp.given[tp.index];
+  if (iv && handed && handed.left > 0) {
+    const spent = skip ? timedElapsed(tp) : iv.seconds;
+    const take = Math.min(handed.left, Math.round(spent - handed.used));
+    if (take > 0) {
+      draft.timed = timedPlan.takeTimeBack(draft.timed, take, tp.index);
+      handed.left -= take;
+      handed.used += take;
+      keepDraft(ctx);
+    }
   }
 
   if (iv && !skip) {

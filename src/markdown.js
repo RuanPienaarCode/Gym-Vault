@@ -163,8 +163,10 @@ function parseFrontmatter(text) {
   text = String(text).replace(/^\uFEFF/, '');
   /* `---` straight after the opening line is an EMPTY block (what Obsidian leaves
      when every property is removed). The alternation tries it first, so a later
-     horizontal rule in the body cannot be mistaken for the closing fence. */
-  const m = text.match(/^---\r?\n(?:---|([\s\S]*?)\r?\n---)/);
+     horizontal rule in the body cannot be mistaken for the closing fence.
+     The closing `---` must be a whole line (trailing spaces allowed): `----` or
+     `---x` at the start of a line is not a fence, or the body began with "-". */
+  const m = text.match(/^---\r?\n(?:---[ \t]*(?=\r?\n|$)|([\s\S]*?)\r?\n---[ \t]*(?=\r?\n|$))/);
   const inner = m && m[1] !== undefined ? m[1] : '';
   const fm = {};
   if (m) {

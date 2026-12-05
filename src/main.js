@@ -161,6 +161,9 @@ class GymPlugin extends Plugin {
     this._sharedLook = {};
     for (const f of LOOK_FIELDS) this._sharedLook[f] = stored[f];
     this._sharedFolder = stored.gymFolder;
+    /* What data.json held as this device loaded it: saveSettings writes only
+       the keys this device changed since, over whatever the file holds now. */
+    this._settingsBase = JSON.parse(JSON.stringify(stored));
     this._lookStore = makeLookStore(this.app);
     this._folderStore = makeFolderStore(this.app);
     this.deviceLook = this._lookStore.read();
@@ -182,11 +185,63 @@ class GymPlugin extends Plugin {
 
   /* Without a device folder the folder shown IS the shared one, so whatever a
      caller set on settings.gymFolder is what switching a device folder off
-     later returns to. With one, data.json keeps the shared folder. */
-  async saveSettings() {
+     later returns to. With one, data.json keeps the shared folder.
+
+     data.json is shared, and this device may be behind it: another device
+     saved a change that has not reached onExternalSettingsChange yet. Writing
+     this device's whole settings object reverted that change on any save here.
+     So the file is read again first and written as itself, with only the keys
+     THIS device changed since it loaded (compared with the snapshot taken at
+     load) laid over it. A key changed elsewhere and left alone here is taken
+     into this device's settings too, or the next save would put the old value
+     back. A device-only Style/Accent/folder still never reaches the file
+     (sharedForSave). Saves run one at a time. A file that cannot be read
+     falls back to writing this device's settings, as before. */
+  saveSettings() {
+    const run = () => this._writeSettings();
+    const next = (this._saveQueue || Promise.resolve()).then(run, run);
+    this._saveQueue = next.catch(() => {});
+    return next;
+  }
+
+  async _writeSettings() {
+    let disk = null;
+    try {
+      const d = await this.loadData();
+      disk = d && typeof d === 'object' && !Array.isArray(d) ? d : null;
+    } catch (e) { console.error('gym-vault re-read settings', e); }
     if (!this.deviceFolder) this._sharedFolder = this.settings.gymFolder;
     const shared = Object.assign({}, this._sharedLook, { gymFolder: this._sharedFolder });
-    await this.saveData(sharedForSave(this.settings, shared, this.deviceLook, this.deviceFolder));
+    const mine = sharedForSave(this.settings, shared, this.deviceLook, this.deviceFolder);
+    const out = Object.assign({}, mine);
+    const base = this._settingsBase || {};
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const adopted = [];
+    if (disk) {
+      for (const k of Object.keys(disk)) {
+        if (!(k in mine)) { out[k] = disk[k]; continue; }
+        if (!same(mine[k], base[k]) || same(mine[k], disk[k])) continue;   // changed here, or already equal
+        out[k] = disk[k];
+        adopted.push(k);
+      }
+    }
+    /* The snapshot is taken BEFORE the write (a nested value edited during the
+       await must not enter the base without reaching disk) and kept only once
+       the write has landed (a failed write leaves this device's change unsaved,
+       still counted as changed). */
+    const written = JSON.stringify(out);
+    await this.saveData(JSON.parse(written));
+    this._settingsBase = JSON.parse(written);
+    for (const k of adopted) {
+      if (LOOK_FIELDS.indexOf(k) >= 0) {
+        this._sharedLook[k] = out[k];
+        if (!this.deviceLook || !(k in this.deviceLook)) this.settings[k] = out[k];
+      } else if (k === 'gymFolder') {
+        this._sharedFolder = out[k];
+        if (!this.deviceFolder) this.settings.gymFolder = out[k];
+      } else this.settings[k] = out[k];
+    }
+    if (adopted.length) this.refreshViews();
   }
 
   /* The folder data.json holds (what the other devices follow). */

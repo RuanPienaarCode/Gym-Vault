@@ -355,6 +355,37 @@ function giveTimeBack(schedule, seconds, index) {
   return buildSchedule(items, { ...config, extraSeconds: config.extraSeconds + freed + refit });
 }
 
+/* THE WAY BACK FOR giveTimeBack: an interval whose time a skip handed back was played
+   again (Previous, then let it run), so that time is spent for the second time and
+   `seconds` of the schedule's tail is taken off again. The same two shapes as
+   giveTimeBack, mirrored: a run-only day takes it from the runs still to come (never
+   below the floor), a circuit rebuilds with that much less budget (the tail it grew
+   is what goes). Everything up to and including `index` is untouched. */
+function takeTimeBack(schedule, seconds, index) {
+  const spent = Math.round(seconds);
+  if (!schedule || !schedule.source || !(spent > 0)) return schedule;
+  const { items, config } = schedule.source;
+  const extra = Math.max(0, config.extraSeconds - spent);
+  if (schedule.continuous) {
+    const from = Number.isInteger(index) ? index : -1;
+    const ahead = [];
+    schedule.intervals.forEach((iv, i) => { if (i > from && iv.kind === 'work') ahead.push(i); });
+    if (!ahead.length) return schedule;
+    const intervals = schedule.intervals.map(iv => Object.assign({}, iv));
+    shares(spent, ahead.length).forEach((v, j) => {
+      intervals[ahead[j]].seconds = Math.max(MIN_INTERVAL_S, intervals[ahead[j]].seconds - v);
+    });
+    const total = arr => arr.reduce((n, i) => n + i.seconds, 0);
+    return Object.assign({}, schedule, {
+      intervals,
+      totalSeconds: total(intervals),
+      workTotalSeconds: total(intervals.filter(i => i.kind === 'work')),
+      source: { items, config: Object.assign({}, config, { extraSeconds: extra }) },
+    });
+  }
+  return buildSchedule(items, { ...config, extraSeconds: extra });
+}
+
 /* Only work intervals index the draft, and only they should be counted as
    "exercise 3 of 12" on screen. */
 const workIntervals = schedule => (schedule.intervals || []).filter(i => i.kind === 'work');
@@ -489,5 +520,5 @@ function timedSetValues(entry, set, seconds) {
 
 module.exports = {
   timedSetValues, minutesText, secondsFromMinutes, positionFor, setFor,
-  TIMED_DEFAULTS, MIN_INTERVAL_S, buildSchedule, giveTimeBack, workSecondsFor, workIntervals, initialIndex,
+  TIMED_DEFAULTS, MIN_INTERVAL_S, buildSchedule, giveTimeBack, takeTimeBack, workSecondsFor, workIntervals, initialIndex,
 };

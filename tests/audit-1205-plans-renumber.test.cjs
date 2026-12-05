@@ -6,6 +6,8 @@
    now renumbers a day's numbered markers by position when they have been put
    out of order, keeping each line's delimiter (`.` / `)`) and the list's start.
    A list still in order is written back exactly as the author typed it.
+   (Round 2, audit-1205b-parse-renumber-rest: also renumbered when NOT
+   consecutive, so a deleted item leaves no gap; `1. 1. 1.` is still kept.)
 
    #19: startDayFor takes { includeRest: true } (replaces page-plans'
    recoveryDayFor, which was the same walk without the rest-day filter). */
@@ -34,11 +36,12 @@ check('#16 moving to the top keeps the list\'s own start and each line\'s delimi
   assert.deepStrictEqual(itemLines(P.serializePlanBody(m)), ['4) Row | 3 x 8', '5) Squat | 3 x 5', '6) Bench | 3 x 5']);
 });
 
-check('#16 unmoved numbered lists round-trip byte for byte (gaps, repeats, `)` style, notes between)', () => {
+check('#16 unmoved lists that are consecutive or auto-numbered round-trip byte for byte (repeats, `)` style, start offset, notes between)', () => {
   const shapes = [
     ['1. A | 3 x 5', '2. B | 3 x 5', '3. C | 3 x 8'],
     ['1. A | 3 x 5', '1. B | 3 x 5', '1. C | 3 x 8'],
-    ['1) A | 3 x 5', '3) B | 3 x 5', '7) C | 3 x 8'],
+    ['1) A | 3 x 5', '2) B | 3 x 5', '3) C | 3 x 8'],
+    ['4. A | 3 x 5', '5. B | 3 x 5', '6. C | 3 x 8'],
     ['1. A | 3 x 5', 'Keep the elbows in.', '2. B | 3 x 5', '- C | 3 x 8'],
   ];
   for (const lines of shapes) {

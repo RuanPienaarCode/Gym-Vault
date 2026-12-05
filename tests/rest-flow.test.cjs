@@ -137,7 +137,9 @@ const { DEFAULT_SETTINGS, GUIDE_REST } = require('../src/constants');
   const src = strip(read('page-session.js'));
   assert.match(src, /gv-session-finish/,
     'the rest screen must still offer Finish — skipping the rest of a session and banking it is the same moment');
-  assert.match(src, /finishBtn\.addEventListener\('click', \(\) => finishSession\(ctx, draft\)\)/,
+  /* Finish takes in a count put aside with Later (commitParkedSets, so it can claim a record)
+     and then banks through finishSession - audit 5 Dec 2026, round 2. */
+  assert.match(src, /finishBtn\.addEventListener\('click', \(\) => \{ commitParkedSets\(ctx, draft\); return finishSession\(ctx, draft\); \}\)/,
     'and it must bank, not merely navigate');
 }
 
