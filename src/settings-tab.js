@@ -511,7 +511,12 @@ class GymSettingTab extends PluginSettingTab {
   }
 
   renderPlaylists(c) {
-    const list = Array.isArray(this.plugin.settings.playlists) ? this.plugin.settings.playlists : [];
+    /* Read the saved list when it is DRAWN and again when a button is PRESSED:
+       the tab can stay open while another device's change arrives (settings are
+       reloaded, a new array), and a list held from display() time wrote the
+       old one back over it. */
+    const current = () => (Array.isArray(this.plugin.settings.playlists) ? this.plugin.settings.playlists : []);
+    const list = current();
 
     new Setting(c)
       .setName('Playlists')
@@ -532,7 +537,15 @@ class GymSettingTab extends PluginSettingTab {
       row.addExtraButton(b => b
         .setIcon('trash-2')
         .setTooltip('Remove')
-        .onClick(async () => { list.splice(i, 1); this.plugin.settings.playlists = list; await save(); }));
+        .onClick(async () => {
+          /* Find the row in the list as it is now (the index may have moved). */
+          const now = current();
+          let at = now.indexOf(pl);
+          if (at < 0) at = now.findIndex(x => x && pl && x.name === pl.name && x.url === pl.url);
+          if (at < 0) { await save(); return; }   // already gone: just redraw
+          this.plugin.settings.playlists = now.slice(0, at).concat(now.slice(at + 1));
+          await save();
+        }));
     });
 
     if (!list.length) {
@@ -564,7 +577,7 @@ class GymSettingTab extends PluginSettingTab {
              same way at play time): kind and id only, so the `?si=` share token
              and any utm_* / locale / query tracking a copied link carries is not
              stored in the vault (L6-03). */
-          this.plugin.settings.playlists = list.concat([{ name, url: parseMusicTarget(draftUrl).https }]);
+          this.plugin.settings.playlists = current().concat([{ name, url: parseMusicTarget(draftUrl).https }]);
           await save();
         }));
   }

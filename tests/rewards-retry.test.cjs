@@ -286,7 +286,9 @@ check('W13 one job per workout; an empty list costs a session start nothing', as
   await startSession(t.ctx);
   assert.deepStrictEqual([t.calls.read, t.calls.append], calls0);
   const s = mkCtx({ fail: 2 });
-  const d2 = mkDraft();
+  /* The SAME session twice: one sessionId (startedAt), not a second Date.now() that
+     only matched when both drafts were built inside one millisecond. */
+  const d2 = Object.assign(mkDraft(), { startedAt: s.draft.startedAt });
   await flow.awardFinished(s.ctx, s.draft, [{ exercise: 'x', set: 1, reps: '1' }], 'Gym/Workouts/a.md');
   await flow.awardFinished(s.ctx, d2, [{ exercise: 'x', set: 1, reps: '1' }], 'Gym/Workouts/a.md');
   assert.strictEqual(queue(s.ctx).length, 1, 'the same workout twice is one job');

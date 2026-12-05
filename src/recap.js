@@ -37,7 +37,9 @@ function exerciseRecap(workouts, exercise) {
   forEachExerciseRow(workouts || [], exercise, (r, w) => {
     if (!hasFigure(r)) return;
     any = true;
-    const rp = num(r.reps), wt = setWeight(r), sc = num(r.seconds);
+    /* 0 reps is no best, as 0 kg is no load (setWeight): a row of "0" reps never makes a
+       Most reps line, and never prints as "0 × 60 kg" beside a weight (audit 5 Dec 2026). */
+    const rp = num(r.reps) > 0 ? num(r.reps) : null, wt = setWeight(r), sc = num(r.seconds);
     if (wt !== null && (best === null || wt > best.weight || (wt === best.weight && (rp || 0) > (best.reps || 0)))) best = { weight: wt, reps: rp };
     if (rp !== null && (mostReps === null || rp > mostReps.reps || (rp === mostReps.reps && (wt || 0) > (mostReps.weight || 0)))) mostReps = { reps: rp, weight: wt };
     if (sc !== null && (longest === null || sc > longest)) longest = sc;

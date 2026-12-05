@@ -626,7 +626,7 @@ function counterBtn(ctx, entry, set) {
     /* Motion sensitivity belongs to the movement, so it is read from and
        written back to the exercise note — the same value the guided view
        uses, not a second copy that can disagree with it. */
-    const ex = ctx.data.exercises.find(e => sameName(e.name, entry.exercise));
+    const ex = exerciseFor(ctx.data.exercises, entry.exercise);
     new RepCounterModal(ctx.app, {
       exerciseName: entry.exercise,
       skin: ctx.settings.skin,

@@ -264,14 +264,19 @@ function markOwnWrite(plugin, path) {
 
 /* What a response says it is, for downloadMedia: true only for a real image.
    A host that answers 200 with an HTML "hotlink blocked" page is not one, and
-   saving it as x.jpg re-pointed the note at a file nothing can draw. The
-   content-type header decides (key matched case-insensitively); with no header
-   at all the first bytes decide (JPEG, PNG, GIF, WEBP). */
+   saving it as x.jpg re-pointed the note at a file nothing can draw. A specific
+   content-type header decides (key matched case-insensitively); with no header,
+   or a generic one (application/octet-stream, binary/octet-stream,
+   application/binary), the first bytes decide (JPEG, PNG, GIF, WEBP). */
 function isImageResponse(res) {
   const headers = res && res.headers && typeof res.headers === 'object' ? res.headers : null;
   let ct = '';
   if (headers) for (const k of Object.keys(headers)) if (k.toLowerCase() === 'content-type') ct = String(headers[k] === null || headers[k] === undefined ? '' : headers[k]).trim();
-  if (ct) return /^image\//i.test(ct);
+  /* A specific type decides: image/* is kept, text/html or application/json
+     is not, whatever the bytes look like. Only a MISSING or GENERIC type
+     (application/octet-stream and its aliases, which CDNs and object stores
+     send for real pictures) falls through to the magic bytes. */
+  if (ct && !/^(application\/octet-stream|binary\/octet-stream|application\/binary)\s*(;|$)/i.test(ct)) return /^image\//i.test(ct);
   const buf = res && res.arrayBuffer;
   if (!buf || typeof buf.byteLength !== 'number') return false;
   const b = new Uint8Array(buf, 0, Math.min(buf.byteLength, 12));
@@ -821,7 +826,21 @@ function makeIo(plugin) {
      is left alone (`active` means nothing there). A note already right is not
      written. */
   async function setActivePlan(plans, target) {
-    for (const p of plans) {
+    /* `plans` is the in-memory list. A main plan another device created and
+       flagged active, synced in since this one loaded, is not in it, and was
+       left active beside the new one. So the notes now in the Plans folder
+       that have no record here are walked too, with the same per-file rule
+       (decided from the current text inside the write); they are never the
+       target, so they always end off. A folder that cannot be listed leaves
+       just the known plans, as before. */
+    const known = new Set(plans.map(p => p.file && p.file.path));
+    const extra = [];
+    try {
+      for (const f of await readNotesIn(paths.plans())) {
+        if (!known.has(f.path)) extra.push({ name: f.basename, file: f, fm: null });
+      }
+    } catch (e) { /* only the known plans */ }
+    for (const p of plans.concat(extra)) {
       const want = p === target;
       /* Patch the FRONTMATTER only. savePlan re-serializes the body from the
          parsed model, so flipping a flag used to rewrite every other plan's
@@ -840,6 +859,7 @@ function makeIo(plugin) {
           return serializeFrontmatter(fm) + '\n' + body;
         });
         if (res.gone) { tell(`"${p.name}" was deleted or moved outside the app — nothing was saved.`); return; }
+        if (!p.fm) return;   // a note with no record here: nothing in memory to update
         if (ends !== null) p.fm.active = ends;
         if (res.text !== null) rememberLoaded(p.fm, undefined, res.text);
       });

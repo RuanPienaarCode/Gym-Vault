@@ -439,9 +439,16 @@ function goalIssue(goal, ctx) {
   return null;
 }
 
-/* When was this goal note created, as YYYY-MM-DD, or null when the file does not
-   say (a goal built in memory, a sync that dropped the stat). */
+/* When was this goal created, as YYYY-MM-DD, or null when nothing says.
+   The goal's own `created` frontmatter wins: page-goals writes it when the goal
+   is made, and it is the same on every device. The file's ctime is only the
+   fallback for a goal made before that (or by hand), and it is device-
+   dependent: on a synced device it is when the file LANDED there, so a phone
+   and a desktop used to show different progress for one goal. */
 function goalCreatedISO(goal) {
+  const fm = goal && goal.fm ? goal.fm : null;
+  const c = fm && typeof fm.created === 'string' ? fm.created.trim() : '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(c)) { const d = fromISO(c); if (d && toISO(d) === c) return c; }
   const t = goal && goal.file && goal.file.stat ? goal.file.stat.ctime : null;
   return typeof t === 'number' && Number.isFinite(t) ? toISO(new Date(t)) : null;
 }
