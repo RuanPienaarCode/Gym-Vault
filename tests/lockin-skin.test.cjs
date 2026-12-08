@@ -290,7 +290,7 @@ let slabs = [];
     /* rewards: drawn, never tappable (tests/rewards-css.test.cjs C6 pins that rewards-ui.js builds no control) */
     '.gv-rw-xpchip', '.gv-rw-quest', '.gv-rw-unlock',
     /* the live set's "Move n of N" chip and its "Tap to count" chip: labels, not controls */
-    '.gv-live-chip', '.gv-rc-tapchip'];
+    '.gv-live-chip', '.gv-rc-tapchip', '.gv-plan-cell'];
   const CONTROLS = ['.gv-btn', '.gv-btn-go', '.gv-btn-finish', '.gv-btn-hero-ghost', '.gv-icon-btn', '.gv-head-btn', '.gv-set-done', '.gv-dial-step', '.gv-timed-play', '.gv-chip', '.gv-segmented-btn'];
   /* TRIPWIRE: a new slab must be measured as a control or listed as passive */
   const keys = slabs.map(s => s.replace(/^\.gv-app\.gv-skin-lockin /, ''));

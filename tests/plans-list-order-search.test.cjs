@@ -110,6 +110,10 @@ function makeCtx(plans, active) {
 }
 const nameOf = card => flat(card).find(x => hasClass(x, 'gv-plan-name')).children[0].textContent;
 const cardNames = root => flat(root).filter(nd => hasClass(nd, 'gv-plan-card')).map(nameOf);
+const pausedOf = (root, name) => {
+  const card = flat(root).filter(nd => hasClass(nd, 'gv-plan-card')).find(c => nameOf(c) === name);
+  return flat(card).filter(x => hasClass(x, 'gv-plan-paused')).map(x => x.textContent);
+};
 const badgeOf = (root, name) => {
   const card = flat(root).filter(nd => hasClass(nd, 'gv-plan-card')).find(c => nameOf(c) === name);
   return flat(card).filter(x => hasClass(x, 'gv-badge')).map(x => x.textContent);
@@ -122,10 +126,14 @@ const badgeOf = (root, name) => {
   eq(cardNames(root).slice(0, 4),
     ['Midday Circuit', 'Pull-up · Grease the Groove', 'Run Base · 10km', 'Rest & Recovery'],
     'render: the list opens with the plans in use, active first');
-  eq(badgeOf(root, 'Midday Circuit'), ['active'], 'render: active plan carries the "active" badge');
-  eq(badgeOf(root, 'Run Base · 10km'), ['add-on'], 'render: a parallel plan carries an "add-on" badge');
-  eq(badgeOf(root, 'Rest & Recovery'), ['backup'], 'render: a fallback plan carries a "backup" badge');
-  eq(badgeOf(root, 'Run · 5km'), [], 'render: an unused plan carries no badge');
+  /* L4: every card carries its role TAG (Main / Add-on / Backup) and a plan that is off reads "Paused" beside it. These four
+     lines were the words "active", "add-on", "backup" and no badge at all for an unused plan. */
+  eq(badgeOf(root, 'Midday Circuit'), ['Main'], 'render: the active plan carries the "Main" tag');
+  eq(pausedOf(root, 'Midday Circuit'), [], 'render: the plan Today follows does not say Paused');
+  eq(badgeOf(root, 'Run Base · 10km'), ['Add-on'], 'render: a parallel plan carries an "Add-on" tag');
+  eq(badgeOf(root, 'Rest & Recovery'), ['Backup'], 'render: a fallback plan carries a "Backup" tag');
+  eq(badgeOf(root, 'Run · 5km'), ['Main'], 'render: an unused main plan carries the Main tag');
+  eq(pausedOf(root, 'Run · 5km'), ['Paused'], 'render: and reads Paused, because Today does not follow it');
 
   const search = byTag(root, 'input').find(i => hasClass(i, 'gv-search'));
   ok(search, 'render: the plans list has a .gv-search box');
@@ -223,12 +231,14 @@ const badgeOf = (root, name) => {
   const ctx = makeCtx(list, LUNCH);
   const root = global.document.createElement('div');
   render(ctx, root);
-  eq(badgeOf(root, 'Pull-up · Grease the Groove'), ['inactive'], 'render: a paused parallel plan carries an "inactive" badge');
-  eq(badgeOf(root, 'Rest & Recovery'), ['inactive'], 'render: a paused fallback plan carries an "inactive" badge');
-  eq(badgeOf(root, 'Run Base · 10km'), ['add-on'], 'render: a live parallel plan still says add-on');
+  eq(badgeOf(root, 'Pull-up · Grease the Groove'), ['Add-on'], 'render: a paused parallel plan keeps its Add-on tag');
+  eq(pausedOf(root, 'Pull-up · Grease the Groove'), ['Paused'], 'render: and reads Paused');
+  eq(badgeOf(root, 'Rest & Recovery'), ['Backup'], 'render: a paused fallback plan keeps its Backup tag');
+  eq(pausedOf(root, 'Rest & Recovery'), ['Paused'], 'render: and reads Paused');
+  eq(badgeOf(root, 'Run Base · 10km'), ['Add-on'], 'render: a live parallel plan still says Add-on');
   eq(cardNames(root).slice(0, 2), ['Midday Circuit', 'Run Base · 10km'], 'render: only the live plans lead the list');
   const card = flat(root).filter(nd => hasClass(nd, 'gv-plan-card')).find(c => nameOf(c) === 'Rest & Recovery');
-  eq(card.attrs['aria-label'], 'Open Rest & Recovery, inactive', 'render: the aria-label says paused');
+  eq(card.attrs['aria-label'], 'Open Rest & Recovery, backup, paused', 'render: the aria-label says paused');
 }
 
 console.log(`plans list order + search OK (${n} checks)`);

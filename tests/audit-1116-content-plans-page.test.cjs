@@ -19,7 +19,7 @@
    Drives the REAL page-plans.js and the REAL io from data.js over the fake
    vault (write timing of Obsidian 1.14.4, see gym-fake-vault.js). */
 const assert = require('node:assert');
-const { makeDocument, fire, flat, byTag, hasClass } = require('./plans-dom-stub');
+const { makeDocument, fire, flat, byTag, hasClass, openDay } = require('./plans-dom-stub');
 const { loadSrc, makeVault, makePlugin, makeRunner, notices, sleep } = require('./gym-fake-vault');
 
 global.document = makeDocument();
@@ -131,6 +131,7 @@ check('#7 a reload that keeps the same plan objects (a failed refresh) still rel
 
 check('#1 a line with a count and no Target is shown as "5 sets", never "5 × "', async () => {
   const { page } = await mount('---\nactive: true\n---\n## Push (mon)\n\n- Pull-ups | 5 x\n- Push-ups | 3 x 10\n- Dips | 1 x\n', 0, false);
+  openDay(page.root);   // L4: the read view's day is a row of the week timeline; its lines show once it is opened
   const rows = flat(page.root).filter(n => hasClass(n, 'gv-day-item'));
   const rx = rows.map(r => flat(r).filter(n => hasClass(n, 'gv-day-item-rx')).map(n => n.textContent).join(''));
   assert.deepStrictEqual(rx, ['5 sets', '3 × 10', '1 set'], `prescriptions shown: ${JSON.stringify(rx)}`);

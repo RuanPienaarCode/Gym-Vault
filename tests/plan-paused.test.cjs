@@ -35,7 +35,7 @@ const assert = require('node:assert');
 const Module = require('node:module');
 const fs = require('node:fs');
 const path = require('node:path');
-const { makeDocument, fire, flat, byTag, hasClass, obsidianStub: domStub } = require('./plans-dom-stub');
+const { makeDocument, fire, flat, byTag, hasClass, obsidianStub: domStub, sheetOf } = require('./plans-dom-stub');
 const fake = require('./gym-fake-vault');
 
 global.document = makeDocument();
@@ -326,7 +326,8 @@ function detail(plans, open, io) {
   plansPage.render(ctx, root);
   return { root, ctx, calls };
 }
-const switchOf = root => flat(root).find(n => n.attrs && n.attrs.role === 'switch');
+/* L4: the Active switch lives in the "How this plan runs" sheet, opened from the row under the plan's title. */
+const switchOf = root => flat(sheetOf(root).contentEl).find(n => n.attrs && n.attrs.role === 'switch');
 
 check('detail: a parallel plan shows ONE switch, ON, named for what it does', () => {
   const { root } = detail([LUNCH, GTG], GTG);
@@ -335,7 +336,7 @@ check('detail: a parallel plan shows ONE switch, ON, named for what it does', ()
   assert.strictEqual(sw.attrs['aria-checked'], 'true');
   assert.strictEqual(sw.attrs['aria-label'], 'Show on Today');
   assert.ok(/Active/.test(sw.textContent) && /Its days are added to Today/.test(sw.textContent), sw.textContent);
-  assert.strictEqual(flat(root).filter(n => n.attrs && n.attrs.role === 'switch').length, 1);
+  assert.strictEqual(flat(sheetOf(root).contentEl).filter(n => n.attrs && n.attrs.role === 'switch').length, 1);
 });
 check('detail: the old static line is gone', () => {
   const { root } = detail([LUNCH, GTG], GTG);
@@ -406,7 +407,9 @@ check('list: a paused plan sorts with the ordinary plans, in its original place'
   assert.deepStrictEqual(names(orderPlans([pull, g, LUNCH, TRAIL, push, REST], LUNCH)),
     ['Lunch Circuit', 'Trail Base', 'Rest & Recovery', 'Pull Day', 'Grease the Groove', 'Push Day']);
 });
-check('list: the card carries the "inactive" badge and says so in its aria-label', () => {
+/* L4: the card's role is a tag (Main / Add-on / Backup) and a paused plan reads "Paused" quietly beside it; the aria-label
+   says both. badgeWord (the function above) is unchanged. */
+check('list: a paused card carries its role tag, reads "Paused", and says so in its aria-label', () => {
   const g = withPaused(GTG);
   const ctx = detail([LUNCH, g, TRAIL], LUNCH).ctx;
   ctx.state.params = {};
@@ -414,8 +417,9 @@ check('list: the card carries the "inactive" badge and says so in its aria-label
   plansPage.render(ctx, root);
   const cards = flat(root).filter(n => hasClass(n, 'gv-plan-card'));
   const card = cards.find(c => /Grease the Groove/.test(c.attrs['aria-label']));
-  assert.strictEqual(card.attrs['aria-label'], 'Open Grease the Groove, inactive');
-  assert.deepStrictEqual(flat(card).filter(n => hasClass(n, 'gv-badge')).map(n => n.textContent), ['inactive']);
+  assert.strictEqual(card.attrs['aria-label'], 'Open Grease the Groove, add-on, paused');
+  assert.deepStrictEqual(flat(card).filter(n => hasClass(n, 'gv-badge')).map(n => n.textContent), ['Add-on']);
+  assert.deepStrictEqual(flat(card).filter(n => hasClass(n, 'gv-plan-paused')).map(n => n.textContent), ['Paused']);
   const live = cards.find(c => /Trail Base/.test(c.attrs['aria-label']));
   assert.strictEqual(live.attrs['aria-label'], 'Open Trail Base, add-on');
 });

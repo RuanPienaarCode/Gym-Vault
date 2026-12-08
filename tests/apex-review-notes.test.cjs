@@ -207,7 +207,9 @@ const HOST_H3 = {
     /* rewards: drawn, never tappable (tests/rewards-css.test.cjs C6 pins that rewards-ui.js builds no control) */
     '.gv-rw-xpchip', '.gv-rw-quest', '.gv-rw-unlock',
     /* the live set's "Move n of N" chip and its "Tap to count" chip: labels, not controls */
-    '.gv-live-chip', '.gv-rc-tapchip'];
+    '.gv-live-chip', '.gv-rc-tapchip',
+    /* the Plans card's week strip: seven letters M T W T F S S, lit for the days the plan trains (refinement L4); a picture of the week, not a control */
+    '.gv-plan-cell'];
   /* Deliberately under 44, with the reason the stylesheet gives: row-level
      remove buttons are destructive and sit beside content you scroll past. */
   const DELIBERATE = [['.gv-icon-btn-small', ['div.gv-card', 'button.gv-icon-btn.gv-icon-btn-small'], 40]];

@@ -68,4 +68,29 @@ const obsidianStub = {
   Notice: class {},
 };
 
-module.exports = { makeDocument, fire, flat, byTag, hasClass, obsidianStub };
+/* THE PLAN PAGE'S TWO IN-PLACE STATES (refinement L4): a day of the timeline, and the "How this plan runs" sheet. They are
+   opened the way a person opens them — by tapping the row — and what is then on screen is returned. The sheet is the real
+   PlanRunModal; only the host's dialog (open(), and the four elements an Obsidian Modal owns) is faked here, whichever
+   Modal stub the test installed. */
+const rowHeads = root => flat(root).filter(n => n.nodeType === 1 && hasClass(n, 'gv-plan-rowhead'));
+function openDay(root, i) { fire(rowHeads(root)[i || 0], 'click', {}); return root; }
+function sheetOf(root) {
+  const { PlanRunModal } = require('../src/plan-run-sheet');
+  if (!global.document.querySelector) global.document.querySelector = () => null;
+  const row = flat(root).find(n => n.nodeType === 1 && hasClass(n, 'gv-plan-runrow'));
+  let m = null;
+  const open = PlanRunModal.prototype.open;
+  PlanRunModal.prototype.open = function () { m = this; };
+  try { fire(row, 'click', {}); } finally { PlanRunModal.prototype.open = open; }
+  const part = () => {
+    const n = global.document.createElement('div');
+    n.addClass = c => n.classList.add(c); n.removeClass = () => {};
+    n.empty = () => { n.children = []; }; n.setText = t => { n.children = [global.document.createTextNode(t)]; };
+    return n;
+  };
+  m.modalEl = part(); m.contentEl = part(); m.titleEl = part(); m.containerEl = part();
+  m.onOpen();
+  return m;
+}
+
+module.exports = { makeDocument, fire, flat, byTag, hasClass, obsidianStub, rowHeads, openDay, sheetOf };
