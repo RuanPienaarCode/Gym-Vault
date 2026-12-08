@@ -1,26 +1,61 @@
 'use strict';
-/* Exercise library — searchable, filterable, with per-exercise bests. */
+/* Exercise library: one search, one Filters button, a list grouped by main muscle (refinement L3, Dec 2026).
 
-const { el, ico, fmtSeconds, clickableCard, emptyLine } = require('./dom');
-const { EXERCISE_TYPES, MUSCLE_GROUPS } = require('./constants');
+   THE PAGE. Title and "+ Exercise" on row 1; the search and ONE Filters button (with a badge counting what is on) on
+   row 2; a result line ("42 exercises", "3 of 42 exercises") under them, with the chosen filters named and a Clear when
+   any are on. Every filter lives in the sheet (exercise-filter-sheet.js); the rules and the order are
+   exercise-filter.js's. The chips that used to stand between the title and the first row are gone.
+
+   THE ROW is 72px at least: a 56px picture slot, the name, one grey line (type · main muscle · kit), and the best figure
+   the code already knew (stats.exerciseBests, in the exercise's own unit) only when there is one. The whole row is one
+   button that opens the exercise page; the picture slot is a second button that opens a quick preview
+   (exercise-preview-sheet.js). Edit and Delete are not on the row: Edit is on the exercise page, Delete is at the
+   bottom of the edit form, behind the same confirmation as before.
+
+   KEPT. ctx.state.exercisesUi holds the search text and the chosen filters, so they survive leaving the page and coming
+   back in a session, as the old filter did. The three data warnings (duplicate names, plan lines naming an exercise
+   with no note, plan headings with no weekday) are unchanged. */
+
+const { Setting } = require('obsidian');
+const { el, ico, fmtSeconds, emptyLine, clear } = require('./dom');
+const { EXERCISE_TYPES } = require('./constants');
 const { exerciseBests } = require('./stats');
-const { equipmentTokens, labelFor } = require('./equipment');
 const { FormModal, ConfirmModal } = require('./modals');
 const photo = require('./exercise-photo');
+const F = require('./exercise-filter');
+const thumb = require('./exercise-thumb');
+const { openFilterSheet } = require('./exercise-filter-sheet');
+const { openPreview } = require('./exercise-preview-sheet');
+
+/* The lazy picture builder of the page now drawn; a redraw (a reload, a nav back) retires the old one. */
+let liveLazy = null;
 
 function render(ctx, root) {
   const { data } = ctx;
-  const ui = ctx.state.exercisesUi || (ctx.state.exercisesUi = { q: '', muscle: '' });
+  const ui = ctx.state.exercisesUi || (ctx.state.exercisesUi = { q: '', filters: F.emptyFilters() });
+  ui.filters = F.tidy(ui.filters);
+  if (typeof ui.q !== 'string') ui.q = '';
+  if (liveLazy) liveLazy.disconnect();
+  const lazy = liveLazy = thumb.lazyBuilder();
+  ctx.state.pageCleanup = () => { lazy.disconnect(); if (liveLazy === lazy) liveLazy = null; };
 
-  const bar = el('div', { class: 'gv-toolbar' });
+  const bar = el('div', { class: 'gv-toolbar gv-toolbar-exercises' });
   const title = el('h2', { class: 'gv-toolbar-title' }, 'Exercises');
-  const search = el('input', {
-    class: 'gv-search', type: 'search', placeholder: 'Search exercises…', value: ui.q, 'aria-label': 'Search exercises',
-    oninput: e => { ui.q = e.target.value; renderList(); },
-  });
   const addBtn = el('button', { class: 'gv-btn', type: 'button', onclick: () => openAdd(ctx) },
     ico('plus'), el('span', {}, 'Exercise'));
-  bar.append(title, search, addBtn);
+  const search = el('input', {
+    class: 'gv-search', type: 'search', placeholder: 'Search exercises…', value: ui.q, 'aria-label': 'Search exercises',
+    oninput: e => { ui.q = e.target.value; refresh(); },
+  });
+  const filterBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-exl-filters', type: 'button', 'aria-haspopup': 'dialog' },
+    ico('sliders-horizontal'), el('span', {}, 'Filters'));
+  const badgeHost = el('span', { class: 'gv-exl-badge-host' });
+  filterBtn.append(badgeHost);
+  filterBtn.addEventListener('click', () => openFilterSheet(ctx.app, {
+    filters: ui.filters, q: ui.q, exercises: () => ctx.data.exercises, returnFocus: filterBtn,
+    onApply: next => { ui.filters = F.tidy(next); refresh(); root.scrollTop = 0; },
+  }));
+  bar.append(title, addBtn, el('div', { class: 'gv-exl-find' }, search, filterBtn));
   root.append(bar);
 
   /* Two notes sharing a basename are genuinely ambiguous and only the user
@@ -66,7 +101,7 @@ function render(ctx, root) {
     for (const f of folded.slice(0, SHOW_FOLDED)) {
       root.append(el('div', { class: 'gv-warn-line' },
         ico('triangle-alert'),
-        el('span', {}, `\u2018${f.heading}\u2019 in ${f.plan} has no (weekday), so it is read as part of ${f.day}. `
+        el('span', {}, `‘${f.heading}’ in ${f.plan} has no (weekday), so it is read as part of ${f.day}. `
           + 'Add a weekday like (tue) to make it its own day.')));
     }
     if (folded.length > SHOW_FOLDED) {
@@ -76,84 +111,140 @@ function render(ctx, root) {
     }
   }
 
-  const chips = el('div', { class: 'gv-chips' });
-  const allChip = el('button', { class: `gv-chip${ui.muscle === '' ? ' on' : ''}`, type: 'button' }, 'all');
-  allChip.addEventListener('click', () => { ui.muscle = ''; ctx.rerender(); });
-  chips.append(allChip);
-  const used = new Set();
-  for (const ex of data.exercises) for (const m of listOf(ex.fm.muscles)) used.add(m);
-  for (const m of MUSCLE_GROUPS.filter(m => used.has(m))) {
-    const c = el('button', { class: `gv-chip${ui.muscle === m ? ' on' : ''}`, type: 'button' }, m);
-    c.addEventListener('click', () => { ui.muscle = ui.muscle === m ? '' : m; ctx.rerender(); });
-    chips.append(c);
-  }
-  root.append(chips);
+  /* The result line: the count, and, while filters are on, which ones and a Clear. */
+  const status = el('div', { class: 'gv-exl-status' });
+  const countEl = el('span', { class: 'gv-exl-count', role: 'status', 'aria-live': 'polite' });
+  const activeBox = el('span', { class: 'gv-exl-active' });
+  status.append(countEl, activeBox);
+  root.append(status);
 
-  const listWrap = el('div', { class: 'gv-card-list gv-ex-list' });
+  const listWrap = el('div', { class: 'gv-exl-list' });
   root.append(listWrap);
 
-  const renderList = () => {
-    while (listWrap.firstChild) listWrap.removeChild(listWrap.firstChild);
-    const q = ui.q.trim().toLowerCase();
-    const items = data.exercises.filter(ex =>
-      (!q || ex.name.toLowerCase().includes(q)) &&
-      (!ui.muscle || listOf(ex.fm.muscles).includes(ui.muscle)));
-    if (!items.length) {
-      listWrap.append(emptyLine(data.exercises.length ? 'No matches.' : 'No exercises yet — add one.'));
+  const clearFilters = () => { ui.filters = F.emptyFilters(); ui.q = ''; search.value = ''; refresh(); };
+
+  /* A row is built once per exercise and moved, not rebuilt, as the list is redrawn: typing in the search re-draws
+     the list on every key. */
+  const rowCache = new Map();
+  const bestCache = new Map();
+  const calm = (ctx.settings && ctx.settings.skin) === 'calm';
+  const rowFor = ex => {
+    const k = ex.file && ex.file.path ? ex.file.path : ex.name;
+    let row = rowCache.get(k);
+    if (!row) {
+      row = exerciseRow(ctx, ex, { lazy, calm, best: () => {
+        if (!bestCache.has(ex.name)) bestCache.set(ex.name, bestFigure(ctx.data.workouts, ex));
+        return bestCache.get(ex.name);
+      } });
+      rowCache.set(k, row);
+    }
+    return row;
+  };
+
+  function refresh() {
+    const model = F.listModel(ctx.data.exercises, ui.filters, ui.q);
+    const n = F.activeCount(ui.filters);
+    clear(countEl);
+    countEl.append(document.createTextNode(F.countLine(model.shown, model.total)));
+    clear(badgeHost);
+    if (n) badgeHost.append(el('span', { class: 'gv-exl-badge', 'aria-hidden': 'true' }, String(n)));
+    filterBtn.setAttribute('aria-label', n ? `Filters, ${n} on` : 'Filters');
+    clear(activeBox);
+    if (n) {
+      const clearBtn = el('button', { class: 'gv-exl-clear', type: 'button', 'aria-label': 'Clear all filters' }, 'Clear');
+      clearBtn.addEventListener('click', () => { ui.filters = F.emptyFilters(); refresh(); });
+      activeBox.append(el('span', { class: 'gv-exl-sum' }, F.summaryText(ui.filters)), clearBtn);
+    }
+    status.style.display = model.total ? '' : 'none';
+
+    clear(listWrap);
+    if (!model.total) { listWrap.append(emptyLine('No exercises yet — add one.')); return; }
+    if (!model.shown) {
+      const reset = el('button', { class: 'gv-btn gv-btn-ghost gv-exl-reset', type: 'button' }, el('span', {}, n ? 'Clear filters' : 'Clear search'));
+      reset.addEventListener('click', clearFilters);
+      listWrap.append(el('div', { class: 'gv-exl-none' }, el('p', {}, 'No exercises match'), reset));
       return;
     }
-    items.forEach((ex, i) => listWrap.append(card(ctx, ex, i)));
+    for (const g of model.groups) {
+      const section = el('section', { class: 'gv-exl-group' });
+      if (!model.flat) {
+        section.append(el('h3', { class: 'gv-exl-ghead' }, el('span', {}, g.label), el('span', { class: 'gv-exl-gcount' }, String(g.count))));
+      }
+      for (const ex of g.rows) section.append(rowFor(ex));
+      listWrap.append(section);
+    }
+  }
+  refresh();
+}
+
+/* The best figure the code already knows for an exercise, in the exercise's own unit; null when there is none. */
+function bestFigure(workouts, ex) {
+  const bests = exerciseBests(workouts, ex.name);
+  const unit = ex.fm.unit || 'reps';
+  return unit === 'seconds' ? (bests.seconds !== null ? fmtSeconds(bests.seconds) : null)
+    : unit === 'kg' ? (bests.weight !== null ? `${bests.weight}kg` : null)
+    : unit === 'km' ? (bests.distance !== null ? `${bests.distance}km` : null)
+    : (bests.reps !== null ? String(bests.reps) : null);
+}
+
+/* The one grey line: "Strength · Back · Dumbbells". Calm says less: "Back · Strength", no kit. */
+function metaLine(ex, calm) {
+  const type = F.cap(F.typeOf(ex));
+  const muscle = F.cap(F.musclesOf(ex)[0] || '');
+  const kit = F.kitLabelsOf(ex).join(', ');
+  return (calm ? [muscle, type] : [type, muscle, kit]).filter(Boolean).join(' · ');
+}
+
+/* A row: [picture button][open button]. The open button's own hit area is stretched over the whole row by CSS
+   (.gv-exl-open::before), with the picture button stacked above it, so a tap anywhere on the row opens the exercise
+   except on the picture, which opens the preview. Two siblings, never one button inside another. */
+function exerciseRow(ctx, ex, opts) {
+  const o = opts || {};
+  const meta = metaLine(ex, !!o.calm);
+  const pics = el('span', { class: 'gv-exl-pics' }, thumb.placeholder(F.typeOf(ex)));
+  const slot = el('button', { class: 'gv-exl-pic', type: 'button', 'aria-label': `Preview ${ex.name}` },
+    pics, el('span', { class: 'gv-exl-play', 'aria-hidden': 'true' }, ico('play')));
+  const buildPicture = () => {
+    const f = thumb.frames(ctx, ex)[0];
+    if (f) pics.append(thumb.pictureImg(f.src, 'gv-exl-img'));
   };
-  renderList();
+  if (o.lazy) o.lazy.watch(slot, buildPicture); else buildPicture();
+  const go = () => ctx.nav('exercise', { exercise: ex.name, path: ex.file.path });
+  slot.addEventListener('click', () => openPreview(ctx.app, { ctx, ex, line: meta, returnFocus: slot, onOpenExercise: go }));
+
+  const best = o.best ? o.best() : null;
+  const open = el('button', { class: 'gv-exl-open', type: 'button', 'aria-label': `Open ${ex.name}` },
+    el('span', { class: 'gv-exl-main' },
+      el('span', { class: 'gv-exl-name' }, ex.name),
+      el('span', { class: 'gv-exl-meta' }, meta)),
+    best !== null && best !== undefined
+      ? el('span', { class: 'gv-exl-best' }, el('b', {}, best), el('span', {}, 'best'))
+      : '');
+  /* Carry the PATH as well as the name. readNotesIn walks subfolders, so
+     two notes can share a basename; name alone always resolved to the
+     first and left the other permanently unreachable. */
+  open.addEventListener('click', go);
+  return el('div', { class: 'gv-exl-row' }, slot, open);
 }
 
 function listOf(v) { return Array.isArray(v) ? v : v ? [v] : []; }
 
-function card(ctx, ex, idx) {
-  const bests = exerciseBests(ctx.data.workouts, ex.name);
-  /* One number in the lime block: the best in the exercise's own unit. */
-  const unit = ex.fm.unit || 'reps';
-  const best = unit === 'seconds' ? (bests.seconds !== null ? fmtSeconds(bests.seconds) : null)
-    : unit === 'kg' ? (bests.weight !== null ? `${bests.weight}kg` : null)
-    : unit === 'km' ? (bests.distance !== null ? `${bests.distance}km` : null)
-    : (bests.reps !== null ? String(bests.reps) : null);
-  /* Labelled tokens, not the raw field: a YAML list printed itself as
-     "bar,bench" and a comma string went out unsplit and unlabelled. */
-  const kit = equipmentTokens(ex.fm.equipment).map(labelFor).join(', ');
-  const meta = [ex.fm.type || 'strength', listOf(ex.fm.muscles).join(', '), kit]
-    .filter(Boolean).join(' · ');
-  const c = clickableCard(
-    { class: 'gv-ex-card', 'aria-label': `Open ${ex.name}` },
-    /* Carry the PATH as well as the name. readNotesIn walks subfolders, so
-       two notes can share a basename; name alone always resolved to the
-       first and left the other permanently unreachable. */
-    () => ctx.nav('exercise', { exercise: ex.name, path: ex.file.path }),
-    el('span', { class: 'gv-ex-idx' }, String(idx + 1).padStart(2, '0')),
-    el('div', { class: 'gv-ex-main' },
-      el('span', { class: 'gv-ex-name' }, ex.name),
-      el('span', { class: 'gv-ex-meta' }, meta)),
-    el('div', { class: 'gv-card-actions' },
-      best !== null ? el('span', { class: 'gv-ex-best' }, best) : '',
-      iconBtn('pencil', 'Edit', () => openEdit(ctx, ex)),
-      iconBtn('trash-2', 'Delete', () => new ConfirmModal(ctx.app, {
-        title: 'Delete exercise?',
-        /* THE WHOLE TRUTH, NOT JUST THE SAFE HALF (0.11.2 journey audit,
-           finding L14). "Logged history keeps its rows" was true but only
-           told half the story: any plan line naming this exercise keeps
-           working too (plans reference exercises by name, not by note), but
-           openAddItem's dropdown builds its options from ctx.data.exercises
-           — so once the note is gone, that same exercise can no longer be
-           ADDED to a plan from the picker, only typed in by hand. */
-        message: `"${ex.name}" will be deleted, following your Obsidian "Deleted files" setting. Logged history keeps its rows, and any plan naming it keeps working — it just won't be offered again from the Add-exercise dropdown.`,
-        onConfirm: async () => { await ctx.io.trash(ex.file); ctx.reload(); },
-      }).open())));
-  return c;
-}
-
-function iconBtn(name, label, onClick) {
-  const b = el('button', { class: 'gv-icon-btn', type: 'button', 'aria-label': label }, ico(name));
-  b.addEventListener('click', e => { e.stopPropagation(); onClick(); });
-  return b;
+/* Deleting an exercise: the confirmation, then the trash. ONE copy, reached from the edit form's Delete button (it used
+   to be a button on every row of the list). `onGone` runs after the user confirms, before the note goes: the edit form
+   that asked closes itself. */
+function confirmDelete(ctx, ex, onGone) {
+  return new ConfirmModal(ctx.app, {
+    title: 'Delete exercise?',
+    /* THE WHOLE TRUTH, NOT JUST THE SAFE HALF (0.11.2 journey audit,
+       finding L14). "Logged history keeps its rows" was true but only
+       told half the story: any plan line naming this exercise keeps
+       working too (plans reference exercises by name, not by note), but
+       openAddItem's dropdown builds its options from ctx.data.exercises
+       — so once the note is gone, that same exercise can no longer be
+       ADDED to a plan from the picker, only typed in by hand. */
+    message: `"${ex.name}" will be deleted, following your Obsidian "Deleted files" setting. Logged history keeps its rows, and any plan naming it keeps working — it just won't be offered again from the Add-exercise dropdown.`,
+    onConfirm: async () => { if (onGone) onGone(); await ctx.io.trash(ex.file); ctx.reload(); },
+  }).open();
 }
 
 /* The Images row's "Add photo" (audit 25 Nov 2026, #29): the picked picture,
@@ -250,8 +341,21 @@ function openAdd(ctx) {
   }).open();
 }
 
+/* The edit form, with Delete at its foot. A subclass rather than a FormModal option, so the shared form in modals.js is
+   untouched: FormModal draws the fields and the Save button, this adds one warning-styled Setting under them. */
+class ExerciseEditModal extends FormModal {
+  constructor(app, opts, onDelete) { super(app, opts); this.onDelete = onDelete; }
+  onOpen() {
+    super.onOpen();
+    new Setting(this.contentEl)
+      .setName('Delete this exercise')
+      .setDesc('Asks first. Logged history and plan lines keep working.')
+      .addButton(b => b.setButtonText('Delete').setWarning().onClick(() => this.onDelete(this)));
+  }
+}
+
 function openEdit(ctx, ex) {
-  new FormModal(ctx.app, {
+  new ExerciseEditModal(ctx.app, {
     title: `Edit ${ex.name}`,
     /* No Name field: plans, goals and every logged row reference an exercise
        BY NAME, so renaming the note (the only way to rename one) detaches all
@@ -265,7 +369,7 @@ function openEdit(ctx, ex) {
       await ctx.io.saveExercise(ex);
       ctx.reload();
     },
-  }).open();
+  }, form => confirmDelete(ctx, ex, () => form.close())).open();
 }
 
-module.exports = { render, editExercise: openEdit, parseImages, exerciseFields, photoAdder };
+module.exports = { render, editExercise: openEdit, parseImages, exerciseFields, photoAdder, exerciseRow, metaLine, bestFigure, confirmDelete };
