@@ -325,9 +325,9 @@ function render(ctx, root) {
     }, ico('circle-check'), el('span', {}, 'Log recovery')));
     /* Rest is not a cage: the next TRAINING day can be started now, the same
        button a day with nothing scheduled gets (audit 25 Nov 2026, #22). */
-    afterHead.push(...nextStartButtons(ctx, nextPlannedDay(ctx, todayKeyName), false));
-    const another = chooseAnother(ctx, todayKeyName);
-    if (another) afterHead.push(another);
+    const nextRest = nextStartButtons(ctx, nextPlannedDay(ctx, todayKeyName), false);
+    if (nextRest.go) afterHead.push(nextRest.go);
+    afterHead.push(...actionPair(chooseAnother(ctx, todayKeyName), nextRest.alt));
     if (simple) { const more = todayMore(ctx, [list]); if (more) afterHead.push(more); }
   } else if (todays.length) {
     const { plan: dayPlan, day } = todays[0];
@@ -373,16 +373,15 @@ function render(ctx, root) {
     slab.append(el('button', {
       class: 'gv-btn-go', type: 'button',
       onclick: () => ctx.start(dayPlan, day),
-    }, copy.label, copy.arrow ? ico('arrow-right', 'gv-go-arrow') : ''));
+    }, goLabel(copy.label), copy.arrow ? ico('arrow-right', 'gv-go-arrow') : ''));
     afterHead.push(slab);
     /* Start opens what Settings → Start opens says (Guided unless changed);
-       the other way stays one tap away under it (issue #28). */
-    afterHead.push(el('button', {
+       the other way stays one tap away under it (issue #28), side by side with
+       "Choose another". */
+    afterHead.push(...actionPair(chooseAnother(ctx, todayKeyName), el('button', {
       class: 'gv-btn-hero-ghost gv-hero-manual', type: 'button',
       onclick: () => ctx.startAlt(dayPlan, day),
-    }, el('span', {}, startModes(settings).altLabel)));
-    const another = chooseAnother(ctx, todayKeyName);
-    if (another) afterHead.push(another);
+    }, el('span', {}, startModes(settings).altLabel))));
     /* Calm: the detail goes UNDER the buttons, so opening it never moves Start. */
     if (simple) afterHead.push(todayMore(ctx, [prose ? el('p', { class: 'gv-today-notes' }, prose) : null, rx, kit]));
   } else if (!plan) {
@@ -391,8 +390,7 @@ function render(ctx, root) {
          card above already says so and holds the one action. Saying "No plan
          yet" and pointing at Plans as well was two messages that disagreed. */
       addTitle('Nothing planned today');
-      const another = chooseAnother(ctx, todayKeyName);
-      if (another) afterHead.push(another);
+      afterHead.push(...actionPair(chooseAnother(ctx, todayKeyName)));
     } else {
       /* No plans at all is not a rest day: "Rest day" on every weekday told a
          new user nothing was wrong while nothing was set up. */
@@ -406,7 +404,7 @@ function render(ctx, root) {
       }, ico('clipboard-list'), el('span', {}, 'Go to Plans')));
     }
     afterHead.push(el('button', {
-      class: 'gv-btn-hero-ghost', type: 'button',
+      class: 'gv-btn-hero-ghost gv-hero-freestyle', type: 'button',
       onclick: () => ctx.startLog(null, null),
     }, ico('plus'), el('span', {}, 'Log a freestyle session')));
   } else {
@@ -419,11 +417,11 @@ function render(ctx, root) {
        2026, Ruan: "I want to do my lunch time plan in the week" — a Friday
        lunch circuit had no Start on a Tuesday). The real Start, with the
        other way under it, the same pair a training day gets. */
-    afterHead.push(...nextStartButtons(ctx, next, true));
-    const another = chooseAnother(ctx, todayKeyName);
-    if (another) afterHead.push(another);
+    const nextStart = nextStartButtons(ctx, next, true);
+    if (nextStart.go) afterHead.push(nextStart.go);
+    afterHead.push(...actionPair(chooseAnother(ctx, todayKeyName), nextStart.alt));
     afterHead.push(el('button', {
-      class: 'gv-btn-hero-ghost', type: 'button',
+      class: 'gv-btn-hero-ghost gv-hero-freestyle', type: 'button',
       onclick: () => ctx.startLog(plan, null),
     }, ico('plus'), el('span', {}, 'Log a freestyle session')));
   }
@@ -632,25 +630,36 @@ function nextPlannedDay(ctx, todayKeyName) {
   return null;
 }
 
-/* "Start <next day>" (+ the other way under it when `withAlt`), drawn by BOTH
+/* "Start <next day>" and, when `withAlt`, the other way to begin it, drawn by BOTH
    the rest-day hero and the nothing-scheduled hero, so the two cannot drift.
-   Nothing when there is no next training day. */
+   { go, alt }: the node, or null when there is no next training day (or no alt asked for).
+   The caller places them: Start first, the alt in the pair under it (actionPair). */
 function nextStartButtons(ctx, next, withAlt) {
-  if (!next || !next.plan) return [];
-  const out = [el('button', {
+  if (!next || !next.plan) return { go: null, alt: null };
+  const go = el('button', {
     class: 'gv-btn-go gv-go-next', type: 'button',
     onclick: () => ctx.start(next.plan, next.day),
-  }, `Start ${next.day.name}`, ico('arrow-right', 'gv-go-arrow'))];
-  if (withAlt) {
-    out.push(el('button', {
-      class: 'gv-btn-hero-ghost gv-hero-manual', type: 'button',
-      onclick: () => ctx.startAlt(next.plan, next.day),
-    }, el('span', {}, startModes(ctx.settings).altLabel)));
-  }
-  return out;
+  }, goLabel(`Start ${next.day.name}`), ico('arrow-right', 'gv-go-arrow'));
+  const alt = withAlt ? el('button', {
+    class: 'gv-btn-hero-ghost gv-hero-manual', type: 'button',
+    onclick: () => ctx.startAlt(next.plan, next.day),
+  }, el('span', {}, startModes(ctx.settings).altLabel)) : null;
+  return { go, alt };
 }
 
-/* "Choose another workout": do a different plan's day ONCE, without switching
+/* The Start button's words in a span of their own: a day name is the user's text, and the span is what
+   styles.css lets shrink and end in an ellipsis, so the label stays on ONE line (never wraps to two). */
+function goLabel(text) { return el('span', { class: 'gv-go-label' }, text); }
+
+/* The two secondary ways in, side by side under Start: "Choose another" then "Log manually" (refinement
+   1b). Each is optional, as before; one alone fills the row, none draws nothing. Returned as an array so a
+   caller can spread it into the list of nodes under the head. */
+function actionPair(...buttons) {
+  const kids = buttons.filter(Boolean);
+  return kids.length ? [el('div', { class: 'gv-hero-pair' }, ...kids)] : [];
+}
+
+/* "Choose another": do a different plan's day ONCE, without switching
    the active plan (audit 25 Nov 2026, #30). A quiet ghost button, never a
    second lime one. Null when no plan has anything to train. The pick goes
    through ctx.start, so Settings → Start opens still decides Guided or Log. */
@@ -660,7 +669,7 @@ function chooseAnother(ctx, todayKeyName) {
   return el('button', {
     class: 'gv-btn-hero-ghost gv-hero-another', type: 'button',
     onclick: () => new WorkoutPickerModal(ctx.app, { rows, onStart: (plan, day) => ctx.start(plan, day) }).open(),
-  }, el('span', {}, 'Choose another workout'));
+  }, el('span', {}, 'Choose another'));
 }
 
 /* Make `plan` the active one. A write that fails must SAY so and the screen must

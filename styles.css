@@ -3218,10 +3218,11 @@ body.is-phone .gv-app .gv-session-media { margin: 6px 0 0; }
 }
 .gv-logtop-guided { flex: 0 0 auto; }
 
-/* Dashboard hero's secondary "Log manually" — a quiet ghost, not competing
-   with the one lime flood above it. */
+/* Dashboard hero's secondary "Choose another" and "Log manually" — a quiet ghost pair, not competing
+   with the one lime flood above it. They sit side by side in .gv-hero-pair (refinement 1b, REFINE 1b block
+   at the end of this file), so the pair owns the spacing and these carry none. */
 .gv-app .gv-hero-manual,
-.gv-app .gv-hero-another { min-height: 40px; margin: 8px 0 18px; font-size: var(--gv-fs-13); border-width: 1px; }
+.gv-app .gv-hero-another { min-height: 44px; margin: 0; font-size: var(--gv-fs-15); border-width: 1px; }
 
 /* ---------- narrow panes ----------
    Keyed on .gv-narrow (a ResizeObserver in controller.js watches the APP
@@ -5072,7 +5073,17 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   .gv-app.gv-skin-poster .gv-btn-hero-ghost:hover { --gv-slab: var(--gv-line); }
 }
 .gv-app.gv-skin-poster .gv-hero-manual,
-.gv-app.gv-skin-poster .gv-hero-another { --gv-slab-pull: 2px; min-height: 44px; font-size: var(--gv-fs-15); }
+.gv-app.gv-skin-poster .gv-hero-another { --gv-slab-pull: 2px; min-height: 44px; font-size: var(--gv-fs-17); }
+/* Today's actions (refinement 1b; the rest of them are in the REFINE 1b block at the end of the file). The Start arrow
+   drops from 30 to 24 beside a 20px label; the pair keeps its capitals at the ramp's 0.08em (the wider sans skins set it
+   in sentence case, there); the freestyle text button has no slab, hovered or not. */
+.gv-app.gv-skin-poster .gv-hero-today .gv-go-arrow .gv-ico,
+.gv-app.gv-skin-poster .gv-hero-today .gv-go-arrow svg { width: 24px; height: 24px; }
+.gv-app.gv-skin-poster .gv-hero-today .gv-hero-pair > .gv-btn-hero-ghost { letter-spacing: 0.08em; text-transform: uppercase; }
+.gv-app.gv-skin-poster .gv-hero-today .gv-hero-freestyle { --gv-slab: transparent; }
+@media (hover: hover) {
+  .gv-app.gv-skin-poster .gv-hero-today .gv-hero-freestyle:hover { --gv-slab: transparent; }
+}
 
 /* The week: seven leaning cells. Today is the inverse (ink); done is the
    flood; a day that is both keeps the flood and gains an ink edge. */
@@ -7805,7 +7816,7 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: var(--gv-fs
 /* The second way in is a quiet line of text, not a second box. */
 .gv-app.gv-skin-calm .gv-today .gv-hero-manual,
 .gv-app.gv-skin-calm .gv-today .gv-hero-another {
-  min-height: 44px; margin-top: 4px; border: 0; background: transparent;
+  min-height: 44px; margin: 0; border: 0; background: transparent;
   color: var(--gv-ink-dim); font-size: var(--gv-fs-15); font-weight: 500;
 }
 .gv-app.gv-skin-calm .gv-today-more { margin: 8px 0 0; border-top: 1px solid var(--gv-line); }
@@ -8226,3 +8237,79 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 /* The role picker's edge in Apex and Lock In: the hairline their search box and fields use. */
 .gv-app.gv-skin-apex .gv-plan-ctl select.gv-plan-role-select,
 .gv-app.gv-skin-lockin .gv-plan-ctl select.gv-plan-role-select { border: 1px solid var(--gv-line-2); }
+
+/* ---------- REFINE 1b (Dec 2026): Today's actions, the level strip ----------
+   Sizes and spacing come from the --gv-fs-* / --gv-sp-* tokens declared on .gv-app. No colour is introduced
+   here: every colour is a token an earlier rule already used. tests/today-actions.test.cjs pins the lot.
+
+   TODAY'S ACTIONS. One primary Start (52px, its words on ONE line at 20, an ellipsis if a day name is too long:
+   the label is a span of its own so the ellipsis has something to cut), under it a PAIR of secondary buttons
+   side by side (44px: "Choose another", "Log manually"), under that one text button ("+ Log a freestyle
+   session", 44px hit box, no slab). It was four full-width buttons, 284px of them. The three are separate
+   siblings (display: contents on the narrow poster hero puts them in Today's column, and the sticky Start slab
+   must stay a direct child), so each owns its own 12px top margin. */
+.gv-app .gv-hero-today .gv-btn-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gv-sp-12);
+  min-height: 52px;
+  padding: 0 var(--gv-sp-16);
+  font-size: var(--gv-fs-20);
+}
+.gv-app .gv-hero-today .gv-go-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-app .gv-hero-today .gv-go-arrow { flex: 0 0 auto; }
+
+.gv-app .gv-hero-pair { display: flex; gap: var(--gv-sp-8); margin: var(--gv-sp-12) 0 0; }
+.gv-app .gv-hero-today .gv-hero-pair > .gv-btn-hero-ghost {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 var(--gv-sp-8);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.gv-app .gv-hero-today .gv-hero-pair > .gv-btn-hero-ghost > span,
+.gv-app .gv-hero-today .gv-hero-freestyle > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Calm's pair is two quiet text buttons; every skin sets its pair labels at 15 (the poster skins at 17 on their slab, above). */
+
+.gv-app .gv-hero-today .gv-hero-freestyle {
+  width: 100%;
+  min-height: 44px;
+  margin: var(--gv-sp-12) 0 0;
+  padding: 0 var(--gv-sp-16);
+  border: 0;
+  background: transparent;
+  color: var(--gv-accent-text, var(--gv-ink));
+  font-family: var(--gv-body);
+  font-size: var(--gv-fs-15);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.gv-app.gv-skin-calm .gv-hero-today .gv-hero-freestyle { color: var(--gv-calm-tint-ink); }
+@media (hover: hover) {
+  .gv-app .gv-hero-today .gv-hero-freestyle:hover { background: transparent; }
+}
+
+/* THE LEVEL STRIP is ONE row: the badge, "LEVEL n", the rank and the XP still to go (the bar is the thin line
+   under them; "n / m XP" is dropped, the bar says it and so does the group's aria-label). The markup is unchanged
+   (title and XP-to-go sit in .gv-rw-level-top, the rank and the "into" figure in .gv-rw-level-foot): both wrappers
+   dissolve into the mid column's grid so the three words share row 1 and the bar takes row 2. Calm hides the foot
+   (the rank included) on Today already. */
+.gv-slot-level .gv-rw-level-mid {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--gv-sp-8);
+}
+.gv-slot-level .gv-rw-level-top,
+.gv-slot-level .gv-rw-level-foot { display: contents; }
+.gv-slot-level .gv-rw-level-title { grid-column: 1; grid-row: 1; }
+.gv-slot-level .gv-rw-level-rank { grid-column: 2; grid-row: 1; }
+.gv-slot-level .gv-rw-level-to { grid-column: 3; grid-row: 1; justify-self: end; text-align: right; }
+.gv-slot-level .gv-rw-level .gv-rw-bar { grid-column: 1 / -1; grid-row: 2; margin: var(--gv-sp-4) 0 0; }
+.gv-slot-level .gv-rw-level-into { display: none; }

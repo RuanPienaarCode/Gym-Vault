@@ -2,7 +2,7 @@
 /* Today, audit 25 Nov 2026 (lane L4). One guard per finding:
      F22  a rest day never offers "Start Rest"; the rest-day hero carries the
           Start for the next TRAINING day; the Calm short Today keeps its shape
-     F30  "Choose another workout" opens the picker and starts ONE day without
+     F30  "Choose another" opens the picker and starts ONE day without
           changing the active plan
      F32  plans exist but none is on: one message, not two
      F33  "Go to Plans" behaves like a tab tap (clears Back)
@@ -78,10 +78,10 @@ const two = () => {
   return { main, lunch };
 };
 
-run('F30 Today carries a quiet "Choose another workout", not a second lime button', () => {
+run('F30 Today carries a quiet "Choose another", not a second lime button', () => {
   const { main, lunch } = two();
   const r = rendered({ plans: [main, lunch] });
-  const b = H.findButton(r.root, /^Choose another workout$/);
+  const b = H.findButton(r.root, /^Choose another$/);
   assert.ok(b, `buttons: ${texts(r).join(' | ')}`);
   assert.ok(!H.clsOf(b).includes('gv-btn-go'), 'not the lime button');
   assert.ok(H.clsOf(b).includes('gv-btn-hero-ghost'), 'the ghost style the Log manually button wears');
@@ -92,7 +92,7 @@ run('F30 picking a plan starts that day ONCE through ctx.start and leaves the ac
   let setCalls = 0;
   const r = rendered({ plans: [main, lunch], io: { setActivePlan: async () => { setCalls++; } } });
   const before = H.opened.length;
-  await H.click(H.findButton(r.root, /^Choose another workout$/));
+  await H.click(H.findButton(r.root, /^Choose another$/));
   assert.strictEqual(H.opened.length, before + 1, 'a modal opened');
   const modal = H.opened[H.opened.length - 1];
   const rowsText = H.txt(modal.contentEl);
@@ -111,8 +111,8 @@ run('F30 picking a plan starts that day ONCE through ctx.start and leaves the ac
 
 run('F30 no plan has anything to train: no action offered', () => {
   const r = rendered({ plans: [H.mkPlan('Rest only', [REST(KEY)], { active: 'true' })] });
-  assert.ok(!H.hasButton(r.root, /^Choose another workout$/));
-  assert.ok(!H.hasButton(rendered({ plans: [] }).root, /^Choose another workout$/));
+  assert.ok(!H.hasButton(r.root, /^Choose another$/));
+  assert.ok(!H.hasButton(rendered({ plans: [] }).root, /^Choose another$/));
 });
 
 /* ---------------- F32 / F33 ---------------- */
