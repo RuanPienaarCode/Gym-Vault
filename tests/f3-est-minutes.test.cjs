@@ -26,7 +26,8 @@ const ctx = {
   daysOn: () => [{ plan, day: plan.model.days[0] }],
 };
 const root = T.render(dashboard, ctx);
-const chip = T.findAll(root, 'gv-hero-chip-min')[0], line = T.findAll(root, 'gv-shout-est')[0];
-assert.ok(chip && /~30 min/.test(chip.textContent), `slab chip: ${chip && chip.textContent}`);
+/* L1c: the two slab chips became one figures line under the hero word (gv-meta-figures); same rule, same numbers. */
+const chip = T.findAll(root, 'gv-meta-figures')[0], line = T.findAll(root, 'gv-shout-est')[0];
+assert.ok(chip && /~30 min/.test(chip.textContent), `figures line: ${chip && chip.textContent}`);
 assert.ok(line && /est\. 30 min/.test(line.textContent), `est line: ${line && line.textContent}`);
 console.log('f3 est minutes OK');

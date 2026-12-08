@@ -176,7 +176,11 @@ const PROBES = [
   /* The split title (design fidelity): the giant first word and the outlined rest, in every skin. */
   text('Today title: giant first word', ['div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'div.gv-hero-stage', 'h2.gv-display.gv-hero-title.is-split', 'span.gv-title-first'], 'fidelity'),
   text('Today title: outlined rest', ['div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'div.gv-hero-stage', 'h2.gv-display.gv-hero-title.is-split', 'span.gv-title-rest'], 'fidelity'),
-  text('hero chip (sets / minutes)', ['div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'div.gv-hero-stage', 'div.gv-hero-chips', 'div.gv-hero-chip-row', 'span.gv-hero-chip'], 'fidelity'),
+  /* L1c: the two slab chips are one figures line under the word, a "Workout B" label over it, and the plan's prose under the list. */
+  text('hero label over the word', ['div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'div.gv-hero-stage', 'p.gv-hero-over'], 'fidelity'),
+  text('hero figures line (sets / minutes)', ['div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'p.gv-hero-meta', 'span.gv-meta-figures'], 'fidelity'),
+  text('hero figures line: XP', ['div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'p.gv-hero-meta', 'span.gv-slot-xp-chip', 'span.gv-rw-xpchip'], 'fidelity'),
+  text('hero notes under the list', ['div.gv-hero.gv-hero-today', 'p.gv-hero-notes'], 'fidelity'),
   text('streak badge number', ['div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'div.gv-hero-stage', 'div.gv-hero-badge', 'div.gv-badge-fig', 'div.gv-badge-in', 'b.gv-badge-num'], 'fidelity'),
   /* The label is a SIBLING of the badge figure, not inside it, so what it inherits and what is painted behind it
      are two different elements. Lock In lays it on the amber starburst (.gv-badge-fig), so the surface is the
@@ -185,7 +189,8 @@ const PROBES = [
      BELOW its hexagon, on the hero, so it keeps the default. */
   ...[['', 'div.gv-hero.gv-hero-today'], [' (rest / no plan)', 'div.gv-hero.gv-hero-today.gv-hero-rest']].flatMap(([when, hero]) => {
     const badge = [hero, 'div.gv-hero-head', 'div.gv-hero-stage', 'div.gv-hero-badge'];
-    const onStar = skin => (skin === 'lockin' ? [...badge, 'div.gv-badge-fig'] : null);
+    /* L1c: the Lock In label moved from ON the starburst to BELOW it (on the head), so it is measured on the hero like Apex's. */
+    const onStar = () => null;
     return [
       text(`streak badge label${when}`, [...badge, 'span.gv-badge-label'], 'fidelity', onStar),
       ...(when ? [text(`streak badge number${when}`, [...badge, 'div.gv-badge-fig', 'div.gv-badge-in', 'b.gv-badge-num'], 'fidelity')] : []),

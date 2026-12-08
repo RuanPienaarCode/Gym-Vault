@@ -105,29 +105,66 @@ function splitTitle(name) {
   return { first, rest, n1, n2 };
 }
 
+/* A day name can open with a label token: "B · Push + Volume" is workout B, "Push + Volume". dayLabel pulls it
+   out: { tag: 'B ·' (as written), token: 'B', word: 'Push + Volume' }, or null when the name has no label
+   (no leading token, a token that is only a dot or dash, or nothing after the label). The same rule as
+   splitTitle's "fewer than two letters or digits belongs to the label". */
+function dayLabel(name) {
+  const text = String(name == null ? '' : name).trim().replace(/\s+/g, ' ');
+  if (!text) return null;
+  const words = text.split(' ');
+  const alnum = w => w.replace(/[^\p{L}\p{N}]/gu, '').length;
+  let i = 0;
+  while (i < words.length && alnum(words[i]) < 2) i++;
+  if (i === 0 || i >= words.length) return null;
+  const tag = words.slice(0, i).join(' ');
+  const token = tag.replace(/[^\p{L}\p{N}]/gu, '');
+  if (!token) return null;
+  return { tag, token, word: words.slice(i).join(' ') };
+}
+
+/* The hero word sits on ONE line at the 72 token and steps down 44 -> 32 by its length, so it never wraps and
+   never clips beside the streak badge. CSS cannot count characters, so the step is a class (the idea of
+   dom.js TITLE_FIT / fitToolbarTitles, kept here: dom.js is shared). The thresholds are characters of the
+   hero WORD (the day name less its label), sized for a 360px pane: the title column there is
+   360 - 2 x 16 gutter - 68 badge - 8 gap = 252px, and Barlow Condensed capitals run about 0.43em a character
+   (tests/today-hero-one-line.test.cjs does the sums against measured names). A pane under 360px takes one
+   step down the scale in CSS (72 -> 44 -> 32 -> 24). Past HERO_FIT.s32 the word is still sized 32 but may
+   wrap, and a name past HERO_LONG characters keeps heroTitleClass's older is-long / is-xlong steps. */
+const HERO_FIT = { s72: 8, s44: 13, s32: 18 };
+function heroFitClass(word, wholeName) {
+  if (String(wholeName == null ? word : wholeName).trim().length > HERO_LONG) return '';
+  const n = Array.from(String(word == null ? '' : word).trim().replace(/\s+/g, ' ')).length;
+  return n <= HERO_FIT.s72 ? 'is-fit-72' : n <= HERO_FIT.s44 ? 'is-fit-44' : n <= HERO_FIT.s32 ? 'is-fit-32' : 'is-fit-wrap';
+}
+
 /* The h2: the user's own day name, whole. Split or not, the heading's text is
-   the name (a screen reader hears it once, in order). */
-function titleNode(name) {
-  const parts = splitTitle(name);
-  const h = el('h2', { class: heroTitleClass(name) });
-  if (!parts) { h.append(el('span', { class: 'gv-mark' }, name)); return h; }
+   the name (a screen reader hears it once, in order). `withLabel` (a training
+   day, which carries the small "Workout B" line above) lifts the label token
+   into its own span so the poster skins can leave it to that line; Floor,
+   Editorial and Calm draw it where it always was. */
+function titleNode(name, withLabel) {
+  const lab = withLabel ? dayLabel(name) : null;
+  const word = lab ? lab.word : String(name == null ? '' : name);
+  const parts = splitTitle(word);
+  const fit = heroFitClass(word, name);
+  const h = el('h2', { class: `${heroTitleClass(name)}${fit ? ' ' + fit : ''}` });
+  const head = lab ? [el('span', { class: 'gv-title-tag' }, lab.tag), ' '] : [];
+  if (!parts) { h.append(el('span', { class: 'gv-mark' }, ...head, word)); return h; }
   h.classList.add('is-split');
-  h.setAttribute('style', `--gv-t1-n:${parts.n1};--gv-t2-n:${parts.n2}`);
-  h.append(el('span', { class: 'gv-mark' },
+  h.append(el('span', { class: 'gv-mark' }, ...head,
     el('span', { class: 'gv-title-first' }, parts.first), ' ',
     el('span', { class: 'gv-title-rest' }, parts.rest)));
   return h;
 }
 
-/* "13 sets" / "~48 min" beside the title. Apex and Lock In show them as slab
-   chips and hide the text line they replace; the other skins hide the chips.
-   `xpSlot` is the empty span for "From +N XP": rewards-ui fills it (rewards on,
-   ledger read), and it draws nothing while it is empty. */
-function heroChips(setsTotal, minutes, xpSlot) {
-  return el('div', { class: 'gv-hero-chips' },
-    el('div', { class: 'gv-hero-chip-row' },
-      el('span', { class: 'gv-hero-chip' }, countLabel(setsTotal, 'set')),
-      el('span', { class: 'gv-hero-chip gv-hero-chip-min' }, `~${minutes} min`)),
+/* "18 sets · ~30 min" under the hero word (Apex and Lock In; the other skins draw their own line and
+   hide this one). `xpSlot` is the empty span for "From +N XP": rewards-ui fills it (rewards on, ledger
+   read) and it draws nothing while it is empty. A day already logged says so first. */
+function heroMeta(setsTotal, minutes, xpSlot, doneToday) {
+  const figures = `${countLabel(setsTotal, 'set')} · ~${minutes} min`;
+  return el('p', { class: 'gv-hero-meta' },
+    el('span', { class: 'gv-meta-figures' }, doneToday ? `Logged for today · ${figures}` : figures),
     xpSlot);
 }
 
@@ -291,7 +328,13 @@ function render(ctx, root) {
   /* The title, its chips and the streak badge share one positioned stage, so
      the chips and the badge sit beside the title's second line. */
   const stage = el('div', { class: `gv-hero-stage${streak > 0 ? ' has-badge' : ''}` });
-  const addTitle = name => { const t = titleNode(name); if (t.classList.contains('is-split')) stage.classList.add('is-split'); stage.append(t); };
+  /* `withOver`: a training day, which gets the small "Workout B" line above its word. */
+  const addTitle = (name, withOver) => {
+    if (withOver) { const lab = dayLabel(name); stage.append(el('p', { class: 'gv-hero-over' }, lab ? `Workout ${lab.token}` : 'Workout')); }
+    const t = titleNode(name, withOver);
+    if (t.classList.contains('is-split')) stage.classList.add('is-split');
+    stage.append(t);
+  };
   const badge = streak > 0 ? streakBadge(streak) : null;
   const sub = el('p', { class: 'gv-hero-sub' });
 
@@ -302,6 +345,7 @@ function render(ctx, root) {
      nothing scheduled. tests/hero-rest-class.test.cjs. */
   if (restToday || !todays.length) hero.classList.add('gv-hero-rest');
   let afterHead = [];
+  let meta = null;
   if (restToday) {
     const { plan: dayPlan, day } = todays[0];
     addTitle(day.name);
@@ -332,12 +376,14 @@ function render(ctx, root) {
   } else if (todays.length) {
     const { plan: dayPlan, day } = todays[0];
     const setsTotal = day.items.reduce((n, it) => n + itemSets(it), 0);
-    addTitle(day.name);
+    addTitle(day.name, true);
     const minutes = estMinutes(day);
-    stage.append(heroChips(setsTotal, minutes, xpSlot));
     trainingDay = day;
-    stage.classList.add('has-chips');
+    meta = heroMeta(setsTotal, minutes, xpSlot, doneToday);
     const prose = (day.notes || []).join(' ').trim();
+    /* The poster skins show the figures line instead of the prose under the word (the prose moves under the
+       list, below), so the sub is marked and they hide it; every other skin keeps it as it was. */
+    sub.classList.add('gv-hero-prose');
     sub.append(doneToday ? 'Logged for today — nice work.'
       : simple ? todaySummary(day.items.length, minutes)
         : prose || `${countLabel(day.items.length, 'exercise')} on the plan.`);
@@ -357,7 +403,11 @@ function render(ctx, root) {
         el('b', {}, rxLabel(it))));
     });
     const kit = kitChips(ctx, day);
-    if (!simple) { afterHead.push(rx); if (kit) afterHead.push(kit); }
+    if (!simple) {
+      afterHead.push(rx);
+      if (kit) afterHead.push(kit);
+      if (prose && !doneToday) afterHead.push(el('p', { class: 'gv-hero-notes' }, prose));
+    }
 
     const slab = el('div', { class: 'gv-hero-action' });
     const speed = el('div', { class: 'gv-speed', 'aria-hidden': 'true' },
@@ -426,7 +476,9 @@ function render(ctx, root) {
     }, ico('plus'), el('span', {}, 'Log a freestyle session')));
   }
   if (badge) stage.append(badge);
-  head.append(stage, sub);
+  head.append(stage);
+  if (meta) head.append(meta);
+  head.append(sub);
   hero.append(head, ...afterHead);
   page.append(hero);
 
@@ -687,4 +739,4 @@ async function activate(ctx, plan, said) {
   }
 }
 
-module.exports = { render, startCopy, splitTitle, estMinutes, simpleToday, todaySummary };
+module.exports = { render, startCopy, splitTitle, dayLabel, heroFitClass, HERO_FIT, HERO_LONG, estMinutes, simpleToday, todaySummary };

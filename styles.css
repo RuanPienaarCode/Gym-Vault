@@ -886,7 +886,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 }
 .gv-hero-sub { margin: 12px 0 0; font-size: var(--gv-fs-15); color: var(--gv-ink-dim); max-width: 40ch; }
 /* Today's design-fidelity hooks (page-dashboard.js). Floor and Editorial draw none of them; the Apex and Lock In blocks at the end of this file switch them on. Slots stay empty until the rewards work fills them. */
-.gv-hero-chips, .gv-hero-badge, .gv-week-head, .gv-records-count { display: none; }
+.gv-hero-badge, .gv-week-head, .gv-records-count { display: none; }
 .gv-slot-level:empty, .gv-slot-quest:empty, .gv-slot-xp-chip:empty { display: none; }
 .gv-rx { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--gv-line); }
 .gv-rx li {
@@ -5200,117 +5200,34 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   transform: skewX(-18deg);
 }
 
-/* The title: a giant first word, the rest smaller and outlined in the accent
-   (page-dashboard.js splitTitle; --gv-t1-n / --gv-t2-n are the two words'
-   character counts, so a longer word steps the type down instead of leaving
-   the screen). A name that cannot split keeps the single title above. */
+/* The title: the first word solid, the rest outlined in the accent, on ONE line (page-dashboard.js splitTitle and
+   heroFitClass; the sizes, the row and the figures line are in the REFINE 2026-12 · L1c block at the end of this file).
+   A name that cannot split keeps the single solid word. */
 .gv-app.gv-skin-poster .gv-hero-stage { position: relative; }
-.gv-app.gv-skin-apex .gv-hero-stage.has-badge,
-.gv-app.gv-skin-apex .gv-hero-stage.has-chips { min-height: 112px; }
 .gv-app.gv-skin-poster .gv-hero-title.is-split::after { display: none; }
-.gv-app.gv-skin-poster .gv-hero-title.is-split { font-size: 1px; }
-.gv-app.gv-skin-poster .gv-hero-title.is-split .gv-mark { display: block; }
-.gv-app.gv-skin-apex .gv-title-first {
-  display: block;
-  font-size: clamp(48px, calc(132vw / var(--gv-t1-n)), 112px);
-  line-height: 0.84;
-}
-/* IN A NARROW PANE UNDER A WIDE WINDOW the vw size above is the window's, not the pane's: at a 1024px window a
-   7-letter word is 112px (~550px of type) in a 320-480px split pane and is clipped. The window is wider than the pane
-   exactly when it is wider than 480px while gv-narrow is on (a phone is its own pane, and is left alone), so the size
-   is capped at what the same formula gives a 320px pane: 132 * 3.2 = 420. */
-@media (min-width: 481px) {
-  .gv-app.gv-skin-apex.gv-narrow .gv-title-first {
-    font-size: clamp(48px, min(calc(132vw / var(--gv-t1-n)), calc(420px / var(--gv-t1-n))), 112px);
-  }
-}
 .gv-app.gv-skin-apex .gv-title-rest {
-  display: block;
-  margin-top: 6px;
-  font-size: clamp(26px, calc((100vw - 280px) * 2 / var(--gv-t2-n)), 56px);
-  line-height: 0.84;
   color: var(--gv-accent-text);
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 2px var(--gv-accent-text);
-}
-.gv-app.gv-skin-apex .gv-hero-stage.has-badge .gv-title-rest { display: flex; align-items: flex-end; min-height: 92px; max-width: calc(100% - 96px); }
-.gv-app.gv-skin-apex .gv-hero-stage.has-chips .gv-title-rest {
-  display: flex;
-  align-items: flex-end;
-  min-height: 92px;
-  max-width: calc(100% - 244px);
-}
-/* A name that cannot split keeps one title; the chips and badge then get their own row under it. */
-.gv-app.gv-skin-poster .gv-hero-stage.has-chips:not(.is-split) { padding-bottom: 76px; }
-.gv-app.gv-skin-apex .gv-hero-stage.has-badge:not(.is-split) { padding-bottom: 114px; }
-
-/* "13 sets · ~48 min": ONE leaning slab beside the title's second line (it
-   replaces the text line under the list). The XP slot below it is empty until
-   the rewards work fills it. */
-.gv-app.gv-skin-apex .gv-hero-chips {
-  position: absolute;
-  right: 100px;
-  bottom: 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-}
-.gv-app.gv-skin-apex .gv-hero-chip-row {
-  --gv-slab: var(--gv-poster-chip);
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  gap: 8px;
-  padding: 7px 14px;
-  font-family: var(--gv-display);
-  font-size: var(--gv-fs-15);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--gv-ink);
-}
-.gv-app.gv-skin-apex .gv-hero-chip-row::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--gv-slab);
-  transform: skewX(-12deg);
-}
-.gv-app.gv-skin-apex .gv-hero-chip-min::before { content: '\00B7'; margin-right: 8px; }
-/* A phone cannot hold the one-line chip, the outlined word and the badge: the chip stacks. This was 320px only,
-   and at 375-390 the outlined word ("PRIORITY") ran into "10 SETS · ~20 MIN" with no gap (audit 25 Nov 2026,
-   #18). Stacked, the chip is half as wide and the word keeps clear of it. */
-@media (max-width: 400px) {
-  .gv-app.gv-skin-apex .gv-hero-chip-row { flex-direction: column; gap: 3px; }
-  .gv-app.gv-skin-apex .gv-hero-chip-min::before { content: none; }
-  .gv-app.gv-skin-apex .gv-hero-stage.has-chips .gv-title-rest { max-width: calc(100% - 190px); }
+  -webkit-text-stroke: 1.5px var(--gv-accent-text);
 }
 
 /* The streak badge: an amber hexagon drawn without clip-path (a rectangle plus
    one border triangle above and one below, twice: the amber ring, then the
-   graphite inside), the number inside it and "wk streak" under it. */
+   graphite inside), the number inside it and "wk streak" under it. 56 wide, the
+   mockup's size; the REFINE 2026-12 · L1c block puts it at the right of the title row. */
 .gv-app.gv-skin-apex .gv-hero-badge {
-  position: absolute;
-  right: 16px;
-  bottom: 0;
+  position: relative;
   z-index: 2;
   display: block;
-  width: 76px;
-  height: 108px;
+  width: 68px;
+  height: 80px;
 }
 .gv-app.gv-skin-apex .gv-badge-fig {
   position: absolute;
-  top: 22px;
-  left: 0;
-  width: 76px;
-  height: 44px;
+  top: 16px;
+  left: 6px;
+  width: 56px;
+  height: 32px;
   background-color: var(--gv-amber);
   color: var(--gv-amber-text);
 }
@@ -5321,19 +5238,19 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   left: 0;
   width: 0;
   height: 0;
-  border-left: 38px solid transparent;
-  border-right: 38px solid transparent;
+  border-left: 28px solid transparent;
+  border-right: 28px solid transparent;
 }
-.gv-app.gv-skin-apex .gv-badge-fig::before { top: -22px; border-bottom: 22px solid var(--gv-amber); }
-.gv-app.gv-skin-apex .gv-badge-fig::after { bottom: -22px; border-top: 22px solid var(--gv-amber); }
+.gv-app.gv-skin-apex .gv-badge-fig::before { top: -16px; border-bottom: 16px solid var(--gv-amber); }
+.gv-app.gv-skin-apex .gv-badge-fig::after { bottom: -16px; border-top: 16px solid var(--gv-amber); }
 .gv-app.gv-skin-apex .gv-badge-in {
   position: absolute;
-  top: 3px;
-  left: 4px;
+  top: 2px;
+  left: 3px;
   display: grid;
   place-items: center;
-  width: 68px;
-  height: 38px;
+  width: 50px;
+  height: 28px;
   background-color: var(--gv-bg);
 }
 .gv-app.gv-skin-apex .gv-badge-in::before,
@@ -5343,16 +5260,16 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   left: 0;
   width: 0;
   height: 0;
-  border-left: 34px solid transparent;
-  border-right: 34px solid transparent;
+  border-left: 25px solid transparent;
+  border-right: 25px solid transparent;
 }
-.gv-app.gv-skin-apex .gv-badge-in::before { top: -20px; border-bottom: 20px solid var(--gv-bg); }
-.gv-app.gv-skin-apex .gv-badge-in::after { bottom: -20px; border-top: 20px solid var(--gv-bg); }
+.gv-app.gv-skin-apex .gv-badge-in::before { top: -14px; border-bottom: 14px solid var(--gv-bg); }
+.gv-app.gv-skin-apex .gv-badge-in::after { bottom: -14px; border-top: 14px solid var(--gv-bg); }
 .gv-app.gv-skin-apex .gv-badge-num {
   position: relative;
   z-index: 1;
   font-family: var(--gv-display);
-  font-size: var(--gv-fs-44);
+  font-size: var(--gv-fs-32);
   font-weight: 900;
   font-style: italic;
   line-height: 0.85;
@@ -5366,7 +5283,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   font-size: var(--gv-fs-12);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--gv-amber-text);
@@ -6761,109 +6678,37 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
   -webkit-text-stroke-color: var(--gv-ink);
 }
 
-/* The title: a giant first word, the rest smaller and outlined (page-dashboard.js
-   splitTitle; --gv-t1-n / --gv-t2-n are the two words' character counts, so a
-   longer word steps the type down instead of leaving the screen). A name that
-   cannot split keeps the single title above. */
-.gv-app.gv-skin-lockin .gv-hero-stage.has-badge,
-.gv-app.gv-skin-lockin .gv-hero-stage.has-chips { min-height: 104px; }
-.gv-app.gv-skin-lockin .gv-title-first {
-  display: block;
-  font-size: clamp(52px, calc(174vw / var(--gv-t1-n)), 148px);
-  line-height: 0.82;
-}
-/* Narrow pane under a wide window: the same cap as Apex, at what 174vw gives a 320px pane (174 * 3.2 = 556). */
-@media (min-width: 481px) {
-  .gv-app.gv-skin-lockin.gv-narrow .gv-title-first {
-    font-size: clamp(52px, min(calc(174vw / var(--gv-t1-n)), calc(556px / var(--gv-t1-n))), 148px);
-  }
-}
+/* The title: the first word solid, the rest outlined, on ONE line (page-dashboard.js splitTitle and heroFitClass; the
+   sizes, the row and the figures line are in the REFINE 2026-12 · L1c block at the end of this file). A name that cannot
+   split keeps the single solid word. */
 .gv-app.gv-skin-lockin .gv-title-rest {
-  display: block;
-  margin-top: 6px;
-  font-size: clamp(26px, calc((100vw - 260px) * 2 / var(--gv-t2-n)), 70px);
-  line-height: 0.84;
   color: var(--gv-ink-fixed);
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 2px var(--gv-ink-fixed);
+  -webkit-text-stroke: 1.5px var(--gv-ink-fixed);
 }
 .gv-app.gv-skin-lockin .gv-hero.gv-hero-rest .gv-title-rest { -webkit-text-fill-color: transparent; }
-.gv-app.gv-skin-lockin .gv-hero-stage.has-badge .gv-title-rest { display: flex; align-items: flex-end; min-height: 92px; max-width: calc(100% - 112px); }
-.gv-app.gv-skin-lockin .gv-hero-stage.has-chips .gv-title-rest {
-  display: flex;
-  align-items: flex-end;
-  min-height: 92px;
-  max-width: calc(100% - 196px);
-}
-.gv-app.gv-skin-lockin .gv-hero-stage.has-badge:not(.is-split) { padding-bottom: 106px; }
-/* The XP chip adds a third stacked chip: the stage grows by one row so the column clears the title (rewards). */
-.gv-app.gv-skin-lockin .gv-hero-stage.has-xp.is-split { min-height: 192px; }
-.gv-app.gv-skin-lockin .gv-hero-stage.has-xp:not(.is-split) { padding-bottom: 100px; }
-.gv-app.gv-skin-lockin .gv-hero-stage.has-xp .gv-hero-chips { gap: 4px; }
-.gv-app.gv-skin-lockin .gv-hero-stage.has-xp .gv-hero-chip,
-.gv-app.gv-skin-lockin .gv-hero-stage.has-xp .gv-rw-xpchip { padding-top: 5px; padding-bottom: 5px; }
-
-/* "13 sets" / "~48 min": two black slab chips beside the title's second line
-   (they replace the text line under the list). The XP slot is empty until the
-   rewards work fills it. */
-.gv-app.gv-skin-lockin .gv-hero-chips {
-  position: absolute;
-  right: 108px;
-  bottom: 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-}
-.gv-app.gv-skin-lockin .gv-hero-chip-row { display: contents; }
-.gv-app.gv-skin-lockin .gv-hero-chip {
-  --gv-slab: var(--gv-ink-fixed);
-  position: relative;
-  isolation: isolate;
-  padding: 7px 14px;
-  font-family: var(--gv-display);
-  font-size: var(--gv-fs-15);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--gv-li-paper);
-}
-.gv-app.gv-skin-lockin .gv-hero-chip::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-color: var(--gv-slab);
-  transform: skewX(-12deg);
-}
 
 /* The streak badge: a starburst sticker (two squares turned 45 degrees apart,
-   no clip-path), amber, the fixed ink on it; the number and "wk streak" inside. */
+   no clip-path), amber, the fixed ink on it; the number on it and "wk streak" under it
+   (it was inside the burst, which needed a 98px sticker; 68 wide now, so the label sits
+   below, on the head, in the head's own ink). The REFINE 2026-12 · L1c block puts it at
+   the right of the title row. */
 .gv-app.gv-skin-lockin .gv-hero-badge {
-  position: absolute;
-  right: 6px;
-  bottom: -8px;
+  position: relative;
   z-index: 2;
   display: block;
-  width: 98px;
-  height: 98px;
+  width: 68px;
+  height: 80px;
 }
 .gv-app.gv-skin-lockin .gv-badge-fig {
   --gv-slab: var(--gv-li-star);
   position: relative;
   isolation: isolate;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100%;
-  padding-bottom: 16px;
+  height: 64px;
   color: var(--gv-ink-fixed);
   transform: rotate(12deg);
 }
@@ -6873,9 +6718,9 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 66px;
-  height: 66px;
-  margin: -33px 0 0 -33px;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
   z-index: -1;
   pointer-events: none;
   background-color: var(--gv-slab);
@@ -6885,29 +6730,28 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
 .gv-app.gv-skin-lockin .gv-badge-num {
   display: block;
   font-family: var(--gv-display);
-  font-size: var(--gv-fs-44);
+  font-size: var(--gv-fs-32);
   font-weight: 900;
   font-style: italic;
   line-height: 0.85;
 }
 .gv-app.gv-skin-lockin .gv-badge-label {
   position: absolute;
-  bottom: 25px;
+  bottom: 0;
   left: 50%;
   z-index: 1;
   display: block;
   white-space: nowrap;
-  transform: translateX(-50%) rotate(12deg);
   font-family: var(--gv-display);
   font-size: var(--gv-fs-12);
   font-weight: 800;
   line-height: 1;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  /* The label is the figure's SIBLING, so it does not inherit the figure's ink: it took the hero's, which on a
-     rest day (no flood) is the page's, white in dark: 1.83:1 on the amber starburst. The fixed ink is the
-     starburst's own, in both themes. */
-  color: var(--gv-ink-fixed);
+  /* Under the burst, on the head: the flood's fixed ink on a workout day, the page's ink on a rest day (the head sets
+     `color` for both). It used to sit ON the amber and take the fixed ink in both themes: tests/contrast.test.cjs. */
+  color: inherit;
+  transform: translateX(-50%);
 }
 .gv-app.gv-skin-lockin .gv-streak-dup { display: none; }
 
@@ -8351,3 +8195,101 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-app .gv-page > .gv-toolbar-title { margin-bottom: var(--gv-sp-12); }
 /* History's months are one list under one title: sixteen between them, the section gap is for a change of page section. */
 .gv-app .gv-section-title.gv-session-month { margin-top: var(--gv-sp-16); }
+
+/* ===== REFINE 2026-12 · L1c TODAY HERO =====
+   Apex and Lock In: the hero word is ONE line (REST solid, DAY outlined, side by side) at the 72 token, the streak badge sits
+   at the right of the same row, and one figures line sits under it. On a workout day a small "Workout B" line (12 token) is
+   over the workout's name, which steps 72 -> 44 -> 32 by its length (page-dashboard.js heroFitClass: is-fit-72 / 44 / 32 /
+   wrap) so it never wraps and never clips beside the badge. The head was about 312px tall on a 414x896 phone (two stacked
+   words at ~105px each); it is about 190 now. Floor, Editorial and Calm draw none of the new lines and keep their titles.
+   tests/today-hero-one-line.test.cjs. */
+.gv-hero-over, .gv-hero-meta, .gv-hero-notes { display: none; }
+
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-head,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-head { padding-top: var(--gv-sp-12); padding-bottom: calc(22px + var(--gv-sp-12)); }
+/* A rest hero draws no ticker over its lower edge, so it needs no room for one. */
+.gv-app.gv-skin-apex .gv-hero-today.gv-hero-rest .gv-hero-head,
+.gv-app.gv-skin-lockin .gv-hero-today.gv-hero-rest .gv-hero-head { padding-bottom: var(--gv-sp-16); }
+
+/* The title row: the word (and the label over it) in the first column, the badge in the second. */
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-stage,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-stage { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--gv-sp-8); align-items: end; margin-top: var(--gv-sp-8); }
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-over,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-over {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0 0 var(--gv-sp-4);
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-12);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gv-ink-dim);
+}
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-title,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title { grid-column: 1; grid-row: 2; margin: 0; }
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-title::after,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title::after { display: none; }
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-badge,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-badge { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+/* The day's label moved up to the line above the word. */
+.gv-app.gv-skin-apex .gv-hero-today .gv-title-tag,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-title-tag { display: none; }
+
+/* The fit steps. A word that fits is on one line (the thresholds are sums, in the test); past it the word may wrap instead of clipping. */
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-title.is-fit-72,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title.is-fit-72 { font-size: var(--gv-fs-72); }
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-title.is-fit-44,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title.is-fit-44 { font-size: var(--gv-fs-44); }
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-title.is-fit-32,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title.is-fit-32,
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-title.is-fit-wrap,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title.is-fit-wrap { font-size: var(--gv-fs-32); }
+/* A pane under 360px (a 320px phone) takes every step one down the scale: its title column is 208px. */
+@media (max-width: 359px) {
+  .gv-app.gv-skin-apex .gv-hero-today .gv-hero-title.is-fit-72,
+  .gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title.is-fit-72 { font-size: var(--gv-fs-44); }
+  .gv-app.gv-skin-apex .gv-hero-today .gv-hero-title.is-fit-44,
+  .gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title.is-fit-44 { font-size: var(--gv-fs-32); }
+  .gv-app.gv-skin-apex .gv-hero-today .gv-hero-title.is-fit-32,
+  .gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title.is-fit-32,
+  .gv-app.gv-skin-apex .gv-hero-today .gv-hero-title.is-fit-wrap,
+  .gv-app.gv-skin-lockin .gv-hero-today .gv-hero-title.is-fit-wrap { font-size: var(--gv-fs-24); }
+}
+
+/* One figures line under the word; the plan's own prose moves under the list (.gv-hero-notes). */
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-meta,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-meta {
+  display: block;
+  margin: var(--gv-sp-8) 0 0;
+  font-size: var(--gv-fs-15);
+  line-height: 1.4;
+  color: var(--gv-ink-dim);
+}
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-prose,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-prose { display: none; }
+.gv-app.gv-skin-apex .gv-hero-meta .gv-slot-xp-chip:not(:empty)::before,
+.gv-app.gv-skin-lockin .gv-hero-meta .gv-slot-xp-chip:not(:empty)::before { content: '\00B7'; margin: 0 var(--gv-sp-8); }
+.gv-app.gv-skin-apex .gv-hero-meta .gv-rw-xpchip,
+.gv-app.gv-skin-lockin .gv-hero-meta .gv-rw-xpchip {
+  --gv-slab: transparent;
+  display: inline;
+  padding: 0;
+  font-family: inherit;
+  font-size: var(--gv-fs-15);
+  font-weight: 700;
+  line-height: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  color: var(--gv-accent-text);
+}
+.gv-app.gv-skin-apex .gv-hero-meta .gv-rw-xpchip::before,
+.gv-app.gv-skin-lockin .gv-hero-meta .gv-rw-xpchip::before { display: none; }
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-over,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-meta,
+.gv-app.gv-skin-lockin .gv-hero-meta .gv-rw-xpchip { color: var(--gv-ink-fixed); }
+.gv-app.gv-skin-apex .gv-hero-today .gv-hero-notes,
+.gv-app.gv-skin-lockin .gv-hero-today .gv-hero-notes { display: block; margin: var(--gv-sp-12) 0 0; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }

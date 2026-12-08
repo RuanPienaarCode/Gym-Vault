@@ -142,7 +142,9 @@ const lastWeek = () => addDays(WK, -3);
     assert.ok(h, `the hero renders a title for a ${len}-character day name`);
     return clsOf(h).filter(c => c !== 'gv-display' && c !== 'gv-hero-title').join(' ');
   };
-  for (const len of [8, 19, 30, 40, 44]) assert.strictEqual(titleClassFor(len), '', `${len} characters: the normal size`);
+  /* L1c: a name up to 44 characters carries a fit step (heroFitClass; pinned in today-hero-one-line.test.cjs) instead of no class. */
+  assert.strictEqual(titleClassFor(8), 'is-fit-72', '8 characters: the 72 step');
+  for (const len of [19, 30, 40, 44]) assert.strictEqual(titleClassFor(len), 'is-fit-wrap', `${len} characters: sized 32, allowed to wrap`);
   for (const len of [45, 60, 70]) assert.strictEqual(titleClassFor(len), 'is-long', `${len} characters steps down once`);
   for (const len of [71, 95, 140]) assert.strictEqual(titleClassFor(len), 'is-xlong', `${len} characters steps down twice`);
 }
@@ -269,8 +271,8 @@ const dashOf = (c, pct) => {
   const one = { name: 'Solo', weekday: 'mon', items: [{ exercise: 'Dips', sets: 1, target: 'AMRAP' }], notes: [] };
   const solo = { name: 'P1', fm: { active: 'true' }, model: { days: [one], intro: [] } };
   const root = render({ activePlan: () => solo, mainPlans: () => [solo], daysOn: wk => (trainKeys.has(wk) ? [{ plan: solo, day: one }] : []) });
-  const chip = findAll(root, 'gv-hero-chip').map(c => c.textContent);
-  assert.ok(chip.includes('1 set'), `the hero chip says "1 set" (saw ${JSON.stringify(chip)})`);
+  const chip = findAll(root, 'gv-meta-figures').map(c => c.textContent);   /* L1c: the hero chips are one figures line */
+  assert.ok(chip.length === 1 && /^1 set · ~\d+ min$/.test(chip[0]), `the hero figures line says "1 set" (saw ${JSON.stringify(chip)})`);
   assert.ok(/1 set · est\./.test(root.textContent) && !/(^|\D)1 sets/.test(root.textContent), 'and so does the shout line');
 }
 {

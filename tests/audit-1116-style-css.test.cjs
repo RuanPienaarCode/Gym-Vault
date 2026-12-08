@@ -228,24 +228,19 @@ const over = (fg, bg) => ({ r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a +
       assert.ok(/repeat\(\s*4/.test(t.cols), `${theme}/${skin}: columns ${t.cols}`);
     }
   });
-  check('#50 the poster hero title\'s giant first word fits a narrow pane under a wide window', () => {
-    const evalSize = (chain, rules, vw, n) => {
-      const hit = cx.declarationsFor(chain, ['font-size'], rules)[0];
-      let js = hit.decl.value.split('var(--gv-t1-n)').join(String(n));
-      js = js.replace(/(-?[\d.]+)vw/g, '($1*' + vw + '/100)').replace(/([\d.]+)px/g, '$1').replace(/clamp\(/g, 'CLAMP(').replace(/\bmin\(/g, 'Math.min(').replace(/calc\(/g, '(');
-      return Function('CLAMP', '"use strict"; return (' + js + ');')((lo, mid, hi) => Math.max(lo, Math.min(mid, hi)));
-    };
+  /* L1c (Dec 2026): the giant first word sized by `vw` and the word's length is gone. The Today hero word is now one of three
+     fixed steps (72 / 44 / 32 tokens, chosen by the word's length: page-dashboard.js heroFitClass), so a window width cannot make it
+     too big for a pane: the size under a 1024px window is the size on a phone, whatever the pane. */
+  check('#50 the poster hero word does not depend on the window width: a narrow pane under a wide window gets the phone\'s size', () => {
     const bad = [];
-    for (const skin of POSTER_SKINS) for (const n of [4, 5, 6, 7, 8]) {
-      const title = narrow => cx.appChain({ theme: 'light', skin, accent: 'lime', narrow }, 'div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'div.gv-hero-stage', 'h2.gv-display.gv-hero-title.is-split', 'span.gv-title-first');
-      /* the size the same stylesheet gives when the WINDOW is a 320px pane: what fits the narrowest split pane */
-      const fits = evalSize(title(false), all, 320, n);
-      const inWide = evalSize(title(true), wide, 1024, n);
-      const inWideRule = cx.declarationsFor(title(true), ['font-size'], wide)[0].rule;
-      if (inWide > fits + 0.01) bad.push(`${skin} word of ${n}: ${inWide.toFixed(1)}px in a narrow pane under a 1024px window, ${fits.toFixed(1)}px fits (rule line ${inWideRule.line})`);
-      /* and a phone is not touched: no wide-window rule applies at <= 480px */
-      const phone = evalSize(title(true), all, 390, n), phoneOld = evalSize(title(false), all, 390, n);
-      if (Math.abs(phone - phoneOld) > 0.01) bad.push(`${skin} word of ${n}: a 390px phone changed ${phoneOld.toFixed(1)} -> ${phone.toFixed(1)}px`);
+    for (const skin of POSTER_SKINS) for (const step of ['is-fit-72', 'is-fit-44', 'is-fit-32', 'is-fit-wrap']) {
+      const title = narrow => cx.appChain({ theme: 'light', skin, accent: 'lime', narrow }, 'div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'div.gv-hero-stage', `h2.gv-display.gv-hero-title.is-split.${step}`);
+      const val = (chain, rules) => { const hit = cx.declarationsFor(chain, ['font-size'], rules)[0]; return hit && hit.decl.value; };
+      const phone = val(title(false), all), narrowWide = val(title(true), wide), narrowPhone = val(title(true), all);
+      if (!phone) { bad.push(`${skin} ${step}: no font-size`); continue; }
+      if (/vw|vh/.test(phone)) bad.push(`${skin} ${step}: ${phone} is window-relative`);
+      if (narrowWide !== phone) bad.push(`${skin} ${step}: ${narrowWide} in a narrow pane under a 1024px window, ${phone} on a phone`);
+      if (narrowPhone !== phone) bad.push(`${skin} ${step}: a narrow pane changed ${phone} -> ${narrowPhone}`);
     }
     none(bad, bad.join('\n'));
   });
