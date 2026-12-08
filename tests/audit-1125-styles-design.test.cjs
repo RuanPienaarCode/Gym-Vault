@@ -154,7 +154,9 @@ for (const skin of SKINS) {
       const bg = colour(sel, 'background-color');
       assert.ok(cx.ratio(fg, bg) >= 4.5, `select text ${cx.hex(fg)} on ${cx.hex(bg)}`);
       const desc = cx.appChain({ theme, skin }, 'div.gv-card.gv-plan-card', 'div.gv-plan-main', 'div.gv-plan-ctl', 'div.gv-plan-role', 'div.gv-plan-role-desc');
-      assert.strictEqual(value(desc, 'font-size'), '12px');
+      /* helper text a person reads is 13px on the type scale (it was 12px: refinement 1a, nothing a sentence under 13) */
+      const df = cx.computed(desc, 'font-size', rules);
+      assert.strictEqual(cx.pxOf(df.value, 390, { chain: df.chain, rules }), 13);
     });
   }
 }

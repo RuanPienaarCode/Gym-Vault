@@ -76,8 +76,11 @@ for (const skin of SKINS) {
 }
 
 /* ---- 2: compaction keyed on the pane ---- */
+/* The live exercise name's resting size, so "steps down" is measured, not assumed. It was a clamp(); since refinement 1a it is a
+   type-scale step, and a short pane's name is a SMALLER step (a clamp() check would now pass for nothing or fail for nothing). */
+const BASE_NAME = cx.pxOf(decl(rules.find(r => unmedia(r) && r.selector === '.gv-app.gv-skin-apex .gv-live-head .gv-session-exname.gv-live-name'), 'font-size'), 390);
 const SHORT_NEEDS = [
-  ['.gv-live-head .gv-session-exname.gv-live-name', 'font-size', v => /clamp\(/.test(v), 'the name steps down'],
+  ['.gv-live-head .gv-session-exname.gv-live-name', 'font-size', v => /^var\(--gv-fs-\d+\)$/.test(v) && cx.pxOf(v, 390) < BASE_NAME, 'the name steps down'],
   ['.gv-live .gv-pb-target', 'padding', v => !!v, 'the PB target tightens'],
   ['.gv-live-zone.gv-session-zone', 'min-height', v => px(v) !== null && px(v) <= 100, 'the zone floor is at most 100px (it was 140)'],
   ['.gv-live-zone .gv-session-count', 'font-size', v => /min\(/.test(v), 'the count steps down with the height'],

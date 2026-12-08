@@ -431,11 +431,11 @@ let slabs = [];
 {
   const sel = '.gv-app.gv-skin-lockin .gv-hero-title';
   const fsOf = s => { const r = rules.find(x => x.selector === s && !x.media && x.decls.some(d => d.prop === 'font-size')); assert.ok(r, `no font-size rule for ${s}`); return decl(r, 'font-size'); };
-  assert.strictEqual(fsOf(sel), 'clamp(52px, 19vw, 92px)', 'the normal title size is the one a day name fits at (a word must not break)');
+  assert.strictEqual(fsOf(sel), 'var(--gv-fs-72)', 'the normal title size is the 72px poster step, the one a day name fits at (a word must not break); it was clamp(52px, 19vw, 92px) before refinement 1a');
   const lh = parseFloat(decl(rules.find(r => r.selector === sel && r.decls.some(d => d.prop === 'line-height')), 'line-height'));
   const heightOf = (value, vw, chars) => {
     const f = cx.pxOf(value, vw);
-    const avail = vw - 2 * 12 - 2 * 16;
+    const avail = vw - 2 * 16 - 2 * 16;
     return Math.round(Math.ceil(chars * 0.5 * f / avail) * f * lh + 20);
   };
   for (const vw of [320, 390]) {

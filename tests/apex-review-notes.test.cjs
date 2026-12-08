@@ -319,11 +319,11 @@ const HOST_H3 = {
   const sel = '.gv-app.gv-skin-apex .gv-hero-title';
   const size = (s) => (rules.find(r => r.selector === s && !r.media && r.decls.some(d => d.prop === 'font-size')) || {}).decls;
   const fsOf = s => { const d = size(s); assert.ok(d, `no font-size rule for ${s}`); return d.find(x => x.prop === 'font-size').value; };
-  assert.strictEqual(fsOf(sel), 'clamp(52px, 19vw, 92px)', 'the normal Apex hero size is the mockup\'s and must not be capped for ordinary names');
+  assert.strictEqual(fsOf(sel), 'var(--gv-fs-72)', 'the normal Apex hero size is the type scale\'s 72px poster step (it was clamp(52px, 19vw, 92px): refinement 1a) and must not be capped for ordinary names');
   const lh = parseFloat(rules.find(r => r.selector === sel && r.decls.some(d => d.prop === 'line-height')).decls.find(d => d.prop === 'line-height').value);
   const heightOf = (value, vw, chars) => {
     const fs = cx.pxOf(value, vw);
-    const avail = vw - 2 * 12 - 2 * 16;          /* narrow page gutter, hero padding */
+    const avail = vw - 2 * 16 - 2 * 16;          /* page gutter (16 at every width since refinement 1a), hero padding */
     const lines = Math.ceil(chars * 0.5 * fs / avail);
     return Math.round(lines * fs * lh + 20);      /* + the leaning bar and its margin */
   };

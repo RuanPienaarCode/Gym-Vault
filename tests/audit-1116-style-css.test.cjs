@@ -256,9 +256,9 @@ const over = (fg, bg) => ({ r: fg.r * fg.a + bg.r * (1 - fg.a), g: fg.g * fg.a +
    buttons beside it are `flex: 0 0 auto`, so whatever the buttons take the label loses. Calm has no tracking and no
    upper-casing on the label (its `*` reset), so the label itself is not the lever: the buttons are. `.gv-app .gv-session-skip`
    sets 11px at (0,2,0) and Calm's `.gv-app.gv-skin-calm .gv-btn { font-size: 13px }` at (0,3,0) beat it. */
-check('#48 Calm at the narrow tier gives the label at least 4px back: the skip buttons are 11px there, as in every other skin', () => {
+check('#48 Calm at the narrow tier gives the label at least 4px back: the skip buttons are 12px there (the floor), as in every other skin', () => {
   const skip = (skin, narrow, theme) => cx.appChain({ theme, skin, accent: 'lime', narrow }, 'div.gv-session-page', 'div.gv-session-top', 'div.gv-session-top-row', 'div.gv-session-top-extra', 'div.gv-session-skips', 'button.gv-btn.gv-btn-ghost.gv-btn-small.gv-session-skip', 'span');
-  const size = chain => cx.pxOf(cx.computed(chain, 'font-size', all).value);
+  const size = chain => { const f = cx.computed(chain, 'font-size', all); return cx.pxOf(f.value, 390, { chain: f.chain, rules: all }); };
   /* "Set" + "Exercise": 11 characters at ~0.55em each; the width the buttons give back is that times the size they drop by. */
   const CHARS = 'SetExercise'.length;
   for (const theme of THEMES) {
@@ -268,7 +268,9 @@ check('#48 Calm at the narrow tier gives the label at least 4px back: the skip b
   }
   /* Calm at a wide pane, and every other skin, are untouched. */
   assert.strictEqual(size(skip('calm', false, 'light')), 13, 'Calm at a wide pane stays 13px');
-  for (const skin of ['floor', 'editorial']) for (const narrow of [false, true]) assert.strictEqual(size(skip(skin, narrow, 'light')), 11, skin + ' keeps the 11px skip buttons');
+  /* the skip buttons were 11px; the type scale's floor is 12 (refinement 1a), so Calm's narrow tier is 13 -> 12 (a 1px give-back,
+     6px of label), and every other skin's skip button is the 12px floor. */
+  for (const skin of ['floor', 'editorial']) for (const narrow of [false, true]) assert.strictEqual(size(skip(skin, narrow, 'light')), 12, skin + ' keeps the 12px skip buttons');
 });
 
 if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }

@@ -227,14 +227,14 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 .gv-app.gv-skin-editorial .gv-btn-finish { font-weight: 400; }
 .gv-kicker {
   margin: 0;                 /* .gv-session-rest-title renders this as an <h2> */
-  font-size: 10.5px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gv-ink-dim);
 }
 .gv-shout {
-  font-size: 11px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -244,7 +244,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
   margin: 22px 0 0;
   text-align: center;
   font-family: var(--gv-display);
-  font-size: 13px;
+  font-size: var(--gv-fs-13);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--gv-ink-dim);
@@ -259,7 +259,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 
 .gv-ico { display: inline-flex; align-items: center; }
 .gv-ico svg { width: 18px; height: 18px; opacity: 1; }
-.gv-dim { color: var(--gv-ink-dim); font-size: 13px; }
+.gv-dim { color: var(--gv-ink-dim); font-size: var(--gv-fs-13); }
 
 /* ---------- progress photos ---------- */
 
@@ -304,9 +304,9 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 .gv-app .gv-photo-guide { fill: none; stroke: var(--gv-lime); stroke-width: 1.6; opacity: 0.85; pointer-events: none; }
 .theme-dark .gv-app .gv-photo-guide { stroke: var(--gv-lime); }
 
-.gv-app .gv-photo-title { margin: 0 0 4px; font-size: 18px; }
+.gv-app .gv-photo-title { margin: 0 0 4px; font-size: var(--gv-fs-17); }
 .gv-app .gv-photo-hint,
-.gv-app .gv-photo-note { margin: 0 0 10px; color: var(--gv-ink-dim); font-size: 13px; }
+.gv-app .gv-photo-note { margin: 0 0 10px; color: var(--gv-ink-dim); font-size: var(--gv-fs-13); }
 .gv-app .gv-photo-note { margin-top: 10px; }
 
 .gv-app .gv-photo-actions,
@@ -326,7 +326,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 .gv-app .gv-photo-caption {
   margin-top: 8px;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--gv-fs-13);
   color: var(--gv-ink-dim);
 }
 .gv-app .gv-photo-scrub {
@@ -405,7 +405,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 .theme-dark .gv-app .gv-logo .gv-ico { background: var(--gv-lime); color: var(--gv-ink-fixed); }
 .gv-logo-text {
   font-family: var(--gv-display);
-  font-size: 19px;
+  font-size: var(--gv-fs-20);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -443,7 +443,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
   border: 0;
   background: transparent;
   color: var(--gv-ink-dim);
-  font-size: 11px;
+  font-size: var(--gv-fs-13);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -528,7 +528,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   border: 2px solid var(--gv-ink);
   background: var(--gv-ink);
   color: var(--gv-lime-hi);
-  font-size: 11px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -653,7 +653,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 }
 .gv-toolbar-title {
   font-family: var(--gv-display);
-  font-size: clamp(24px, 6.5vw, 32px);
+  font-size: var(--gv-fs-24);
   text-transform: uppercase;
   line-height: 0.95;
   flex: 1 1 auto;
@@ -682,7 +682,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   border: 1px solid var(--gv-line-2);
   background: var(--gv-surface);
   color: var(--gv-ink-dim);
-  font-size: 10.5px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -725,7 +725,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   padding: 2px 8px;
   background: var(--gv-lime-ghost);
   color: var(--gv-lime-deep);
-  font-size: 10px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -737,7 +737,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   padding: 3px 9px;
   background: var(--gv-lime);
   color: var(--gv-ink-fixed);
-  font-size: 10px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -749,14 +749,14 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   gap: 8px;
   margin: 26px 0 12px;
   font-family: var(--gv-display);
-  font-size: 17px;
+  font-size: var(--gv-fs-17);
   text-transform: uppercase;
   letter-spacing: 0.01em;
 }
 .gv-section-title .gv-ico { color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-section-title .gv-ico { color: var(--gv-lime); }
 .gv-section-title .gv-ico svg { width: 16px; height: 16px; }
-.gv-section-title-inline { font-family: var(--gv-display); font-size: 15px; text-transform: uppercase; }
+.gv-section-title-inline { font-family: var(--gv-display); font-size: var(--gv-fs-15); text-transform: uppercase; }
 
 /* A problem the user has to resolve, not an empty state. Distinguished from
    .gv-empty-line by a solid warning border rather than a dashed neutral one —
@@ -767,7 +767,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   gap: 8px;
   padding: 12px 14px;
   margin: 10px 0;
-  font-size: 13px;
+  font-size: var(--gv-fs-13);
   line-height: 1.45;
   color: var(--gv-ink);
   background: var(--gv-lime-ghost);
@@ -782,7 +782,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   padding: 26px 16px;
   text-align: center;
   color: var(--gv-ink-dim);
-  font-size: 13.5px;
+  font-size: var(--gv-fs-13);
   border: 1px dashed var(--gv-line-2);
   margin: 10px 0;
 }
@@ -799,7 +799,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   border: 2px dashed var(--gv-ink);
   background: transparent;
   color: var(--gv-ink);
-  font-size: 11px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -830,14 +830,14 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 /* ---------- dashboard: editorial masthead + one lime action slab ---------- */
 
 .gv-hero { margin-top: 12px; background: var(--gv-surface); border: 1px solid var(--gv-line); border-bottom: 0; padding: 18px 16px 0; }
-.gv-hero-title { font-size: clamp(36px, 11vw, 62px); margin: 10px 0 0; }
+.gv-hero-title { font-size: var(--gv-fs-44); margin: 10px 0 0; }
 .gv-mark {
   background: linear-gradient(180deg, transparent 56%, var(--gv-lime-hi) 56%, var(--gv-lime-hi) 93%, transparent 93%);
 }
 .theme-dark .gv-app .gv-mark {
   background: linear-gradient(180deg, transparent 56%, var(--gv-lime-deep) 56%, var(--gv-lime-deep) 93%, transparent 93%);
 }
-.gv-hero-sub { margin: 12px 0 0; font-size: 14px; color: var(--gv-ink-dim); max-width: 40ch; }
+.gv-hero-sub { margin: 12px 0 0; font-size: var(--gv-fs-15); color: var(--gv-ink-dim); max-width: 40ch; }
 /* Today's design-fidelity hooks (page-dashboard.js). Floor and Editorial draw none of them; the Apex and Lock In blocks at the end of this file switch them on. Slots stay empty until the rewards work fills them. */
 .gv-hero-chips, .gv-hero-badge, .gv-week-head, .gv-records-count { display: none; }
 .gv-slot-level:empty, .gv-slot-quest:empty, .gv-slot-xp-chip:empty { display: none; }
@@ -849,13 +849,13 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   align-items: baseline;
   padding: 7px 0;
   border-bottom: 1px solid var(--gv-line);
-  font-size: 14px;
+  font-size: var(--gv-fs-15);
   font-weight: 600;
 }
 .gv-rx b {
   font-family: var(--gv-display);
   font-weight: 400;
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   letter-spacing: 0.02em;
   color: var(--gv-lime-deep);
   white-space: nowrap;
@@ -884,7 +884,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   background: #141a0e;
   color: var(--gv-lime-hi);
   font-family: var(--gv-display);
-  font-size: 22px;
+  font-size: var(--gv-fs-24);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   /* Symmetric: the label is centred and there is no taper to clear. Keep
@@ -907,7 +907,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   border: 2px solid var(--gv-ink);
   background: transparent;
   color: var(--gv-ink);
-  font-size: 11px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -929,10 +929,10 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 }
 .gv-day { padding: 9px 0 8px; text-align: center; border-right: 1px solid var(--gv-line); }
 .gv-day:last-child { border-right: 0; }
-.gv-day-name { font-family: var(--gv-display); font-size: 17px; line-height: 1; color: var(--gv-ink); }
+.gv-day-name { font-family: var(--gv-display); font-size: var(--gv-fs-17); line-height: 1; color: var(--gv-ink); }
 .gv-day-dot {
   margin-top: 5px;
-  font-size: 10px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -975,13 +975,13 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 .gv-tile-ico .gv-ico svg { width: 15px; height: 15px; }
 .gv-tile-big {
   font-family: var(--gv-display);
-  font-size: clamp(30px, 9vw, 42px);
+  font-size: var(--gv-fs-32);
   line-height: 0.92;
   letter-spacing: -0.02em;
   margin-top: 6px;
 }
 .gv-tile-label {
-  font-size: 10px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -1003,8 +1003,8 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 .gv-goal-mini-list { display: flex; flex-direction: column; gap: 16px; }
 .gv-goal-mini { background: transparent; border: 0; padding: 0; cursor: pointer; }
 .gv-goal-mini-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-.gv-goal-mini-name { font-size: 11.5px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; }
-.gv-goal-mini-nums { font-family: var(--gv-display); font-size: 20px; line-height: 1; color: var(--gv-lime-deep); white-space: nowrap; }
+.gv-goal-mini-name { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase; }
+.gv-goal-mini-nums { font-family: var(--gv-display); font-size: var(--gv-fs-20); line-height: 1; color: var(--gv-lime-deep); white-space: nowrap; }
 .theme-dark .gv-app .gv-goal-mini-nums { color: var(--gv-lime); }
 
 /* ---------- exercises: editorial index ---------- */
@@ -1023,18 +1023,18 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 @media (hover: hover) {
   .gv-ex-card:hover { background: var(--gv-lime-ghost); box-shadow: inset 4px 0 0 var(--gv-accent-line, var(--gv-lime)); }
 }
-.gv-ex-idx { font-family: var(--gv-display); font-size: 14px; color: var(--gv-ink-dim); width: 26px; flex: 0 0 auto; }
+.gv-ex-idx { font-family: var(--gv-display); font-size: var(--gv-fs-15); color: var(--gv-ink-dim); width: 26px; flex: 0 0 auto; }
 .gv-ex-main { flex: 1 1 auto; min-width: 0; }
 .gv-ex-name {
   display: block;
   font-family: var(--gv-display);
-  font-size: clamp(20px, 5.5vw, 26px);
+  font-size: var(--gv-fs-20);
   line-height: 1;
   text-transform: uppercase;
 }
 .gv-ex-meta {
   display: block;
-  font-size: 10.5px;
+  font-size: var(--gv-fs-13);
   font-weight: 800;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -1046,7 +1046,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   background: var(--gv-lime);
   color: var(--gv-ink-fixed);
   font-family: var(--gv-display);
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   padding: 5px 10px;
   white-space: nowrap;
 }
@@ -1066,7 +1066,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   padding: 4px 10px;
   background: var(--gv-ink);
   color: var(--gv-lime-hi);
-  font-size: 10px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.16em;
@@ -1081,7 +1081,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   gap: 10px;
   padding: 34px 12px;
   color: var(--gv-ink-dim);
-  font-size: 13px;
+  font-size: var(--gv-fs-13);
   border: 1px dashed var(--gv-line-2);
 }
 .gv-media-watch { margin-top: 10px; }
@@ -1166,7 +1166,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  font-size: 30px;
+  font-size: var(--gv-fs-32);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1217,7 +1217,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   justify-content: center;
   gap: 10px;
   color: var(--gv-ink-dim);
-  font-size: 14px;
+  font-size: var(--gv-fs-15);
 }
 .gv-mv-caption {
   flex: 0 0 auto;
@@ -1231,12 +1231,12 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 .gv-mv-tag {
   color: var(--gv-ink);
   font-family: var(--gv-display);
-  font-size: 18px;
+  font-size: var(--gv-fs-17);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-.gv-mv-pos { color: var(--gv-ink-dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+.gv-mv-pos { color: var(--gv-ink-dim); font-size: var(--gv-fs-15); font-variant-numeric: tabular-nums; }
 .gv-mv-controls {
   flex: 0 0 auto;
   display: flex;
@@ -1265,7 +1265,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-svg,
 body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; }
 .gv-mv-map .gv-card { border: 0; padding: 0; background: transparent; }
 .gv-app .gv-mv-mode { flex: 0 0 auto; min-height: 44px; }
-.gv-howto { line-height: 1.55; font-size: 14px; border: 0; padding: 2px 0 0; background: transparent; }
+.gv-howto { line-height: 1.55; font-size: var(--gv-fs-15); border: 0; padding: 2px 0 0; background: transparent; }
 .gv-howto p { margin: 0 0 10px; }
 .gv-howto p:last-child { margin-bottom: 0; }
 /* Numbered steps get lime display numerals (works for MarkdownRenderer's ol
@@ -1278,7 +1278,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
   left: 0;
   top: -2px;
   font-family: var(--gv-display);
-  font-size: 19px;
+  font-size: var(--gv-fs-20);
   color: var(--gv-lime-deep);
 }
 .theme-dark .gv-app .gv-howto ol li::before { color: var(--gv-lime); }
@@ -1294,25 +1294,25 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 }
 .gv-plan-card.active { box-shadow: inset 4px 0 0 var(--gv-accent-line, var(--gv-lime)); }
 .gv-plan-main { flex: 1 1 auto; min-width: 0; }
-.gv-plan-name { display: flex; align-items: center; gap: 10px; font-family: var(--gv-display); font-size: 22px; text-transform: uppercase; line-height: 1; }
-.gv-plan-meta { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin: 6px 0 8px; }
+.gv-plan-name { display: flex; align-items: center; gap: 10px; font-family: var(--gv-display); font-size: var(--gv-fs-24); text-transform: uppercase; line-height: 1; }
+.gv-plan-meta { font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin: 6px 0 8px; }
 .gv-plan-days { display: flex; gap: 5px; flex-wrap: wrap; }
 /* Plan prose — the reading register: paper, hairlines, no accent flood.
    Long coaching copy is chunked; each chunk keeps its headline on screen and
    folds only its detail away (see dom.js `prose` for why nothing is hidden
    behind a classifier). */
 .gv-prose { max-width: 62ch; }
-.gv-prose p { font-size: 13.5px; color: var(--gv-ink-dim); line-height: 1.6; margin: 0 0 10px; }
+.gv-prose p { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); line-height: 1.6; margin: 0 0 10px; }
 .gv-prose p:last-child { margin-bottom: 0; }
 .gv-prose-list { margin: 0 0 10px; padding-left: 18px; }
-.gv-prose-list li { font-size: 13.5px; color: var(--gv-ink-dim); line-height: 1.6; margin-bottom: 4px; }
+.gv-prose-list li { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); line-height: 1.6; margin-bottom: 4px; }
 .gv-prose-list li:last-child { margin-bottom: 0; }
 .gv-prose-list:last-child { margin-bottom: 0; }
 
 .gv-chunk { border-top: 1px solid var(--gv-line); }
 .gv-chunk:first-child { border-top: 0; }
 .gv-chunk-label {
-  font-size: 11px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1339,7 +1339,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .gv-chunk-label.is-summary {
   text-transform: none;
   letter-spacing: 0;
-  font-size: 13px;
+  font-size: var(--gv-fs-13);
   font-weight: 600;
   color: var(--gv-ink-dim);
 }
@@ -1392,15 +1392,15 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 }
 .gv-plan-intro { margin-bottom: 14px; }
 .gv-day-note { margin-top: 8px; }
-.gv-day-note p { font-size: 13px; }
+.gv-day-note p { font-size: var(--gv-fs-13); }
 
 /* A hairline, not a 2px ink rule: plan detail is a READING surface, and 2px
    ink is the acting register's weight. Six of them down a six-day plan read
    as six things to do rather than one document to read. */
 .gv-day-card { margin-bottom: 12px; border-top: 1px solid var(--gv-line-2); }
 .gv-day-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.gv-day-title { font-family: var(--gv-display); font-size: 20px; text-transform: uppercase; line-height: 1; }
-.gv-day-sub { font-size: 10px; font-weight: 800; color: var(--gv-lime-deep); text-transform: uppercase; letter-spacing: 0.13em; margin-top: 5px; }
+.gv-day-title { font-family: var(--gv-display); font-size: var(--gv-fs-20); text-transform: uppercase; line-height: 1; }
+.gv-day-sub { font-size: var(--gv-fs-12); font-weight: 800; color: var(--gv-lime-deep); text-transform: uppercase; letter-spacing: 0.13em; margin-top: 5px; }
 .theme-dark .gv-app .gv-day-sub { color: var(--gv-lime); }
 .gv-day-items { margin-top: 10px; }
 .gv-day-item {
@@ -1409,10 +1409,10 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
   gap: 10px;
   padding: 8px 2px;
   border-top: 1px solid var(--gv-line);
-  font-size: 14px;
+  font-size: var(--gv-fs-15);
 }
 .gv-day-item-name { font-weight: 600; flex: 1 1 auto; }
-.gv-day-item-rx { font-family: var(--gv-display); color: var(--gv-lime-deep); font-size: 14px; letter-spacing: 0.02em; white-space: nowrap; }
+.gv-day-item-rx { font-family: var(--gv-display); color: var(--gv-lime-deep); font-size: var(--gv-fs-15); letter-spacing: 0.02em; white-space: nowrap; }
 .theme-dark .gv-app .gv-day-item-rx { color: var(--gv-lime); }
 /* Read-view rows that resolve to a real exercise note open it (finding L11,
    0.11.2 journey audit) — same hover affordance as the plan/goal cards
@@ -1438,22 +1438,22 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .gv-ring-text {
   fill: var(--gv-ink);
   font-family: var(--gv-display);
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   text-anchor: middle;
   dominant-baseline: central;
 }
 .gv-trophy svg { width: 34px; height: 34px; color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-trophy svg { color: var(--gv-lime); }
 .gv-goal-main { flex: 1 1 auto; min-width: 0; }
-.gv-goal-name { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-.gv-goal-metric { font-size: 11px; color: var(--gv-ink-dim); margin: 3px 0 6px; }
-.gv-goal-nums { font-size: 13.5px; }
-.gv-goal-nums b { font-family: var(--gv-display); font-weight: 400; font-size: 20px; color: var(--gv-lime-deep); }
+.gv-goal-name { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.gv-goal-metric { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); margin: 3px 0 6px; }
+.gv-goal-nums { font-size: var(--gv-fs-13); }
+.gv-goal-nums b { font-family: var(--gv-display); font-weight: 400; font-size: var(--gv-fs-20); color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-goal-nums b { color: var(--gv-lime); }
-.gv-goal-deadline { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 5px; }
+.gv-goal-deadline { font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 5px; }
 .gv-goal-deadline.over { color: var(--gv-danger); }
 
-.gv-rx-rest b { color: var(--gv-ink-dim); font-family: inherit; font-weight: 700; font-size: 12px; }
+.gv-rx-rest b { color: var(--gv-ink-dim); font-family: inherit; font-weight: 700; font-size: var(--gv-fs-12); }
 
 .gv-app .gv-planswap {
   display: inline-flex;
@@ -1488,8 +1488,8 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 
 .gv-browse-card { margin-bottom: 10px; }
 .gv-browse-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.gv-browse-name { font-family: var(--gv-display); font-size: 21px; text-transform: uppercase; line-height: 1; margin-top: 3px; }
-.gv-browse-summary { font-size: 13px; color: var(--gv-ink-dim); line-height: 1.5; margin-top: 8px; }
+.gv-browse-name { font-family: var(--gv-display); font-size: var(--gv-fs-20); text-transform: uppercase; line-height: 1; margin-top: 3px; }
+.gv-browse-summary { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); line-height: 1.5; margin-top: 8px; }
 .gv-browse-phases { margin-top: 12px; border-top: 1px solid var(--gv-line); }
 .gv-browse-phase {
   display: flex;
@@ -1504,11 +1504,11 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
   width: 22px; height: 22px;
   display: flex; align-items: center; justify-content: center;
   background: var(--gv-ink); color: var(--gv-lime-hi);
-  font-family: var(--gv-display); font-size: 13px;
+  font-family: var(--gv-display); font-size: var(--gv-fs-13);
 }
 .theme-dark .gv-app .gv-browse-phase-n { background: var(--gv-lime); color: var(--gv-ink-fixed); }
-.gv-browse-phase-name { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; }
-.gv-browse-phase-meta { font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gv-ink-dim); white-space: nowrap; }
+.gv-browse-phase-name { flex: 1 1 auto; min-width: 0; font-size: var(--gv-fs-13); font-weight: 700; }
+.gv-browse-phase-meta { font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gv-ink-dim); white-space: nowrap; }
 @media (max-width: 380px) { .gv-browse-phase-meta { display: none; } }
 
 /* ---------- export ---------- */
@@ -1530,8 +1530,8 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
    pass. */
 .gv-app .gv-optrow { white-space: normal; height: auto; }
 .gv-optrow-main { flex: 1 1 auto; min-width: 0; }
-.gv-optrow-name { font-size: 14px; font-weight: 700; }
-.gv-optrow-desc { font-size: 12px; color: var(--gv-ink-dim); margin-top: 3px; line-height: 1.45; }
+.gv-optrow-name { font-size: var(--gv-fs-15); font-weight: 700; }
+.gv-optrow-desc { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); margin-top: 3px; line-height: 1.45; }
 .gv-optrow-tick { color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-optrow-tick { color: var(--gv-lime); }
 
@@ -1573,7 +1573,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
      review linter flags those against older Obsidian, and the named faces
      below already cover every platform. */
   font-family: SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
-  font-size: 11.5px;
+  font-size: var(--gv-fs-13);
   line-height: 1.5;
   white-space: pre;
   -webkit-overflow-scrolling: touch;
@@ -1585,18 +1585,18 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 
 .gv-alsotoday { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .gv-alsotoday-main { flex: 1 1 auto; min-width: 0; }
-.gv-alsotoday-name { font-family: var(--gv-display); font-size: 20px; text-transform: uppercase; line-height: 1; margin-top: 4px; }
-.gv-alsotoday-plan { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 4px; }
+.gv-alsotoday-name { font-family: var(--gv-display); font-size: var(--gv-fs-20); text-transform: uppercase; line-height: 1; margin-top: 4px; }
+.gv-alsotoday-plan { font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 4px; }
 
 .gv-runday { display: flex; align-items: center; gap: 12px; margin-bottom: -1px; }
 .gv-runday.today { box-shadow: inset 4px 0 0 var(--gv-accent-line, var(--gv-lime)); }
 .gv-runday.done { background: var(--gv-lime-ghost); }
 .gv-runday-when { flex: 0 0 auto; width: 54px; text-align: center; }
-.gv-runday-day { font-family: var(--gv-display); font-size: 20px; text-transform: uppercase; line-height: 1; }
-.gv-runday-date { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 3px; }
+.gv-runday-day { font-family: var(--gv-display); font-size: var(--gv-fs-20); text-transform: uppercase; line-height: 1; }
+.gv-runday-date { font-size: var(--gv-fs-13); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 3px; }
 .gv-runday-main { flex: 1 1 auto; min-width: 0; }
-.gv-runday-name { font-size: 14px; font-weight: 700; }
-.gv-runday-rx { font-size: 11.5px; color: var(--gv-ink-dim); margin-top: 3px; }
+.gv-runday-name { font-size: var(--gv-fs-15); font-weight: 700; }
+.gv-runday-rx { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); margin-top: 3px; }
 
 .gv-ladder {
   display: grid;
@@ -1608,12 +1608,12 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
   padding: 10px 8px;
 }
 .gv-rung { text-align: center; padding: 6px 0; min-width: 0; }
-.gv-rung-km { font-family: var(--gv-display); font-size: 15px; line-height: 1; color: var(--gv-ink-dim); }
-.gv-rung-wk { font-size: 8.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 4px; }
+.gv-rung-km { font-family: var(--gv-display); font-size: var(--gv-fs-15); line-height: 1; color: var(--gv-ink-dim); }
+.gv-rung-wk { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 4px; }
 .gv-rung.past .gv-rung-km { color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-rung.past .gv-rung-km { color: var(--gv-lime); }
 .gv-rung.now { background: var(--gv-ink); }
-.gv-rung.now .gv-rung-km { color: var(--gv-lime-hi); font-size: 17px; }
+.gv-rung.now .gv-rung-km { color: var(--gv-lime-hi); font-size: var(--gv-fs-17); }
 .gv-rung.now .gv-rung-wk { color: var(--gv-lime-hi); }
 /* --gv-ink is near-white in dark mode, which left lime-hi text on it at
    1.34:1 (volt 1.17) — the current week, the one rung that matters, was
@@ -1647,13 +1647,13 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
    buttons out to x=416. */
 .gv-session-head .gv-card-actions { flex: 0 0 auto; }
 .gv-session-when { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.gv-session-date { font-family: var(--gv-display); font-size: 18px; text-transform: uppercase; line-height: 1; }
-.gv-session-day { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 4px; }
-.gv-session-meta { flex: 0 1 auto; min-width: 0; max-width: 40%; overflow-wrap: break-word; text-align: right; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-session-date { font-family: var(--gv-display); font-size: var(--gv-fs-17); text-transform: uppercase; line-height: 1; }
+.gv-session-day { font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 4px; }
+.gv-session-meta { flex: 0 1 auto; min-width: 0; max-width: 40%; overflow-wrap: break-word; text-align: right; font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-set-table { border-top: 1px solid var(--gv-line); padding: 10px 16px 14px; }
-.gv-set-ex { font-family: var(--gv-display); font-size: 15px; text-transform: uppercase; margin: 10px 0 4px; }
-.gv-set-row { display: flex; gap: 12px; font-size: 13px; padding: 3px 0; }
-.gv-set-num { color: var(--gv-ink-dim); font-size: 12px; width: 44px; flex: 0 0 auto; }
+.gv-set-ex { font-family: var(--gv-display); font-size: var(--gv-fs-15); text-transform: uppercase; margin: 10px 0 4px; }
+.gv-set-row { display: flex; gap: 12px; font-size: var(--gv-fs-13); padding: 3px 0; }
+.gv-set-num { color: var(--gv-ink-dim); font-size: var(--gv-fs-13); width: 44px; flex: 0 0 auto; }
 .gv-session-foot { margin-top: 12px; }
 
 /* ---------- profile ---------- */
@@ -1677,12 +1677,12 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .theme-dark .gv-app .gv-profile-avatar { border-color: var(--gv-line-2); color: var(--gv-lime); }
 .gv-profile-avatar .gv-ico svg { width: 24px; height: 24px; }
 .gv-profile-main { flex: 1 1 auto; }
-.gv-profile-name { font-family: var(--gv-display); font-size: 26px; text-transform: uppercase; line-height: 1; }
-.gv-profile-meta { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 5px; }
+.gv-profile-name { font-family: var(--gv-display); font-size: var(--gv-fs-24); text-transform: uppercase; line-height: 1; }
+.gv-profile-meta { font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 5px; }
 
 .gv-trend-card { margin: 10px 0 8px; }
 .gv-trend-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.gv-trend-delta { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-trend-delta { font-size: var(--gv-fs-13); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-trend-delta.downs { color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-trend-delta.downs { color: var(--gv-lime); }
 .gv-trend-delta.ups { color: var(--gv-ink); }
@@ -1692,9 +1692,9 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 
 .gv-body-row { padding: 10px 14px; margin-bottom: -1px; }
 .gv-body-date { font-family: var(--gv-display); font-size: 16px; text-transform: uppercase; }
-.gv-body-vals { font-size: 12.5px; color: var(--gv-ink-dim); margin-top: 2px; }
+.gv-body-vals { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); margin-top: 2px; }
 .gv-body-note { margin-top: 2px; }
-.gv-profile-notes p { font-size: 13px; color: var(--gv-ink-dim); line-height: 1.55; margin: 0 0 10px; }
+.gv-profile-notes p { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); line-height: 1.55; margin: 0 0 10px; }
 .gv-profile-notes p:last-child { margin-bottom: 0; }
 
 /* ---------- logging: the floor takes over ---------- */
@@ -1715,10 +1715,10 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .theme-dark .gv-app .gv-logtop .gv-icon-btn { border-color: rgba(16, 20, 11, 0.4); color: var(--gv-lime-deep); }
 /* margin:0 because these are <h2> now, not divs — Obsidian's app.css puts a
    default margin on bare headings and it would push the layout around. */
-.gv-logtop-title { font-family: var(--gv-display); font-size: clamp(20px, 6vw, 26px); text-transform: uppercase; line-height: 0.95; margin: 0; }
-.gv-logtop-sub { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gv-lime-hi); margin-top: 5px; }
+.gv-logtop-title { font-family: var(--gv-display); font-size: var(--gv-fs-24); text-transform: uppercase; line-height: 0.95; margin: 0; }
+.gv-logtop-sub { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gv-lime-hi); margin-top: 5px; }
 .theme-dark .gv-app .gv-logtop-sub { color: var(--gv-lime-deep); }
-.gv-log-clock { display: flex; align-items: center; gap: 6px; font-family: var(--gv-display); font-size: 20px; color: var(--gv-lime-hi); white-space: nowrap; }
+.gv-log-clock { display: flex; align-items: center; gap: 6px; font-family: var(--gv-display); font-size: var(--gv-fs-20); color: var(--gv-lime-hi); white-space: nowrap; }
 .theme-dark .gv-app .gv-log-clock { color: var(--gv-lime-deep); }
 /* .gv-log-elapsed (page-log.js) is a bare JS text-content hook — the ticking
    clock digits inherit type from .gv-log-clock (or <b> in the tally strip),
@@ -1735,7 +1735,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
   padding: 9px 12px;
 }
 .gv-log-ex-name { font-family: var(--gv-display); font-size: 16px; text-transform: uppercase; line-height: 1.05; }
-.gv-log-ex-target { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-flood-dim); white-space: nowrap; }
+.gv-log-ex-target { font-size: var(--gv-fs-13); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-flood-dim); white-space: nowrap; }
 .gv-app .gv-log-ex-head .gv-icon-btn-small { border-color: var(--gv-ink-fixed); background: transparent; color: var(--gv-ink-fixed); }
 .gv-log-sets { margin: 0; display: flex; flex-direction: column; gap: 0; }
 .gv-log-set {
@@ -1765,7 +1765,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .gv-log-card.unlogged .gv-log-ex-name { color: var(--gv-flood-dim); }
 .gv-log-set.done { background: var(--gv-ink); color: var(--gv-surface); }
 .theme-dark .gv-app .gv-log-set.done { color: var(--gv-ink-fixed); }
-.gv-log-set .gv-set-num { width: 26px; font-family: var(--gv-display); font-size: 14px; color: var(--gv-ink-dim); }
+.gv-log-set .gv-set-num { width: 26px; font-family: var(--gv-display); font-size: var(--gv-fs-15); color: var(--gv-ink-dim); }
 .gv-log-set.done .gv-set-num { color: var(--gv-lime-hi); }
 .theme-dark .gv-app .gv-log-set.done .gv-set-num { color: var(--gv-lime-deep); }
 .gv-app .gv-set-input {
@@ -1776,7 +1776,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
   background: var(--gv-surface);
   color: var(--gv-ink);
   font-family: var(--gv-display);
-  font-size: 20px;
+  font-size: var(--gv-fs-20);
   text-align: center;
 }
 .theme-dark .gv-app .gv-set-input { border-color: var(--gv-line-2); }
@@ -1785,7 +1785,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
    weight fields as page-log.js's numInput(), rendered by the guided
    (page-session.js) renderer instead — they must match .gv-set-input-narrow
    px-for-px or the two renderers visibly disagree on the same field. */
-.gv-app .gv-set-input-narrow, .gv-app .gv-session-distance, .gv-app .gv-session-weight { font-size: 17px; }
+.gv-app .gv-set-input-narrow, .gv-app .gv-session-distance, .gv-app .gv-session-weight { font-size: var(--gv-fs-17); }
 /* THE WIDTHS. Obsidian's phone stylesheet has
        .is-mobile input[type='text'] { width: 100% }      (0,2,1)
    and numericInput() boxes ARE type="text", so on a phone a plain
@@ -1810,7 +1810,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
    phones the fullest rows need the inputs to give up a few px gracefully
    instead of hard-overflowing the row. */
 .gv-app .gv-log-set .gv-set-input { min-width: 0; }
-.gv-set-unit { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-set-unit { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-log-set.done .gv-set-unit { color: #b8c4a8; }
 /* The done row is the ink block, near-white in dark mode, where that pale sage
    was 1.62:1. flood-dim is the accent's own dark shade, kept for dim text on
@@ -1843,13 +1843,13 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   margin-top: 22px;
   padding-top: 12px;
   border-top: 2px solid var(--gv-ink);
-  font-size: 10.5px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gv-ink-dim);
 }
-.gv-log-tally b { display: block; font-family: var(--gv-display); font-weight: 400; font-size: 22px; letter-spacing: 0; color: var(--gv-ink); margin-top: 4px; }
+.gv-log-tally b { display: block; font-family: var(--gv-display); font-weight: 400; font-size: var(--gv-fs-24); letter-spacing: 0; color: var(--gv-ink); margin-top: 4px; }
 .gv-log-foot { margin: 16px 0 8px; display: flex; flex-direction: column; }
 .gv-app .gv-btn-finish {
   width: 100%;
@@ -1859,7 +1859,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   background: var(--gv-lime);
   color: var(--gv-ink-fixed);
   font-family: var(--gv-display);
-  font-size: 25px;
+  font-size: var(--gv-fs-24);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   display: inline-flex;
@@ -1882,7 +1882,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   background: none;
   border: 0;
   cursor: pointer;
-  font-size: 11px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1913,15 +1913,15 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 /* Same flip as .gv-logo .gv-ico: lime-hi on dark mode's near-white ink was 1.34:1. */
 .theme-dark .gv-app .gv-setup-logo { background: var(--gv-lime); color: var(--gv-ink-fixed); }
 .gv-setup-logo .gv-ico svg { width: 30px; height: 30px; }
-.gv-setup-title { font-family: var(--gv-display); font-size: 30px; font-weight: 400; text-transform: uppercase; margin: 0 0 8px; line-height: 0.95; }
-.gv-setup-sub { font-size: 13.5px; color: var(--gv-ink-dim); line-height: 1.55; margin: 0 0 18px; }
+.gv-setup-title { font-family: var(--gv-display); font-size: var(--gv-fs-32); font-weight: 400; text-transform: uppercase; margin: 0 0 8px; line-height: 0.95; }
+.gv-setup-sub { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); line-height: 1.55; margin: 0 0 18px; }
 
 /* ---------- modals ---------- */
 
 /* A form modal is a plain Obsidian dialog (.gv-modal, NOT .gv-app, which would put the app
    root's flex column on it); it takes its tokens from the shared token block at the top of
    this file, so --gv-danger on the error line is the app's own value (tests/f4-modal-danger). */
-.gv-modal .gv-modal-err { color: var(--gv-danger); font-size: 13px; min-height: 18px; margin: 4px 0; }
+.gv-modal .gv-modal-err { color: var(--gv-danger); font-size: var(--gv-fs-13); min-height: 18px; margin: 4px 0; }
 
 /* The plan picker is the one dialog that wears the whole app (.gv-app + skin + accent, like the
    rep counter and the media viewer), so its rows are the app's own cards. The root's flex
@@ -1988,7 +1988,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 .theme-dark .gv-rc-bar { border-color: var(--gv-line-2); }
 .gv-rc-label {
   font-family: var(--gv-display);
-  font-size: 14px;
+  font-size: var(--gv-fs-15);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--gv-ink-dim);
@@ -2085,7 +2085,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 .theme-dark .gv-app .gv-rc-count.gv-rc-countin-go { color: var(--gv-lime); }
 /* Says what the number is, for the whole five seconds it is not a count. */
 .gv-rc-countin-label {
-  font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em;
+  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--gv-ink-dim);
   text-align: center; margin-top: 2px;
 }
@@ -2214,9 +2214,9 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   50%  { transform: scale(0.95, 1.06) translateX(-1px); }
   100% { transform: scale(1.05, 0.96) translateX(1px); }
 }
-.gv-streak-num { font-family: var(--gv-display); font-size: 60px; line-height: 1; }
+.gv-streak-num { font-family: var(--gv-display); font-size: var(--gv-fs-72); line-height: 1; }
 .gv-streak-label {
-  font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--gv-ink-dim);
 }
 /* The flame's SIZE still scales under reduced motion — that is the reading,
@@ -2360,7 +2360,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 .gv-rc-pu-label {
   position: relative;
   padding: 4px 16px 6px;
-  font-size: clamp(24px, 6.5vw, 38px);
+  font-size: var(--gv-fs-24);
   letter-spacing: 0.04em;
   color: var(--gv-lime-hi);
   background: var(--gv-ink-fixed);
@@ -2420,7 +2420,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   order: 2;
   margin-top: 6px;
   text-align: center;
-  font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--gv-ink-dim);
   pointer-events: none;
 }
@@ -2434,10 +2434,10 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 .gv-recrow { display: flex; align-items: center; gap: 12px; }
 .gv-recrow-main { flex: 1 1 auto; min-width: 0; }
 .gv-recrow-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gv-recrow-was { font-size: 12px; color: var(--gv-ink-dim); }
+.gv-recrow-was { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-recrow-margin {
   flex: 0 0 auto;
-  font-family: var(--gv-display); font-size: 22px; line-height: 1;
+  font-family: var(--gv-display); font-size: var(--gv-fs-24); line-height: 1;
   color: var(--gv-lime-deep);
 }
 .theme-dark .gv-app .gv-recrow-margin { color: var(--gv-lime); }
@@ -2447,7 +2447,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
    a phone has to scroll past. */
 .gv-facet { align-items: center; }
 .gv-facet-label {
-  font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--gv-ink-dim); margin-right: 2px;
 }
 
@@ -2466,9 +2466,9 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 /* The progression list on an exercise page: when it moved, to what, from
    what. Three columns so the dates line up and the eye can run down them. */
 .gv-progress-row { display: flex; align-items: baseline; gap: 10px; }
-.gv-progress-when { flex: 0 0 auto; min-width: 72px; font-size: 12px; color: var(--gv-ink-dim); }
+.gv-progress-when { flex: 0 0 auto; min-width: 72px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-progress-val { flex: 0 0 auto; font-weight: 800; }
-.gv-progress-prev { flex: 1 1 auto; text-align: right; font-size: 12px; color: var(--gv-ink-dim); }
+.gv-progress-prev { flex: 1 1 auto; text-align: right; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 
 /* ---------- the explainer sheet (explainer.js) ----------
    Covers its host rather than replacing it, so the counter is still there
@@ -2493,9 +2493,9 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 .gv-xp-card { border: 1px solid var(--gv-line); padding: 12px 14px; }
 .gv-xp-art { display: flex; justify-content: center; }
 .gv-xp-svg { width: 100%; max-width: 190px; height: auto; }
-.gv-xp-title { margin: 6px 0 2px; font-size: 15px; }
-.gv-xp-body { margin: 0; font-size: 13px; line-height: 1.5; color: var(--gv-ink-dim); }
-.gv-xp-foot { margin: 0; font-size: 12px; color: var(--gv-ink-dim); }
+.gv-xp-title { margin: 6px 0 2px; font-size: var(--gv-fs-15); }
+.gv-xp-body { margin: 0; font-size: var(--gv-fs-13); line-height: 1.5; color: var(--gv-ink-dim); }
+.gv-xp-foot { margin: 0; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 
 /* Two columns only in a WIDE PANE — keyed on the absence of .gv-narrow, not
    on a media query. A media query reads the WINDOW, so a 390px plugin pane
@@ -2555,11 +2555,11 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   gap: 14px; padding: 20px; text-align: center;
 }
 .gv-rc-targettitle { margin: 0; color: var(--gv-ink-dim); }
-.gv-rc-targetask { font-family: var(--gv-display); font-size: clamp(30px, 10vw, 46px); line-height: 1; }
+.gv-rc-targetask { font-family: var(--gv-display); font-size: var(--gv-fs-44); line-height: 1; }
 .gv-app .gv-rc-targetchips { justify-content: center; }
 /* Chips are the primary path here, not a filter — bigger than the exercise
    list's, and thumb-sized. */
-.gv-rc-targetstep .gv-chip { min-width: 58px; min-height: 48px; font-size: 15px; }
+.gv-rc-targetstep .gv-chip { min-width: 58px; min-height: 48px; font-size: var(--gv-fs-15); }
 .gv-rc-targetcustom { display: flex; align-items: center; gap: 8px; }
 /* width: see THE WIDTHS block (under .gv-set-input). */
 .gv-app .gv-rc-targetinput { text-align: center; }
@@ -2593,10 +2593,10 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
    file, silently pinned everything to the top. */
 .gv-challenge-pick .gv-kicker,
 .gv-challenge-summary .gv-kicker { margin-left: 0; margin-right: 0; margin-bottom: 0; color: var(--gv-ink-dim); }
-.gv-challenge-headline { font-family: var(--gv-display); font-size: clamp(34px, 11vw, 56px); line-height: 1; color: var(--gv-ink); }
-.gv-challenge-sub { margin: 0; color: var(--gv-ink-dim); font-size: 14px; max-width: 32em; }
-.gv-challenge-verdict { margin: 4px 0 0; font-size: 16px; font-weight: 700; color: var(--gv-ink); max-width: 30em; }
-.gv-challenge-facts { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-challenge-headline { font-family: var(--gv-display); font-size: var(--gv-fs-44); line-height: 1; color: var(--gv-ink); }
+.gv-challenge-sub { margin: 0; color: var(--gv-ink-dim); font-size: var(--gv-fs-15); max-width: 32em; }
+.gv-challenge-verdict { margin: 4px 0 0; font-size: var(--gv-fs-17); font-weight: 700; color: var(--gv-ink); max-width: 30em; }
+.gv-challenge-facts { font-size: var(--gv-fs-13); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-challenge-modes { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 420px; margin-top: 6px; }
 .gv-app .gv-challenge-mode {
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
@@ -2609,20 +2609,20 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   .gv-app .gv-challenge-mode:hover:not(:disabled) { border-color: var(--gv-ink); }
 }
 .gv-app .gv-challenge-mode:disabled { opacity: 0.5; cursor: default; }
-.gv-challenge-mode-name { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; }
-.gv-challenge-mode-desc { font-size: 13px; color: var(--gv-ink-dim); }
+.gv-challenge-mode-name { display: inline-flex; align-items: center; gap: 8px; font-size: var(--gv-fs-17); font-weight: 800; }
+.gv-challenge-mode-desc { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 /* "Beat it here" / "Training": which mode moves the score, said on the button. */
 .gv-challenge-tag {
   margin-left: auto; padding: 2px 8px; border-radius: 999px;
   border: 1px solid var(--gv-line-2);
-  font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--gv-ink-dim);
 }
 .gv-challenge-tag.on { background: var(--gv-lime); border-color: var(--gv-lime); color: var(--gv-ink-fixed); }
 .gv-challenge-mode-name { width: 100%; }
 .gv-challenge-how {
   display: flex; align-items: flex-start; gap: 8px; margin: 2px 0 0; max-width: 420px;
-  font-size: 13px; color: var(--gv-ink-dim); text-align: left;
+  font-size: var(--gv-fs-13); color: var(--gv-ink-dim); text-align: left;
 }
 .gv-challenge-how .svg-icon { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; }
 
@@ -2648,7 +2648,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 .gv-rc-zone .gv-challenge-ladder { order: 3; }
 .gv-challenge-chip {
   min-width: 34px; padding: 4px 9px; border-radius: 999px;
-  font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center;
+  font-size: var(--gv-fs-13); font-weight: 800; font-variant-numeric: tabular-nums; text-align: center;
   border: 1px solid var(--gv-line-2); color: var(--gv-ink-dim);
 }
 .gv-challenge-chip.hit { background: var(--gv-lime); border-color: var(--gv-lime); color: var(--gv-ink-fixed); }
@@ -2673,7 +2673,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 /* The goal card's "this week" line. */
 .gv-goal-challenge {
   display: flex; align-items: center; gap: 6px; margin-top: 5px;
-  font-size: 12px; font-weight: 700; color: var(--gv-ink);
+  font-size: var(--gv-fs-13); font-weight: 700; color: var(--gv-ink);
 }
 .gv-goal-challenge .svg-icon { width: 14px; height: 14px; color: var(--gv-ink-dim); }
 .gv-goal-challenge.beaten .svg-icon { color: var(--gv-lime-deep); }
@@ -2782,7 +2782,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
    reserve space it is not using. */
 .gv-rc-hint {
   margin-top: 10px;
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2805,7 +2805,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   gap: 6px;
 }
 .gv-segmented-label {
-  font-size: 10.5px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -2824,7 +2824,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   background: var(--gv-surface);
   color: var(--gv-ink);
   font-family: var(--gv-display);
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
@@ -2839,7 +2839,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 .gv-plan-controls { display: flex; flex-direction: column; gap: 14px; margin: 6px 0 18px; }
 .gv-plan-roles { display: flex; flex-direction: column; }
 .gv-plan-roles-label {
-  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: var(--gv-fs-12); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--gv-ink-dim); margin: 0 0 6px;
 }
 .gv-app .gv-plan-roleopt {
@@ -2859,7 +2859,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 .gv-plan-roleopt.on .gv-radio { border-color: var(--gv-ink); background: var(--gv-ink); box-shadow: inset 0 0 0 3px var(--gv-surface); }
 
 /* "How plans work" above the Plans list: one quiet line, open on demand. */
-.gv-plan-help { margin: 4px 0 12px; font-size: 13px; color: var(--gv-ink-dim); }
+.gv-plan-help { margin: 4px 0 12px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-plan-help summary {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer;
   list-style: none; font-weight: 600; color: var(--gv-ink-dim);
@@ -2885,7 +2885,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 
 /* The Plans list's equipment + focus chips, folded behind one "Filters" line
    (the same quiet summary as "How plans work"). */
-.gv-plan-filters { margin: 4px 0 8px; font-size: 13px; color: var(--gv-ink-dim); }
+.gv-plan-filters { margin: 4px 0 8px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-plan-filters summary {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer;
   list-style: none; font-weight: 600; color: var(--gv-ink-dim);
@@ -2927,7 +2927,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   box-shadow: none;
   color: var(--gv-ink);
   font-family: var(--gv-body);
-  font-size: 14px;
+  font-size: var(--gv-fs-15);
   font-weight: 700;
   color-scheme: light;
   cursor: pointer;
@@ -2938,7 +2938,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 .gv-app .gv-plan-ctl select.gv-plan-role-select:focus { outline: 2px solid var(--gv-lime-deep); outline-offset: 2px; }
 .theme-dark .gv-app .gv-plan-ctl select.gv-plan-role-select:focus { outline-color: var(--gv-lime); }
 /* What the chosen role means, in place: a hover tooltip never shows on a phone. */
-.gv-app .gv-plan-role-desc { margin-top: 6px; font-size: 12px; font-weight: 500; line-height: 1.35; color: var(--gv-ink-dim); }
+.gv-app .gv-plan-role-desc { margin-top: 6px; font-size: var(--gv-fs-13); font-weight: 500; line-height: 1.35; color: var(--gv-ink-dim); }
 .gv-app .gv-plan-switch {
   /* app.css owns the bare `button`: undo its fixed height and chrome. */
   height: auto; min-height: 44px; padding: 0 2px;
@@ -2973,7 +2973,7 @@ body.is-phone .gv-app .gv-session-top { margin: 8px calc(-1 * var(--gv-page-gutt
 .gv-session-top-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .gv-session-top-extra { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 1 1 auto; min-width: 0; }
 .gv-session-ord {
-  font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--gv-ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 /* Written words, not two bare chevrons beside the X. The kicker carries the
@@ -2981,10 +2981,10 @@ body.is-phone .gv-app .gv-session-top { margin: 8px calc(-1 * var(--gv-page-gutt
    inside a 390px top row. */
 .gv-session-skips { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .gv-session-skip-kicker {
-  font-size: 9.5px; font-weight: 800; letter-spacing: 0.12em;
+  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.12em;
   text-transform: uppercase; color: var(--gv-ink-dim);
 }
-.gv-app .gv-session-skip { padding: 4px 8px; font-size: 11px; gap: 4px; }
+.gv-app .gv-session-skip { padding: 4px 8px; font-size: var(--gv-fs-12); gap: 4px; }
 .gv-session-skip .gv-ico svg { width: 14px; height: 14px; }
 .gv-session-bar { margin-top: 2px; }
 
@@ -2992,16 +2992,16 @@ body.is-phone .gv-app .gv-session-top { margin: 8px calc(-1 * var(--gv-page-gutt
 /* .gv-session-exhead (page-session.js) is an intentionally bare wrapper
    around .gv-session-exname + .gv-session-target — default block flow is
    already the layout it needs, so it carries no rule of its own. */
-.gv-session-exname { font-size: clamp(26px, 8vw, 40px); }
+.gv-session-exname { font-size: var(--gv-fs-32); }
 .gv-session-target {
-  margin-top: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+  margin-top: 6px; font-size: var(--gv-fs-13); font-weight: 800; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--gv-lime-deep);
 }
 .theme-dark .gv-app .gv-session-target { color: var(--gv-lime); }
 /* Phone: the tap zone is the star — the header/name/target compress to give
    it back the room a full-size display heading would otherwise eat. */
 body.is-phone .gv-app .gv-session-exblock { margin: 2px 0 8px; }
-body.is-phone .gv-app .gv-session-exname { font-size: clamp(22px, 7vw, 30px); }
+body.is-phone .gv-app .gv-session-exname { font-size: var(--gv-fs-24); }
 body.is-phone .gv-app .gv-session-target { margin-top: 4px; }
 
 /* ONE compact media frame per exercise — every resolved image (capped to 2
@@ -3072,8 +3072,8 @@ body.is-phone .gv-app .gv-session-media { margin: 6px 0 0; }
 .theme-dark .gv-app .gv-session-rest-clock-wrap .gv-ico svg { color: var(--gv-lime); }
 .gv-session-rest-clock { line-height: 1; }
 .gv-session-rest-next { margin: 14px 0; }
-.gv-session-rest-nextname { font-family: var(--gv-display); font-size: clamp(22px, 7vw, 32px); text-transform: uppercase; margin-top: 4px; }
-.gv-session-rest-nextset { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 4px; }
+.gv-session-rest-nextname { font-family: var(--gv-display); font-size: var(--gv-fs-24); text-transform: uppercase; margin-top: 4px; }
+.gv-session-rest-nextset { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 4px; }
 /* Floor's flood bar bleeds by the page gutter, not the hero's literal -17px (that was
    1px past a narrow page, 5px short of a wide one): the rest and complete screens are
    not inside a hero. Editorial and Apex zero the side margins themselves. */
@@ -3089,7 +3089,7 @@ body.is-phone .gv-app .gv-session-media { margin: 6px 0 0; }
 .gv-session-callouts { margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
 .gv-app .gv-session-callout {
   background: var(--gv-lime-ghost); color: var(--gv-lime-deep); border: 1px solid var(--gv-lime);
-  padding: 8px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 8px 10px; font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
 }
 .theme-dark .gv-app .gv-session-callout { color: var(--gv-lime); }
 
@@ -3101,8 +3101,8 @@ body.is-phone .gv-app .gv-session-media { margin: 6px 0 0; }
 }
 .theme-dark .gv-app .gv-session-complete-ico { background: var(--gv-lime); color: var(--gv-ink-fixed); }
 .gv-session-complete-ico .gv-ico svg { width: 30px; height: 30px; }
-.gv-session-complete-title { font-size: clamp(32px, 10vw, 52px); margin: 0 0 6px; }
-.gv-session-wins { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-lime-deep); margin-bottom: 14px; }
+.gv-session-complete-title { font-size: var(--gv-fs-44); margin: 0 0 6px; }
+.gv-session-wins { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-lime-deep); margin-bottom: 14px; }
 .theme-dark .gv-app .gv-session-wins { color: var(--gv-lime); }
 .gv-session-complete-tiles { margin: 4px 0 16px; }
 .gv-app .gv-session-review { width: 100%; margin-top: 10px; }
@@ -3148,8 +3148,8 @@ body.is-phone .gv-app .gv-session-media { margin: 6px 0 0; }
 }
 .gv-cs-row:last-child { border-bottom: 0; }
 .gv-cs-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.gv-cs-label { font-size: 15px; font-weight: 700; color: var(--gv-ink); }
-.gv-cs-hint { font-size: 12.5px; color: var(--gv-ink-dim); }
+.gv-cs-label { font-size: var(--gv-fs-15); font-weight: 700; color: var(--gv-ink); }
+.gv-cs-hint { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 /* The row's control is whatever button was moved in here, so it must not be
    allowed to shrink below its own tap target on a narrow phone. */
 .gv-cs-control { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
@@ -3176,7 +3176,7 @@ body.is-phone .gv-app .gv-session-media { margin: 6px 0 0; }
 /* Dashboard hero's secondary "Log manually" — a quiet ghost, not competing
    with the one lime flood above it. */
 .gv-app .gv-hero-manual,
-.gv-app .gv-hero-another { min-height: 40px; margin: 8px 0 18px; font-size: 10px; border-width: 1px; }
+.gv-app .gv-hero-another { min-height: 40px; margin: 8px 0 18px; font-size: var(--gv-fs-13); border-width: 1px; }
 
 /* ---------- narrow panes ----------
    Keyed on .gv-narrow (a ResizeObserver in controller.js watches the APP
@@ -3212,7 +3212,7 @@ body.is-phone .gv-app .gv-session-media { margin: 6px 0 0; }
   overflow: hidden;
   text-overflow: ellipsis;
   font-family: var(--gv-display);
-  font-size: 11px;
+  font-size: var(--gv-fs-13);
   letter-spacing: 0.04em;
   line-height: 1.1;
 }
@@ -3268,7 +3268,7 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
 
 .gv-plan-kit {
   display: flex; align-items: center; gap: 6px;
-  margin-top: 6px; font-size: 12px; color: var(--gv-ink-dim);
+  margin-top: 6px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim);
 }
 .gv-plan-kit .gv-ico svg { width: 13px; height: 13px; }
 .gv-day-kit { margin: 10px 0 0; }
@@ -3287,7 +3287,7 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
 .gv-setup-kit-chips { margin: 8px 0 0; }
 .gv-setup-kit-none {
   display: flex; align-items: center; gap: 8px;
-  margin-top: 6px; font-size: 13px; color: var(--gv-ink-dim);
+  margin-top: 6px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim);
 }
 .gv-setup-kit-none .gv-ico svg { width: 15px; height: 15px; }
 
@@ -3332,7 +3332,7 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
 .theme-dark .gv-app .gv-dial-value { color: var(--gv-lime); }
 .gv-dial-unit {
   margin-top: 4px;
-  font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em;
+  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--gv-ink-dim);
 }
 /* "Mixed" is a word, not a figure. The condensed display face at 54px reads
@@ -3341,7 +3341,7 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
    over from the `gv-setsrow` stepper this dial replaced. */
 .gv-app .gv-dial-value.word {
   font-family: inherit;
-  font-size: 15px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+  font-size: var(--gv-fs-15); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--gv-ink-dim);
   /* Hold the line box the figure would have occupied, or the whole dial
      jumps 60px up the screen the moment a plan turns out to be mixed. */
@@ -3350,7 +3350,7 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
 /* What stepping would do, under the dial rather than beside a row name. */
 .gv-dial-note {
   margin-top: 10px; text-align: center;
-  font-size: 12px; color: var(--gv-ink-dim);
+  font-size: var(--gv-fs-13); color: var(--gv-ink-dim);
 }
 .gv-dial-note:empty { display: none; }
 /* THE ONE NEW RULE THAT MUST CARRY .gv-app, and the only one in this file's
@@ -3403,7 +3403,7 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
    hides microcopy, and this line carries the answer, not a flourish. */
 .gv-setup-preview {
   margin: 16px 0 4px; text-align: center;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+  font-size: var(--gv-fs-12); font-weight: 700; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--gv-ink-dim);
 }
 /* Bleeds by the page gutter, not .gv-hero-action's literal -17px (written for the Today hero's
@@ -3495,7 +3495,7 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
 /* width: see THE WIDTHS block (under .gv-set-input). */
 .gv-app .gv-timed-input { text-align: center; }
 .gv-timed-target {
-  font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
+  font-size: var(--gv-fs-13); font-weight: 800; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--gv-ink-dim);
 }
 
@@ -3579,10 +3579,10 @@ body .gv-app .gv-timed-dialslot .gv-timed-dial { margin: 0; flex: 0 0 auto; }
 .gv-mm-card { padding: 12px 14px 10px; }
 .gv-mm { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .gv-mm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.gv-mm-title { font-family: var(--gv-display); font-size: 17px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink); }
+.gv-mm-title { font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink); }
 .gv-mm-switches { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .gv-mm-seg { margin: 0; }
-.gv-app .gv-mm-seg .gv-segmented-btn { min-height: 36px; padding: 4px 12px; font-size: 13px; }
+.gv-app .gv-mm-seg .gv-segmented-btn { min-height: 36px; padding: 4px 12px; font-size: var(--gv-fs-13); }
 .gv-mm-stage { position: relative; border-radius: 10px; background: var(--gv-bg); overflow: hidden; }
 .gv-mm-stage-step { cursor: pointer; }
 .gv-mm-stage:focus { outline: 2px solid var(--gv-lime); outline-offset: 2px; }
@@ -3646,18 +3646,18 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .theme-dark .gv-app .gv-mm-dot-hold { fill: var(--gv-lime); }
 
 /* Basic: one quiet line naming the muscles */
-.gv-mm-legend { display: grid; grid-template-columns: 12px 1fr; gap: 4px 8px; align-items: center; font-size: 13px; color: var(--gv-ink-dim); }
+.gv-mm-legend { display: grid; grid-template-columns: 12px 1fr; gap: 4px 8px; align-items: center; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-mm-key { width: 12px; height: 12px; border-radius: 3px; }
 .gv-mm-key-prime { background: linear-gradient(90deg, var(--gv-load-lo), var(--gv-load-hi)); }
 .gv-mm-key-hold { background: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-mm-key-hold { background: var(--gv-lime); }
 
 /* Detailed: the load bar and the note's steps */
-.gv-mm-load { display: grid; grid-template-columns: auto 1fr 3.2em; gap: 10px; align-items: center; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-mm-load { display: grid; grid-template-columns: auto 1fr 3.2em; gap: 10px; align-items: center; font-size: var(--gv-fs-12); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-mm-load-svg { width: 100%; height: 8px; display: block; }
 .gv-mm-load-track { fill: var(--gv-line); }
 .gv-mm-load-pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--gv-ink); }
-.gv-mm-step { font-size: 14px; line-height: 1.4; color: var(--gv-ink); min-height: 2.8em; }
+.gv-mm-step { font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink); min-height: 2.8em; }
 
 /* ============================================================================
    ACCENT PALETTES — settings › Accent color. Each block ONLY re-points the
@@ -3725,11 +3725,11 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-rr-band { display: flex; align-items: center; gap: 12px; margin-bottom: -1px; }
 .gv-rr-band-km {
   flex: 0 0 auto; width: 66px;
-  font-family: var(--gv-display); font-size: 20px; text-transform: uppercase; line-height: 1;
+  font-family: var(--gv-display); font-size: var(--gv-fs-20); text-transform: uppercase; line-height: 1;
 }
 .gv-rr-band-main { flex: 1 1 auto; min-width: 0; }
-.gv-rr-band-pace { font-size: 15px; font-weight: 700; }
-.gv-rr-band-sub { font-size: 12px; color: var(--gv-ink-dim); margin-top: 3px; line-height: 1.45; }
+.gv-rr-band-pace { font-size: var(--gv-fs-15); font-weight: 700; }
+.gv-rr-band-sub { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); margin-top: 3px; line-height: 1.45; }
 .gv-rr-band.empty .gv-rr-band-km { color: var(--gv-ink-dim); }
 .gv-rr-band.empty .gv-rr-band-pace { color: var(--gv-ink-dim); font-weight: 600; }
 
@@ -3751,8 +3751,8 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-voice-actions-top { justify-content: flex-start; margin: 14px 0 6px; }
 
 .gv-voice-wizard { padding: 18px 16px 16px; text-align: center; margin-top: 12px; }
-.gv-voice-word { font-size: clamp(40px, 12vw, 64px); margin: 4px 0 0; }
-.gv-voice-say { font-size: 14px; color: var(--gv-ink-dim); margin: 8px 0 14px; }
+.gv-voice-word { font-size: var(--gv-fs-44); margin: 4px 0 0; }
+.gv-voice-say { font-size: var(--gv-fs-15); color: var(--gv-ink-dim); margin: 8px 0 14px; }
 .gv-voice-say b { color: var(--gv-ink); font-weight: 700; }
 
 .gv-app .gv-voice-rec {
@@ -3763,7 +3763,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   background: var(--gv-surface);
   color: var(--gv-ink);
   cursor: pointer;
-  font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
   white-space: normal;
 }
 .gv-app .gv-voice-rec .gv-ico svg { width: 30px; height: 30px; }
@@ -3809,13 +3809,13 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   background: var(--gv-lime);
   transition: width 80ms linear;
 }
-.gv-voice-error { color: var(--gv-danger); font-size: 13px; margin: 10px 0 0; line-height: 1.45; }
+.gv-voice-error { color: var(--gv-danger); font-size: var(--gv-fs-13); margin: 10px 0 0; line-height: 1.45; }
 
 .gv-voice-row { display: flex; align-items: center; gap: 10px; margin-bottom: -1px; }
 .gv-voice-row.have { box-shadow: inset 4px 0 0 var(--gv-accent-line, var(--gv-lime)); }
 .gv-voice-row-main { flex: 1 1 auto; min-width: 0; }
-.gv-voice-row-name { font-size: 14px; font-weight: 700; }
-.gv-voice-row-meta { font-size: 12px; color: var(--gv-ink-dim); margin-top: 2px; }
+.gv-voice-row-name { font-size: var(--gv-fs-15); font-weight: 700; }
+.gv-voice-row-meta { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); margin-top: 2px; }
 .gv-voice-row-actions { display: flex; gap: 6px; flex: 0 0 auto; }
 
 /* ============================================================================
@@ -3834,7 +3834,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-pb-reach {
   display: block;
   margin-top: 3px;
-  font-size: 11px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3860,16 +3860,16 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-week-progress-ring { flex: 0 0 auto; }
 .gv-week-progress-text { display: flex; flex-direction: column; min-width: 0; }
 .gv-week-progress-label {
-  font-size: 10.5px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--gv-ink-dim);
 }
-.gv-week-progress-num { margin-top: 2px; font-family: var(--gv-display); font-weight: 400; font-size: 36px; line-height: 1; color: var(--gv-ink); }
+.gv-week-progress-num { margin-top: 2px; font-family: var(--gv-display); font-weight: 400; font-size: var(--gv-fs-32); line-height: 1; color: var(--gv-ink); }
 .gv-week-progress-togo {
   margin-top: 3px;
-  font-size: 11px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3881,7 +3881,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
    about the streak and nothing else on the page is amber. */
 .gv-streak-risk {
   margin: 4px 0 10px;
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3908,7 +3908,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-pb-target-label {
   grid-area: label;
   font-family: var(--gv-display);
-  font-size: clamp(30px, 10vw, 42px);
+  font-size: var(--gv-fs-44);
   line-height: 0.9;
   text-transform: uppercase;
   color: var(--gv-lime-deep);
@@ -3918,14 +3918,14 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   grid-area: now;
   text-align: right;
   font-family: var(--gv-display);
-  font-size: 20px;
+  font-size: var(--gv-fs-20);
   line-height: 1;
   text-transform: uppercase;
 }
 .gv-pb-target-togo {
   grid-area: togo;
   text-align: right;
-  font-size: 11px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3965,7 +3965,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 }
 .theme-dark .gv-app .gv-pb-moment { border-color: var(--gv-line-2); }
 .gv-pb-moment-kicker {
-  font-size: 10.5px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -3980,7 +3980,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   margin: 4px 0 8px;
   font-weight: 400;
   font-family: var(--gv-display);
-  font-size: 24px;
+  font-size: var(--gv-fs-24);
   line-height: 1;
   text-transform: uppercase;
   color: inherit;
@@ -3992,7 +3992,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   position: relative;
   display: inline-block;
   font-family: var(--gv-display);
-  font-size: 34px;
+  font-size: var(--gv-fs-32);
   line-height: 0.9;
   text-decoration: none;
   color: var(--gv-ink-dim);
@@ -4017,7 +4017,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   display: inline-block;
   font-weight: 400;
   font-family: var(--gv-display);
-  font-size: clamp(54px, 19vw, 84px);
+  font-size: var(--gv-fs-72);
   line-height: 0.9;
   vertical-align: middle;
   color: var(--gv-lime-deep);
@@ -4026,7 +4026,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-pb-unit {
   margin-left: 4px;
   font-family: var(--gv-display);
-  font-size: 20px;
+  font-size: var(--gv-fs-20);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gv-ink-dim);
@@ -4037,7 +4037,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   padding: 3px 10px;
   background: var(--gv-lime);
   color: var(--gv-ink-fixed);
-  font-size: 11px;
+  font-size: var(--gv-fs-13);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -4056,7 +4056,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   position: absolute;
   top: 8px;
   left: 16px;
-  font-size: 10px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -4065,14 +4065,14 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .theme-dark .gv-app .gv-recrow.gv-rec-new::after { color: var(--gv-lime); }
 .gv-pb-moment-swap { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 4px 10px; }
 .gv-pb-moment-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.gv-rec-prev { margin-right: 6px; font-size: 12px; color: var(--gv-ink-dim); }
+.gv-rec-prev { margin-right: 6px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-rec-delta {
   display: inline-block;
   margin-left: 8px;
   padding: 2px 8px;
   background: var(--gv-lime);
   color: var(--gv-ink-fixed);
-  font-size: 10.5px;
+  font-size: var(--gv-fs-13);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -4086,7 +4086,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
    ============================================================================ */
 
 /* Today: bigger cover type; the action slab collapses back into the page. */
-.gv-app.gv-skin-editorial .gv-hero-title { font-size: clamp(52px, 15vw, 84px); line-height: 0.84; }
+.gv-app.gv-skin-editorial .gv-hero-title { font-size: var(--gv-fs-72); line-height: 0.84; }
 .gv-app.gv-skin-editorial .gv-hero-action {
   margin: 20px 0 0;
   padding: 0 0 22px;
@@ -4097,7 +4097,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-app.gv-skin-editorial .gv-hero-action-line .gv-shout { color: var(--gv-ink-dim); }
 .gv-app.gv-skin-editorial .gv-btn-go {
   min-height: 52px;
-  font-size: 21px;
+  font-size: var(--gv-fs-20);
   letter-spacing: 0.08em;
   background: var(--gv-ink);
   color: var(--gv-lime-hi);
@@ -4120,7 +4120,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 
 /* Stats: the numbers ARE the artwork — bigger, no icons. */
 .gv-app.gv-skin-editorial .gv-tile-ico { display: none; }
-.gv-app.gv-skin-editorial .gv-tile-big { font-size: clamp(40px, 11vw, 54px); }
+.gv-app.gv-skin-editorial .gv-tile-big { font-size: var(--gv-fs-44); }
 
 /* Goals: 4px hairline track, solid fill, no shouting. */
 .gv-app.gv-skin-editorial .gv-bar { height: 4px; border: 0; background: var(--gv-line); }
@@ -4131,7 +4131,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-app.gv-skin-editorial .gv-ex-best {
   background: transparent;
   color: var(--gv-lime-deep);
-  font-size: 20px;
+  font-size: var(--gv-fs-20);
   padding: 0;
 }
 .theme-dark .gv-app.gv-skin-editorial .gv-ex-best { color: var(--gv-lime); }
@@ -4150,7 +4150,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-app.gv-skin-editorial .gv-log-clock { color: var(--gv-lime-deep); }
 .theme-dark .gv-app.gv-skin-editorial .gv-log-clock { color: var(--gv-lime); }
 .gv-app.gv-skin-editorial .gv-log-ex-head { background: transparent; color: var(--gv-ink); padding: 0 0 8px; }
-.gv-app.gv-skin-editorial .gv-log-ex-name { font-size: clamp(22px, 6.4vw, 30px); }
+.gv-app.gv-skin-editorial .gv-log-ex-name { font-size: var(--gv-fs-24); }
 .gv-app.gv-skin-editorial .gv-log-ex-target { color: var(--gv-ink-dim); }
 .gv-app.gv-skin-editorial .gv-log-card.unlogged .gv-log-ex-name { color: var(--gv-ink-dim); }
 .gv-app.gv-skin-editorial .gv-log-ex-head .gv-icon-btn-small { border-color: var(--gv-line-2); color: var(--gv-ink-dim); }
@@ -4175,7 +4175,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   border: 0;
   border-bottom: 2px solid var(--gv-ink);
   background: transparent;
-  font-size: 26px;
+  font-size: var(--gv-fs-24);
   min-height: 44px;
 }
 /* Editorial's underline replaced the base focus colour the same way Apex's border did
@@ -4250,27 +4250,27 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-rw-hex.is-md { width: 48px; height: 48px; }
 .gv-rw-hex.is-lg { width: 60px; height: 60px; }
 .gv-rw-hex-in { display: grid; place-items: center; }
-.gv-rw-hex-num { font-family: var(--gv-display); font-size: 17px; font-weight: 400; line-height: 1; color: var(--gv-rw-ink); }
-.gv-rw-hex.is-lg .gv-rw-hex-num { font-size: 28px; }
+.gv-rw-hex-num { font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 400; line-height: 1; color: var(--gv-rw-ink); }
+.gv-rw-hex.is-lg .gv-rw-hex-num { font-size: var(--gv-fs-32); }
 .gv-rw-hex .gv-ico svg { width: 18px; height: 18px; }
 
 /* Today: the level row and the weekly quest. */
 .gv-rw-level { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 8px 0 10px; border-bottom: 1px solid var(--gv-line); }
 .gv-rw-level-mid { flex: 1 1 auto; min-width: 0; }
 .gv-rw-level-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
-.gv-rw-level-title { font-family: var(--gv-display); font-size: 18px; font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
-.gv-rw-level-to { font-size: 12px; font-weight: 700; color: var(--gv-lime-deep); }
+.gv-rw-level-title { font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
+.gv-rw-level-to { font-size: var(--gv-fs-13); font-weight: 700; color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-rw-level-to { color: var(--gv-lime); }
-.gv-rw-level-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: 11.5px; color: var(--gv-ink-dim); }
+.gv-rw-level-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-rw-level-rank { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 
 .gv-rw-quest { margin: 12px 0 0; padding: 12px 0 14px; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); }
 .gv-rw-quest-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
 .gv-rw-quest-head { min-width: 0; }
-.gv-rw-quest-title { display: block; margin-top: 3px; font-family: var(--gv-display); font-size: 18px; font-weight: 400; line-height: 1.1; text-transform: uppercase; }
-.gv-rw-quest-xp { flex: 0 0 auto; font-family: var(--gv-display); font-size: 18px; font-weight: 400; white-space: nowrap; color: var(--gv-lime-deep); }
+.gv-rw-quest-title { display: block; margin-top: 3px; font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 400; line-height: 1.1; text-transform: uppercase; }
+.gv-rw-quest-xp { flex: 0 0 auto; font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 400; white-space: nowrap; color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-rw-quest-xp { color: var(--gv-lime); }
-.gv-rw-quest-nums { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; font-size: 12.5px; color: var(--gv-ink-dim); }
+.gv-rw-quest-nums { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-rw-quest-nums b { font-weight: 700; color: var(--gv-ink); }
 .gv-rw-quest-togo { font-weight: 700; color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-rw-quest-togo { color: var(--gv-lime); }
@@ -4278,21 +4278,21 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 /* Session complete: the XP card and the medal unlocked. */
 .gv-rw-xp { margin: 12px 0 0; padding: 14px 16px; background: var(--gv-surface); border: 1px solid var(--gv-line); text-align: left; }
 .gv-rw-xp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
-.gv-rw-xp-big { font-family: var(--gv-display); font-size: 44px; font-weight: 400; line-height: 0.9; color: var(--gv-lime-deep); }
+.gv-rw-xp-big { font-family: var(--gv-display); font-size: var(--gv-fs-44); font-weight: 400; line-height: 0.9; color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-rw-xp-big { color: var(--gv-lime); }
 .gv-rw-xp-big small { margin-left: 5px; font-size: 0.42em; letter-spacing: 0.04em; }
-.gv-rw-xp-lv { text-align: right; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
-.gv-rw-xp-lv b { display: block; margin-top: 3px; font-family: var(--gv-display); font-size: 20px; font-weight: 400; letter-spacing: 0.01em; color: var(--gv-ink); }
+.gv-rw-xp-lv { text-align: right; font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-rw-xp-lv b { display: block; margin-top: 3px; font-family: var(--gv-display); font-size: var(--gv-fs-20); font-weight: 400; letter-spacing: 0.01em; color: var(--gv-ink); }
 .gv-rw-xp .gv-rw-bar { margin: 12px 0 7px; }
-.gv-rw-xp-nums { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--gv-ink-dim); }
+.gv-rw-xp-nums { display: flex; justify-content: space-between; gap: 10px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-rw-xp-nums b { font-weight: 700; color: var(--gv-ink); }
 .gv-rw-xp-togo { font-weight: 700; color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-rw-xp-togo { color: var(--gv-lime); }
-.gv-rw-levelup { margin: 10px 0 0; font-family: var(--gv-display); font-size: 20px; font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink); }
+.gv-rw-levelup { margin: 10px 0 0; font-family: var(--gv-display); font-size: var(--gv-fs-20); font-weight: 400; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink); }
 .gv-rw-levelup small { font-family: inherit; font-size: 0.7em; letter-spacing: 0.08em; color: var(--gv-ink-dim); }
 .gv-rw-xp-lines { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid var(--gv-line); }
-.gv-rw-xp-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0; font-size: 13px; }
-.gv-rw-xp-label small { font-size: 12px; font-weight: 500; color: var(--gv-ink-dim); }
+.gv-rw-xp-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 4px 0; font-size: var(--gv-fs-13); }
+.gv-rw-xp-label small { font-size: var(--gv-fs-13); font-weight: 500; color: var(--gv-ink-dim); }
 .gv-rw-xp-amount { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gv-ink); }
 
 .gv-rw-unlock { --gv-rw-tier-ink: var(--gv-ink); display: flex; align-items: center; gap: 12px; margin: 8px 0 0; padding: 10px 14px; background: var(--gv-surface); border: 1px solid var(--gv-line); text-align: left; }
@@ -4300,36 +4300,36 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-rw-unlock.is-silver { --gv-rw-tier-ink: var(--gv-medal-silver-ink); }
 .gv-rw-unlock.is-bronze { --gv-rw-tier-ink: var(--gv-medal-bronze-ink); }
 .gv-rw-unlock-text { flex: 1 1 auto; min-width: 0; }
-.gv-rw-unlock-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gv-rw-tier-ink); }
-.gv-rw-unlock-name { display: block; margin: 4px 0 4px; font-family: var(--gv-display); font-size: 22px; font-weight: 400; line-height: 1; text-transform: uppercase; }
-.gv-rw-unlock-next { margin: 0; font-size: 12px; color: var(--gv-ink-dim); }
+.gv-rw-unlock-kicker { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gv-rw-tier-ink); }
+.gv-rw-unlock-name { display: block; margin: 4px 0 4px; font-family: var(--gv-display); font-size: var(--gv-fs-24); font-weight: 400; line-height: 1; text-transform: uppercase; }
+.gv-rw-unlock-next { margin: 0; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 
 /* Records: the medals. */
 .gv-rw-medals { margin-top: 26px; }
 .gv-rw-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .gv-rw-sec .gv-rw-sec-title { margin: 0 0 12px; }
-.gv-rw-sec-count { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-rw-sec-count { font-size: var(--gv-fs-12); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-rw-next { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); }
 .gv-rw-next-text { flex: 1 1 auto; min-width: 0; }
-.gv-rw-next-text b { display: block; font-family: var(--gv-display); font-size: 17px; font-weight: 400; line-height: 1.1; text-transform: uppercase; }
-.gv-rw-next-text span { font-size: 12px; color: var(--gv-ink-dim); }
-.gv-rw-pc { font-size: 12px; font-weight: 700; color: var(--gv-ink); }
+.gv-rw-next-text b { display: block; font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 400; line-height: 1.1; text-transform: uppercase; }
+.gv-rw-next-text span { font-size: var(--gv-fs-12); color: var(--gv-ink-dim); }
+.gv-rw-pc { font-size: var(--gv-fs-13); font-weight: 700; color: var(--gv-ink); }
 .gv-rw-medal-grid { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; }
 .gv-rw-medal { --gv-rw-tier-ink: var(--gv-medal-lock-ink); display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
 .gv-rw-medal.is-gold { --gv-rw-tier-ink: var(--gv-medal-gold-ink); }
 .gv-rw-medal.is-silver { --gv-rw-tier-ink: var(--gv-medal-silver-ink); }
 .gv-rw-medal.is-bronze { --gv-rw-tier-ink: var(--gv-medal-bronze-ink); }
-.gv-rw-medal-name { font-family: var(--gv-display); font-size: 15px; font-weight: 400; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
-.gv-rw-tier { font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gv-rw-tier-ink); }
-.gv-rw-earned { font-size: 11px; color: var(--gv-ink-dim); }
+.gv-rw-medal-name { font-family: var(--gv-display); font-size: var(--gv-fs-15); font-weight: 400; line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere; }
+.gv-rw-tier { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gv-rw-tier-ink); }
+.gv-rw-earned { font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-rw-medal .gv-rw-bar { width: 100%; }
 
 /* Profile: the level, the rank ladder and the counts. */
 .gv-rw-profile { margin-top: 12px; }
 .gv-rw-profile-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-.gv-rw-profile-level { margin: 0; font-family: var(--gv-display); font-size: 30px; font-weight: 400; line-height: 1; text-transform: uppercase; }
-.gv-rw-profile-rank { margin: 3px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
-.gv-rw-profile-nums { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: 12.5px; color: var(--gv-ink-dim); }
+.gv-rw-profile-level { margin: 0; font-family: var(--gv-display); font-size: var(--gv-fs-32); font-weight: 400; line-height: 1; text-transform: uppercase; }
+.gv-rw-profile-rank { margin: 3px 0 0; font-size: var(--gv-fs-12); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-rw-profile-nums { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-rw-profile-nums b { font-weight: 700; color: var(--gv-ink); }
 .gv-rw-profile-togo { font-weight: 700; color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-rw-profile-togo { color: var(--gv-lime); }
@@ -4338,13 +4338,13 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-rw-rung i { display: block; height: 8px; background-color: var(--gv-line-2); }
 .gv-rw-rung.is-done i { background-color: var(--gv-lime-hi); }
 .gv-rw-rung.is-current i { background-color: var(--gv-lime); box-shadow: 0 3px 0 var(--gv-ink); }
-.gv-rw-rung span { font-size: 10.5px; font-weight: 700; color: var(--gv-ink-dim); }
+.gv-rw-rung span { font-size: var(--gv-fs-12); font-weight: 700; color: var(--gv-ink-dim); }
 .gv-rw-rung.is-current span { font-weight: 800; color: var(--gv-ink); }
-.gv-rw-profile-total { margin: 12px 0 0; font-size: 12px; color: var(--gv-ink-dim); }
+.gv-rw-profile-total { margin: 12px 0 0; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-rw-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gv-line); }
-.gv-rw-stats b { display: block; font-family: var(--gv-display); font-size: 28px; font-weight: 400; line-height: 1; color: var(--gv-ink); }
+.gv-rw-stats b { display: block; font-family: var(--gv-display); font-size: var(--gv-fs-32); font-weight: 400; line-height: 1; color: var(--gv-ink); }
 .gv-rw-stats b small { font-size: 0.5em; letter-spacing: 0.04em; }
-.gv-rw-stats span { font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-rw-stats span { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gv-ink-dim); }
 
 /* ============================================================================
    SKIN: APEX — settings › Style, and the DEFAULT. Design 10 "Lock-In Apex"
@@ -4682,20 +4682,20 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 /* ---------- type ---------- */
 
 .gv-app.gv-skin-apex .gv-display { font-weight: 900; line-height: 0.86; letter-spacing: -0.005em; }
-.gv-app.gv-skin-poster .gv-kicker { font-size: 11.5px; letter-spacing: 0.14em; }
+.gv-app.gv-skin-poster .gv-kicker { font-size: var(--gv-fs-12); letter-spacing: 0.14em; }
 .gv-app.gv-skin-apex .gv-toolbar-title {
-  font-size: clamp(36px, 12vw, 60px);
+  font-size: var(--gv-fs-44);
   font-weight: 900;
   line-height: 0.86;
   letter-spacing: -0.005em;
 }
-.gv-app.gv-skin-poster .gv-section-title { font-size: 22px; font-weight: 900; letter-spacing: 0.02em; }
+.gv-app.gv-skin-poster .gv-section-title { font-size: var(--gv-fs-24); font-weight: 900; letter-spacing: 0.02em; }
 .gv-app.gv-skin-poster .gv-section-title .gv-ico { color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-microcopy { font-weight: 800; letter-spacing: 0.16em; }
 
 /* ---------- head + nav ---------- */
 
-.gv-app.gv-skin-poster .gv-logo-text { font-size: 24px; font-weight: 900; letter-spacing: 0.02em; }
+.gv-app.gv-skin-poster .gv-logo-text { font-size: var(--gv-fs-24); font-weight: 900; letter-spacing: 0.02em; }
 .gv-app.gv-skin-poster .gv-logo .gv-ico { --gv-slab: var(--gv-lime); padding: 6px; color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-poster .gv-head-btn { --gv-slab: transparent; flex: 0 0 auto; color: var(--gv-ink-dim); }
 @media (hover: hover) {
@@ -4707,7 +4707,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-app.gv-skin-poster .gv-nav-btn {
   position: relative;
   font-family: var(--gv-display);
-  font-size: 13px;
+  font-size: var(--gv-fs-13);
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -4739,14 +4739,14 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   padding: 8px 18px;
   color: var(--gv-ink-fixed);
   font-family: var(--gv-display);
-  font-size: 16px;
+  font-size: var(--gv-fs-17);
   font-weight: 900;
   letter-spacing: 0.06em;
 }
 @media (hover: hover) {
   .gv-app.gv-skin-poster .gv-btn:hover { --gv-slab: var(--gv-lime-hi); filter: none; }
 }
-.gv-app.gv-skin-poster .gv-btn.gv-btn-small { --gv-slab-pull: 5px; min-height: 44px; padding: 6px 14px; font-size: 14px; }
+.gv-app.gv-skin-poster .gv-btn.gv-btn-small { --gv-slab-pull: 5px; min-height: 44px; padding: 6px 14px; font-size: var(--gv-fs-15); }
 .gv-app.gv-skin-poster .gv-btn.gv-btn-ghost { --gv-slab: var(--gv-poster-chip); color: var(--gv-ink); }
 @media (hover: hover) {
   .gv-app.gv-skin-poster .gv-btn.gv-btn-ghost:hover { --gv-slab: var(--gv-line); }
@@ -4772,7 +4772,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   padding: 8px 16px;
   color: var(--gv-ink);
   font-family: var(--gv-display);
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -4783,7 +4783,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   min-height: 44px;
   padding: 6px 14px;
   color: var(--gv-ink);
-  font-size: 14px;
+  font-size: var(--gv-fs-15);
   font-weight: 800;
 }
 .gv-app.gv-skin-apex .gv-segmented-btn.on { --gv-slab: var(--gv-lime); color: var(--gv-ink-fixed); }
@@ -4795,13 +4795,13 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   --gv-slab: var(--gv-lime);
   padding: 4px 14px;
   color: var(--gv-ink-fixed);
-  font-size: 18px;
+  font-size: var(--gv-fs-17);
   font-weight: 900;
 }
 
 .gv-app.gv-skin-poster .gv-search { border-color: var(--gv-line-2); }
-.gv-app.gv-skin-poster .gv-add-line { font-family: var(--gv-display); font-size: 16px; font-weight: 800; letter-spacing: 0.1em; }
-.gv-app.gv-skin-poster .gv-btn-discard { font-family: var(--gv-display); font-size: 15px; font-weight: 800; letter-spacing: 0.1em; }
+.gv-app.gv-skin-poster .gv-add-line { font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 800; letter-spacing: 0.1em; }
+.gv-app.gv-skin-poster .gv-btn-discard { font-family: var(--gv-display); font-size: var(--gv-fs-15); font-weight: 800; letter-spacing: 0.1em; }
 
 /* Progress bar: a leaning track, the same hatched fill the other skins use. */
 .gv-app.gv-skin-poster .gv-bar { height: 14px; border: 0; background-color: var(--gv-poster-track); transform: skewX(-14deg); }
@@ -4848,7 +4848,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 }
 .gv-app.gv-skin-apex .gv-hero-title {
   margin: 8px 0 0;
-  font-size: clamp(52px, 19vw, 92px);
+  font-size: var(--gv-fs-72);
   font-weight: 900;
   line-height: 0.84;
   color: var(--gv-ink);
@@ -4856,9 +4856,11 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 }
 /* Long day names step down (page-dashboard.js heroTitleClass: > 44, > 70 chars) so
    the title cannot push Start off a phone. Numbers measured at 320 and 390 wide
-   against a 95-character name: tests/apex-review-notes.test.cjs. */
-.gv-app.gv-skin-poster .gv-hero-title.is-long { font-size: clamp(36px, 12vw, 60px); }
-.gv-app.gv-skin-poster .gv-hero-title.is-xlong { font-size: clamp(30px, 9.2vw, 44px); }
+   against a 95-character name: tests/apex-review-notes.test.cjs. On the type scale these are the 32 and 24
+   steps, not 44 and 32 (the nearest steps to the old 36-60 and 30-44 clamps): a 70-character name at 44 is
+   seven lines at 320px, 279px of title, and the guard (<= 220) is a real constraint on Start staying on screen. */
+.gv-app.gv-skin-poster .gv-hero-title.is-long { font-size: var(--gv-fs-32); }
+.gv-app.gv-skin-poster .gv-hero-title.is-xlong { font-size: var(--gv-fs-24); }
 /* The highlighter sweep is Floor's; Apex's mark is a leaning bar under the word. */
 .gv-app.gv-skin-poster .gv-mark,
 .theme-dark .gv-app.gv-skin-poster .gv-mark { background: none; }
@@ -4904,7 +4906,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   justify-content: center;
   padding: 8px 0;
   font-family: var(--gv-display);
-  font-size: 19px;
+  font-size: var(--gv-fs-20);
   font-weight: 900;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -4927,28 +4929,28 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   min-height: 46px;
   padding: 6px 0;
   font-family: var(--gv-display);
-  font-size: 22px;
+  font-size: var(--gv-fs-24);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 .gv-app.gv-skin-apex .gv-rx b {
-  font-size: 28px;
+  font-size: var(--gv-fs-32);
   font-weight: 900;
   letter-spacing: 0;
   color: var(--gv-ink);
 }
 .gv-app.gv-skin-apex .gv-rx-rest b {
   font-family: var(--gv-body);
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 700;
   color: var(--gv-ink-dim);
 }
 .gv-app.gv-skin-apex .gv-pb-reach {
   margin-top: 4px;
   font-family: var(--gv-body);
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
@@ -4972,12 +4974,12 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   color: var(--gv-ink);
 }
 .gv-app.gv-skin-poster .gv-speed { display: none; }
-.gv-app.gv-skin-poster .gv-shout { font-size: 11.5px; color: var(--gv-ink-dim); }
+.gv-app.gv-skin-poster .gv-shout { font-size: var(--gv-fs-12); color: var(--gv-ink-dim); }
 .gv-app.gv-skin-poster .gv-btn-go {
   --gv-slab: var(--gv-lime);
   min-height: 58px;
   color: var(--gv-ink-fixed);
-  font-size: 32px;
+  font-size: var(--gv-fs-32);
   font-weight: 900;
   letter-spacing: 0.02em;
 }
@@ -5009,7 +5011,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   --gv-slab: var(--gv-poster-chip);
   color: var(--gv-ink);
   font-family: var(--gv-display);
-  font-size: 20px;
+  font-size: var(--gv-fs-20);
   font-weight: 900;
   letter-spacing: 0.03em;
 }
@@ -5017,7 +5019,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   .gv-app.gv-skin-poster .gv-btn-hero-ghost:hover { --gv-slab: var(--gv-line); }
 }
 .gv-app.gv-skin-poster .gv-hero-manual,
-.gv-app.gv-skin-poster .gv-hero-another { --gv-slab-pull: 2px; min-height: 44px; font-size: 15px; }
+.gv-app.gv-skin-poster .gv-hero-another { --gv-slab-pull: 2px; min-height: 44px; font-size: var(--gv-fs-15); }
 
 /* The week: seven leaning cells. Today is the inverse (ink); done is the
    flood; a day that is both keeps the flood and gains an ink edge. */
@@ -5027,8 +5029,8 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   min-height: 52px;
   padding: 8px 0 7px;
 }
-.gv-app.gv-skin-poster .gv-day-name { font-size: 22px; font-weight: 900; }
-.gv-app.gv-skin-poster .gv-day-dot { font-family: var(--gv-display); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; }
+.gv-app.gv-skin-poster .gv-day-name { font-size: var(--gv-fs-24); font-weight: 900; }
+.gv-app.gv-skin-poster .gv-day-dot { font-family: var(--gv-display); font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.06em; }
 .gv-app.gv-skin-poster .gv-day.rest { --gv-slab: transparent; }
 .gv-app.gv-skin-poster .gv-day.rest .gv-day-name { color: var(--gv-ink-dim); }
 .gv-app.gv-skin-apex .gv-day.today { --gv-slab: var(--gv-ink); --gv-slab-edge: inset 0 0 0 2px var(--gv-ink); }
@@ -5051,16 +5053,16 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   padding: 12px 20px;
 }
 .gv-app.gv-skin-poster .gv-week-progress-ring { width: 76px; height: 76px; }
-.gv-app.gv-skin-poster .gv-week-progress-label { font-size: 11.5px; }
-.gv-app.gv-skin-poster .gv-week-progress-num { font-size: 44px; font-weight: 900; line-height: 0.86; }
-.gv-app.gv-skin-apex .gv-week-progress-togo { font-family: var(--gv-display); font-size: 18px; font-weight: 800; letter-spacing: 0.04em; color: var(--gv-accent-text); }
+.gv-app.gv-skin-poster .gv-week-progress-label { font-size: var(--gv-fs-12); }
+.gv-app.gv-skin-poster .gv-week-progress-num { font-size: var(--gv-fs-44); font-weight: 900; line-height: 0.86; }
+.gv-app.gv-skin-apex .gv-week-progress-togo { font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 800; letter-spacing: 0.04em; color: var(--gv-accent-text); }
 
 /* The streak: the flame is the picture, the number is amber. */
 .gv-app.gv-skin-apex .gv-streak-num { font-weight: 900; color: var(--gv-amber); }
 .gv-app.gv-skin-poster .gv-streak-risk {
   margin: 6px 0 10px;
   font-family: var(--gv-display);
-  font-size: 17px;
+  font-size: var(--gv-fs-17);
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -5075,7 +5077,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   padding: 14px 18px 15px;
 }
 .gv-app.gv-skin-poster .gv-tile-ico { color: var(--gv-accent-text); }
-.gv-app.gv-skin-poster .gv-tile-big { font-size: clamp(36px, 11vw, 48px); font-weight: 900; line-height: 0.86; }
+.gv-app.gv-skin-poster .gv-tile-big { font-size: var(--gv-fs-44); font-weight: 900; line-height: 0.86; }
 .gv-app.gv-skin-poster .gv-goal-mini-nums { font-weight: 900; }
 
 /* ---------- Today, design 10 layout (design fidelity) ----------
@@ -5191,7 +5193,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   gap: 8px;
   padding: 7px 14px;
   font-family: var(--gv-display);
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -5279,7 +5281,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   position: relative;
   z-index: 1;
   font-family: var(--gv-display);
-  font-size: 44px;
+  font-size: var(--gv-fs-44);
   font-weight: 900;
   font-style: italic;
   line-height: 0.85;
@@ -5290,7 +5292,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   bottom: 0;
   left: 50%;
   font-family: var(--gv-display);
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.1em;
@@ -5341,14 +5343,14 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 }
 .gv-app.gv-skin-poster .gv-week-head-title {
   font-family: var(--gv-display);
-  font-size: 20px;
+  font-size: var(--gv-fs-20);
   font-weight: 900;
   font-style: italic;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 .gv-app.gv-skin-poster .gv-week-head-note {
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -5394,7 +5396,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   flex-direction: column;
   gap: 3px;
   padding: 6px 0 5px;
-  font-size: 11px;
+  font-size: var(--gv-fs-13);
   letter-spacing: 0.04em;
 }
 .gv-app.gv-skin-poster.gv-narrow .gv-nav-label { display: block; }
@@ -5529,22 +5531,22 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   position: relative;
   z-index: 1;
   padding-right: 3px;
-  font-size: 26px;
+  font-size: var(--gv-fs-24);
   font-weight: 900;
   font-style: italic;
   line-height: 0.85;
 }
-.gv-app.gv-skin-apex .gv-rw-hex.is-sm .gv-rw-hex-num { font-size: 21px; }
-.gv-app.gv-skin-apex .gv-rw-hex.is-lg .gv-rw-hex-num { font-size: 46px; }
+.gv-app.gv-skin-apex .gv-rw-hex.is-sm .gv-rw-hex-num { font-size: var(--gv-fs-20); }
+.gv-app.gv-skin-apex .gv-rw-hex.is-lg .gv-rw-hex-num { font-size: var(--gv-fs-44); }
 .gv-app.gv-skin-apex .gv-rw-hex .gv-ico { position: relative; z-index: 1; }
 .gv-app.gv-skin-poster .gv-rw-hex .gv-ico svg { width: 19px; height: 19px; }
 
 /* Today: the level strip above the poster. */
 .gv-app.gv-skin-poster .gv-rw-level { margin: 0; padding: 0 0 8px; gap: 12px; border: 0; }
 .gv-app.gv-skin-poster .gv-rw-level-top { margin-bottom: 7px; }
-.gv-app.gv-skin-poster .gv-rw-level-title { font-size: 20px; font-weight: 900; font-style: italic; }
-.gv-app.gv-skin-poster .gv-rw-level-to { font-size: 12.5px; color: var(--gv-accent-text); }
-.gv-app.gv-skin-poster .gv-rw-level-foot { margin-top: 6px; font-size: 12px; }
+.gv-app.gv-skin-poster .gv-rw-level-title { font-size: var(--gv-fs-20); font-weight: 900; font-style: italic; }
+.gv-app.gv-skin-poster .gv-rw-level-to { font-size: var(--gv-fs-13); color: var(--gv-accent-text); }
+.gv-app.gv-skin-poster .gv-rw-level-foot { margin-top: 6px; font-size: var(--gv-fs-13); }
 .gv-app.gv-skin-poster .gv-rw-level .gv-rw-bar { height: 12px; }
 
 /* "From +240 XP": the accent slab under "13 sets · ~48 min". */
@@ -5555,7 +5557,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   display: block;
   padding: 7px 14px;
   font-family: var(--gv-display);
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -5599,21 +5601,21 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   box-shadow: var(--gv-slab-edge);
   transform: skewX(-4deg);
 }
-.gv-app.gv-skin-poster .gv-rw-quest-title { font-size: 19px; font-weight: 800; letter-spacing: 0.02em; }
-.gv-app.gv-skin-poster .gv-rw-quest-xp { font-size: 20px; font-weight: 900; font-style: italic; color: var(--gv-accent-text); }
+.gv-app.gv-skin-poster .gv-rw-quest-title { font-size: var(--gv-fs-20); font-weight: 800; letter-spacing: 0.02em; }
+.gv-app.gv-skin-poster .gv-rw-quest-xp { font-size: var(--gv-fs-20); font-weight: 900; font-style: italic; color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-rw-quest-nums { margin-top: 8px; }
 .gv-app.gv-skin-poster .gv-rw-quest-togo { color: var(--gv-accent-text); }
 
 /* Session complete: the XP card sits on the page, no box. */
 .gv-app.gv-skin-poster .gv-rw-xp { margin: 12px 0 0; padding: 0; background-color: transparent; border: 0; }
-.gv-app.gv-skin-poster .gv-rw-xp-big { font-size: 58px; font-weight: 900; font-style: italic; line-height: 0.8; text-transform: uppercase; color: var(--gv-accent-text); }
-.gv-app.gv-skin-apex .gv-rw-xp-lv b { font-size: 24px; font-weight: 900; font-style: italic; }
+.gv-app.gv-skin-poster .gv-rw-xp-big { font-size: var(--gv-fs-72); font-weight: 900; font-style: italic; line-height: 0.8; text-transform: uppercase; color: var(--gv-accent-text); }
+.gv-app.gv-skin-apex .gv-rw-xp-lv b { font-size: var(--gv-fs-24); font-weight: 900; font-style: italic; }
 .gv-app.gv-skin-poster .gv-rw-xp .gv-rw-bar { margin: 12px 0 7px; }
 .gv-app.gv-skin-poster .gv-rw-xp-togo { color: var(--gv-accent-text); }
-.gv-app.gv-skin-poster .gv-rw-levelup { font-size: 22px; font-weight: 900; font-style: italic; color: var(--gv-accent-text); }
+.gv-app.gv-skin-poster .gv-rw-levelup { font-size: var(--gv-fs-24); font-weight: 900; font-style: italic; color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-rw-xp-lines { margin-top: 8px; padding-top: 6px; }
 .gv-app.gv-skin-poster .gv-rw-xp-line { padding: 3px 0; }
-.gv-app.gv-skin-poster .gv-rw-xp-amount { font-family: var(--gv-display); font-size: 17px; font-weight: 900; font-style: italic; color: var(--gv-accent-text); }
+.gv-app.gv-skin-poster .gv-rw-xp-amount { font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 900; font-style: italic; color: var(--gv-accent-text); }
 
 .gv-app.gv-skin-poster .gv-rw-unlock {
   --gv-slab: var(--gv-surface);
@@ -5638,26 +5640,26 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   box-shadow: var(--gv-slab-edge);
   transform: skewX(-4deg);
 }
-.gv-app.gv-skin-poster .gv-rw-unlock-kicker { font-size: 11px; letter-spacing: 0.14em; }
-.gv-app.gv-skin-poster .gv-rw-unlock-name { font-size: 22px; font-weight: 900; font-style: italic; }
+.gv-app.gv-skin-poster .gv-rw-unlock-kicker { font-size: var(--gv-fs-12); letter-spacing: 0.14em; }
+.gv-app.gv-skin-poster .gv-rw-unlock-name { font-size: var(--gv-fs-24); font-weight: 900; font-style: italic; }
 
 /* Records: the medals. */
 .gv-app.gv-skin-poster .gv-rw-medals { margin-top: 18px; }
 .gv-app.gv-skin-poster .gv-rw-sec .gv-rw-sec-title { margin-bottom: 8px; }
-.gv-app.gv-skin-apex .gv-rw-next-text b { font-size: 19px; font-weight: 900; font-style: italic; }
-.gv-app.gv-skin-poster .gv-rw-next-pc { font-size: 15px; font-weight: 800; color: var(--gv-accent-text); }
-.gv-app.gv-skin-poster .gv-rw-medal-name { font-size: 15px; font-weight: 800; letter-spacing: 0.02em; }
-.gv-app.gv-skin-poster .gv-rw-tier { font-family: var(--gv-display); font-size: 12px; letter-spacing: 0.12em; }
+.gv-app.gv-skin-apex .gv-rw-next-text b { font-size: var(--gv-fs-20); font-weight: 900; font-style: italic; }
+.gv-app.gv-skin-poster .gv-rw-next-pc { font-size: var(--gv-fs-15); font-weight: 800; color: var(--gv-accent-text); }
+.gv-app.gv-skin-poster .gv-rw-medal-name { font-size: var(--gv-fs-15); font-weight: 800; letter-spacing: 0.02em; }
+.gv-app.gv-skin-poster .gv-rw-tier { font-family: var(--gv-display); font-size: var(--gv-fs-12); letter-spacing: 0.12em; }
 
 /* Profile: the level card and the rank ladder. */
 .gv-app.gv-skin-poster .gv-rw-profile { border-top: 3px solid var(--gv-accent-line); padding: 16px 18px 14px; }
-.gv-app.gv-skin-poster .gv-rw-profile-level { font-size: 38px; font-weight: 900; font-style: italic; line-height: 0.86; }
+.gv-app.gv-skin-poster .gv-rw-profile-level { font-size: var(--gv-fs-44); font-weight: 900; font-style: italic; line-height: 0.86; }
 .gv-app.gv-skin-poster .gv-rw-profile-togo { color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-rw-rung i { height: 8px; background-color: var(--gv-poster-track); transform: skewX(-14deg); }
 .gv-app.gv-skin-poster .gv-rw-rung.is-done i { background-color: var(--gv-lime); opacity: 0.45; }
 .gv-app.gv-skin-poster .gv-rw-rung.is-current i { background-color: var(--gv-lime); box-shadow: none; }
 .gv-app.gv-skin-poster .gv-rw-rung.is-current span { color: var(--gv-accent-text); }
-.gv-app.gv-skin-apex .gv-rw-stats b { font-size: 36px; font-weight: 900; font-style: italic; line-height: 0.86; }
+.gv-app.gv-skin-apex .gv-rw-stats b { font-size: var(--gv-fs-32); font-weight: 900; font-style: italic; line-height: 0.86; }
 .gv-app.gv-skin-apex .gv-rw-stats > div:nth-child(2) b { color: var(--gv-accent-text); }
 .gv-app.gv-skin-apex .gv-rw-stats > div:nth-child(3) b { color: var(--gv-medal-gold-ink); }
 /* ---------- the live set, design 10 layout (design fidelity) ----------
@@ -5704,7 +5706,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   margin-left: auto;
   padding: 9px 16px 8px;
   font-family: var(--gv-display);
-  font-size: 17px;
+  font-size: var(--gv-fs-17);
   font-style: italic;
   letter-spacing: 0.06em;
   white-space: nowrap;
@@ -5720,11 +5722,11 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 }
 .gv-app.gv-skin-poster .gv-session-exblock.gv-live-head.has-media { grid-template-columns: minmax(0, 1fr) 96px; }
 .gv-app.gv-skin-poster .gv-live-headtext { min-width: 0; }
-.gv-app.gv-skin-poster .gv-live-head .gv-session-exname.gv-live-name { margin: 0; font-size: clamp(38px, 14vw, 54px); font-weight: 900; line-height: 0.86; overflow-wrap: anywhere; }
+.gv-app.gv-skin-poster .gv-live-head .gv-session-exname.gv-live-name { margin: 0; font-size: var(--gv-fs-44); font-weight: 900; line-height: 0.86; overflow-wrap: anywhere; }
 .gv-app.gv-skin-poster .gv-live-headtext .gv-live-sub {
   margin-top: 6px;
   color: var(--gv-ink-dim);
-  font-size: 13px;
+  font-size: var(--gv-fs-13);
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -5743,7 +5745,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   white-space: nowrap;
   color: var(--gv-ink);
   font-family: var(--gv-display);
-  font-size: 17px;
+  font-size: var(--gv-fs-17);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -5764,7 +5766,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster .gv-pb-target-kicker {
   grid-area: kicker;
   color: var(--gv-accent-text);
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -5783,12 +5785,12 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster .gv-live-zone .gv-session-count { font-size: min(46vw, 19vh, 208px); font-style: italic; line-height: 0.9; }
 .gv-app.gv-skin-poster .gv-live-zone .gv-session-count.gv-rc-countin { font-size: min(36vw, 15vh, 150px); }
 .gv-app.gv-skin-poster .gv-live-zone.gv-live-hold .gv-session-count { font-size: min(32vw, 17vh, 150px); }
-.gv-app.gv-skin-poster .gv-live-zone .gv-rc-target { margin-top: 2px; font-family: var(--gv-display); font-size: 20px; letter-spacing: 0.14em; }
+.gv-app.gv-skin-poster .gv-live-zone .gv-rc-target { margin-top: 2px; font-family: var(--gv-display); font-size: var(--gv-fs-20); letter-spacing: 0.14em; }
 .gv-app.gv-skin-poster .gv-live-zone .gv-rc-tapchip {
   order: 3;
   margin-top: 8px;
   padding: 7px 16px;
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 700;
   letter-spacing: 0.12em;
   pointer-events: none;
@@ -5806,13 +5808,13 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   box-shadow: none;
   color: var(--gv-ink);
   font-family: var(--gv-display);
-  font-size: 46px;
+  font-size: var(--gv-fs-44);
   font-style: italic;
   font-weight: 900;
   line-height: 0.9;
   text-align: center;
 }
-.gv-app.gv-skin-poster .gv-live-weightval .gv-set-unit { padding-bottom: 6px; color: var(--gv-ink-dim); font-family: var(--gv-display); font-size: 20px; font-weight: 800; letter-spacing: 0.06em; }
+.gv-app.gv-skin-poster .gv-live-weightval .gv-set-unit { padding-bottom: 6px; color: var(--gv-ink-dim); font-family: var(--gv-display); font-size: var(--gv-fs-20); font-weight: 800; letter-spacing: 0.06em; }
 
 /* the sheet: a leaning top edge drawn by one gradient with a hard stop (no
    clip-path, no transform), the rest and what is next, the utility row, Tick */
@@ -5834,16 +5836,16 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   border: 7px solid var(--gv-lime);
   border-radius: 50%;
 }
-.gv-app.gv-skin-apex .gv-live-ring b { color: var(--gv-ink); font-family: var(--gv-display); font-size: 19px; font-style: italic; font-weight: 900; }
+.gv-app.gv-skin-apex .gv-live-ring b { color: var(--gv-ink); font-family: var(--gv-display); font-size: var(--gv-fs-20); font-style: italic; font-weight: 900; }
 .gv-app.gv-skin-poster .gv-live-nextbody { min-width: 0; }
-.gv-app.gv-skin-poster .gv-live-lbl { margin: 0; color: var(--gv-ink-dim); font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
-.gv-app.gv-skin-poster .gv-live-nx { margin: 4px 0 0; color: var(--gv-ink); font-family: var(--gv-display); font-size: 24px; font-style: italic; font-weight: 900; line-height: 0.95; text-transform: uppercase; }
-.gv-app.gv-skin-poster .gv-live-nx small { display: block; margin-top: 4px; color: var(--gv-ink-dim); font-family: var(--gv-body); font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.gv-app.gv-skin-poster .gv-live-lbl { margin: 0; color: var(--gv-ink-dim); font-size: var(--gv-fs-12); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.gv-app.gv-skin-poster .gv-live-nx { margin: 4px 0 0; color: var(--gv-ink); font-family: var(--gv-display); font-size: var(--gv-fs-24); font-style: italic; font-weight: 900; line-height: 0.95; text-transform: uppercase; }
+.gv-app.gv-skin-poster .gv-live-nx small { display: block; margin-top: 4px; color: var(--gv-ink-dim); font-family: var(--gv-body); font-size: var(--gv-fs-13); font-style: normal; font-weight: 700; letter-spacing: 0; text-transform: none; }
 .gv-app.gv-skin-poster .gv-live-utility { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 .gv-app.gv-skin-poster .gv-live-skips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
 .gv-app.gv-skin-apex .gv-live .gv-timed-controls { margin-bottom: 22px; }
 .gv-app.gv-skin-poster .gv-live-tickwrap { margin: 0; }
-.gv-app.gv-skin-poster .gv-live-tick { min-height: 62px; margin-top: 0; font-size: 30px; font-style: italic; letter-spacing: 0.03em; }
+.gv-app.gv-skin-poster .gv-live-tick { min-height: 62px; margin-top: 0; font-size: var(--gv-fs-32); font-style: italic; letter-spacing: 0.03em; }
 .gv-app.gv-skin-poster .gv-live-tick .gv-ico svg { width: 30px; height: 30px; stroke-width: 3.4; }
 /* THE LIVE SET FILLS THE PANE EXACTLY (usability fix wave, M-01). The page used
    to be `min-height: 100%`, so the moment the header, the PB target, the count
@@ -5857,14 +5859,14 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
    so it cannot be dragged to scroll the Tick slab into view: the fit has to be
    done by layout. A page that still cannot fit overflows and scrolls. */
 .gv-app.gv-skin-poster .gv-session-page { height: 100%; }
-.gv-app.gv-skin-poster.gv-short .gv-live-head .gv-session-exname.gv-live-name { font-size: clamp(30px, 10vw, 40px); }
+.gv-app.gv-skin-poster.gv-short .gv-live-head .gv-session-exname.gv-live-name { font-size: var(--gv-fs-32); }
 .gv-app.gv-skin-poster.gv-short .gv-live-head { margin-bottom: 4px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-toprow { margin-bottom: 2px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-rail { margin-top: 6px; }
 .gv-app.gv-skin-poster.gv-short .gv-live .gv-pb-target { margin: 2px 0 6px; padding: 6px 20px 8px; row-gap: 0; }
-.gv-app.gv-skin-poster.gv-short .gv-pb-target-kicker { font-size: 11px; }
-.gv-app.gv-skin-poster.gv-short .gv-pb-target-label { font-size: clamp(28px, 9vw, 34px); }
-.gv-app.gv-skin-poster.gv-short .gv-pb-target-togo { font-size: 11.5px; }
+.gv-app.gv-skin-poster.gv-short .gv-pb-target-kicker { font-size: var(--gv-fs-12); }
+.gv-app.gv-skin-poster.gv-short .gv-pb-target-label { font-size: var(--gv-fs-32); }
+.gv-app.gv-skin-poster.gv-short .gv-pb-target-togo { font-size: var(--gv-fs-12); }
 .gv-app.gv-skin-poster.gv-short .gv-pb-target-bar { margin-top: 6px; height: 10px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-zone.gv-session-zone { min-height: 96px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-zone .gv-session-count { font-size: min(34vw, 12vh, 130px); }
@@ -5872,7 +5874,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster.gv-short .gv-live-zone .gv-rc-tapchip { display: none; }
 .gv-app.gv-skin-poster.gv-short .gv-live-ring,
 .gv-app.gv-skin-poster.gv-short .gv-live-lbl { display: none; }
-.gv-app.gv-skin-poster.gv-short .gv-live-nx { font-size: 20px; }
+.gv-app.gv-skin-poster.gv-short .gv-live-nx { font-size: var(--gv-fs-20); }
 .gv-app.gv-skin-poster.gv-short .gv-live-nx small { display: inline; margin: 0 0 0 8px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-next { margin-bottom: 6px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-sheet { padding-top: 28px; padding-bottom: 10px; }
@@ -5880,7 +5882,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster.gv-short .gv-live-weight { padding-bottom: 16px; }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-next { display: none; }
 .gv-app.gv-skin-poster.gv-shorter .gv-pb-target-kicker { display: none; }
-.gv-app.gv-skin-poster.gv-shorter .gv-live-head .gv-session-exname.gv-live-name { font-size: clamp(26px, 8vw, 32px); }
+.gv-app.gv-skin-poster.gv-shorter .gv-live-head .gv-session-exname.gv-live-name { font-size: var(--gv-fs-24); }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-head .gv-session-frame { height: 52px; }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-head.has-media { grid-template-columns: minmax(0, 1fr) 70px; }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone.gv-session-zone { min-height: 84px; }
@@ -5903,12 +5905,12 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
    80vh - 582px, capped at 72px; calc(80vh - 585px) leaves a 3px margin. */
 .gv-app.gv-skin-poster.gv-short .gv-live-zone .gv-session-count.gv-rc-countin { font-size: min(30vw, 72px, calc(80vh - 585px)); }
 .gv-app.gv-skin-poster.gv-short .gv-live-zone .gv-rc-countin-label { display: none; }
-.gv-app.gv-skin-poster.gv-short .gv-live-zone.gv-rc-arming .gv-rc-target { font-size: 16px; line-height: 18px; }
-.gv-app.gv-skin-poster.gv-short .gv-live-zone.gv-rc-arming .gv-rc-hint { margin-top: 4px; font-size: 11px; line-height: 14px; }
+.gv-app.gv-skin-poster.gv-short .gv-live-zone.gv-rc-arming .gv-rc-target { font-size: var(--gv-fs-17); line-height: 18px; }
+.gv-app.gv-skin-poster.gv-short .gv-live-zone.gv-rc-arming .gv-rc-hint { margin-top: 4px; font-size: var(--gv-fs-12); line-height: 14px; }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone .gv-session-count.gv-rc-countin { font-size: min(20vw, 6vh, 48px); }
 /* The shortest tier keeps the tight unit while counting too: at 375x667 a 20px "Reps" hangs 1px past the zone. */
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone .gv-rc-target,
-.gv-app.gv-skin-poster.gv-shorter .gv-live-zone.gv-rc-arming .gv-rc-target { font-size: 14px; line-height: 16px; margin-top: 0; }
+.gv-app.gv-skin-poster.gv-shorter .gv-live-zone.gv-rc-arming .gv-rc-target { font-size: var(--gv-fs-15); line-height: 16px; margin-top: 0; }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone .gv-rc-hint,
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone.gv-rc-arming .gv-rc-hint { margin-top: 2px; }
 @media (prefers-reduced-motion: reduce) {
@@ -5919,7 +5921,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 
 /* ---------- lists ---------- */
 
-.gv-app.gv-skin-poster .gv-ex-name { font-size: clamp(22px, 6vw, 28px); font-weight: 800; }
+.gv-app.gv-skin-poster .gv-ex-name { font-size: var(--gv-fs-20); font-weight: 800; }
 .gv-app.gv-skin-poster .gv-plan-name { font-weight: 800; }
 .gv-app.gv-skin-poster .gv-session-date,
 .gv-app.gv-skin-poster .gv-runday-day,
@@ -5935,7 +5937,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   color: var(--gv-ink);
   border-bottom: 3px solid var(--gv-accent-line);
 }
-.gv-app.gv-skin-poster .gv-logtop-title { font-size: clamp(24px, 7vw, 30px); font-weight: 900; }
+.gv-app.gv-skin-poster .gv-logtop-title { font-size: var(--gv-fs-24); font-weight: 900; }
 .gv-app.gv-skin-poster .gv-logtop-sub,
 .theme-dark .gv-app.gv-skin-poster .gv-logtop-sub { color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-log-clock,
@@ -5949,7 +5951,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster .gv-log-set { border-color: var(--gv-line-2); }
 /* Issue #28: the last-time band is drawn like the set rows under it; on the live set it is a size smaller. */
 .gv-app.gv-skin-poster .gv-log-recap { border-color: var(--gv-line-2); }
-.gv-app.gv-skin-poster .gv-live-recap dd { font-size: 12px; }
+.gv-app.gv-skin-poster .gv-live-recap dd { font-size: var(--gv-fs-13); }
 .gv-app.gv-skin-poster .gv-log-set.done {
   background-color: var(--gv-lime-ghost);
   color: var(--gv-ink);
@@ -5959,10 +5961,10 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .theme-dark .gv-app.gv-skin-poster .gv-log-set.done .gv-set-num { color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-log-set.done .gv-set-unit,
 .theme-dark .gv-app.gv-skin-poster .gv-log-set.done .gv-set-unit { color: var(--gv-ink-dim); }
-.gv-app.gv-skin-poster .gv-set-input { border-color: var(--gv-line-2); background-color: var(--gv-poster-cell); font-size: 24px; font-weight: 900; }
+.gv-app.gv-skin-poster .gv-set-input { border-color: var(--gv-line-2); background-color: var(--gv-poster-cell); font-size: var(--gv-fs-24); font-weight: 900; }
 .gv-app.gv-skin-poster .gv-set-input-narrow,
 .gv-app.gv-skin-poster .gv-session-distance,
-.gv-app.gv-skin-poster .gv-session-weight { font-size: 20px; }
+.gv-app.gv-skin-poster .gv-session-weight { font-size: var(--gv-fs-20); }
 /* The rule above recolours the border at (0,3,0) and, coming later, beat the base
    `.gv-set-input:focus` (also (0,3,0)): a focused box looked exactly like an idle one.
    Focus is the accent's text tone on the border PLUS a 1px outer ring, in both themes
@@ -5975,7 +5977,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   --gv-slab: var(--gv-lime);
   min-height: 64px;
   color: var(--gv-ink-fixed);
-  font-size: 30px;
+  font-size: var(--gv-fs-32);
   font-weight: 900;
   letter-spacing: 0.03em;
 }
@@ -5986,10 +5988,10 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 
 /* ---------- the live session ---------- */
 
-.gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(32px, 10vw, 52px); font-weight: 900; line-height: 0.86; }
+.gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-44); font-weight: 900; line-height: 0.86; }
 /* The phone rule above in the file compresses the name to give the tap zone
    its height; Apex keeps that intent and only swaps the face's scale. */
-body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9vw, 40px); }
+body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-32); }
 .gv-app.gv-skin-poster .gv-session-top { border-bottom-color: var(--gv-line); }
 .gv-app.gv-skin-poster .gv-session-zone { border-color: var(--gv-line-2); }
 .gv-app.gv-skin-poster .gv-session-zone.gv-session-zone-live { border-color: var(--gv-accent-line); }
@@ -5998,7 +6000,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 }
 .gv-app.gv-skin-poster .gv-rc-count { font-weight: 900; line-height: 0.95; }
 .gv-app.gv-skin-poster .gv-session-count { font-size: clamp(88px, 30vw, 190px); }
-.gv-app.gv-skin-apex .gv-session-complete-title { font-size: clamp(44px, 15vw, 76px); font-weight: 900; line-height: 0.86; }
+.gv-app.gv-skin-apex .gv-session-complete-title { font-size: var(--gv-fs-72); font-weight: 900; line-height: 0.86; }
 .gv-app.gv-skin-poster .gv-session-rest-clock-wrap { font-weight: 900; }
 .gv-app.gv-skin-apex .gv-timed-count { font-weight: 900; }
 .gv-app.gv-skin-apex .gv-timed-play { --gv-slab: var(--gv-lime); color: var(--gv-ink-fixed); }
@@ -6030,8 +6032,8 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   box-shadow: none;
   color: var(--gv-ink);
 }
-.gv-app.gv-skin-poster .gv-pb-target-label { font-size: clamp(34px, 11vw, 46px); font-weight: 900; line-height: 0.82; color: var(--gv-accent-text); }
-.gv-app.gv-skin-poster .gv-pb-target-togo { font-size: 12.5px; letter-spacing: 0.1em; color: var(--gv-accent-text); }
+.gv-app.gv-skin-poster .gv-pb-target-label { font-size: var(--gv-fs-44); font-weight: 900; line-height: 0.82; color: var(--gv-accent-text); }
+.gv-app.gv-skin-poster .gv-pb-target-togo { font-size: var(--gv-fs-13); letter-spacing: 0.1em; color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-pb-target-bar { margin-top: 10px; height: 14px; border: 0; background-color: var(--gv-poster-track); transform: skewX(-14deg); }
 .gv-app.gv-skin-poster .gv-pb-target.is-beaten,
 .theme-dark .gv-app.gv-skin-poster .gv-pb-target.is-beaten {
@@ -6055,8 +6057,8 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
    the difference back. height-based on purpose: width is no clue to this. */
 @media (max-height: 700px) {
   .gv-app.gv-skin-poster .gv-pb-target { margin: 6px 0 8px; padding: 6px 20px 8px; row-gap: 0; }
-  .gv-app.gv-skin-poster .gv-pb-target-label { font-size: clamp(28px, 9vw, 34px); }
-  .gv-app.gv-skin-poster .gv-pb-target-togo { font-size: 11.5px; }
+  .gv-app.gv-skin-poster .gv-pb-target-label { font-size: var(--gv-fs-32); }
+  .gv-app.gv-skin-poster .gv-pb-target-togo { font-size: var(--gv-fs-12); }
   .gv-app.gv-skin-poster .gv-pb-target-bar { margin-top: 6px; height: 10px; }
 }
 
@@ -6073,27 +6075,27 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   padding: 16px 22px 14px;
   color: var(--gv-ink-fixed);
 }
-.gv-app.gv-skin-apex .gv-pb-moment-kicker { margin: 0; font-size: 12px; letter-spacing: 0.16em; color: var(--gv-ink-fixed); }
-.gv-app.gv-skin-apex .gv-pb-moment-name { margin: 4px 0 6px; font-size: 32px; font-weight: 900; line-height: 0.86; color: inherit; }
+.gv-app.gv-skin-apex .gv-pb-moment-kicker { margin: 0; font-size: var(--gv-fs-12); letter-spacing: 0.16em; color: var(--gv-ink-fixed); }
+.gv-app.gv-skin-apex .gv-pb-moment-name { margin: 4px 0 6px; font-size: var(--gv-fs-32); font-weight: 900; line-height: 0.86; color: inherit; }
 .gv-app.gv-skin-poster .gv-pb-moment-swap { margin-top: 2px; }
-.gv-app.gv-skin-poster .gv-pb-old { padding-bottom: 6px; font-size: 52px; font-weight: 900; color: var(--gv-flood-dim); }
+.gv-app.gv-skin-poster .gv-pb-old { padding-bottom: 6px; font-size: var(--gv-fs-44); font-weight: 900; color: var(--gv-flood-dim); }
 .gv-app.gv-skin-poster .gv-pb-old::after { height: 5px; }
 .gv-app.gv-skin-poster .gv-pb-arrow { margin: 0 0 14px; color: inherit; }
 .gv-app.gv-skin-poster .gv-pb-arrow svg { width: 30px; height: 30px; stroke-width: 3.4; }
 .gv-app.gv-skin-poster .gv-pb-new {
-  font-size: clamp(84px, 28vw, 128px);
+  font-size: var(--gv-fs-72);
   font-weight: 900;
   line-height: 0.8;
   color: var(--gv-ink-fixed);
 }
-.gv-app.gv-skin-poster .gv-pb-unit { margin: 0 0 8px; font-size: 22px; font-weight: 800; color: var(--gv-flood-dim); }
+.gv-app.gv-skin-poster .gv-pb-unit { margin: 0 0 8px; font-size: var(--gv-fs-24); font-weight: 800; color: var(--gv-flood-dim); }
 .gv-app.gv-skin-apex .gv-pb-delta {
   --gv-slab: var(--gv-ink-fixed);
   margin: 0;
   padding: 5px 14px 4px;
   color: var(--gv-lime);
   font-family: var(--gv-display);
-  font-size: 17px;
+  font-size: var(--gv-fs-17);
   font-weight: 900;
   letter-spacing: 0.06em;
 }
@@ -6103,8 +6105,8 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 
 /* ---------- Records ---------- */
 
-.gv-app.gv-skin-poster .gv-recrow-name { font-family: var(--gv-display); font-size: 21px; font-weight: 800; text-transform: uppercase; }
-.gv-app.gv-skin-poster .gv-recrow-margin { font-size: 30px; font-weight: 900; color: var(--gv-ink); }
+.gv-app.gv-skin-poster .gv-recrow-name { font-family: var(--gv-display); font-size: var(--gv-fs-20); font-weight: 800; text-transform: uppercase; }
+.gv-app.gv-skin-poster .gv-recrow-margin { font-size: var(--gv-fs-32); font-weight: 900; color: var(--gv-ink); }
 .gv-app.gv-skin-poster .gv-session-records .gv-recrow-margin { color: var(--gv-accent-text); }
 .gv-app.gv-skin-apex .gv-recrow.gv-rec-new {
   --gv-slab: var(--gv-lime-ghost);
@@ -6113,16 +6115,16 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   padding: 26px 24px 12px 26px;
   box-shadow: none;
 }
-.gv-app.gv-skin-apex .gv-rec-new .gv-recrow-margin { font-size: 52px; line-height: 0.85; color: var(--gv-accent-text); }
+.gv-app.gv-skin-apex .gv-rec-new .gv-recrow-margin { font-size: var(--gv-fs-44); line-height: 0.85; color: var(--gv-accent-text); }
 .gv-app.gv-skin-apex .gv-recrow.gv-rec-new::after { left: 26px; }
-.gv-app.gv-skin-apex .gv-rec-prev { font-family: var(--gv-display); font-size: 15px; font-weight: 800; color: var(--gv-ink-dim); }
+.gv-app.gv-skin-apex .gv-rec-prev { font-family: var(--gv-display); font-size: var(--gv-fs-15); font-weight: 800; color: var(--gv-ink-dim); }
 .gv-app.gv-skin-apex .gv-rec-delta {
   --gv-slab: var(--gv-lime);
   margin-left: 6px;
   padding: 3px 12px 2px;
   color: var(--gv-ink-fixed);
   font-family: var(--gv-display);
-  font-size: 14px;
+  font-size: var(--gv-fs-15);
   font-weight: 900;
   letter-spacing: 0.06em;
 }
@@ -6134,7 +6136,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   order: 2;
   flex: 1 0 100%;
   margin: 0;
-  font-size: clamp(52px, 24vw, 96px);
+  font-size: var(--gv-fs-44);
   line-height: 0.84;
 }
 .gv-app.gv-skin-poster .gv-toolbar-records .gv-records-count { display: block; order: 3; flex: 1 0 100%; margin-top: 8px; }
@@ -6144,7 +6146,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   border-width: 0 0 1px;
   box-shadow: none;
 }
-.gv-app.gv-skin-poster .gv-card-list > .gv-recrow:not(.gv-rec-new) .gv-recrow-margin { color: var(--gv-accent-text); font-size: 36px; }
+.gv-app.gv-skin-poster .gv-card-list > .gv-recrow:not(.gv-rec-new) .gv-recrow-margin { color: var(--gv-accent-text); font-size: var(--gv-fs-32); }
 
 /* ---------- motion: everything that moves on its own stops ---------- */
 
@@ -6290,7 +6292,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 
 .gv-app.gv-skin-lockin .gv-display { font-weight: 900; line-height: 0.84; letter-spacing: -0.01em; }
 .gv-app.gv-skin-lockin .gv-toolbar-title {
-  font-size: clamp(36px, 12vw, 60px);
+  font-size: var(--gv-fs-44);
   font-weight: 900;
   line-height: 0.84;
   letter-spacing: -0.01em;
@@ -6367,7 +6369,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 .theme-dark .gv-app.gv-skin-lockin .gv-hero .gv-planswap { color: var(--gv-ink-fixed); border-bottom-color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-lockin .gv-hero-title {
   margin: 8px 0 0;
-  font-size: clamp(52px, 19vw, 92px);
+  font-size: var(--gv-fs-72);
   font-weight: 900;
   line-height: 0.82;
   color: var(--gv-ink);
@@ -6448,7 +6450,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   padding: 6px 0;
   border-bottom-color: var(--gv-line);
   font-family: var(--gv-display);
-  font-size: 22px;
+  font-size: var(--gv-fs-24);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.01em;
@@ -6456,7 +6458,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 }
 .gv-app.gv-skin-lockin .gv-rx b,
 .theme-dark .gv-app.gv-skin-lockin .gv-rx b {
-  font-size: 32px;
+  font-size: var(--gv-fs-32);
   font-weight: 900;
   letter-spacing: 0;
   color: var(--gv-accent-text);
@@ -6464,7 +6466,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 .gv-app.gv-skin-lockin .gv-rx-rest b,
 .theme-dark .gv-app.gv-skin-lockin .gv-rx-rest b {
   font-family: var(--gv-body);
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 700;
   color: var(--gv-ink-dim);
 }
@@ -6472,7 +6474,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 .theme-dark .gv-app.gv-skin-lockin .gv-pb-reach {
   margin-top: 4px;
   font-family: var(--gv-body);
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
@@ -6534,7 +6536,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 .theme-dark .gv-app.gv-skin-lockin .gv-day.done .gv-day-dot { color: var(--gv-ink-fixed); }
 
 .gv-app.gv-skin-lockin .gv-week-progress-togo,
-.theme-dark .gv-app.gv-skin-lockin .gv-week-progress-togo { font-family: var(--gv-display); font-size: 18px; font-weight: 800; letter-spacing: 0.04em; color: var(--gv-accent-text); }
+.theme-dark .gv-app.gv-skin-lockin .gv-week-progress-togo { font-family: var(--gv-display); font-size: var(--gv-fs-17); font-weight: 800; letter-spacing: 0.04em; color: var(--gv-accent-text); }
 
 /* The streak: a starburst sticker (07's), the number inside it. Two squares,
    one turned 45 degrees from the other, are the star; amber is the streak's
@@ -6549,7 +6551,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   width: 88px;
   height: 88px;
   margin: 0 0 4px;
-  font-size: 44px;
+  font-size: var(--gv-fs-44);
   font-weight: 900;
   line-height: 1;
   color: var(--gv-ink-fixed);
@@ -6696,7 +6698,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   isolation: isolate;
   padding: 7px 14px;
   font-family: var(--gv-display);
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -6759,7 +6761,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 .gv-app.gv-skin-lockin .gv-badge-num {
   display: block;
   font-family: var(--gv-display);
-  font-size: 40px;
+  font-size: var(--gv-fs-44);
   font-weight: 900;
   font-style: italic;
   line-height: 0.85;
@@ -6773,7 +6775,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   white-space: nowrap;
   transform: translateX(-50%) rotate(12deg);
   font-family: var(--gv-display);
-  font-size: 12px;
+  font-size: var(--gv-fs-12);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.08em;
@@ -6882,9 +6884,9 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 .gv-app.gv-skin-lockin .gv-rw-hex::before { transform: rotate(0deg); }
 .gv-app.gv-skin-lockin .gv-rw-hex::after { transform: rotate(45deg); }
 .gv-app.gv-skin-lockin .gv-rw-hex-in { display: grid; place-items: center; transform: rotate(-12deg); }
-.gv-app.gv-skin-lockin .gv-rw-hex-num { font-size: 24px; font-weight: 900; font-style: italic; line-height: 0.85; }
-.gv-app.gv-skin-lockin .gv-rw-hex.is-sm .gv-rw-hex-num { font-size: 22px; }
-.gv-app.gv-skin-lockin .gv-rw-hex.is-lg .gv-rw-hex-num { font-size: 44px; }
+.gv-app.gv-skin-lockin .gv-rw-hex-num { font-size: var(--gv-fs-24); font-weight: 900; font-style: italic; line-height: 0.85; }
+.gv-app.gv-skin-lockin .gv-rw-hex.is-sm .gv-rw-hex-num { font-size: var(--gv-fs-24); }
+.gv-app.gv-skin-lockin .gv-rw-hex.is-lg .gv-rw-hex-num { font-size: var(--gv-fs-44); }
 
 /* "From +240 XP": a paper slab under the black "13 sets" / "~48 min" chips, on the accent flood. */
 .gv-app.gv-skin-lockin .gv-rw-xpchip {
@@ -6894,7 +6896,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   display: block;
   padding: 7px 14px;
   font-family: var(--gv-display);
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   font-weight: 800;
   line-height: 1;
   letter-spacing: 0.06em;
@@ -6903,12 +6905,12 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   color: var(--gv-ink-fixed);
 }
 
-.gv-app.gv-skin-lockin .gv-rw-xp-lv b { font-size: 24px; font-weight: 900; font-style: italic; }
+.gv-app.gv-skin-lockin .gv-rw-xp-lv b { font-size: var(--gv-fs-24); font-weight: 900; font-style: italic; }
 
 
-.gv-app.gv-skin-lockin .gv-rw-next-text b { font-size: 19px; font-weight: 900; font-style: italic; }
+.gv-app.gv-skin-lockin .gv-rw-next-text b { font-size: var(--gv-fs-20); font-weight: 900; font-style: italic; }
 
-.gv-app.gv-skin-lockin .gv-rw-stats b { font-size: 36px; font-weight: 900; font-style: italic; line-height: 0.86; }
+.gv-app.gv-skin-lockin .gv-rw-stats b { font-size: var(--gv-fs-32); font-weight: 900; font-style: italic; line-height: 0.86; }
 .gv-app.gv-skin-lockin .gv-rw-stats > div:nth-child(2) b { color: var(--gv-accent-text); }
 .gv-app.gv-skin-lockin .gv-rw-stats > div:nth-child(3) b { color: var(--gv-medal-gold-ink); }
 
@@ -6934,7 +6936,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   white-space: nowrap;
   color: var(--gv-ink);
   font-family: var(--gv-display);
-  font-size: 17px;
+  font-size: var(--gv-fs-17);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -6949,7 +6951,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
   padding: 34px var(--gv-page-gutter) 12px;
   background-image: linear-gradient(176.5deg, transparent 0, transparent 22px, var(--gv-surface) 22px, var(--gv-surface) 100%);
 }
-.gv-app.gv-skin-lockin .gv-live-ring b { color: var(--gv-ink); font-family: var(--gv-display); font-size: 19px; font-style: italic; font-weight: 900; }
+.gv-app.gv-skin-lockin .gv-live-ring b { color: var(--gv-ink); font-family: var(--gv-display); font-size: var(--gv-fs-20); font-style: italic; font-weight: 900; }
 .gv-app.gv-skin-lockin .gv-live .gv-timed-controls { margin-bottom: 22px; }
 
 
@@ -6965,9 +6967,9 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: clamp(30px, 9
 
 /* ---------- the live session ---------- */
 
-.gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(32px, 10vw, 52px); font-weight: 900; line-height: 0.84; }
-body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px, 9vw, 40px); }
-.gv-app.gv-skin-lockin .gv-session-complete-title { font-size: clamp(44px, 15vw, 76px); font-weight: 900; line-height: 0.84; }
+.gv-app.gv-skin-lockin .gv-session-exname { font-size: var(--gv-fs-44); font-weight: 900; line-height: 0.84; }
+body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: var(--gv-fs-32); }
+.gv-app.gv-skin-lockin .gv-session-complete-title { font-size: var(--gv-fs-72); font-weight: 900; line-height: 0.84; }
 .gv-app.gv-skin-lockin .gv-timed-count { font-weight: 900; }
 .gv-app.gv-skin-lockin .gv-timed-play { --gv-slab: var(--gv-lime); color: var(--gv-ink-fixed); }
 @media (hover: hover) {
@@ -6989,7 +6991,7 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
    45 degrees apart) and the "PB" is the card's own ::after; they sit beside
    the kicker and the name, which are padded clear of them. */
 .gv-app.gv-skin-lockin .gv-pb-moment-kicker,
-.theme-dark .gv-app.gv-skin-lockin .gv-pb-moment-kicker { margin: 0; padding-right: 84px; font-size: 12px; letter-spacing: 0.16em; color: var(--gv-ink-fixed); }
+.theme-dark .gv-app.gv-skin-lockin .gv-pb-moment-kicker { margin: 0; padding-right: 84px; font-size: var(--gv-fs-12); letter-spacing: 0.16em; color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-lockin .gv-pb-moment-kicker::before,
 .gv-app.gv-skin-lockin .gv-pb-moment-kicker::after {
   content: '';
@@ -7017,14 +7019,14 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
   align-items: center;
   justify-content: center;
   font-family: var(--gv-display);
-  font-size: 30px;
+  font-size: var(--gv-fs-32);
   font-style: italic;
   font-weight: 900;
   line-height: 1;
   color: var(--gv-li-pop-ink);
   transform: rotate(-8deg);
 }
-.gv-app.gv-skin-lockin .gv-pb-moment-name { margin: 4px 0 6px; padding-right: 84px; font-size: 32px; font-weight: 900; line-height: 0.84; color: inherit; }
+.gv-app.gv-skin-lockin .gv-pb-moment-name { margin: 4px 0 6px; padding-right: 84px; font-size: var(--gv-fs-32); font-weight: 900; line-height: 0.84; color: inherit; }
 .theme-dark .gv-app.gv-skin-lockin .gv-pb-new { color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-lockin .gv-pb-delta {
   --gv-slab: var(--gv-ink-fixed);
@@ -7032,7 +7034,7 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
   padding: 5px 14px 4px;
   color: var(--gv-li-paper);
   font-family: var(--gv-display);
-  font-size: 17px;
+  font-size: var(--gv-fs-17);
   font-weight: 900;
   letter-spacing: 0.06em;
 }
@@ -7050,11 +7052,11 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
 .gv-app.gv-skin-lockin .gv-rec-new .gv-recrow-name,
 .theme-dark .gv-app.gv-skin-lockin .gv-rec-new .gv-recrow-name { color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-lockin .gv-rec-new .gv-recrow-margin,
-.theme-dark .gv-app.gv-skin-lockin .gv-rec-new .gv-recrow-margin { font-size: 52px; line-height: 0.85; color: var(--gv-ink-fixed); }
+.theme-dark .gv-app.gv-skin-lockin .gv-rec-new .gv-recrow-margin { font-size: var(--gv-fs-44); line-height: 0.85; color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-lockin .gv-recrow.gv-rec-new::after,
 .theme-dark .gv-app.gv-skin-lockin .gv-recrow.gv-rec-new::after { left: 26px; color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-lockin .gv-rec-prev,
-.theme-dark .gv-app.gv-skin-lockin .gv-rec-prev { font-family: var(--gv-display); font-size: 15px; font-weight: 800; color: var(--gv-ink-dim); }
+.theme-dark .gv-app.gv-skin-lockin .gv-rec-prev { font-family: var(--gv-display); font-size: var(--gv-fs-15); font-weight: 800; color: var(--gv-ink-dim); }
 .gv-app.gv-skin-lockin .gv-rec-new .gv-recrow-was,
 .theme-dark .gv-app.gv-skin-lockin .gv-rec-new .gv-recrow-was { color: var(--gv-flood-dim); }
 .gv-app.gv-skin-lockin .gv-rec-new .gv-rec-prev,
@@ -7065,7 +7067,7 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
   padding: 3px 12px 2px;
   color: var(--gv-li-paper);
   font-family: var(--gv-display);
-  font-size: 14px;
+  font-size: var(--gv-fs-15);
   font-weight: 900;
   letter-spacing: 0.06em;
 }
@@ -7569,17 +7571,17 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
 .gv-app.gv-skin-calm .gv-rw-medal-name,
 .gv-app.gv-skin-calm .gv-rw-profile-level,
 .gv-app.gv-skin-calm .gv-rw-stats b { font-weight: 600; line-height: 1.15; }
-.gv-app.gv-skin-calm .gv-hero-title { font-size: clamp(26px, 7.4vw, 36px); line-height: 1.12; letter-spacing: -0.01em; }
+.gv-app.gv-skin-calm .gv-hero-title { font-size: var(--gv-fs-32); line-height: 1.12; letter-spacing: -0.01em; }
 .gv-app.gv-skin-calm .gv-toolbar-title,
-.gv-app.gv-skin-calm .gv-profile-name { font-size: 22px; }
-.gv-app.gv-skin-calm .gv-logtop-title { font-size: 20px; }
-.gv-app.gv-skin-calm .gv-section-title { font-size: 16px; }
+.gv-app.gv-skin-calm .gv-profile-name { font-size: var(--gv-fs-24); }
+.gv-app.gv-skin-calm .gv-logtop-title { font-size: var(--gv-fs-20); }
+.gv-app.gv-skin-calm .gv-section-title { font-size: var(--gv-fs-17); }
 .gv-app.gv-skin-calm .gv-tile-big,
-.gv-app.gv-skin-calm .gv-week-progress-num { font-size: 28px; }
-.gv-app.gv-skin-calm .gv-streak-num { font-size: 40px; }
-.gv-app.gv-skin-calm .gv-rw-profile-level { font-size: 24px; }
-.gv-app.gv-skin-calm .gv-rw-xp-big { font-size: 34px; }
-.gv-app.gv-skin-calm .gv-day-name { font-size: 15px; }
+.gv-app.gv-skin-calm .gv-week-progress-num { font-size: var(--gv-fs-32); }
+.gv-app.gv-skin-calm .gv-streak-num { font-size: var(--gv-fs-44); }
+.gv-app.gv-skin-calm .gv-rw-profile-level { font-size: var(--gv-fs-24); }
+.gv-app.gv-skin-calm .gv-rw-xp-big { font-size: var(--gv-fs-32); }
+.gv-app.gv-skin-calm .gv-day-name { font-size: var(--gv-fs-15); }
 .gv-app.gv-skin-calm .gv-mark { background: none; color: var(--gv-calm-title, var(--gv-calm-tint-ink)); }
 
 /* Header and tabs: the selected tab is a soft tint, not an ink block. */
@@ -7614,7 +7616,7 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
   border-radius: 10px;
   background: var(--gv-calm-fill);
   color: var(--gv-calm-fill-ink);
-  font-size: 13px;
+  font-size: var(--gv-fs-13);
   font-weight: 600;
 }
 .gv-app.gv-skin-calm .gv-btn-ghost,
@@ -7623,15 +7625,15 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
 .gv-app.gv-skin-calm .gv-btn-ghost,
 .gv-app.gv-skin-calm .gv-btn-hero-ghost { color: var(--gv-ink); }
 .gv-app.gv-skin-calm .gv-btn-danger-ghost { color: var(--gv-danger); }
-.gv-app.gv-skin-calm .gv-btn-hero-ghost { min-height: 48px; border-radius: var(--gv-calm-radius); font-size: 14px; font-weight: 600; }
+.gv-app.gv-skin-calm .gv-btn-hero-ghost { min-height: 48px; border-radius: var(--gv-calm-radius); font-size: var(--gv-fs-15); font-weight: 600; }
 .gv-app.gv-skin-calm .gv-icon-btn { border: 1px solid var(--gv-line-2); border-radius: 10px; }
 /* The live set's two skip buttons ("Set", "Exercise") are 11px (.gv-app .gv-session-skip, (0,2,0)), but the 13px Calm gives every
    .gv-btn above is (0,3,0) and won, so in Calm they were ~11px wider than in the other skins and the top label beside them
    ("Exercise 1/3 · Set 1/5", the flexible item of the row) lost 4px at 375px and truncated to "Exercise 1/3 · Set …". At the narrow
    tier only (a wide pane has room) they take their own size back. tests/audit-1116-style-css.test.cjs #48. */
-.gv-app.gv-skin-calm.gv-narrow .gv-session-skip { font-size: 11px; }
+.gv-app.gv-skin-calm.gv-narrow .gv-session-skip { font-size: var(--gv-fs-12); }
 .gv-app.gv-skin-calm .gv-icon-btn-on { background: var(--gv-calm-tint); border-color: var(--gv-calm-tint-ink); color: var(--gv-calm-tint-ink); }
-.gv-app.gv-skin-calm .gv-chip { border-radius: 999px; font-size: 12px; font-weight: 600; }
+.gv-app.gv-skin-calm .gv-chip { border-radius: 999px; font-size: var(--gv-fs-13); font-weight: 600; }
 .gv-app.gv-skin-calm .gv-chip.on { background: var(--gv-calm-tint); border-color: var(--gv-calm-tint-ink); color: var(--gv-calm-tint-ink); }
 .gv-app.gv-skin-calm .gv-search { border: 1px solid var(--gv-line-2); border-radius: 10px; }
 .gv-app.gv-skin-calm .gv-switch.on { background: var(--gv-calm-fill); border-color: var(--gv-calm-fill); }
@@ -7693,19 +7695,19 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
 .gv-app.gv-skin-calm .gv-today .gv-microcopy,
 .gv-app.gv-skin-calm .gv-today .gv-hero-action-line,
 .gv-app.gv-skin-calm .gv-today .gv-rw-level-foot { display: none; }
-.gv-app.gv-skin-calm .gv-today .gv-hero-sub { font-size: 15px; }
+.gv-app.gv-skin-calm .gv-today .gv-hero-sub { font-size: var(--gv-fs-15); }
 /* The second way in is a quiet line of text, not a second box. */
 .gv-app.gv-skin-calm .gv-today .gv-hero-manual,
 .gv-app.gv-skin-calm .gv-today .gv-hero-another {
   min-height: 44px; margin-top: 4px; border: 0; background: transparent;
-  color: var(--gv-ink-dim); font-size: 14px; font-weight: 500;
+  color: var(--gv-ink-dim); font-size: var(--gv-fs-15); font-weight: 500;
 }
 .gv-app.gv-skin-calm .gv-today-more { margin: 8px 0 0; border-top: 1px solid var(--gv-line); }
 .gv-app.gv-skin-calm .gv-today-more-label {
   display: flex; align-items: center; justify-content: center; gap: 6px;
   min-height: 44px; margin-bottom: -6px;
   list-style: none; cursor: pointer;
-  font-size: 14px; font-weight: 500; color: var(--gv-ink-dim);
+  font-size: var(--gv-fs-15); font-weight: 500; color: var(--gv-ink-dim);
 }
 .gv-app.gv-skin-calm .gv-today-more-label::-webkit-details-marker { display: none; }
 /* iOS 15.0-15.3 drop a whole rule that names :focus-visible, so it lives in @supports (see w4-focus-ring). */
@@ -7715,7 +7717,7 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
 .gv-app.gv-skin-calm .gv-today-more-label .gv-ico svg { width: 16px; height: 16px; }
 .gv-app.gv-skin-calm .gv-today-more[open] .gv-today-more-label .gv-ico { transform: rotate(180deg); }
 .gv-app.gv-skin-calm .gv-today-more[open] .gv-today-more-label { margin-bottom: 0; }
-.gv-app.gv-skin-calm .gv-today-notes { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--gv-ink-dim); }
+.gv-app.gv-skin-calm .gv-today-notes { margin: 2px 0 0; font-size: var(--gv-fs-15); line-height: 1.5; color: var(--gv-ink-dim); }
 .gv-app.gv-skin-calm .gv-today-more .gv-rx { margin-top: 12px; }
 .gv-app.gv-skin-calm .gv-btn-go,
 .gv-app.gv-skin-calm .gv-btn-finish {
@@ -7724,7 +7726,7 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
   border-radius: var(--gv-calm-radius);
   background: var(--gv-calm-fill);
   color: var(--gv-calm-fill-ink);
-  font-size: 16px;
+  font-size: var(--gv-fs-17);
 }
 @media (hover: hover) {
   .gv-app.gv-skin-calm .gv-btn-go:hover,
@@ -7794,10 +7796,10 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: clamp(30px,
 .gv-app.gv-skin-calm .gv-guidesetup .gv-switch.on { background: var(--gv-calm-fill); border-color: var(--gv-calm-fill); }
 .gv-app.gv-skin-calm .gv-dial-range::-webkit-slider-thumb { border: 1px solid var(--gv-line-2); }
 .gv-app.gv-skin-calm .gv-guidesetup .gv-dial-range::-webkit-slider-thumb { background: var(--gv-calm-fill); border-color: var(--gv-calm-fill); }
-.gv-app.gv-skin-calm .gv-goal-mini-nums { font-size: 16px; }
+.gv-app.gv-skin-calm .gv-goal-mini-nums { font-size: var(--gv-fs-17); }
 .gv-app.gv-skin-calm .gv-plan-name,
-.gv-app.gv-skin-calm .gv-ex-name { font-size: 19px; }
-.gv-app.gv-skin-calm .gv-set-input { font-size: 18px; }
+.gv-app.gv-skin-calm .gv-ex-name { font-size: var(--gv-fs-20); }
+.gv-app.gv-skin-calm .gv-set-input { font-size: var(--gv-fs-17); }
 
 
 /* ---------- REVIEW FIXES (0.14.0) ---------- */
@@ -7845,8 +7847,8 @@ b.gv-badge-num { color: inherit; }
    lists wrap (overflow-wrap: break-word — "anywhere" needs Safari 15.4). */
 .gv-app .gv-recap { margin: 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .gv-app .gv-recap-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
-.gv-app .gv-recap dt { margin: 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); white-space: nowrap; }
-.gv-app .gv-recap dd { margin: 0; font-size: 13px; font-weight: 700; color: var(--gv-ink); font-variant-numeric: tabular-nums; overflow-wrap: break-word; min-width: 0; }
+.gv-app .gv-recap dt { margin: 0; font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); white-space: nowrap; }
+.gv-app .gv-recap dd { margin: 0; font-size: var(--gv-fs-13); font-weight: 700; color: var(--gv-ink); font-variant-numeric: tabular-nums; overflow-wrap: break-word; min-width: 0; }
 /* On the log card it is a band between the exercise head and its sets, drawn
    like a set row in each style so it reads as part of the card. */
 .gv-app .gv-log-recap { padding: 7px 12px; border: 2px solid var(--gv-ink); border-top: 0; background: var(--gv-surface); }
@@ -7908,7 +7910,7 @@ body.is-mobile .gv-app .gv-day-item-link,
   box-shadow: none;
   color: var(--gv-lime-deep);
   font-family: var(--gv-body);
-  font-size: 13px;
+  font-size: var(--gv-fs-13);
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -7924,7 +7926,7 @@ body.is-mobile .gv-app .gv-day-item-link,
   box-shadow: inset 3px 0 0 var(--gv-accent-line);
   color: var(--gv-accent-text);
   font-family: var(--gv-display);
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -7959,7 +7961,7 @@ body.is-mobile .gv-app .gv-day-item-link,
   box-shadow: none;
   color: var(--gv-ink-dim);
   font-family: var(--gv-body);
-  font-size: 12.5px;
+  font-size: var(--gv-fs-13);
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
@@ -7973,7 +7975,7 @@ body.is-mobile .gv-app .gv-day-item-link,
 /* A plan line whose exercise has no note says so on its own small line under the name. */
 .gv-app .gv-day-item { flex-wrap: wrap; row-gap: 2px; }
 .gv-app .gv-day-item-name { min-width: 0; overflow-wrap: break-word; }
-.gv-app .gv-day-item-nonote { order: 3; flex: 1 0 100%; font-size: 11px; font-weight: 600; color: var(--gv-ink-dim); }
+.gv-app .gv-day-item-nonote { order: 3; flex: 1 0 100%; font-size: var(--gv-fs-13); font-weight: 600; color: var(--gv-ink-dim); }
 /* Browse: "added" + Open in place of Add, on the right of the card head or a series phase row. */
 .gv-app .gv-browse-added { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 @media (max-width: 359px) {
@@ -8028,7 +8030,7 @@ body.is-mobile .gv-app .gv-day-item-link,
 .gv-app .gv-logtop input.gv-log-date::-webkit-calendar-picker-indicator { cursor: pointer; }
 /* "This session will be saved on 24 Nov.": a plain sentence at full strength, because it changes where the
    session lands. */
-.gv-app .gv-logtop-when { margin-top: 4px; font-size: 12px; font-weight: 700; line-height: 1.3; letter-spacing: 0; text-transform: none; color: inherit; }
+.gv-app .gv-logtop-when { margin-top: 4px; font-size: var(--gv-fs-13); font-weight: 700; line-height: 1.3; letter-spacing: 0; text-transform: none; color: inherit; }
 /* Editing a saved session: no Guided button and no clock, so the title takes the width and wraps. */
 .gv-app .gv-logtop.gv-logtop-editing .gv-logtop-lead { flex: 1 1 auto; }
 .gv-app .gv-logtop.gv-logtop-editing .gv-logtop-title { overflow-wrap: break-word; }
@@ -8051,7 +8053,7 @@ body.is-mobile .gv-app .gv-day-item-link,
   box-shadow: none;
   color: var(--gv-lime-deep);
   font-family: var(--gv-display);
-  font-size: 15px;
+  font-size: var(--gv-fs-15);
   font-weight: 400;
   text-align: left;
   text-transform: uppercase;
