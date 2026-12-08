@@ -3,7 +3,7 @@
    the vault watcher. One controller per open view. */
 
 const { Notice, normalizePath } = require('obsidian');
-const { el, ico, clear, emptyLine } = require('./dom');
+const { el, ico, clear, emptyLine, fitToolbarTitles } = require('./dom');
 const { makeIo } = require('./data');
 const { ConfirmModal } = require('./modals');
 const { isPaused, isFavourite, isRestDay, mainPlansOf, activePlanOf } = require('./plan-parse');
@@ -724,7 +724,7 @@ function mountApp(view) {
       }
     } else {
       const page = pages[ctx.state.page] || pages.dashboard;
-      try { page.render(ctx, pageEl); }
+      try { page.render(ctx, pageEl); fitToolbarTitles(pageEl); }
       catch (e) {
         console.error('gym-vault render', e);
         pageEl.append(emptyLine(`Something went wrong rendering this page (${e.message}).`));

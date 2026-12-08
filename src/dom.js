@@ -570,6 +570,32 @@ function statTile(icon, big, label, extraClass) {
 /* The one-line empty state every page uses. */
 const emptyLine = (...kids) => el('div', { class: 'gv-empty-line' }, ...kids);
 
+/* A PAGE TITLE IS ONE LINE (refinement 1a). Apex and Lock In set it at 44px on a 44px line; a route's own words fit a 375px
+   pane ("Training plans" 14 characters, "Running records" 15 beside the Back arrow). A name the user typed (a plan, an exercise,
+   a day) can be longer, and wrapping it would push the page-title block past its 112px, so it steps down a type-scale step
+   instead: 32, then 24, and past that ends in an ellipsis. CSS cannot count characters, so the steps are classes, the same
+   idiom as the Today hero (page-dashboard.js heroTitleClass). The counts are what fits 375px at each step: 44px is ~19.1px a
+   character in Barlow Condensed, so 343px (the pane less its 16px gutters) holds 17 and 291px (less the 44px Back arrow and
+   its 8px gap) holds 15. Floor, Editorial and Calm ignore the classes. tests/toolbar-title-fit.test.cjs. */
+const TITLE_FIT = { plain: [17, 24], back: [15, 20] };
+function toolbarTitleClass(text, hasBack) {
+  const n = Array.from(String(text == null ? '' : text).trim()).length;
+  const [long, xlong] = hasBack ? TITLE_FIT.back : TITLE_FIT.plain;
+  return n > xlong ? 'is-xlong' : n > long ? 'is-long' : '';
+}
+/* Called on a page just rendered: sizes every page title that is an <h2> (Profile's is a bare one, the rest sit in .gv-toolbar). */
+function fitToolbarTitles(root) {
+  for (const h of root.querySelectorAll('h2.gv-toolbar-title')) {
+    const prev = h.previousElementSibling;
+    const hasBack = !!(prev && prev.classList.contains('gv-icon-btn'));
+    h.classList.remove('is-long', 'is-xlong', 'has-back');
+    const cls = toolbarTitleClass(h.textContent, hasBack);
+    if (cls) h.classList.add(cls);
+    if (hasBack) h.classList.add('has-back'); /* the title shares row 1 with the arrow (styles.css, PAGE CHROME) */
+  }
+}
+
 module.exports = {
+  toolbarTitleClass, fitToolbarTitles,
   backButton, numericInput, normaliseNumber, el, ico, clickableCard, focusOpener, restoreFocus, toggleRow, clear, fmt, fmtSeconds, ring, sparkline, paragraphs, chunks, prose, segmented, statTile, emptyLine
 };

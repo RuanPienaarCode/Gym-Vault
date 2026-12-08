@@ -3216,6 +3216,15 @@ body.is-phone .gv-app .gv-session-media { margin: 6px 0 0; }
   letter-spacing: 0.04em;
   line-height: 1.1;
 }
+/* Calm sets the tab label in its sans face, ~0.5em a character against the condensed faces' ~0.43: "Exercises" at 13px is
+   63px in a 61px tab at 375 and ended "Exerci...". 12px is the floor and fits (58px). */
+.gv-app.gv-skin-calm.gv-narrow .gv-nav-label { font-size: var(--gv-fs-12); }
+/* The tab itself gives up its 2px side padding in Calm (6 tabs x 61px, label 58px), so "Exercises" never ends in an ellipsis at 375. */
+.gv-app.gv-skin-calm.gv-narrow .gv-nav .gv-nav-btn { padding-left: 0; padding-right: 0; }
+@media (max-width: 360px) {
+  .gv-app.gv-narrow .gv-nav-btn,
+  .gv-app.gv-narrow .gv-nav-label { font-size: var(--gv-fs-12); }
+}
 /* The Guided button's word is VISUALLY hidden in a narrow pane (the .gv-sr-only rule up the file
    carries it): display:none would leave the button with no accessible name. */
 .gv-app.gv-narrow .gv-logtop-guided { padding: 7px 9px; }
@@ -4683,10 +4692,9 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 
 .gv-app.gv-skin-apex .gv-display { font-weight: 900; line-height: 0.86; letter-spacing: -0.005em; }
 .gv-app.gv-skin-poster .gv-kicker { font-size: var(--gv-fs-12); letter-spacing: 0.14em; }
+/* The page title's size and line are the shared PAGE CHROME rule (end of this section); weight and tracking are the skin's. */
 .gv-app.gv-skin-apex .gv-toolbar-title {
-  font-size: var(--gv-fs-44);
   font-weight: 900;
-  line-height: 0.86;
   letter-spacing: -0.005em;
 }
 .gv-app.gv-skin-poster .gv-section-title { font-size: var(--gv-fs-24); font-weight: 900; letter-spacing: 0.02em; }
@@ -6129,18 +6137,11 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
   letter-spacing: 0.06em;
 }
 
-/* Records, design layout (design fidelity): a giant title on its own line under
-   the back arrow, the count beneath it, the figures in the accent on hairline
-   rows (the newest record keeps its slab). */
-.gv-app.gv-skin-poster .gv-toolbar-records .gv-toolbar-title {
-  order: 2;
-  flex: 1 0 100%;
-  margin: 0;
-  font-size: var(--gv-fs-44);
-  line-height: 0.84;
-}
-.gv-app.gv-skin-poster .gv-toolbar-records .gv-records-count { display: block; order: 3; flex: 1 0 100%; margin-top: 8px; }
-.gv-app.gv-skin-poster .gv-toolbar-records .gv-search { order: 4; flex: 1 0 100%; }
+/* Records, design layout (design fidelity): the title, the count and the search sit in the same page-title block as
+   every other page (see PAGE CHROME at the end of this file): the Back arrow and the title on row 1, the count and
+   the search sharing row 2. It was a 96px title on its own line under the arrow, a 218px toolbar. */
+.gv-app.gv-skin-poster .gv-toolbar-records .gv-records-count { display: block; flex: 0 0 auto; margin: 0; }
+.gv-app.gv-skin-poster .gv-toolbar-records .gv-search { flex: 1 1 0; min-width: 0; }
 .gv-app.gv-skin-poster .gv-card-list > .gv-recrow:not(.gv-rec-new) {
   background-color: transparent;
   border-width: 0 0 1px;
@@ -6165,6 +6166,68 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
 .gv-app.gv-skin-poster.gv-quiet-motion .gv-ticker span { flex: 0 0 auto; padding-left: 16px; }
 .gv-app.gv-skin-apex.gv-quiet-motion .gv-hero > .gv-hero-action .gv-btn-go::after { animation: none; }
 .gv-app.gv-skin-poster.gv-quiet-motion .gv-bar-fill, .gv-app.gv-skin-poster.gv-quiet-motion .gv-pb-target-fill { transition: none; }
+
+/* ---------- Page chrome (refinement 1a, Dec 2026): variant A ----------
+   Apex and Lock In. The app header is 56px; the page-title block under it is 112px where it carries a control
+   row: 8 above, the title on a 44px line, 12, one 44px control row, 4 below. So 168px sits above the first
+   control where 255px did (Records, 218px of toolbar, joins the same block). The 12px gap to the next block
+   (it was always there, and was counted in the 255) sits outside the 112. The title is ALWAYS its own first
+   row (with the Back arrow in that row when there is one), everything else the toolbar holds is row 2, so a
+   page reads title, then its controls, wherever the pane is wide or narrow. A toolbar with only a title (the
+   setup and voice screens) is 56px: the block is a ceiling-free stack, not a fixed box.
+   The title is one line. A route's own words ("Training plans", "Running records") fit 343px at 44px with the
+   Back arrow; a user's own name (a plan, an exercise, a day) that does not fit ends in an ellipsis rather than
+   wrapping into a second line that would push the block past 112. Tests: tests/type-scale.test.cjs. */
+.gv-app.gv-skin-poster .gv-head {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  height: 56px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.gv-app.gv-skin-poster .gv-page { padding-top: 0; }
+.gv-app.gv-skin-poster .gv-toolbar {
+  box-sizing: border-box;
+  align-content: flex-start;
+  column-gap: var(--gv-sp-8);
+  row-gap: var(--gv-sp-12);
+  margin-top: 0;
+  margin-bottom: var(--gv-sp-12);   /* the gap to the next block, the 12px it always had; outside the 112 */
+  padding-top: var(--gv-sp-8);
+  padding-bottom: var(--gv-sp-4);
+}
+.gv-app.gv-skin-poster .gv-toolbar-title {
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 0;
+  /* the italic lean overhangs the last glyph's advance; overflow:hidden would shave it */
+  padding-right: var(--gv-sp-4);
+  font-size: var(--gv-fs-44);
+  line-height: 44px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A title too long for 44px steps down a ramp step (dom.js toolbarTitleClass); the line stays 44px so the block stays 112. */
+.gv-app.gv-skin-poster .gv-toolbar-title.is-long { font-size: var(--gv-fs-32); }
+.gv-app.gv-skin-poster .gv-toolbar-title.is-xlong { font-size: var(--gv-fs-24); }
+/* Back arrow + title share row 1: the arrow is 44px wide and one 8px gap sits between them. The title wears .has-back
+   (dom.js fitToolbarTitles) because the stylesheet guards cannot read a sibling combinator. */
+.gv-app.gv-skin-poster .gv-toolbar > .gv-icon-btn:first-child { flex: 0 0 44px; width: 44px; }
+.gv-app.gv-skin-poster .gv-toolbar-title.has-back { flex: 1 0 calc(100% - 52px); }
+/* Row 2: a count reads at the left and takes the spare width, its button stays the right edge. */
+.gv-app.gv-skin-poster .gv-toolbar > .gv-dim { flex: 1 1 0; min-width: 0; }
+/* min-width: 0 — an input's automatic minimum is its default width, which would otherwise wrap + Exercise onto a
+   row of its own at 375px. flex-basis 120 is the size it asks for (it grows from there), so search + a 132px button fit a 320px phone. */
+.gv-app.gv-skin-poster .gv-toolbar .gv-search { flex: 1 1 120px; min-width: 0; min-height: 44px; box-sizing: border-box; }
+/* Profile has no toolbar: its title is the page's first element and takes the same top and line. */
+.gv-app.gv-skin-poster .gv-page > .gv-toolbar-title {
+  box-sizing: border-box;
+  padding-top: var(--gv-sp-8);
+  padding-bottom: var(--gv-sp-4);
+  height: 56px;
+  margin-bottom: var(--gv-sp-12);
+}
 
 /* ============================================================================
    SKIN: LOCK IN — settings › Style. Design 07 "Lock In" (design/07-just-do-it.html):
@@ -6292,9 +6355,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
 
 .gv-app.gv-skin-lockin .gv-display { font-weight: 900; line-height: 0.84; letter-spacing: -0.01em; }
 .gv-app.gv-skin-lockin .gv-toolbar-title {
-  font-size: var(--gv-fs-44);
   font-weight: 900;
-  line-height: 0.84;
   letter-spacing: -0.01em;
 }
 

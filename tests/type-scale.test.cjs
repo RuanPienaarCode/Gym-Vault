@@ -12,6 +12,8 @@
        (a typing field is 16px so iOS does not zoom; a figure sized to its box is a figure, not a type size).
      - nothing resolves under 12px.
      - the page gutter is 16px on a narrow pane.
+     - the chrome: an app header 56px tall, a page-title block 112px tall (title at 44px on one line), so 168px
+       sits above the first control where 255px did; the tab labels are 13px and six of them fit 375px wide.
 
    The numbers are computed through tests/css-cascade.js (specificity + source order over the real stylesheet), not
    read off one rule. The browser harness (_preview/review-run.mjs) is the oracle for what is actually laid out. */
@@ -24,7 +26,8 @@ const check = (name, fn) => {
   catch (e) { failed++; console.error('  FAIL ' + name + '\n       ' + String(e.message).split('\n').join('\n       ')); }
 };
 
-const rules = cx.load();
+/* Sibling combinators (the week header's, the Back arrow's) are refused by the cascade engine and cannot reach any probed node here. */
+const rules = cx.load().filter(r => !/[+~]/.test(r.selector.replace(/\[[^\]]*\]/g, '')));
 const FS_STEPS = [12, 13, 15, 17, 20, 24, 32, 44, 72];
 const SP_STEPS = [4, 8, 12, 16, 24, 32];
 
@@ -139,6 +142,73 @@ check('narrow gutter is 16', () => {
     assert.ok(g, 'no --gv-page-gutter');
     assert.strictEqual(cx.pxOf(g.value), 16, `${narrow ? 'narrow' : 'wide'} pane gutter (rule :${g.rule.line} ${g.rule.selector})`);
   }
+});
+
+/* ---------- the chrome ---------- */
+
+/* What a declaration resolves to for one element, through the cascade, with the size tokens substituted. */
+const px = (chain, prop) => {
+  const f = cx.computed(chain, prop, rules);
+  assert.ok(f, `no ${prop} reaches ${chain.map(e => e.tag).join(' > ')}`);
+  if (f.value.trim() === '0') return 0;
+  return cx.pxOf(f.value, 390, { chain: f.chain, rules });
+};
+
+check('title block is 112px on a narrow pane', () => {
+  for (const skin of ['apex', 'lockin']) {
+    const o = { theme: 'dark', skin, accent: 'lime', narrow: true };
+    /* the app header: 56px, one row */
+    const head = cx.chainOf(['body.theme-dark', 'div.workspace-leaf-content', 'div.view-content.gv-app.gv-skin-' + skin + '.gv-accent-lime.gv-narrow', 'div.gv-head']);
+    assert.strictEqual(px(head, 'height'), 56, skin + ': the app header is 56px tall');
+    /* the title block, on a page that has a control row under the title: padding + the title line + the gap + one 44px
+       control row + padding = 112. A toolbar that is only a title (the setup and voice screens) is the 56px of
+       its first row: the block is a stack, not a fixed box, so nothing is padded out with air. */
+    const bar = cx.appChain(o, 'div.gv-toolbar');
+    const title = cx.appChain(o, 'div.gv-toolbar', 'h2.gv-toolbar-title');
+    assert.strictEqual(px(title, 'font-size'), 44, skin + ': the page title is 44px');
+    const line = px(title, 'line-height');
+    assert.strictEqual(line, 44, skin + ': the title line is 44px, so one line is 44px tall');
+    const top = px(bar, 'padding-top'), bottom = px(bar, 'padding-bottom'), gap = px(bar, 'row-gap');
+    const control = px(cx.appChain(o, 'div.gv-toolbar', 'button.gv-btn'), 'min-height');
+    assert.strictEqual(control, 44, skin + ': the control row is a 44px tap target');
+    assert.strictEqual(top + line + gap + control + bottom, 112, `${skin}: ${top} + ${line} + ${gap} + ${control} + ${bottom} must be 112`);
+    assert.strictEqual(px(bar, 'margin-top'), 0, skin + ': no margin above the block (the header is the only thing over it)');
+    assert.strictEqual(px(bar, 'margin-bottom'), 12, skin + ': the 12px gap to the next block sits outside the 112');
+    /* nothing between the block and the content */
+    assert.strictEqual(px(cx.appChain(o), 'padding-top'), 0, skin + ': the page has no top padding under the block (4px before)');
+    /* the title is one line: it ellipsises instead of wrapping */
+    const wrap = cx.computed(title, 'white-space', rules), ell = cx.computed(title, 'text-overflow', rules);
+    assert.ok(wrap && wrap.value === 'nowrap' && ell && ell.value === 'ellipsis', skin + ': the title is nowrap + ellipsis, one line');
+    assert.strictEqual(px(head, 'height') + top + line + gap + control + bottom, 168, skin + ': the header plus the block is 168px above the first control (it was 255)');
+  }
+});
+
+check('tab label is 13px and six tabs fit 375', () => {
+  for (const skin of ['apex', 'lockin', 'floor', 'editorial', 'calm']) {
+    const chain = cx.appChain({ theme: 'dark', skin, accent: 'lime', narrow: true }, 'nav.gv-nav', 'button.gv-nav-btn', 'span.gv-nav-label');
+    /* Calm's label is a sans face, ~0.5em a character: "Exercises" at 13px is 63px in a 61px tab at 375 and ellipsised
+       ("Exerci..."), so Calm's tab label is the 12px floor. Every condensed skin is 13. */
+    assert.strictEqual(px(chain, 'font-size'), skin === 'calm' ? 12 : 13, skin + ': the tab label in a narrow pane');
+  }
+  /* six tabs share the bar: 375 wide, 4px of padding each side, tabs of equal width and no wrapping. The widest word is
+     EXERCISES (9 characters). The condensed display face measures 0.42em a glyph (58.7px for 9 at 13px with 0.08em
+     tracking, measured in Chromium with the embedded Barlow Condensed, see design/refine-2026-12/01-foundations.html),
+     so the model is characters * (0.42 + tracking) * size. The harness checks the real thing; this stops a bigger
+     label or a wider tracking from going in unnoticed. */
+  const o = { theme: 'dark', skin: 'apex', accent: 'lime', narrow: true };
+  const label = cx.appChain(o, 'nav.gv-nav', 'button.gv-nav-btn', 'span.gv-nav-label');
+  const size = px(label, 'font-size');
+  const trackEm = parseFloat(cx.computed(label, 'letter-spacing', rules).value);
+  assert.ok(trackEm <= 0.08, 'tab tracking is at most 0.08em (it was ' + trackEm + ')');
+  const word = 9 * (0.42 + trackEm) * size;
+  const tab = (375 - 8) / 6;
+  assert.ok(word <= tab - 2, `EXERCISES is ~${word.toFixed(1)}px in a ${tab.toFixed(1)}px tab: it must leave 2px`);
+  assert.strictEqual(cx.computed(cx.appChain(o, 'nav.gv-nav', 'button.gv-nav-btn'), 'min-width', rules).value, '0', 'a tab may shrink below its label width (equal tabs), it never widens the bar');
+  /* at 360 and below the label drops to 12px: a media rule, which the cascade engine skips, so read it from the raw rules */
+  const small = rules.filter(r => r.media && /max-width:\s*360px/.test(r.media) && /gv-nav-label|gv-nav-btn/.test(r.selector) && r.decls.some(d => d.prop === 'font-size'));
+  assert.ok(small.length > 0, 'a @media (max-width: 360px) rule drops the tab label to 12px');
+  for (const r of small) assert.strictEqual(r.decls.find(d => d.prop === 'font-size').value, 'var(--gv-fs-12)', r.selector);
+  assert.ok(9 * (0.42 + trackEm) * 12 <= (320 - 8) / 6 - 2, 'at 12px EXERCISES fits a 320px phone too');
 });
 
 if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
