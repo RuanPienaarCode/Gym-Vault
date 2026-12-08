@@ -25,15 +25,21 @@ function render(ctx, root) {
      the cards under it disagree again. */
   const goes = data.workouts.filter(isChallengeRun).length;
 
-  root.append(el('div', { class: 'gv-toolbar' },
+  /* Title and count on row 1; row 2 holds the page's two actions: Records (hung off History rather than taking a seventh
+     nav tab, see page-records.js's header) and the freestyle log, side by side (refinement 1b: the log button was a row of its own
+     under the flame, which pushed the first session row below the middle of the screen). "I trained yesterday and forgot to log it"
+     (audit 25 Nov 2026, #21): the same freestyle log Today's "Log a freestyle session" starts, through the same ctx.startLog
+     (which asks first if a session is already open), opened with its date control focused so the day is the first thing picked. */
+  root.append(el('div', { class: 'gv-toolbar gv-toolbar-history' },
     el('h2', { class: 'gv-toolbar-title' }, 'History'),
     /* stats.sessionCount — the same rule the dashboard tile and the export
        summary use. */
     el('div', { class: 'gv-dim' }, `${counted} session${counted === 1 ? '' : 's'}${goes ? ` · ${goes} challenge ${goes === 1 ? 'go' : 'goes'}` : ''}`),
-    /* Records hang off History rather than taking a seventh nav tab — see
-       page-records.js's header for why the bar stays at six. */
-    el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small', type: 'button', onclick: () => ctx.nav('records') },
-      ico('trophy'), el('span', {}, 'Records'))));
+    el('div', { class: 'gv-history-actions' },
+      el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small', type: 'button', onclick: () => ctx.nav('records') },
+        ico('trophy'), el('span', {}, 'Records')),
+      el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-history-log', type: 'button', onclick: () => ctx.startLog(null, null, { pickDate: true }) },
+        ico('calendar-days'), el('span', {}, 'Log a past session')))));
 
   /* Heat grid: HEAT_WEEKS columns × 7 rows, current week last. */
   const heat = el('div', { class: 'gv-heat', role: 'img', 'aria-label': `Workout activity, last ${HEAT_WEEKS} weeks` });
@@ -55,62 +61,64 @@ function render(ctx, root) {
      the streak is or how hot it should look. */
   root.append(streakFlame(weekStreak([...dates], settings.weekStart, today)));
 
-  /* "I trained yesterday and forgot to log it" (audit 25 Nov 2026, #21): the
-     same freestyle log Today's "Log a freestyle session" starts, through the same
-     ctx.startLog (which asks first if a session is already open), opened with its
-     date control focused so the day is the first thing picked. */
-  root.append(el('div', { class: 'gv-history-actions' },
-    el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small', type: 'button', onclick: () => ctx.startLog(null, null, { pickDate: true }) },
-      ico('calendar-days'), el('span', {}, 'Log a past session'))));
-
   if (!data.workouts.length) {
     root.append(emptyLine('Nothing logged yet — your first session will land here.'));
     return;
   }
 
-  /* Sessions newest-first, grouped by month. */
+  /* Sessions newest-first, grouped by month: a heading, then ONE list holding that month's rows (so the page's blocks
+     are headings and lists; the rows inside a list sit hairline to hairline). */
   const sessions = [...data.workouts].reverse();
   let lastMonth = '';
+  let list = null;
   const openName = ctx.state.params && ctx.state.params.session;
+  const activeName = typeof ctx.activePlan === 'function' && ctx.activePlan() ? ctx.activePlan().name : null;
   for (const w of sessions) {
     /* The day this app actually reads, not the raw string — a note under the
        wrong month header is the same lie as one in the wrong sort position. */
     const m = monthLabel(workoutDate(w) || '');
-    if (m && m !== lastMonth) {
-      root.append(el('div', { class: 'gv-section-title' }, ico('calendar-days'), el('span', {}, m)));
-      lastMonth = m;
+    if (!list || (m && m !== lastMonth)) {
+      if (m && m !== lastMonth) {
+        root.append(el('div', { class: 'gv-section-title gv-session-month' }, ico('calendar-days'), el('span', {}, m)));
+        lastMonth = m;
+      }
+      list = el('div', { class: 'gv-card-list gv-session-list' });
+      root.append(list);
     }
-    root.append(sessionCard(ctx, w, w.name === openName));
+    list.append(sessionCard(ctx, w, w.name === openName, activeName));
   }
 }
 
-function sessionCard(ctx, w, open) {
+function sessionCard(ctx, w, open, activeName) {
   const vol = sessionVolume(w.rows);
+  /* One grey line: the sets, the volume, the minutes. A day with no readable date has its file name in front, since the
+     date slot cannot show it. */
+  const d = workoutDate(w);
   const meta = [
+    d ? null : w.name,
     countLabel(sessionSets(w.rows), 'set'),
     vol ? `${vol}kg volume` : null,
     w.fm.duration_min ? `${w.fm.duration_min} min` : null,
   ].filter(Boolean).join(' · ');
+  /* The row's name is the day; the plan's name rides along only when it is NOT the active plan (every row of the active
+     plan would repeat it, and it is the line that no longer fits beside the date). */
+  const name = [w.fm.day, w.fm.plan && w.fm.plan !== activeName ? w.fm.plan : null].filter(Boolean).join(' · ') || 'Freestyle';
 
   const card = el('div', { class: `gv-card gv-session-card${open ? ' open' : ''}` });
   /* An unreadable date falls back to the file name rather than printing a
      date nothing else in the app agrees with. */
-  const d = workoutDate(w);
   const whenLabel = d ? fmtShort(d) : w.name;
+  const [dayNum, monName] = d ? [String(Number(d.slice(8, 10))), fmtShort(d).split(' ')[1]] : ['–', ''];
   const head = clickableCard(
     { class: 'gv-session-head', 'aria-expanded': open ? 'true' : 'false', 'aria-label': `${whenLabel} session, ${open ? 'expanded' : 'collapsed'}` },
     () => ctx.nav('history', { session: open ? undefined : w.name }),
+    el('div', { class: 'gv-session-date' },
+      el('b', { class: 'gv-session-date-num' }, dayNum),
+      el('span', { class: 'gv-session-date-mon' }, monName)),
     el('div', { class: 'gv-session-when' },
-      el('div', { class: 'gv-session-date' }, whenLabel),
-      el('div', { class: 'gv-session-day' }, [w.fm.day, w.fm.plan].filter(Boolean).join(' · ') || 'Freestyle')),
-    el('div', { class: 'gv-session-meta' }, meta),
-    el('div', { class: 'gv-card-actions' },
-      iconBtn('trash-2', 'Delete session', () => new ConfirmModal(ctx.app, {
-        title: 'Delete session?',
-        message: `${w.name} will be deleted, following your Obsidian "Deleted files" setting.`,
-        onConfirm: async () => { await ctx.io.trash(w.file); ctx.reload(); },
-      }).open()),
-      ico(open ? 'chevron-left' : 'chevron-right', 'gv-dim')));
+      el('div', { class: 'gv-session-day', title: name }, name),
+      el('div', { class: 'gv-session-meta' }, meta)),
+    el('div', { class: 'gv-card-actions' }, ico(open ? 'chevron-left' : 'chevron-right', 'gv-dim')));
   card.append(head);
 
   if (open) {
@@ -153,16 +161,18 @@ function sessionCard(ctx, w, open) {
        an edit has to know which day to write back. */
     const edit = d ? el('button', { class: 'gv-btn gv-btn-small', type: 'button', onclick: () => startEdit(ctx, w) },
       ico('pencil'), el('span', {}, 'Edit')) : null;
-    table.append(el('div', { class: 'gv-session-foot' }, edit, openNote));
+    /* Delete lives with the opened session (it left the row in refinement 1b: a one-tap trash can beside every row of a
+       scrolling list is the wrong place for it). Same confirm, same trash, same reload. */
+    const del = el('button', { class: 'gv-btn gv-btn-danger-ghost gv-btn-small', type: 'button', 'aria-label': 'Delete session',
+      onclick: () => new ConfirmModal(ctx.app, {
+        title: 'Delete session?',
+        message: `${w.name} will be deleted, following your Obsidian "Deleted files" setting.`,
+        onConfirm: async () => { await ctx.io.trash(w.file); ctx.reload(); },
+      }).open() }, ico('trash-2'), el('span', {}, 'Delete'));
+    table.append(el('div', { class: 'gv-session-foot' }, edit, openNote, del));
     card.append(table);
   }
   return card;
-}
-
-function iconBtn(name, label, onClick) {
-  const b = el('button', { class: 'gv-icon-btn', type: 'button', 'aria-label': label }, ico(name));
-  b.addEventListener('click', e => { e.stopPropagation(); onClick(); });
-  return b;
 }
 
 module.exports = { render };

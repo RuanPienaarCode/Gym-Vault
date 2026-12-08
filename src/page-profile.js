@@ -75,7 +75,7 @@ function render(ctx, root) {
   }
 
   /* Measurement log + add. */
-  root.append(el('div', { class: 'gv-toolbar' },
+  root.append(el('div', { class: 'gv-toolbar gv-toolbar-section' },
     el('div', { class: 'gv-toolbar-title' }, 'Body log'),
     /* Ghost, not a flood. Profile is a reading dossier — identity, stats,
        trend, body log, photos — and logging a weight is not a floor CTA.
@@ -234,7 +234,7 @@ function renderVoiceLink(ctx, root) {
 function renderPhotos(ctx, root) {
   const ui = ctx.state.photosUi || (ctx.state.photosUi = { pose: 'standing' });
 
-  root.append(el('div', { class: 'gv-toolbar' },
+  root.append(el('div', { class: 'gv-toolbar gv-toolbar-section' },
     el('h3', { class: 'gv-section-title' }, ico('camera'), el('span', {}, 'Progress photos'))));
 
   const body = el('div', { class: 'gv-photos-section' },

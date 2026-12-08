@@ -241,7 +241,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
   color: var(--gv-flood-dim);    /* sits on accent floods only */
 }
 .gv-microcopy {
-  margin: 22px 0 0;
+  margin: var(--gv-sp-24) 0 0;
   text-align: center;
   font-family: var(--gv-display);
   font-size: var(--gv-fs-13);
@@ -336,7 +336,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
   margin: 10px auto 0;
   min-height: 44px;
 }
-.gv-app .gv-photos-section { margin-bottom: 18px; }
+.gv-app .gv-photos-section { margin-bottom: 0; }
 .gv-app .gv-photos-viewer { margin-top: 12px; }
 
 /* No reduced-motion rule for .gv-photo-layer here on purpose. Its cross-fade
@@ -676,7 +676,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 .theme-dark .gv-app .gv-search { border-color: var(--gv-line-2); }
 .gv-app .gv-search:focus { outline: none; border-color: var(--gv-lime-deep); box-shadow: 0 0 0 3px var(--gv-lime-ghost); }
 
-.gv-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.gv-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: var(--gv-sp-12); }
 .gv-app .gv-chip {
   padding: 5px 10px;
   border: 1px solid var(--gv-line-2);
@@ -747,7 +747,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 26px 0 12px;
+  margin: var(--gv-sp-24) 0 var(--gv-sp-12);
   font-family: var(--gv-display);
   font-size: var(--gv-fs-17);
   text-transform: uppercase;
@@ -922,7 +922,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 .gv-week {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  margin: 0;
+  margin: var(--gv-sp-12) 0 0;
   border: 1px solid var(--gv-line);
   border-top: 2px solid var(--gv-ink);
   background: var(--gv-surface);
@@ -962,7 +962,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0;
-  margin: 0 0 14px;
+  margin: var(--gv-sp-16) 0 0;
   border: 1px solid var(--gv-line);
   border-top: 0;
   background: var(--gv-surface);
@@ -1622,11 +1622,11 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .theme-dark .gv-app .gv-rung.now { background: var(--gv-lime); }
 .theme-dark .gv-app .gv-rung.now .gv-rung-km,
 .theme-dark .gv-app .gv-rung.now .gv-rung-wk { color: var(--gv-ink-fixed); }
-.gv-ladder-note { margin-top: 8px; line-height: 1.5; }
+.gv-ladder-note { margin: var(--gv-sp-12) 0 0; line-height: 1.5; }
 
 /* ---------- history ---------- */
 
-.gv-heat-wrap { overflow-x: auto; padding: 4px 0 8px; }
+.gv-heat-wrap { overflow-x: auto; padding: 0; }
 .gv-heat { display: flex; gap: 4px; min-width: 340px; }
 .gv-heat-col { display: flex; flex-direction: column; gap: 4px; }
 .gv-heat-cell { width: 13px; height: 13px; background: var(--gv-lime-ghost); }
@@ -1636,20 +1636,23 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .gv-heat-cell.today { outline: 2px solid var(--gv-ink); outline-offset: 1px; }
 
 .gv-session-card { padding: 0; overflow: hidden; margin-bottom: -1px; }
-.gv-session-head { display: flex; align-items: center; gap: 12px; padding: 13px 16px; cursor: pointer; }
+.gv-session-head { display: flex; align-items: center; gap: var(--gv-sp-12); min-height: 64px; padding: var(--gv-sp-8) var(--gv-sp-16); cursor: pointer; }
 @media (hover: hover) {
   .gv-session-head:hover { background: var(--gv-lime-ghost); box-shadow: inset 4px 0 0 var(--gv-accent-line, var(--gv-lime)); }
 }
-/* The head is date/day on the left, a one-line summary, then the actions. The
-   actions are FIXED (a clipped trash button is a delete you cannot reach) and
-   both text blocks may shrink and wrap: day and plan names are the user's own
-   text and ran to 288px on their own at 390 (`flex: 0 0 auto`), pushing the
-   buttons out to x=416. */
+/* A SESSION ROW (refinement 1b): a 48px date slot (the day as a numeral, the month under it), the name at 20 over ONE grey
+   line at 15, the chevron. 64px tall, so five of them show under the grid on a 414x896 phone where three did. The name and the
+   grey line are single lines that end in an ellipsis (day and plan names are the user's own text, and a wrapped name made a
+   row 81-97px). The chevron is FIXED (it must never be pushed out of the card) and both text blocks may shrink, which a
+   flex item only can if it also lifts its automatic min-width (tests/apex-review-notes.test.cjs #11). Delete is in the opened
+   row's foot, not here. */
 .gv-session-head .gv-card-actions { flex: 0 0 auto; }
-.gv-session-when { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.gv-session-date { font-family: var(--gv-display); font-size: var(--gv-fs-17); text-transform: uppercase; line-height: 1; }
-.gv-session-day { font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 4px; }
-.gv-session-meta { flex: 0 1 auto; min-width: 0; max-width: 40%; overflow-wrap: break-word; text-align: right; font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gv-ink-dim); }
+.gv-session-date { flex: 0 0 48px; display: flex; flex-direction: column; align-items: center; font-family: var(--gv-display); text-transform: uppercase; line-height: 1; text-align: center; }
+.gv-session-date-num { font-size: var(--gv-fs-24); font-weight: inherit; line-height: 1; }
+.gv-session-date-mon { margin-top: var(--gv-sp-4); font-family: var(--gv-body); font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.08em; color: var(--gv-ink-dim); }
+.gv-session-when { flex: 1 1 auto; min-width: 0; }
+.gv-session-day { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--gv-display); font-size: var(--gv-fs-20); text-transform: uppercase; line-height: 1.1; }
+.gv-session-meta { min-width: 0; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--gv-fs-15); line-height: 1.3; color: var(--gv-ink-dim); }
 .gv-set-table { border-top: 1px solid var(--gv-line); padding: 10px 16px 14px; }
 .gv-set-ex { font-family: var(--gv-display); font-size: var(--gv-fs-15); text-transform: uppercase; margin: 10px 0 4px; }
 .gv-set-row { display: flex; gap: 12px; font-size: var(--gv-fs-13); padding: 3px 0; }
@@ -1680,7 +1683,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .gv-profile-name { font-family: var(--gv-display); font-size: var(--gv-fs-24); text-transform: uppercase; line-height: 1; }
 .gv-profile-meta { font-size: var(--gv-fs-13); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); margin-top: 5px; }
 
-.gv-trend-card { margin: 10px 0 8px; }
+.gv-trend-card { margin: var(--gv-sp-16) 0 0; }
 .gv-trend-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .gv-trend-delta { font-size: var(--gv-fs-13); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-trend-delta.downs { color: var(--gv-lime-deep); }
@@ -1724,7 +1727,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
    clock digits inherit type from .gv-log-clock (or <b> in the tally strip),
    no rule of its own needed. */
 
-.gv-log-card { margin-bottom: 18px; border: 0; padding: 0; background: transparent; }
+.gv-log-card { margin-bottom: var(--gv-sp-16); border: 0; padding: 0; background: transparent; }
 .gv-log-ex-head {
   display: flex;
   justify-content: space-between;
@@ -1840,7 +1843,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 22px;
+  margin-top: var(--gv-sp-24);
   padding-top: 12px;
   border-top: 2px solid var(--gv-ink);
   font-size: var(--gv-fs-12);
@@ -2192,7 +2195,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 /* ---------- 10 STREAK FLAME — intensity carries the number ----------
    Scale and flicker rate both come from the count (streak-flame.js), so the
    drawing is the reading and the digit confirms it. */
-.gv-streak { display: flex; align-items: center; gap: 16px; margin: 14px 0 4px; }
+.gv-streak { display: flex; align-items: center; gap: 16px; margin: var(--gv-sp-12) 0 0; }
 .gv-streak-flame {
   position: relative; width: 74px; height: 90px; flex: 0 0 auto;
   display: flex; align-items: flex-end; justify-content: center;
@@ -3862,7 +3865,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 14px 0 4px;
+  margin: var(--gv-sp-12) 0 0;
   padding: 12px 0;
   border-top: 1px solid var(--gv-line);
   border-bottom: 1px solid var(--gv-line);
@@ -4315,7 +4318,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-rw-unlock-next { margin: 0; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 
 /* Records: the medals. */
-.gv-rw-medals { margin-top: 26px; }
+.gv-rw-medals { margin-top: var(--gv-sp-24); }
 .gv-rw-sec { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .gv-rw-sec .gv-rw-sec-title { margin: 0 0 12px; }
 .gv-rw-sec-count { font-size: var(--gv-fs-12); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
@@ -5042,7 +5045,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 
 /* The week: seven leaning cells. Today is the inverse (ink); done is the
    flood; a day that is both keeps the flood and gains an ink edge. */
-.gv-app.gv-skin-poster .gv-week { gap: 4px; margin-top: 14px; border: 0; background-color: transparent; }
+.gv-app.gv-skin-poster .gv-week { gap: 4px; margin-top: var(--gv-sp-12); border: 0; background-color: transparent; }
 .gv-app.gv-skin-poster .gv-day {
   --gv-slab: var(--gv-poster-cell);
   min-height: 52px;
@@ -5068,7 +5071,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   --gv-slab: var(--gv-surface);
   --gv-slab-edge: inset 0 0 0 1px var(--gv-line), var(--gv-poster-lift, 0 0 0 transparent);
   gap: 16px;
-  margin: 12px 0 4px;
+  margin: var(--gv-sp-12) 0 0;
   padding: 12px 20px;
 }
 .gv-app.gv-skin-poster .gv-week-progress-ring { width: 76px; height: 76px; }
@@ -5088,7 +5091,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 
 /* Stats: leaning tiles, numerals as the artwork. */
 /* margin-top: the Apex tiles sat 0-4px under whatever came before them (Running's week list, the streak, the profile card). */
-.gv-app.gv-skin-poster .gv-tiles { gap: 6px; margin-top: 14px; margin-bottom: 14px; border: 0; background-color: transparent; }
+.gv-app.gv-skin-poster .gv-tiles { gap: 6px; margin-top: 16px; margin-bottom: 0; border: 0; background-color: transparent; }
 .gv-app.gv-skin-poster .gv-tile {
   --gv-slab: var(--gv-surface);
   --gv-slab-edge: inset 0 0 0 1px var(--gv-line), var(--gv-poster-lift, 0 0 0 transparent);
@@ -5358,7 +5361,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: var(--gv-sp-24);
 }
 .gv-app.gv-skin-poster .gv-week-head-title {
   font-family: var(--gv-display);
@@ -5375,7 +5378,6 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   text-transform: uppercase;
   color: var(--gv-ink-dim);
 }
-.gv-app.gv-skin-poster .gv-week-head + .gv-week { margin-top: 10px; }
 
 /* ---------- bottom tab bar + sticky Start (design fidelity) ----------
    In a narrow pane (.gv-narrow: a phone, or any pane <= 480px) the tab bar is
@@ -5663,7 +5665,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster .gv-rw-unlock-name { font-size: var(--gv-fs-24); font-weight: 900; font-style: italic; }
 
 /* Records: the medals. */
-.gv-app.gv-skin-poster .gv-rw-medals { margin-top: 18px; }
+.gv-app.gv-skin-poster .gv-rw-medals { margin-top: var(--gv-sp-24); }
 .gv-app.gv-skin-poster .gv-rw-sec .gv-rw-sec-title { margin-bottom: 8px; }
 .gv-app.gv-skin-apex .gv-rw-next-text b { font-size: var(--gv-fs-20); font-weight: 900; font-style: italic; }
 .gv-app.gv-skin-poster .gv-rw-next-pc { font-size: var(--gv-fs-15); font-weight: 800; color: var(--gv-accent-text); }
@@ -5943,6 +5945,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster .gv-ex-name { font-size: var(--gv-fs-20); font-weight: 800; }
 .gv-app.gv-skin-poster .gv-plan-name { font-weight: 800; }
 .gv-app.gv-skin-poster .gv-session-date,
+.gv-app.gv-skin-poster .gv-session-day,
 .gv-app.gv-skin-poster .gv-runday-day,
 .gv-app.gv-skin-poster .gv-day-title { font-weight: 800; }
 .gv-app.gv-skin-poster .gv-heat-cell { width: 14px; height: 12px; background-color: var(--gv-poster-cell); transform: skewX(-10deg); }
@@ -8109,7 +8112,7 @@ body.is-mobile .gv-app .gv-day-item-link,
 
 /* History: Edit + Open note under an opened session; "Log a past session" above the months. */
 .gv-app .gv-session-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.gv-app .gv-history-actions { display: flex; gap: 8px; margin: 10px 0 4px; }
+.gv-app .gv-history-actions { display: flex; flex: 0 0 auto; gap: 8px; margin: 0; }
 /* An exercise heading in an opened session that has a page: the heading's own type, in the accent, underlined,
    with no button chrome and a 44px row to tap. */
 .gv-app button.gv-set-ex-link {
@@ -8268,3 +8271,32 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-slot-level .gv-rw-level-to { grid-column: 3; grid-row: 1; justify-self: end; text-align: right; }
 .gv-slot-level .gv-rw-level .gv-rw-bar { grid-column: 1 / -1; grid-row: 2; margin: var(--gv-sp-4) 0 0; }
 .gv-slot-level .gv-rw-level-into { display: none; }
+
+/* HISTORY (refinement 1b). Row 1 of the title block holds the title and the count (right), row 2 the two actions: Records
+   at its own width, "Log a past session" taking the rest. A session row is on the type scale: the name at 20, one grey line at
+   15, the date slot's month at 13; Calm's names are sentence case at 17 (a sans skin: no display face to carry 20). */
+.gv-app .gv-toolbar.gv-toolbar-history .gv-toolbar-title { flex: 1 1 0; min-width: 0; }
+.gv-app .gv-toolbar.gv-toolbar-history > .gv-dim { flex: 0 0 auto; align-self: center; text-align: right; }
+.gv-app .gv-toolbar.gv-toolbar-history .gv-history-actions { flex: 1 0 100%; }
+.gv-app .gv-history-actions .gv-history-log { flex: 1 1 auto; min-width: 0; }
+.gv-app.gv-skin-calm .gv-session-day { font-size: var(--gv-fs-17); font-weight: 600; line-height: 1.2; text-transform: none; }
+.gv-app.gv-skin-calm .gv-session-date-mon { text-transform: none; letter-spacing: 0; }
+
+/* THE VERTICAL RHYTHM (refinement 1b). Between two top-level blocks of a page there are three gaps: 12 (a header and what it
+   heads), 16 (a block and the next of its section), 24 (a new section). Every block above carries its own TOP margin and no
+   bottom margin, so a flex parent (which adds the two) and a block parent (which collapses them) draw the same gap. The few
+   rules here are the blocks that had no margin of their own, and the ones that need to be told which page they are on. */
+.gv-slot-level { margin-bottom: var(--gv-sp-12); }
+.gv-slot-quest { margin-top: var(--gv-sp-12); }
+.gv-rw-profile-slot:not(:empty) { margin-top: var(--gv-sp-16); }
+.gv-app .gv-toolbar.gv-toolbar-section { margin-top: var(--gv-sp-24); }
+.gv-app .gv-page-note { margin: var(--gv-sp-12) 0 0; }
+.gv-app .gv-page > .gv-add-line { margin-top: 0; }
+.gv-app .gv-card.gv-optrow.gv-voice-link { margin-bottom: 0; }
+.gv-app.gv-skin-calm .gv-card.gv-optrow.gv-voice-link { margin-bottom: 0; }
+/* A heading has the browser's margin (0.83em on an h2) unless it is told otherwise: the poster skins always told it 0, the other
+   three never did, so Profile's title sat 20px off the card in Calm and every toolbar's title added 40px to its own height. */
+.gv-app .gv-toolbar-title { margin: 0; }
+.gv-app .gv-page > .gv-toolbar-title { margin-bottom: var(--gv-sp-12); }
+/* History's months are one list under one title: sixteen between them, the section gap is for a change of page section. */
+.gv-app .gv-section-title.gv-session-month { margin-top: var(--gv-sp-16); }

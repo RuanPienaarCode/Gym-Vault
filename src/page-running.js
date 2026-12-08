@@ -91,7 +91,7 @@ function render(ctx, root) {
      parallel plan); it just is not on Today. Say so, or "where are my runs on
      Today" has no answer. */
   if (plan && isPaused(plan)) {
-    root.append(el('p', { class: 'gv-dim' }, 'This plan is paused, so its runs are not on Today. Switch it back on from the Plan page.'));
+    root.append(el('p', { class: 'gv-dim gv-page-note' }, 'This plan is paused, so its runs are not on Today. Switch it back on from the Plan page.'));
   }
 
   /* ---- this week's runs, straight from the plan ---- */
