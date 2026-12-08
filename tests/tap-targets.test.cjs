@@ -1,0 +1,142 @@
+'use strict';
+/* THE NAMED CONTROLS HAVE A 44 x 44 HIT AREA (refinement step 1b, Dec 2026).
+
+   A control that LOOKS small is fine; a control that is small to a thumb is not. Each control below is drawn at the size
+   its design wants and gets its 44 x 44 hit area one of two ways, both read here through the real stylesheet
+   (tests/css-cascade.js: specificity + source order, a skin's override included):
+
+     own box    a min-height / min-width (or height / width) of 44px or more on the control itself;
+     hit box    a transparent ::before / ::after, absolutely positioned on a positioned control, either 44px (or as big
+                as the control when that is bigger) or reaching past the control by an inset on each side.
+
+   The drawn size beside each control is its visible box where CSS cannot give it (a content-sized link, chip or row; measured
+   in the harness), so what is proved is that the stylesheet ADDS the rest. The list is the one the brief named: Today's active-plan link and goal rows, Plans' "Log manually", Records' date links,
+   Log's icon buttons and its date input, the exercise page's "Show larger", the timed screen's count-back (mute) button;
+   and Calm's filter chips, Browse / Plan / + Exercise buttons and search inputs (a quiet skin that drew them at 27-40px).
+   tests/w4-touch-boxes.test.cjs and f4-chip-hit.test.cjs pin the technique for the Floor/Editorial/Apex families; this file
+   pins the outcome per control, in every skin and both themes.
+
+   The browser harness (_preview/review-1b.mjs) hit-tests the real pages with elementFromPoint and is the oracle; the
+   numbers are in the commit message. GV_STYLES_CSS points this file at a broken copy of the stylesheet (mutation testing). */
+const assert = require('node:assert');
+const cx = require('./css-cascade.js');
+
+let failed = 0;
+const check = (name, fn) => {
+  try { fn(); console.log('  ok   ' + name); } catch (e) { failed++; console.error('  FAIL ' + name + '\n       ' + String(e.message).split('\n').join('\n       ')); }
+};
+
+const all = cx.load();
+const rules = all.filter(r => !/::?(before|after)\s*$/.test(r.selector));
+const strip = pe => all.filter(r => new RegExp('::?' + pe + '\\s*$').test(r.selector)).map(r => Object.assign({}, r, { selector: r.selector.replace(new RegExp('::?' + pe + '\\s*$'), '') }));
+const PSEUDO = { before: strip('before'), after: strip('after') };
+
+const px = (chain, prop, rs) => {
+  const hit = cx.declarationsFor(chain, [prop], rs)[0];
+  if (!hit) return null;
+  const v = cx.resolveVars(chain, hit.decl.value, rs).trim();
+  if (/^-?\d+(\.\d+)?px$/.test(v)) return parseFloat(v);
+  if (v === '0') return 0;
+  return v;
+};
+const val = (chain, prop, rs) => { const c = cx.computed(chain, prop, rs || rules); return c ? cx.resolveVars(c.chain, c.value, rs || rules).trim() : null; };
+
+/* One axis of a pseudo box: a declared size (`44px`, `max(100%, 44px)`) or the control's own size plus what the two insets add. */
+function boxAxis(chain, pseudoRules, axis, ownSize) {
+  const size = axis === 'h' ? 'height' : 'width';
+  const [a, b] = axis === 'h' ? ['top', 'bottom'] : ['left', 'right'];
+  const d = px(chain, size, pseudoRules);
+  if (typeof d === 'number') return d;
+  if (typeof d === 'string') {
+    const m = /^max\(\s*100%\s*,\s*(\d+(?:\.\d+)?)px\s*\)$/.exec(d);
+    if (m) return Math.max(ownSize, Number(m[1]));
+    throw new Error(size + ' "' + d + '" is not a plain px or max(100%, Npx) size');
+  }
+  const ia = px(chain, a, pseudoRules), ib = px(chain, b, pseudoRules);
+  const reach = (typeof ia === 'number' && ia < 0 ? -ia : 0) + (typeof ib === 'number' && ib < 0 ? -ib : 0);
+  return ownSize + reach;
+}
+
+/* The hit area of a control: its own box, or a pseudo box, whichever is bigger on each axis. `drawn` is the control's
+   visible size where CSS cannot give it (a content-sized chip): measured in the harness, named in the control's entry. */
+function hit(chain, drawn) {
+  const num = v => (typeof v === 'number' ? v : 0);
+  const d = drawn || { h: 0, w: 0 };
+  const out = {
+    h: Math.max(num(px(chain, 'min-height', rules)), num(px(chain, 'height', rules)), d.h),
+    w: Math.max(num(px(chain, 'min-width', rules)), num(px(chain, 'width', rules)), d.w),
+    how: 'own box',
+  };
+  const pos = val(chain, 'position');
+  const positioned = pos && pos !== 'static';
+  for (const which of ['before', 'after']) {
+    const rs = PSEUDO[which];
+    if (!cx.declarationsFor(chain, ['content'], rs)[0]) continue;
+    if (px(chain, 'position', rs) !== 'absolute') continue;
+    if (!positioned) continue;                         // an absolute box with no positioned host is placed against something else
+    const h = boxAxis(chain, rs, 'h', out.h), w = boxAxis(chain, rs, 'w', out.w);
+    if (h > out.h || w > out.w) out.how = '::' + which;
+    out.h = Math.max(out.h, h); out.w = Math.max(out.w, w);
+  }
+  return out;
+}
+
+/* ---------- the controls ---------- */
+
+const GV = (...s) => s;
+const CONTROLS = {
+  'Today: active plan link': { chain: GV('div.gv-today', 'div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'button.gv-planswap'), drawn: { h: 16, w: 100 } },
+  'Today: goal row': { chain: GV('div.gv-today', 'div.gv-goal-mini-list', 'div.gv-goal-mini'), drawn: { h: 35, w: 300 } },
+  'Plans: Log manually (link)': { chain: GV('div.gv-card.gv-plan-card', 'button.gv-start-alt.gv-start-link'), drawn: { h: 16, w: 80 } },
+  'Plans: Log manually (button)': { chain: GV('div.gv-card.gv-plan-card', 'button.gv-btn.gv-btn-small.gv-btn-ghost.gv-start-alt'), drawn: { h: 28, w: 80 } },
+  'Records: date link': { chain: GV('div.gv-card-list', 'div.gv-recrow', 'button.gv-recrow-session'), drawn: { h: 16, w: 50 } },
+  'Log: icon button': { chain: GV('div.gv-card.gv-log-card', 'div.gv-log-set', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
+  'Log: date input': { chain: GV('div.gv-logtop', 'div.gv-logtop-lead', 'div', 'div.gv-logtop-sub', 'input.gv-log-date'), drawn: { h: 0, w: 100 } },
+  'Exercise: Show larger': { chain: GV('div.gv-mm-card', 'button.gv-icon-btn.gv-icon-btn-small.gv-mm-enlarge'), drawn: { h: 40, w: 40 } },
+  'Timed screen: count-back (mute)': { chain: GV('div.gv-session-top', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
+};
+const SKINS = ['apex', 'lockin', 'floor', 'editorial', 'calm'];
+
+check('the named controls are at least 44px', () => {
+  const bad = [];
+  let n = 0;
+  for (const [name, c] of Object.entries(CONTROLS)) {
+    for (const skin of SKINS) for (const theme of ['dark', 'light']) {
+      /* a phone's pane is narrow; the host classes a phone adds are what a hit area is bought with in several rules */
+      for (const o of [{ narrow: true }, { narrow: true, host: ['is-mobile', 'is-phone'] }]) {
+        n++;
+        const h = hit(cx.appChain(Object.assign({ theme, skin }, o), ...c.chain), c.drawn);
+        if (h.h < 44 || h.w < 44) bad.push(`${name} / ${skin} / ${theme} / ${o.host ? 'phone' : 'narrow pane'}: ${h.w} x ${h.h} (${h.how})`);
+      }
+    }
+  }
+  assert.ok(n >= 9 * 5 * 2 * 2, 'ran ' + n + ' probes');
+  const seen = new Set(), lines = [];
+  for (const l of bad) { const k = l.split(' / ')[0] + ' / ' + l.split(' / ')[1]; if (!seen.has(k)) { seen.add(k); lines.push(l); } }
+  assert.strictEqual(lines.length, 0, lines.length + ' control(s) under 44 x 44 (the first skin/theme that shows each):\n' + lines.join('\n'));
+});
+
+/* ---------- Calm ---------- */
+
+const CALM = {
+  'filter chip': { chain: GV('div.gv-chips', 'button.gv-chip'), drawn: { h: 27, w: 0 } },
+  'Browse button': { chain: GV('div.gv-toolbar', 'button.gv-btn.gv-btn-ghost'), drawn: { h: 37, w: 80 } },
+  'Plan button': { chain: GV('div.gv-toolbar', 'div.gv-toolbar-actions', 'button.gv-btn.gv-btn-ghost.gv-btn-small'), drawn: { h: 28, w: 70 } },
+  '+ Exercise button': { chain: GV('div.gv-toolbar', 'button.gv-btn'), drawn: { h: 37, w: 100 } },
+  'search input': { chain: GV('div.gv-toolbar', 'input.gv-search'), drawn: { h: 0, w: 200 } },
+};
+check('calm controls are at least 44px', () => {
+  const bad = [];
+  for (const [name, c] of Object.entries(CALM)) {
+    for (const theme of ['dark', 'light']) for (const o of [{ narrow: true }, { narrow: true, host: ['is-mobile', 'is-phone'] }]) {
+      const h = hit(cx.appChain(Object.assign({ theme, skin: 'calm' }, o), ...c.chain), c.drawn);
+      if (h.h < 44 || h.w < 44) bad.push(`${name} / ${theme} / ${o.host ? 'phone' : 'narrow pane'}: ${h.w} x ${h.h} (${h.how})`);
+    }
+  }
+  const seen = new Set(), lines = [];
+  for (const l of bad) { const k = l.split(' / ')[0]; if (!seen.has(k)) { seen.add(k); lines.push(l); } }
+  assert.strictEqual(lines.length, 0, lines.length + ' Calm control(s) under 44 x 44:\n' + lines.join('\n'));
+});
+
+if (failed) { console.error(failed + ' check(s) failed'); process.exit(1); }
+console.log('tap-targets: all checks passed');

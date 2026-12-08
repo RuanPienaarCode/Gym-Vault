@@ -663,6 +663,8 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 
 .gv-app .gv-search {
   flex: 1 1 160px;
+  box-sizing: border-box;
+  min-height: 44px;
   padding: 10px 12px;
   border: 2px solid var(--gv-ink);
   border-radius: 0;
@@ -708,7 +710,7 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 .gv-card {
   background: var(--gv-surface);
   border: 1px solid var(--gv-line);
-  padding: 14px 16px;
+  padding: var(--gv-sp-16);
 }
 .gv-card-list { display: flex; flex-direction: column; gap: 0; }
 .gv-card-actions { display: flex; gap: 6px; align-items: center; margin-left: auto; }
@@ -5096,7 +5098,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   --gv-slab: var(--gv-surface);
   --gv-slab-edge: inset 0 0 0 1px var(--gv-line), var(--gv-poster-lift, 0 0 0 transparent);
   --gv-slab-sheen: var(--gv-poster-sheen);
-  padding: 14px 18px 15px;
+  padding: var(--gv-sp-16);
 }
 .gv-app.gv-skin-poster .gv-tile-ico { color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-tile-big { font-size: var(--gv-fs-44); font-weight: 900; line-height: 0.86; }
@@ -5673,7 +5675,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster .gv-rw-tier { font-family: var(--gv-display); font-size: var(--gv-fs-12); letter-spacing: 0.12em; }
 
 /* Profile: the level card and the rank ladder. */
-.gv-app.gv-skin-poster .gv-rw-profile { border-top: 3px solid var(--gv-accent-line); padding: 16px 18px 14px; }
+.gv-app.gv-skin-poster .gv-rw-profile { border-top: 3px solid var(--gv-accent-line); padding: var(--gv-sp-16); }
 .gv-app.gv-skin-poster .gv-rw-profile-level { font-size: var(--gv-fs-44); font-weight: 900; font-style: italic; line-height: 0.86; }
 .gv-app.gv-skin-poster .gv-rw-profile-togo { color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-rw-rung i { height: 8px; background-color: var(--gv-poster-track); transform: skewX(-14deg); }
@@ -7943,8 +7945,8 @@ body.is-mobile .gv-app .gv-btn.gv-btn-small,
 /* Three more the runtime pass measured short on a phone: Calm's filter chips (26px; Floor and Editorial already
    reach 44 through a ::before box, Calm had none), the Muscle Map's Basic/Detailed pair (36px), and a plan page's
    exercise rows that open the exercise (34-38px). */
-.gv-app.gv-skin-calm .gv-page .gv-chip { position: relative; margin: 5px 0; }
-.gv-app.gv-skin-calm .gv-page .gv-chip::before { content: ''; position: absolute; top: -9px; bottom: -9px; left: -3px; right: -3px; }
+.gv-app.gv-skin-calm .gv-page .gv-chip { position: relative; margin: 8px 0; min-width: 44px; }
+.gv-app.gv-skin-calm .gv-page .gv-chip::before { content: ''; position: absolute; top: -10px; bottom: -10px; left: -3px; right: -3px; }
 body.is-mobile .gv-app .gv-mm-seg .gv-segmented-btn,
 .gv-app.gv-narrow .gv-mm-seg .gv-segmented-btn { min-height: 44px; }
 body.is-mobile .gv-app .gv-day-item-link,
@@ -8075,13 +8077,15 @@ body.is-mobile .gv-app .gv-day-item-link,
   width: auto;
   max-width: 100%;
   height: auto;
-  min-height: 32px;
-  margin: 0;
-  padding: 6px 0 2px;
+  /* A 44px hit box (padding 14 + the line + 12), drawn at the 32px it always took: the margins pull the box back over its
+     neighbours, and the dashed underline is a background line (a border would sit 12px below the text). */
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: -6px 0;
+  padding: 14px 0 12px;
   border: 0;
-  border-bottom: 1px dashed currentColor;
   border-radius: 0;
-  background: transparent;
+  background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px) 0 calc(100% - 10px) / 100% 1px no-repeat;
   box-shadow: none;
   color: inherit;
   font-family: inherit;

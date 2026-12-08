@@ -13,6 +13,7 @@
          margin of the second when they are laid out by a flex column (poster Today on a narrow pane) and the larger of
          the two when block margins collapse; BOTH readings must land on the ramp, so the number does not depend on the
          parent's layout. No margin may be negative (a -1px list-row trick would sit between two blocks as a gap of -1).
+     R3  `cards are padded 16 on a narrow pane`: a card, the Apex stat tile and the profile level card pad 16 on every side.
      R2  `history row is on the scale`: a session row is at least 64px tall, its name 20px (17px in Calm, the one sans skin), its one grey line 15px, its date 13px; the flame mark is kept and a closed row holds no button.
 
    The block lists below are the pages' top-level children in document order, with every optional block present (the
@@ -183,6 +184,20 @@ check('history row is on the scale', () => {
     assert.strictEqual(px(at('div.gv-session-when', 'div.gv-session-day'), 'font-size'), sans ? 17 : 20, `${skin}/${theme}: the name`);
     assert.strictEqual(px(at('div.gv-session-when', 'div.gv-session-meta'), 'font-size'), 15, `${skin}/${theme}: the grey line`);
     assert.strictEqual(px(at('div.gv-session-date', 'div.gv-session-date-mon'), 'font-size'), 13, `${skin}/${theme}: the date's month`);
+  }
+});
+
+/* ---------- R3: card padding ---------- */
+
+check('cards are padded 16 on a narrow pane', () => {
+  const pad = chain => { const h = cx.declarationsFor(chain, ['padding'], rules)[0]; assert.ok(h, 'no padding rule'); return splitTop(cx.resolveVars(chain, h.decl.value, rules)); };
+  for (const skin of SKINS) for (const theme of ['dark', 'light']) {
+    const o = { theme, skin, narrow: true };
+    assert.deepStrictEqual(pad(cx.appChain(o, 'div.gv-card')), ['16px'], `${skin}/${theme}: .gv-card`);
+  }
+  for (const skin of ['apex', 'lockin']) {
+    assert.deepStrictEqual(pad(cx.appChain({ theme: 'dark', skin, narrow: true }, 'div.gv-tiles', 'div.gv-tile')), ['16px'], `${skin}: a stat tile`);
+    assert.deepStrictEqual(pad(cx.appChain({ theme: 'dark', skin, narrow: true }, 'div.gv-rw-profile')), ['16px'], `${skin}: the profile level card`);
   }
 });
 

@@ -56,7 +56,7 @@ require('./live-session-harness.js');
 /* ---------- R3 ---------- */
 {
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(css, /\.gv-app\.gv-skin-calm \.gv-page \.gv-chip::before\s*\{[^}]*top:\s*-9px;[^}]*bottom:\s*-9px/, "Calm's 26px filter chip needs a 44px touch box");
+  assert.match(css, /\.gv-app\.gv-skin-calm \.gv-page \.gv-chip::before\s*\{[^}]*top:\s*-10px;[^}]*bottom:\s*-10px/, "Calm's 27px filter chip (13px type since step 1a) needs a 44px touch box: 27 - 2 + 20 = 45 (it was -9px for the 26px chip: 42, which the 1b hit-test measured short)");
   assert.match(css, /\.gv-app\.gv-narrow \.gv-mm-seg \.gv-segmented-btn\s*\{\s*min-height:\s*44px/, 'Muscle Map Basic/Detailed is 44px tall on a phone');
   assert.match(css, /\.gv-app\.gv-narrow \.gv-day-item-link\s*\{\s*min-height:\s*44px/, "a plan page's tappable exercise row is 44px tall on a phone");
 }
