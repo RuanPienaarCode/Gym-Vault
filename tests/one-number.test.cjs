@@ -80,7 +80,10 @@ const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!/undoBtn/.test(bar[1]),
     'undo is a correction, not a counter — beside the live count it read as a stepper sitting at 1');
   assert.match(bar[1], /doneBtn/, 'Done stays: it is what you reach for without looking up');
-  assert.match(bar[1], /muteButton/, 'and mute');
+  /* L2 (8 Dec 2026): mute (and the gear) moved from the floor to the header row, so the floor is the three ways of moving on and Done.
+     Old: the floor's text held `muteButton`. The control is still on the live screen, in `live.tools`. */
+  assert.match(bar[1], /live\.actions/, 'and the three ways of moving on');
+  assert.match(src, /live\.tools\.append\(muteButton\(ctx, sess\), settingsBtn\)/, 'and mute is still on the screen, in the header row');
 
   /* It is not deleted — it moves in beside Type, where 0.10.1 already put
      the control you reach for once rather than mid-rep. */

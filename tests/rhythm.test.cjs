@@ -94,6 +94,12 @@ const PAGES = {
     parent: [],
     blocks: [H('gv-logtop'), 'div.gv-card.gv-log-card', 'div.gv-card.gv-log-card', 'button.gv-add-line.clickable-icon', H('gv-log-tally'), H('gv-log-foot')],
   },
+  /* an eighth page, added by refinement L2 (8 Dec 2026): the pre-start screen, timed mode, from the plan's name down to the music row.
+     Its back row + title are one header unit above this list; the pinned bar is out of flow and has no gap. */
+  setup: {
+    parent: ['div.gv-guidesetup'],
+    blocks: ['p.gv-hero-sub.gv-setup-lede', 'div.gv-segmented.gv-guide-seg', H('gv-setup-dial'), H('gv-card-list'), H('gv-setup-kit'), H('gv-section-title'), 'button.gv-card.gv-optrow.gv-setup-music'],
+  },
 };
 const SKINS = ['apex', 'lockin', 'floor', 'editorial', 'calm'];
 

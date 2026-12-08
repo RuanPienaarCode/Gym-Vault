@@ -102,6 +102,13 @@ const CONTROLS = {
   'Log: date input': { chain: GV('div.gv-logtop', 'div.gv-logtop-lead', 'div', 'div.gv-logtop-sub', 'input.gv-log-date'), drawn: { h: 0, w: 100 } },
   'Exercise: Show larger': { chain: GV('div.gv-mm-card', 'button.gv-icon-btn.gv-icon-btn-small.gv-mm-enlarge'), drawn: { h: 40, w: 40 } },
   'Timed screen: count-back (mute)': { chain: GV('div.gv-session-top', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
+  /* refinement L2 (8 Dec 2026): the live set's header tools, the three actions and the pre-start screen's controls (lines added, none changed) */
+  'Live set: sound in the header row': { chain: GV('div.gv-session-page', 'div.gv-session-top', 'div.gv-session-top-row', 'div.gv-session-tools', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
+  'Live set: Skip exercise': { chain: GV('div.gv-session-page', 'div.gv-session-body.gv-session-body-plain', 'div.gv-session-rcbar', 'div.gv-session-actions', 'button.gv-btn.gv-btn-ghost.gv-btn-small.gv-session-skip.gv-session-act'), drawn: { h: 34, w: 90 } },
+  'Live set: Skip exercise (poster sheet)': { chain: GV('div.gv-session-page', 'div.gv-session-body.gv-live', 'div.gv-live-sheet', 'div.gv-session-actions', 'button.gv-btn.gv-btn-ghost.gv-btn-small.gv-session-skip.gv-session-act'), drawn: { h: 34, w: 90 } },
+  'Setup: Back': { chain: GV('div.gv-guidesetup', 'div.gv-toolbar', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
+  'Setup: Guide switch': { chain: GV('div.gv-guidesetup', 'div.gv-segmented.gv-guide-seg', 'button.gv-segmented-btn'), drawn: { h: 34, w: 150 } },
+  'Setup: rest between sets (minus / plus)': { chain: GV('div.gv-guidesetup', 'div.gv-card-list', 'div.gv-card.gv-optrow.gv-rest-row', 'div.gv-rest-stepper', 'button.gv-icon-btn.gv-rest-btn'), drawn: { h: 40, w: 40 } },
 };
 const SKINS = ['apex', 'lockin', 'floor', 'editorial', 'calm'];
 
@@ -118,7 +125,8 @@ check('the named controls are at least 44px', () => {
       }
     }
   }
-  assert.ok(n >= Object.keys(CONTROLS).length * 5 * 2 * 2, 'ran ' + n + ' probes');
+  assert.ok(n >= 9 * 5 * 2 * 2, 'ran ' + n + ' probes');
+  assert.ok(n >= Object.keys(CONTROLS).length * 5 * 2 * 2, 'every named control (the L2 ones included) ran in every skin: ' + n + ' probes');
   const seen = new Set(), lines = [];
   for (const l of bad) { const k = l.split(' / ')[0] + ' / ' + l.split(' / ')[1]; if (!seen.has(k)) { seen.add(k); lines.push(l); } }
   assert.strictEqual(lines.length, 0, lines.length + ' control(s) under 44 x 44 (the first skin/theme that shows each):\n' + lines.join('\n'));

@@ -109,23 +109,23 @@ const { DEFAULT_SETTINGS, GUIDE_REST } = require('../src/constants');
 {
   const src = strip(read('page-session.js'));
 
-  for (const [word, label] of [['Set', 'Skip this set'], ['Exercise', 'Skip this exercise']]) {
-    assert.ok(src.includes(`'aria-label': '${label}' },\n    ico(`) || src.includes(`'aria-label': '${label}' }`),
+  /* L2 (8 Dec 2026): the buttons carry the whole phrase now ("Skip set", "Skip exercise"), in a row of their own, so the "Skip"
+     kicker that stood between them is gone. Old words: "Set" and "Exercise" under a "Skip" kicker. */
+  for (const [word, label] of [['Skip set', 'Skip this set'], ['Skip exercise', 'Skip this exercise']]) {
+    assert.ok(src.includes(`'aria-label': '${label}' },\n    el(`) || src.includes(`'aria-label': '${label}' }`),
       `${label} must still exist`);
     assert.ok(src.includes(`el('span', {}, '${word}')`),
       `"${label}" must carry a VISIBLE word — an unlabelled chevron beside the X sent the reporter to X instead`);
   }
-  assert.match(src, /el\('span', \{ class: 'gv-session-skip-kicker' \}, 'Skip'\)/,
-    'the verb belongs on the group, so each button only needs its noun and the pair still fits a 390px row');
-
+  assert.ok(!/gv-session-skip-kicker/.test(src), 'no bare "Skip" label: each button says the whole phrase and the three share a row'); 
   /* They must no longer be bare icon buttons. */
   assert.ok(!/'gv-icon-btn gv-icon-btn-small', type: 'button', 'aria-label': 'Skip this/.test(src),
     'the icon-only form is what made skipping invisible');
 
   const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.match(css, /\.gv-session-skip-kicker\s*\{/, 'the kicker needs a rule or it renders at body size');
-  assert.match(css, /\.gv-app \.gv-session-skip\s*\{[^}]*font-size/,
-    'and the buttons need to be small enough to sit beside the exercise counter');
+  assert.ok(!/\.gv-session-skip-kicker/.test(css), 'and the kicker rule is gone with it');
+  assert.match(css, /\.gv-app \.gv-session-skip\s*\{[^}]*font-size:\s*var\(--gv-fs-15\)/,
+    'and the buttons are the 15 token, read mid-set (was: small enough to sit beside the exercise counter)');
 }
 
 /* ---------- 6. finishing early is the OTHER half, and it shipped ---------- */

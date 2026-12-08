@@ -184,9 +184,12 @@ const fire = (node, ev, e) => (node.listeners[ev] || []).forEach(fn => fn(e));
      After it, a counting screen's own add would be wiped and focus mode
      would never appear; without it, the class outlives the counter. */
   const rerender = controller.slice(controller.indexOf('ctx.rerender = () =>'));
-  const clearAt = rerender.indexOf("classList.remove('gv-focus')");
+  /* L2 (8 Dec 2026): the same call now also clears gv-has-bar (the setup screen's pinned bar), so the pin is the call's start,
+     and a second assertion says the new class is cleared in it too. Old: `classList.remove('gv-focus')`. */
+  const clearAt = rerender.indexOf("classList.remove('gv-focus'");
   const renderAt = rerender.indexOf('page.render(ctx, pageEl)');
   assert.ok(clearAt > -1, 'ctx.rerender must clear gv-focus — it is the only thing stopping a leak');
+  assert.match(rerender.slice(clearAt, clearAt + 60), /remove\('gv-focus', 'gv-has-bar'\)/, 'the same line clears the setup bar flag');
   assert.ok(renderAt > -1, 'sanity: the page render call moved, this guard needs rewiring');
   assert.ok(clearAt < renderAt, 'the clear must come BEFORE the page renders, or it erases the screen\'s own add');
 

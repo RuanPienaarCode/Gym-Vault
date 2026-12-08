@@ -108,16 +108,21 @@ for (const skin of SKINS) {
 }
 
 /* ---------- #16 ---------- */
+/* REFINEMENT L2 (8 Dec 2026) moved Start into a PINNED BAR at the bottom of the setup screen (tests/session-setup-bar.test.cjs), so
+   there is no section under it any more: the old pin (bottom margin >= 12px so "Equipment" is not glued to Start, which
+   was 18px) is replaced by its successor, the bar's own bottom padding keeps Start off the pane edge (and the home
+   indicator), Start has no margin of its own to be zeroed by a skin's `.gv-hero-action` shorthand, and nothing follows it. */
 for (const skin of SKINS) {
-  check(`#16 ${skin}: the setup Start keeps the next section off it`, () => {
-    /* The winner across the longhand AND the `margin` shorthand: Calm's `.gv-hero-action { margin: 16px 0 0 }`
-       zeroed the bottom through the shorthand, which a margin-bottom-only lookup never sees. */
-    const chain = cx.appChain({ theme: 'light', skin }, 'div.gv-guidesetup', 'div.gv-hero-action.gv-setup-start');
+  check(`#16 ${skin}: the setup Start has the bar's padding under it, no margin to be zeroed, and nothing after it`, () => {
+    const chain = cx.appChain({ theme: 'light', skin }, 'div.gv-guidesetup', 'div.gv-setup-bar', 'div.gv-hero-action.gv-setup-start');
+    chain[2].classes.add('gv-has-bar');
     const hit = cx.declarationsFor(chain, ['margin', 'margin-bottom'], rules)[0];
     assert.ok(hit, 'no margin reaches the setup Start');
-    const parts = hit.decl.value.trim().split(/\s+/);
-    const bottom = hit.decl.prop === 'margin-bottom' ? parts[0] : parts[parts.length >= 3 ? 2 : 0];
-    assert.ok(parseFloat(bottom) >= 12, `the bottom margin is ${bottom} (from :${hit.rule.line} ${hit.rule.selector})`);
+    assert.strictEqual(hit.decl.value.trim(), '0', `Start's margin is "${hit.decl.value}" (from :${hit.rule.line} ${hit.rule.selector}): a skin's shorthand must not give it one`);
+    const bar = cx.declarationsFor(chain.slice(0, 6), ['padding'], rules)[0];
+    assert.ok(bar && /calc\(8px \+ env\(safe-area-inset-bottom/.test(bar.decl.value), `the bar's padding is "${bar && bar.decl.value}"`);
+    const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'page-session-setup.js'), 'utf8');
+    assert.ok(/gv-setup-bar'[\s\S]{0,200}gv-setup-start' \}, start\)\)\);\s*\n\}/.test(src), 'the bar, with Start last in it, is the last thing render() appends');
   });
 }
 

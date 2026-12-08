@@ -40,31 +40,43 @@ const at = (needle, what) => {
   return i;
 };
 
-/* ---- GUARD 1: what kind, then how many, then go ---- */
+/* ---- GUARD 1: what kind, then how many, then the switches that change the answer ----
+   REFINEMENT L2 (8 Dec 2026) moved Start out of the page into a PINNED BAR and put the circuit's four switches directly under
+   the dial. Old order: Guide cards, dial, preview, START, then kit / switches / music (Start mid-page, the switches below it).
+   New order: Guide switch, dial, switches (or "Rest between sets"), kit, music, and the bar (estimate + Start) last. */
 {
-  const guide = at("el('span', {}, 'Guide')", 'the Guide section');
+  const guide = at("class: 'gv-segmented gv-guide-seg'", 'the Guide switch');
   const modes = at('wrap.append(modes)', 'the Guide radio group');
   const dial = at("if (ui.mode === 'timed') wrap.append(minutesBlock", 'the one dial');
-  const preview = at('wrap.append(preview)', 'the preview line');
+  const switches = at("if (ui.mode === 'timed') wrap.append(togglesBlock(ctx, ui));", "the circuit's switches");
+  const rest = at('else wrap.append(restBlock(ui));', 'the rest between sets row');
+  const bar = at("class: 'gv-setup-bar' }", 'the pinned bar');
+  const preview = at('preview,', 'the estimate in the bar');
   const start = at("gv-setup-start' }, start)", 'the Start button');
 
   assert.ok(guide < modes && modes < dial,
     'Guide must come BEFORE the dial — it is what decides which dial you get');
-  assert.ok(dial < preview && preview < start,
-    'the dial and the total it produces must come before Start, or Start quotes a number nobody has seen');
+  assert.ok(dial < switches && switches < rest,
+    'the switches (or the rest row) come straight after the dial: they change the estimate and must be one thumb from Start');
+  assert.ok(bar < preview && preview < start,
+    'the bar holds the estimate, then Start: Start quotes a number the user has just seen');
 }
 
-/* ---- GUARD 2: Start is above everything that is merely read ---- */
+/* ---- GUARD 2: Start is last, in the bar; what is merely read sits above it and scrolls clear ----
+   Old: everything read had to sit BELOW Start. New: Start does not move with the content at all (it is pinned), so what is read
+   follows what is decided and the page's padding keeps all of it clear of the bar (tests/session-setup-bar.test.cjs). */
 {
   const start = at("gv-setup-start' }, start)", 'the Start button');
+  const decided = at("if (ui.mode === 'timed') wrap.append(togglesBlock", "the circuit's toggles");
   for (const [needle, what] of [
     ['wrap.append(equipmentBlock', 'the equipment list'],
-    ['wrap.append(togglesBlock', "the circuit's toggles"],
     ["el('span', {}, 'Sound')", 'the music row'],
   ]) {
-    assert.ok(at(needle, what) > start,
-      `${what} must sit BELOW Start — it is read, not decided, and above the button it pushes Start off a phone`);
+    const i = at(needle, what);
+    assert.ok(i > decided, `${what} is read, not decided: it must come AFTER the switches, or it pushes them off a phone`);
+    assert.ok(i < start, `${what} is in the page; the bar, with Start, is the last thing render() appends`);
   }
+  assert.ok(body.trimEnd().endsWith('}'), 'render() ends with the bar');
 }
 
 /* ---- GUARD 3: ONE DIAL, NEVER BOTH ---- */
@@ -112,4 +124,4 @@ const at = (needle, what) => {
     'nothing may still render gv-setsrow chrome');
 }
 
-console.log('setup order OK (Guide, then one dial, then Start — with the reading matter below it, and one flood)');
+console.log('setup order OK (Guide switch, one dial, the switches under it, the reading matter, and Start in the pinned bar — one flood)');
