@@ -132,11 +132,14 @@ check('#17 Calm: "How plans work" takes Calm\'s radius', () => {
 });
 
 /* ---------- #18 ---------- */
-check('#18 Apex: the time chip stacks at phone widths up to 400px', () => {
-  const m = [...bare.matchAll(/@media\s*\(max-width:\s*(\d+)px\)\s*\{([^{}]*\{[^{}]*\})*[^{}]*\}/g)]
-    .find(x => /\.gv-app\.gv-skin-apex \.gv-hero-chip-row\s*\{[^}]*flex-direction:\s*column/.test(x[0]));
-  assert.ok(m, 'no media block stacks the chip row');
-  assert.ok(Number(m[1]) >= 400, `the chip only stacks below ${m[1]}px: at 375-390 the outlined word runs into it`);
+/* L1c (Dec 2026): the slab chip beside the outlined word is gone. Its job (the outlined word never runs into it at 375-390) is now done
+   by the layout: the figures line is a block UNDER the word, and the word sits in a `minmax(0, 1fr)` column beside the badge. */
+check('#18 Apex: the figures line sits under the word, and the word cannot run into the badge at phone widths', () => {
+  assert.ok(!/gv-hero-chip-row/.test(bare), 'the slab chip rule is gone');
+  const stage = rules.filter(r => r.selector === '.gv-app.gv-skin-apex .gv-hero-today .gv-hero-stage' && !r.media);
+  assert.ok(stage.some(r => (r.decls.find(d => d.prop === 'grid-template-columns') || {}).value === 'minmax(0, 1fr) auto'), 'the title row is a grid: the word in a shrinkable column, the badge beside it');
+  const meta = rules.filter(r => r.selector === '.gv-app.gv-skin-apex .gv-hero-today .gv-hero-meta' && !r.media);
+  assert.ok(meta.some(r => (r.decls.find(d => d.prop === 'display') || {}).value === 'block'), 'the figures line is a block under the word');
 });
 
 /* ---------- #19 ---------- */

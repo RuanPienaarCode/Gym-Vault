@@ -71,14 +71,7 @@ const EXCEPTIONS = [
   { sel: '.gv-rw-xp-big small', value: '0.42em', why: 'the unit beside the XP figure: a fraction of the figure, which is 44 or 72' },
   { sel: '.gv-rw-levelup small', value: '0.7em', why: 'the unit beside the level-up figure, a fraction of a 20 or 24 line' },
   { sel: '.gv-rw-stats b small', value: '0.5em', why: 'the unit beside a stat numeral, a fraction of a 32 or 44 figure' },
-  { sel: '.gv-app.gv-skin-poster .gv-hero-title.is-split', value: '1px', why: 'a layout hack: the split title zeroes the parent size so each of its two words sizes itself' },
-  /* the split Today title: the word's length is divided into the width, so the size is not one number */
-  { sel: '.gv-app.gv-skin-apex .gv-title-first', value: /^clamp\(48px, calc\(132vw \/ var\(--gv-t1-n\)\), 112px\)$/, why: 'split title: sized by the word length (--gv-t1-n) and the pane width' },
-  { sel: '.gv-app.gv-skin-apex.gv-narrow .gv-title-first', value: /^clamp\(48px, min\(calc\(132vw \/ var\(--gv-t1-n\)\), calc\(420px \/ var\(--gv-t1-n\)\)\), 112px\)$/, why: 'split title in a narrow pane under a wide window' },
-  { sel: '.gv-app.gv-skin-apex .gv-title-rest', value: /^clamp\(26px, calc\(\(100vw - 280px\) \* 2 \/ var\(--gv-t2-n\)\), 56px\)$/, why: 'split title: the second word, sized by its own length' },
-  { sel: '.gv-app.gv-skin-lockin .gv-title-first', value: /^clamp\(52px, calc\(174vw \/ var\(--gv-t1-n\)\), 148px\)$/, why: 'split title (Lock In)' },
-  { sel: '.gv-app.gv-skin-lockin.gv-narrow .gv-title-first', value: /^clamp\(52px, min\(calc\(174vw \/ var\(--gv-t1-n\)\), calc\(556px \/ var\(--gv-t1-n\)\)\), 148px\)$/, why: 'split title in a narrow pane under a wide window (Lock In)' },
-  { sel: '.gv-app.gv-skin-lockin .gv-title-rest', value: /^clamp\(26px, calc\(\(100vw - 260px\) \* 2 \/ var\(--gv-t2-n\)\), 70px\)$/, why: 'split title: the second word (Lock In)' },
+  /* L1c (Dec 2026): the split Today title's 1px hack and its vw / word-length clamps are gone: the hero word is one of three tokens (72 / 44 / 32). */
   /* the rep counter, the ring countdown, the dial and the rest clock */
   { sel: '.gv-rc-count', value: /^clamp\(64px, 34vw, 320px\)$/, why: FIT },
   { sel: '.modal.gv-repcounter-modal .gv-rc-count', value: /^clamp\(64px, min\(34vw, calc\(100vh - 200px\)\), 320px\)$/, why: FIT },
@@ -100,7 +93,7 @@ const EXCEPTIONS = [
   { sel: '.gv-mm-lbl', value: '9.2px', why: 'Muscle Map SVG label: user units of the figure\'s viewBox, scaled with the drawing (muscle-map.js), not CSS px' },
   { sel: '.gv-mm-latin', value: '7.6px', why: 'Muscle Map SVG label (the Latin name line): user units of the viewBox' },
 ];
-const ALLOWED_UNDER_12 = new Set(['.gv-mm-lbl', '.gv-mm-latin', '.gv-app.gv-skin-poster .gv-hero-title.is-split']);
+const ALLOWED_UNDER_12 = new Set(['.gv-mm-lbl', '.gv-mm-latin']);
 
 const RAMP = /^var\(--gv-fs-(12|13|15|17|20|24|32|44|72)\)$/;
 const declared = [];

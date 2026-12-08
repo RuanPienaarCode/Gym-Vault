@@ -135,13 +135,13 @@ const textOf = node => node.textContent;
   ok(clsOf(hero).includes('gv-hero-today'), 'the Today hero says so (the other pages\' heroes have no head and keep flooding whole)');
   const head = hero.children[0];
   ok(clsOf(head).includes('gv-hero-head'), 'the head is the hero\'s FIRST child: the flood can be limited to it');
-  for (const cls of ['gv-kicker', 'gv-hero-title', 'gv-hero-sub', 'gv-hero-chips', 'gv-hero-badge']) ok(first(head, cls), `.${cls} is inside the head`);
+  for (const cls of ['gv-kicker', 'gv-hero-title', 'gv-hero-sub', 'gv-hero-meta', 'gv-hero-badge']) ok(first(head, cls), `.${cls} is inside the head`);
   const outside = hero.children.slice(1);
   for (const cls of ['gv-rx', 'gv-ticker', 'gv-hero-action', 'gv-btn-go', 'gv-hero-manual']) {
     ok(outside.some(c => clsOf(c).includes(cls) || first(c, cls)), `.${cls} sits AFTER the head, on the page's own colour`);
     ok(!first(head, cls), `.${cls} is not inside the head`);
   }
-  ok(!first(head, 'gv-hero-title').attrs.style || /--gv-t1-n:8;--gv-t2-n:8/.test(first(head, 'gv-hero-title').attrs.style), 'the title carries its two word lengths for the CSS to size from');
+  ok(clsOf(first(head, 'gv-hero-title')).includes('is-fit-44'), 'the title carries its fit step for the CSS to size from (L1c: it carried --gv-t1-n / --gv-t2-n, the two word lengths)');
   /* the heading's text is the day name, split or not */
   eq(textOf(first(head, 'gv-hero-title')), 'A · Push Priority', 'the heading reads as the day name (split into two spans, text intact)');
   ok(clsOf(first(head, 'gv-hero-title')).includes('is-split'), 'a splittable name is marked is-split');
@@ -150,8 +150,8 @@ const textOf = node => node.textContent;
 
   /* one source for the numbers */
   const sets = 3 + 4;
-  const chips = findAll(root, 'gv-hero-chip').map(textOf);
-  eq(chips, [`${sets} sets`, `~${dashboard.estMinutes(sets)} min`], 'the chips say the day\'s sets and the one minutes rule');
+  const figures = findAll(root, 'gv-meta-figures').map(textOf);
+  eq(figures, [`${sets} sets · ~${dashboard.estMinutes(sets)} min`], 'the figures line says the day\'s sets and the one minutes rule (L1c: two chips, now one line)');
   ok(textOf(first(root, 'gv-shout-est')) === `${sets} sets · est. ${dashboard.estMinutes(sets)} min`, 'the older text line, hidden in Apex and Lock In, says the same numbers');
   ok(first(root, 'gv-slot-xp-chip') && first(root, 'gv-slot-xp-chip').children.length === 0, 'the XP chip slot exists and is EMPTY (the rewards work fills it)');
   ok(first(root, 'gv-slot-level') && first(root, 'gv-slot-level').children.length === 0, 'the level / XP bar slot exists and is empty');
@@ -185,7 +185,7 @@ const textOf = node => node.textContent;
   const rest = render({ day: restDay, workouts: streakWorkouts(2) });
   const rh = first(rest, 'gv-hero');
   ok(clsOf(rh).includes('gv-hero-rest') && clsOf(rh).includes('gv-hero-today') && clsOf(rh.children[0]).includes('gv-hero-head'), 'a planned rest day: rest hero with a head');
-  ok(first(rest, 'gv-hero-badge') && !first(rest, 'gv-hero-chips') && !first(rest, 'gv-ticker'), 'it shows the streak badge but no chips and no ticker');
+  ok(first(rest, 'gv-hero-badge') && !first(rest, 'gv-hero-meta') && !first(rest, 'gv-ticker'), 'it shows the streak badge but no figures line and no ticker');
   const empty = render({ none: true });
   ok(clsOf(first(empty, 'gv-hero')).includes('gv-hero-rest') && clsOf(first(empty, 'gv-hero').children[0]).includes('gv-hero-head'), 'a day with nothing scheduled: rest hero with a head');
 }
@@ -208,11 +208,11 @@ const textOf = node => node.textContent;
     ok(has(`${S} .gv-hero.gv-hero-today`, 'background-color', 'transparent'), `${skin}: the Today hero paints nothing itself: the list, Start and week sit on the page`);
     ok(has(`${S} .gv-hero.gv-hero-today`, 'background-image', 'none'), `${skin}: and no gradient`);
     /* the new elements are drawn here, not in the other skins */
-    ok(need(`${S} .gv-hero-chips`).some(r => decl(r, 'display') === 'flex'), `${skin}: the chips are shown`);
+    ok(need(`${S} .gv-hero-today .gv-hero-meta`).some(r => decl(r, 'display') === 'block'), `${skin}: the figures line is shown (L1c: the chips were)`);
     ok(need(`${S} .gv-hero-badge`).some(r => decl(r, 'display') === 'block'), `${skin}: the badge is shown`);
     ok(need(`${S} .gv-week-head`).some(r => decl(r, 'display') === 'flex'), `${skin}: the week header is shown`);
     ok(has(`${S} .gv-streak-dup`, 'display', 'none'), `${skin}: the flame tile is not shown twice`);
-    ok(has(`${S} .gv-shout-est`, 'display', 'none'), `${skin}: the sets/minutes text line is replaced by the chips`);
+    ok(has(`${S} .gv-shout-est`, 'display', 'none'), `${skin}: the sets/minutes text line is replaced by the figures line`);
     /* narrow pane: sticky Start + bottom bar */
     const N = `${S}.gv-narrow`;
     ok(has(`${N} .gv-hero-today > .gv-hero-action`, 'position', 'sticky'), `${skin}: Start sticks in a narrow pane`);
@@ -231,7 +231,7 @@ const textOf = node => node.textContent;
   /* Floor and Editorial: none of it */
   const others = rules.filter(r => /gv-skin-(floor|editorial)/.test(r.selector) && /gv-hero-(head|chips|badge|today)|gv-week-head|gv-streak-dup|gv-nav\b|gv-today\b|gv-badge/.test(r.selector));
   eq(others.map(r => r.selector), [], 'Floor and Editorial have no rule for the head, chips, badge, week header, bottom bar or Today wrapper');
-  for (const sel of ['.gv-hero-chips', '.gv-hero-badge', '.gv-week-head', '.gv-records-count']) {
+  for (const sel of ['.gv-hero-meta', '.gv-hero-badge', '.gv-week-head', '.gv-records-count']) {
     ok(need(sel).some(r => decl(r, 'display') === 'none'), `the base hides ${sel}, so a skin that does not style it draws nothing`);
   }
   const baseNav = rules.filter(r => r.selector === '.gv-nav' && !r.media);
