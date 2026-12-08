@@ -45,6 +45,7 @@ const timedPlan = require('./timed-plan');
 const timerState = require('./timer-state');
 const { classifyKind, liveBest, pbTarget, pbDelta, marginText, pctText } = require('./progress');
 const chrome = require('./live-chrome');
+const lines = require('./session-lines');
 
 const FLASH_MS = 180;
 const HOLD_CHECKPOINT_S = 15;
@@ -453,9 +454,9 @@ function exitButton(ctx, draft) {
    mid-set. The button and its menu live in music-picker.js so the setup
    screen offers exactly the same list. */
 
-function topBar(ctx, draft, extra) {
+function topBar(ctx, draft, extra, tools) {
   return el('div', { class: 'gv-session-top' },
-    el('div', { class: 'gv-session-top-row' }, exitButton(ctx, draft), extra || '', musicButton(ctx) || ''),
+    el('div', { class: 'gv-session-top-row' }, exitButton(ctx, draft), extra || '', musicButton(ctx) || '', tools || ''),
     progressBar(draft));
 }
 
@@ -697,8 +698,8 @@ function renderActive(ctx, root, draft, sess) {
      for X instead, which reads as abandoning the whole session. Written
      words, at the cost of a little width: an unlabelled icon that moves you
      through a workout is not a control anyone can find under load. */
-  const skipSetBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-session-skip', type: 'button', 'aria-label': 'Skip this set' },
-    ico('skip-forward'), el('span', {}, 'Set'));
+  const skipSetBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-session-skip gv-session-act', type: 'button', 'aria-label': 'Skip this set' },
+    el('span', {}, 'Skip set'));
   skipSetBtn.addEventListener('click', () => {
     flow.markSkipped(draft, sess.pos);   // remembered if you leave and come back
     keepDraft(ctx);
@@ -706,8 +707,8 @@ function renderActive(ctx, root, draft, sess) {
     resetActiveState(sess);
     ctx.rerender();
   });
-  const skipExBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-session-skip', type: 'button', 'aria-label': 'Skip this exercise' },
-    ico('chevrons-right'), el('span', {}, 'Exercise'));
+  const skipExBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-session-skip gv-session-act', type: 'button', 'aria-label': 'Skip this exercise' },
+    el('span', {}, 'Skip exercise'));
   skipExBtn.addEventListener('click', () => {
     flow.markExerciseSkipped(draft, sess.pos);
     keepDraft(ctx);
@@ -723,8 +724,8 @@ function renderActive(ctx, root, draft, sess) {
   const laterTo = flow.later(draft, sess.pos);
   let laterBtn = '';
   if (laterTo) {
-    laterBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-session-skip gv-session-later', type: 'button', 'aria-label': `Do ${entry.exercise} later` },
-      ico('clock'), el('span', {}, 'Later'));
+    laterBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-session-skip gv-session-later gv-session-act', type: 'button', 'aria-label': `Do ${entry.exercise} later` },
+      el('span', {}, 'Later'));
     laterBtn.addEventListener('click', () => {
       /* A weight nudge alone is not a lift (audit 5 Dec 2026, #1): it touched the set,
          which made Later's parked count look "handled" (takeParked dropped it) and the
@@ -740,11 +741,21 @@ function renderActive(ctx, root, draft, sess) {
     });
   }
 
+  /* ONE ORDER FOR THE ACTIONS (refinement L2, 8 Dec 2026). The three ways of moving on
+     (Later, Skip set, Skip exercise) are equal-width secondaries in ONE row, written as
+     words ("Skip" used to be a bare 9.5px label between buttons), and the set's own
+     primary - Tick set, or Done - is the only filled button, below them, under the
+     thumb. `tools` (sound, and the counter's gear) go to the header row instead, where
+     the body builders put them. Without Later (nothing else is waiting) the other two
+     share the row. */
+  const live = {
+    actions: el('div', { class: 'gv-session-actions', role: 'group', 'aria-label': 'Move on' }, laterBtn, skipSetBtn, skipExBtn),
+    tools: el('div', { class: 'gv-session-tools' }),
+  };
+
   const ord = el('div', { class: 'gv-session-ord' },
     `Exercise ${entryIndex + 1}/${draft.entries.length} · Set ${setIndex + 1}/${entry.sets.length}`);
-  const extra = el('div', { class: 'gv-session-top-extra' }, ord,
-    el('div', { class: 'gv-session-skips' },
-      laterBtn, el('span', { class: 'gv-session-skip-kicker' }, 'Skip'), skipSetBtn, skipExBtn));
+  const extra = el('div', { class: 'gv-session-top-extra' }, ord);
 
   /* THE POSTER CHROME (Apex + Lock In; live-chrome.js). A different arrangement
      of the SAME controls: the skip buttons built above move down into the
@@ -753,28 +764,25 @@ function renderActive(ctx, root, draft, sess) {
      nodes they always did. A run (distance) keeps the plain chrome: its body
      has no sheet for the skips to live in. */
   if (posterSkin(ctx) && !entry.distance) {
-    root.append(posterTop(ctx, draft, entryIndex));
+    root.append(posterTop(ctx, draft, entryIndex, live.tools));
     root.append(posterHead(ctx, sess, entry, entryIndex, setIndex));
-    const posterBody = entry.duration ? durationBody(ctx, draft, sess, entry, set)
-      : entry.weighted ? weightedBody(ctx, draft, sess, entry, set)
-        : repsBody(ctx, draft, sess, entry, set);
-    const skipSlot = posterBody.querySelector('.gv-live-skips');
-    if (skipSlot) skipSlot.append(laterBtn, el('span', { class: 'gv-session-skip-kicker' }, 'Skip'), skipSetBtn, skipExBtn);
-    root.append(posterBody);
+    root.append(entry.duration ? durationBody(ctx, draft, sess, entry, set, live)
+      : entry.weighted ? weightedBody(ctx, draft, sess, entry, set, live)
+        : repsBody(ctx, draft, sess, entry, set, undefined, live));
     return;
   }
 
-  root.append(topBar(ctx, draft, extra));
+  root.append(topBar(ctx, draft, extra, live.tools));
   root.append(exerciseBlock(ctx, sess, entry));
 
   /* The count-in is NOT a screen of its own any more — it happens inside the
      counter (see repsBody / durationBody, via attachCountIn). What used to be
      here was a full-bleed ring that replaced the whole body, counted down,
      and only then revealed the thing you were about to use. */
-  if (entry.distance) root.append(distanceBody(ctx, draft, sess, entry, set));
-  else if (entry.duration) root.append(durationBody(ctx, draft, sess, entry, set));
-  else if (entry.weighted) root.append(weightedBody(ctx, draft, sess, entry, set));
-  else root.append(repsBody(ctx, draft, sess, entry, set));
+  if (entry.distance) root.append(distanceBody(ctx, draft, sess, entry, set, live));
+  else if (entry.duration) root.append(durationBody(ctx, draft, sess, entry, set, live));
+  else if (entry.weighted) root.append(weightedBody(ctx, draft, sess, entry, set, live));
+  else root.append(repsBody(ctx, draft, sess, entry, set, undefined, live));
 }
 
 /* `opts.timed` is the timed circuit's interval screen: you are mid-set with the
@@ -791,6 +799,7 @@ function exerciseBlock(ctx, sess, entry, opts) {
   const ex = findExercise(ctx, entry.exercise);
   const head = el('div', { class: 'gv-session-exhead' },
     el('h2', { class: 'gv-display gv-session-exname' }, entry.exercise),
+    opts && opts.pos ? el('p', { class: 'gv-timed-pos' }, opts.pos) : '',
     showTarget ? el('div', { class: 'gv-session-target' }, entry.target) : '',
     /* Last time and your bests (issue #28), the same lines the log card shows;
        history from before this session (sess.workoutsAtStart). */
@@ -904,10 +913,11 @@ function posterSkin(ctx) { return chrome.isLockInSkin((ctx.settings || {}).skin)
 /* Close, the song, and which move this is: the mockups' top row. The thin
    session bar stays under it, because "how far through the whole session" is
    a real figure the chip does not carry. */
-function posterTop(ctx, draft, entryIndex) {
+function posterTop(ctx, draft, entryIndex, tools) {
   return el('div', { class: 'gv-session-top gv-live-top' },
-    el('div', { class: 'gv-session-top-row gv-live-toprow' }, exitButton(ctx, draft), musicButton(ctx) || '',
-      el('span', { class: 'gv-live-chip' }, chrome.moveLabel(entryIndex, draft.entries.length))),
+    el('div', { class: 'gv-session-top-row gv-live-toprow' }, exitButton(ctx, draft),
+      el('span', { class: 'gv-live-chip' }, chrome.moveLabel(entryIndex, draft.entries.length)),
+      musicButton(ctx) || '', tools || ''),
     progressBar(draft));
 }
 
@@ -934,16 +944,17 @@ function posterHead(ctx, sess, entry, entryIndex, setIndex) {
    zone's own aria-label already says it. */
 function tapChip(text) { return el('div', { class: 'gv-rc-tapchip', 'aria-hidden': 'true' }, text); }
 
-/* The sheet under the counter: what comes next, the controls used once per
-   set, and (for a set-by-set screen) the one big slab. `tickBtn` is the SAME
-   button the plain screen's bar holds, with the same listener. The "up next"
-   row is real flow: where Tick set leads, and the rest the plan gives it. */
-function posterSheet(ctx, draft, sess, utilityKids, tickBtn) {
+/* The sheet under the counter: what comes next, the three ways of moving on and
+   (for a set-by-set screen) the one big slab. `tickBtn` is the SAME button the plain
+   screen's bar holds, with the same listener. The "up next" row is real flow: where
+   Tick set leads, and the rest the plan gives it. Sound and the counter's gear are
+   not here any more: they are in the header row (renderActive's `live.tools`). */
+function posterSheet(ctx, draft, sess, live, tickBtn) {
   const next = chrome.nextUp(draft, sess.pos);
   const rest = restSecondsFor(ctx);
   let nextRow = '';
   if (next) {
-    const lead = next.last ? 'Last set' : rest > 0 ? 'Rest · starts on tick' : 'Up next';
+    const lead = next.last ? 'Last set' : rest > 0 ? 'Rest \u00b7 starts on tick' : 'Up next';
     nextRow = el('div', { class: 'gv-live-next' },
       rest > 0 && !next.last ? el('div', { class: 'gv-live-ring', 'aria-hidden': 'true' }, el('b', {}, fmtSeconds(rest))) : '',
       el('div', { class: 'gv-live-nextbody' },
@@ -951,8 +962,7 @@ function posterSheet(ctx, draft, sess, utilityKids, tickBtn) {
         el('p', { class: 'gv-live-nx' }, next.last ? "Then you're done" : `Up next: ${next.name}`,
           !next.last && next.detail ? el('small', {}, next.detail) : '')));
   }
-  return el('div', { class: 'gv-live-sheet' }, nextRow,
-    el('div', { class: 'gv-live-utility' }, ...utilityKids, el('div', { class: 'gv-live-skips' })),
+  return el('div', { class: 'gv-live-sheet' }, nextRow, live.actions,
     tickBtn ? el('div', { class: 'gv-live-tickwrap' }, tickBtn) : '');
 }
 
@@ -1328,7 +1338,7 @@ function pbTargetBlock(best, kind, rich) {
    rep-counter-shared.js) plus a small control bar. `extraTop` lets
    weightedBody prepend a weight field above the SAME zone/bar instead of
    duplicating the tap-counter markup. */
-function repsBody(ctx, draft, sess, entry, set, extraTop) {
+function repsBody(ctx, draft, sess, entry, set, extraTop, live) {
   if (!sess.counter || sess.counterFor !== setKey(sess.pos)) {
     sess.counter = createCounter();
     sess.counterFor = setKey(sess.pos);
@@ -1572,16 +1582,20 @@ function repsBody(ctx, draft, sess, entry, set, extraTop) {
 
      The floor is now mute and Done: the two things a thumb reaches for
      without looking up, and neither of them is a number. */
-  const bar = el('div', { class: 'gv-rc-bar gv-session-rcbar' },
-    settingsBtn, muteButton(ctx, sess), doneBtn);
+  /* SOUND AND THE GEAR GO TO THE HEADER ROW (refinement L2): `live.tools` is the
+     row renderActive put beside the close button. Both keep their behaviour; only
+     their place moved, off the floor so Tick set has the thumb to itself. */
+  live.tools.append(muteButton(ctx, sess), settingsBtn);
+  /* The plain screen's floor: the three ways of moving on, then the one primary. */
+  const bar = el('div', { class: 'gv-rc-bar gv-session-rcbar' }, live.actions, doneBtn);
   /* Both sheets host on the BODY, not the zone: they have to cover the
      controls as well, or the button stays visible under its own panel. */
   /* The poster arrangement: PB target, the count, the weight stepper (when the
-     entry has one), then the sheet. The settings, mute and Tick buttons are the
-     ones built above; `bar` just stops being their parent. */
+     entry has one), then the sheet. The tick button is the one built above; `bar`
+     just stops being its parent. */
   const body = poster
     ? el('div', { class: 'gv-session-body gv-xp-host gv-live' }, pb ? pb.node : '', zone, extraTop || '',
-      posterSheet(ctx, draft, sess, [...bar.children].filter(n => n !== doneBtn), doneBtn))
+      posterSheet(ctx, draft, sess, live, doneBtn))
     : el('div', { class: 'gv-session-body gv-xp-host' }, extraTop || '', pb ? pb.node : '', zone, bar);
   focusMode(ctx);
   return body;
@@ -1646,7 +1660,7 @@ function prefillWeight(ctx, entry, set) {
   }
 }
 
-function weightedBody(ctx, draft, sess, entry, set) {
+function weightedBody(ctx, draft, sess, entry, set, live) {
   prefillWeight(ctx, entry, set);
   /* 2.5 kg plates exist, and type="number" refused the decimal. */
   const weightInput = numericInput({
@@ -1675,9 +1689,9 @@ function weightedBody(ctx, draft, sess, entry, set) {
       stepBtn(-1, 'minus', `Weight minus ${WEIGHT_STEP_KG} kilograms`),
       el('div', { class: 'gv-live-weightval' }, weightInput, el('span', { class: 'gv-set-unit' }, 'kg')),
       stepBtn(1, 'plus', `Weight plus ${WEIGHT_STEP_KG} kilograms`));
-    return repsBody(ctx, draft, sess, entry, set, stepper);
+    return repsBody(ctx, draft, sess, entry, set, stepper, live);
   }
-  return repsBody(ctx, draft, sess, entry, set, weightRow);
+  return repsBody(ctx, draft, sess, entry, set, weightRow, live);
 }
 
 /* How long a hold has run: its clock (timer-state.js) while it is running —
@@ -1706,7 +1720,7 @@ function heldSeconds(hold) {
    seconds. The hold's fields: `running` means begun (it stays true while
    paused, so ending the session still banks the figure), `paused` means
    frozen, and startedAt / bankedSeconds are the clock. */
-function durationBody(ctx, draft, sess, entry, set) {
+function durationBody(ctx, draft, sess, entry, set, live) {
   const parkedHold = (!sess.hold || sess.holdFor !== setKey(sess.pos)) ? takeParked(set) : null;
   if (parkedHold && parkedHold.seconds > 0) {
     /* Back from Later (#5): the hold it parked, PAUSED at its time - a plank
@@ -1946,14 +1960,16 @@ function durationBody(ctx, draft, sess, entry, set) {
   }
 
   paintState();
-  const bar = el('div', { class: 'gv-rc-bar gv-session-rcbar' }, muteButton(ctx, sess));
+  /* Sound goes to the header row (see repsBody); the floor is the three ways of moving on. */
+  live.tools.append(muteButton(ctx, sess));
+  const bar = el('div', { class: 'gv-rc-bar gv-session-rcbar' }, live.actions);
   focusMode(ctx);
   if (poster) {
     /* The hold has no Tick slab (stopping IS completing); the sheet carries
-       what is next and the controls used once per set. The pause row stays
+       what is next and the ways of moving on. The pause row stays
        between the count and the sheet, exactly where the plain screen has it. */
     return el('div', { class: 'gv-session-body gv-live' }, pb ? pb.node : '', zone, controls, checkpointEl,
-      posterSheet(ctx, draft, sess, [...bar.children], null));
+      posterSheet(ctx, draft, sess, live, null));
   }
   return el('div', { class: 'gv-session-body' }, pb ? pb.node : '', zone, controls, checkpointEl, bar);
 }
@@ -1975,7 +1991,7 @@ function lastRunForExercise(ctx, name) {
   return null;
 }
 
-function distanceBody(ctx, draft, sess, entry, set) {
+function distanceBody(ctx, draft, sess, entry, set, live) {
   if (String(set.distance_km ?? '').trim() === '' && String(set.minutes ?? '').trim() === '') {
     const last = lastRunForExercise(ctx, entry.exercise);
     if (last) { set.distance_km = last.distance_km; set.minutes = last.minutes; }
@@ -2013,7 +2029,7 @@ function distanceBody(ctx, draft, sess, entry, set) {
     completeSet(ctx, draft, sess, set, entry, {});
   });
 
-  return el('div', { class: 'gv-session-body gv-session-body-plain' }, row, runHint, doneBtn);
+  return el('div', { class: 'gv-session-body gv-session-body-plain' }, row, runHint, live.actions, doneBtn);
 }
 
 /* ---------- completing a set: write, celebrate, transition ---------- */
@@ -2552,27 +2568,33 @@ function timedTopBar(ctx, draft, sess, schedule, iv) {
   const tp = sess.timed;
   const workDone = schedule.intervals.slice(0, tp.index + 1).filter(i => i.kind === 'work').length;
   const workTotal = timedPlan.workIntervals(schedule).length;
+  /* THE POSITION LINE (refinement L2): "Interval 3 of 34 · Round 1 of 6", under the
+     exercise name (exerciseBlock). The round half is the schedule's own lap count; a run
+     played as one continuous circuit has no laps, so it says the interval alone. */
   const label = iv.kind === 'work'
-    ? `Interval ${workDone}/${workTotal}${iv.round != null ? ` · Round ${iv.round + 1}` : ''}`
+    ? lines.positionLine(workDone, workTotal, iv.round, schedule.continuous ? 0 : schedule.rounds)
     : iv.kind === 'transition' ? (iv.leadIn ? 'Get ready' : 'Next up')
       : iv.kind === 'warmup' ? 'Warm-up' : 'Cool-down';
 
-  const ord = el('div', { class: 'gv-session-ord' }, label);
+  /* THE CLOCK: time spent of the circuit's own planned total, in the header where the
+     old small position text was. The tick below keeps it moving; this is the first paint. */
+  const clock = el('div', { class: 'gv-timed-clock' }, lines.elapsedLine(0, schedule.totalSeconds));
   const bar = el('div', { class: 'gv-bar gv-session-bar' }, el('div', { class: 'gv-bar-fill gv-timed-bar-fill' }));
   /* Sound lives up here beside Music (Ruan, 25 Nov 2026): it is set once per
      workout, not per interval, and the row it used to take in the body is the
-     picture's now. The header's small size, the same as the music button. */
+     picture's now. */
   const sound = muteButton(ctx, sess);
-  sound.classList.add('gv-icon-btn-small');
   return {
     node: el('div', { class: 'gv-session-top' },
       el('div', { class: 'gv-session-top-row' },
         exitButton(ctx, draft),
-        el('div', { class: 'gv-session-top-extra' }, ord),
-        sound,
-        musicButton(ctx) || ''),
+        clock,
+        musicButton(ctx) || '',
+        sound),
       bar),
     fill: bar.firstChild,
+    clock,
+    label,
   };
 }
 
@@ -2598,7 +2620,7 @@ function renderTimedInterval(ctx, root, draft, sess, iv) {
      demonstration media animates here too. A warm-up or transition has no
      draft entry — it passes the interval's own name and target instead,
      which is all exerciseBlock reads. */
-  root.append(exerciseBlock(ctx, sess, entry || { exercise: iv.exercise, target: iv.target || '' }, { timed: true, target: iv.target || '' }));
+  root.append(exerciseBlock(ctx, sess, entry || { exercise: iv.exercise, target: iv.target || '' }, { timed: true, target: iv.target || '', pos: top.label }));
 
   const ring = countdown.countdownRing(200);
   const digits = el('div', { class: 'gv-timed-count' }, String(Math.ceil(iv.seconds)));
@@ -2736,6 +2758,9 @@ function renderTimedInterval(ctx, root, draft, sess, iv) {
     if (schedule.totalSeconds) {
       top.fill.style.width = `${Math.min(100, ((totalBefore + elapsed) / schedule.totalSeconds) * 100).toFixed(1)}%`;
     }
+    /* Written only when the words change (once a second), not on every 200 ms tick. */
+    const said = lines.elapsedLine(totalBefore + elapsed, schedule.totalSeconds);
+    if (top.clock.textContent !== said) top.clock.textContent = said;
 
     if (tp.paused) return;
 

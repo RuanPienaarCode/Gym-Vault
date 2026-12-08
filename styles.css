@@ -2470,7 +2470,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   order: 2;
   margin-top: 6px;
   text-align: center;
-  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  font-size: var(--gv-fs-15); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
   color: var(--gv-ink-dim);
   pointer-events: none;
 }
@@ -2832,7 +2832,7 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
    reserve space it is not using. */
 .gv-rc-hint {
   margin-top: 10px;
-  font-size: var(--gv-fs-12);
+  font-size: var(--gv-fs-15);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -3022,20 +3022,14 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 body.is-phone .gv-app .gv-session-top { margin: 8px calc(-1 * var(--gv-page-gutter)) 8px; padding: 0 var(--gv-page-gutter) 8px; }
 .gv-session-top-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .gv-session-top-extra { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 1 1 auto; min-width: 0; }
+/* "Exercise 1/6 · Set 1/5" is the set counter, read mid-set: the 15 token, in words (refinement L2). */
 .gv-session-ord {
-  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  font-size: var(--gv-fs-15); font-weight: 700; letter-spacing: 0; text-transform: none;
   color: var(--gv-ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-/* Written words, not two bare chevrons beside the X. The kicker carries the
-   verb so each button only needs its noun, which is what keeps the pair
-   inside a 390px top row. */
-.gv-session-skips { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-.gv-session-skip-kicker {
-  font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.12em;
-  text-transform: uppercase; color: var(--gv-ink-dim);
-}
-.gv-app .gv-session-skip { padding: 4px 8px; font-size: var(--gv-fs-12); gap: 4px; }
-.gv-session-skip .gv-ico svg { width: 14px; height: 14px; }
+/* Written words on the buttons themselves ("Later", "Skip set", "Skip exercise"), read mid-set at the
+   15 token (refinement L2). Their row is .gv-session-actions, in the REFINE 2026-12 · L2 block at the end. */
+.gv-app .gv-session-skip { padding: 4px 8px; font-size: var(--gv-fs-15); gap: 4px; }
 .gv-session-bar { margin-top: 2px; }
 
 .gv-session-exblock { margin: 4px 0 14px; flex: 0 0 auto; }
@@ -3044,7 +3038,7 @@ body.is-phone .gv-app .gv-session-top { margin: 8px calc(-1 * var(--gv-page-gutt
    already the layout it needs, so it carries no rule of its own. */
 .gv-session-exname { font-size: var(--gv-fs-32); }
 .gv-session-target {
-  margin-top: 6px; font-size: var(--gv-fs-13); font-weight: 800; letter-spacing: 0.1em;
+  margin-top: 6px; font-size: var(--gv-fs-15); font-weight: 800; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--gv-lime-deep);
 }
 .theme-dark .gv-app .gv-session-target { color: var(--gv-lime); }
@@ -3343,7 +3337,8 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
    ============================================================================ */
 
 .gv-setup-lede { margin: -4px 0 16px; }
-.gv-setup-kit { margin: 0 0 18px; }
+/* no bottom margin of its own (18 -> 0, L2): the next section's title carries the 24 above it, so the gap is on the rhythm ramp (tests/rhythm.test.cjs, setup). */
+.gv-setup-kit { margin: 0; }
 .gv-setup-kit-chips { margin: 8px 0 0; }
 .gv-setup-kit-none {
   display: flex; align-items: center; gap: 8px;
@@ -3555,7 +3550,7 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
 /* width: see THE WIDTHS block (under .gv-set-input). */
 .gv-app .gv-timed-input { text-align: center; }
 .gv-timed-target {
-  font-size: var(--gv-fs-13); font-weight: 800; letter-spacing: 0.1em;
+  font-size: var(--gv-fs-15); font-weight: 800; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--gv-ink-dim);
 }
 
@@ -3985,7 +3980,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-pb-target-togo {
   grid-area: togo;
   text-align: right;
-  font-size: var(--gv-fs-12);
+  font-size: var(--gv-fs-15);
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -5489,21 +5484,9 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 /* In the sticky layout "Last:" goes: the Last-session tile below says it. */
 .gv-app.gv-skin-poster.gv-narrow .gv-hero-today .gv-hero-action-line { display: none; }
 
-/* STICKY START ON THE SETUP SCREEN TOO (25 Nov 2026, Ruan on an iPhone 11:
-   "start button still bit off screen"). The Guide cards and the minutes dial
-   fill a phone's pane, so Start landed half under the tab bar. It now sticks
-   to the bottom of the scroll area exactly as Today's does (same -24px offset
-   and padding, see STICKY START above): always whole and one tap away, and at
-   the end of its own content it simply sits in place. */
-.gv-app.gv-skin-poster.gv-narrow .gv-guidesetup .gv-setup-start {
-  position: sticky;
-  bottom: -24px;
-  z-index: 4;
-  margin: 0 calc(-1 * var(--gv-page-gutter)) 10px;
-  padding: 10px var(--gv-page-gutter) 30px;
-  background-image: linear-gradient(180deg, transparent 0, var(--gv-bg) 12px);
-}
-.gv-app.gv-skin-poster.gv-narrow .gv-guidesetup .gv-setup-start .gv-btn-go { margin-top: 0; }
+/* (The setup screen's Start used to stick to the bottom of the scroll area here, 25 Nov 2026, so it was never half under the tab
+   bar. It is in a PINNED BAR now, with the estimate it quotes, on every skin and width, and the tab bar is hidden on that
+   screen: see REFINE 2026-12 · L2 SESSION at the end of this file; tests/session-setup-bar.test.cjs.) */
 
 /* ---------- REWARDS UI (design 10: level strip, XP chip, quest, XP card, medals, profile) ----------
    One markup (src/rewards-ui.js), drawn here with Apex's own devices: hexagons from a rectangle and two
@@ -5773,7 +5756,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   transform: skewX(-16deg);
 }
 .gv-app.gv-skin-poster .gv-live-chip {
-  margin-left: auto;
+  margin: 0 auto;
   padding: 9px 16px 8px;
   font-family: var(--gv-display);
   font-size: var(--gv-fs-17);
@@ -5796,7 +5779,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster .gv-live-headtext .gv-live-sub {
   margin-top: 6px;
   color: var(--gv-ink-dim);
-  font-size: var(--gv-fs-13);
+  font-size: var(--gv-fs-15);
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -5860,7 +5843,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
   order: 3;
   margin-top: 8px;
   padding: 7px 16px;
-  font-size: var(--gv-fs-12);
+  font-size: var(--gv-fs-15);
   font-weight: 700;
   letter-spacing: 0.12em;
   pointer-events: none;
@@ -5908,15 +5891,24 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 }
 .gv-app.gv-skin-apex .gv-live-ring b { color: var(--gv-ink); font-family: var(--gv-display); font-size: var(--gv-fs-20); font-style: italic; font-weight: 900; }
 .gv-app.gv-skin-poster .gv-live-nextbody { min-width: 0; }
-.gv-app.gv-skin-poster .gv-live-lbl { margin: 0; color: var(--gv-ink-dim); font-size: var(--gv-fs-12); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.gv-app.gv-skin-poster .gv-live-lbl { margin: 0; color: var(--gv-ink-dim); font-size: var(--gv-fs-15); font-weight: 700; letter-spacing: 0; text-transform: none; }
 .gv-app.gv-skin-poster .gv-live-nx { margin: 4px 0 0; color: var(--gv-ink); font-family: var(--gv-display); font-size: var(--gv-fs-24); font-style: italic; font-weight: 900; line-height: 0.95; text-transform: uppercase; }
-.gv-app.gv-skin-poster .gv-live-nx small { display: block; margin-top: 4px; color: var(--gv-ink-dim); font-family: var(--gv-body); font-size: var(--gv-fs-13); font-style: normal; font-weight: 700; letter-spacing: 0; text-transform: none; }
-.gv-app.gv-skin-poster .gv-live-utility { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
-.gv-app.gv-skin-poster .gv-live-skips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; }
+.gv-app.gv-skin-poster .gv-live-nx small { display: block; margin-top: 4px; color: var(--gv-ink-dim); font-family: var(--gv-body); font-size: var(--gv-fs-15); font-style: normal; font-weight: 700; letter-spacing: 0; text-transform: none; }
 .gv-app.gv-skin-apex .gv-live .gv-timed-controls { margin-bottom: 22px; }
 .gv-app.gv-skin-poster .gv-live-tickwrap { margin: 0; }
-.gv-app.gv-skin-poster .gv-live-tick { min-height: 62px; margin-top: 0; font-size: var(--gv-fs-32); font-style: italic; letter-spacing: 0.03em; }
-.gv-app.gv-skin-poster .gv-live-tick .gv-ico svg { width: 30px; height: 30px; stroke-width: 3.4; }
+.gv-app.gv-skin-poster .gv-live-tick { min-height: 52px; margin-top: 0; font-size: var(--gv-fs-24); font-style: italic; letter-spacing: 0.03em; }
+.gv-app.gv-skin-poster .gv-live-tick .gv-ico svg { width: 26px; height: 26px; stroke-width: 3.4; }
+/* L2: the three ways of moving on sit in the sheet between "what is next" and the one slab; the slab buttons are drawn 44 tall of 48 and
+   say their words in the display face. (0,4,0) after `.gv-btn.gv-btn-small`'s 6px 14px, which clipped "Skip exercise" to "Skip exerc" at 320;
+   the 320 pane takes 2px a side (the media rule below), later than this one. */
+.gv-app.gv-skin-poster .gv-live-sheet > .gv-session-actions { margin: 0 0 10px; }
+.gv-app.gv-skin-poster .gv-live-sheet .gv-session-act { font-family: var(--gv-display); font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
+.gv-app.gv-skin-poster .gv-session-actions .gv-session-act { --gv-slab-pull: 2px; min-height: 48px; padding: 0 4px; }
+@media (max-width: 340px) {
+  .gv-app.gv-skin-poster .gv-session-actions .gv-session-act { padding: 0 2px; }
+}
+/* the chip is centred between the close button and the tools */
+.gv-app.gv-skin-poster .gv-live-toprow .gv-live-chip { flex: 1 1 auto; min-width: 0; text-align: center; padding-left: 8px; padding-right: 8px; }
 /* THE LIVE SET FILLS THE PANE EXACTLY (usability fix wave, M-01). The page used
    to be `min-height: 100%`, so the moment the header, the PB target, the count
    and the sheet needed more than the pane the page simply grew, and "Tick set"
@@ -5936,7 +5928,7 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster.gv-short .gv-live .gv-pb-target { margin: 2px 0 6px; padding: 6px 20px 8px; row-gap: 0; }
 .gv-app.gv-skin-poster.gv-short .gv-pb-target-kicker { font-size: var(--gv-fs-12); }
 .gv-app.gv-skin-poster.gv-short .gv-pb-target-label { font-size: var(--gv-fs-32); }
-.gv-app.gv-skin-poster.gv-short .gv-pb-target-togo { font-size: var(--gv-fs-12); }
+.gv-app.gv-skin-poster.gv-short .gv-pb-target-togo { font-size: var(--gv-fs-15); }
 .gv-app.gv-skin-poster.gv-short .gv-pb-target-bar { margin-top: 6px; height: 10px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-zone.gv-session-zone { min-height: 96px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-zone .gv-session-count { font-size: min(34vw, 12vh, 130px); }
@@ -5948,7 +5940,6 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster.gv-short .gv-live-nx small { display: inline; margin: 0 0 0 8px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-next { margin-bottom: 6px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-sheet { padding-top: 28px; padding-bottom: 10px; }
-.gv-app.gv-skin-poster.gv-short .gv-live-utility { margin-bottom: 8px; }
 .gv-app.gv-skin-poster.gv-short .gv-live-weight { padding-bottom: 16px; }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-next { display: none; }
 .gv-app.gv-skin-poster.gv-shorter .gv-pb-target-kicker { display: none; }
@@ -5960,8 +5951,8 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone .gv-session-count { font-size: min(24vw, 9vh, 76px); }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone.gv-live-hold .gv-session-count { font-size: min(20vw, 8vh, 64px); }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-sheet { padding-top: 24px; padding-bottom: 8px; }
-.gv-app.gv-skin-poster.gv-shorter .gv-live-tick { min-height: 54px; }
-.gv-app.gv-skin-poster.gv-shorter .gv-live-utility { margin-bottom: 6px; }
+.gv-app.gv-skin-poster.gv-shorter .gv-live-tick { min-height: 52px; }
+.gv-app.gv-skin-poster.gv-shorter .gv-live-sheet > .gv-session-actions { margin-bottom: 8px; }
 /* THE 5-4-3 COUNT-IN FITS ITS ZONE (W4-3). The count-in stacks the hollow digit, the "Counting you in"
    label, "Tap to start now" and the exercise's unit ("Reps") in the one zone, and the digit was sized
    for a bare count: at 393x852 the stack was 5px taller than the zone and at 375x667 it was 16px
@@ -5976,13 +5967,15 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster.gv-short .gv-live-zone .gv-session-count.gv-rc-countin { font-size: min(30vw, 72px, calc(80vh - 585px)); }
 .gv-app.gv-skin-poster.gv-short .gv-live-zone .gv-rc-countin-label { display: none; }
 .gv-app.gv-skin-poster.gv-short .gv-live-zone.gv-rc-arming .gv-rc-target { font-size: var(--gv-fs-17); line-height: 18px; }
-.gv-app.gv-skin-poster.gv-short .gv-live-zone.gv-rc-arming .gv-rc-hint { margin-top: 4px; font-size: var(--gv-fs-12); line-height: 14px; }
+.gv-app.gv-skin-poster.gv-short .gv-live-zone.gv-rc-arming .gv-rc-hint { margin-top: 4px; font-size: var(--gv-fs-15); line-height: 16px; }
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone .gv-session-count.gv-rc-countin { font-size: min(20vw, 6vh, 48px); }
 /* The shortest tier keeps the tight unit while counting too: at 375x667 a 20px "Reps" hangs 1px past the zone. */
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone .gv-rc-target,
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone.gv-rc-arming .gv-rc-target { font-size: var(--gv-fs-15); line-height: 16px; margin-top: 0; }
+/* margin 2 -> 0 (L2): the hint line is the 15 token now, two px taller than the 12 it was, and the stack would have been exactly the
+   84px zone (tests/w4-countin-fit.test.cjs): the 2px come out of the gap, not out of the digit. */
 .gv-app.gv-skin-poster.gv-shorter .gv-live-zone .gv-rc-hint,
-.gv-app.gv-skin-poster.gv-shorter .gv-live-zone.gv-rc-arming .gv-rc-hint { margin-top: 2px; }
+.gv-app.gv-skin-poster.gv-shorter .gv-live-zone.gv-rc-arming .gv-rc-hint { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   .gv-app.gv-skin-poster .gv-live-pip.is-cur { animation: none; }
 }
@@ -6022,7 +6015,6 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 .gv-app.gv-skin-poster .gv-log-set { border-color: var(--gv-line-2); }
 /* Issue #28: the last-time band is drawn like the set rows under it; on the live set it is a size smaller. */
 .gv-app.gv-skin-poster .gv-log-recap { border-color: var(--gv-line-2); }
-.gv-app.gv-skin-poster .gv-live-recap dd { font-size: var(--gv-fs-13); }
 .gv-app.gv-skin-poster .gv-log-set.done {
   background-color: var(--gv-lime-ghost);
   color: var(--gv-ink);
@@ -6104,7 +6096,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
   color: var(--gv-ink);
 }
 .gv-app.gv-skin-poster .gv-pb-target-label { font-size: var(--gv-fs-44); font-weight: 900; line-height: 0.82; color: var(--gv-accent-text); }
-.gv-app.gv-skin-poster .gv-pb-target-togo { font-size: var(--gv-fs-13); letter-spacing: 0.1em; color: var(--gv-accent-text); }
+.gv-app.gv-skin-poster .gv-pb-target-togo { font-size: var(--gv-fs-15); letter-spacing: 0.1em; color: var(--gv-accent-text); }
 .gv-app.gv-skin-poster .gv-pb-target-bar { margin-top: 10px; height: 14px; border: 0; background-color: var(--gv-poster-track); transform: skewX(-14deg); }
 .gv-app.gv-skin-poster .gv-pb-target.is-beaten,
 .theme-dark .gv-app.gv-skin-poster .gv-pb-target.is-beaten {
@@ -6129,7 +6121,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
 @media (max-height: 700px) {
   .gv-app.gv-skin-poster .gv-pb-target { margin: 6px 0 8px; padding: 6px 20px 8px; row-gap: 0; }
   .gv-app.gv-skin-poster .gv-pb-target-label { font-size: var(--gv-fs-32); }
-  .gv-app.gv-skin-poster .gv-pb-target-togo { font-size: var(--gv-fs-12); }
+  .gv-app.gv-skin-poster .gv-pb-target-togo { font-size: var(--gv-fs-15); }
   .gv-app.gv-skin-poster .gv-pb-target-bar { margin-top: 6px; height: 10px; }
 }
 
@@ -7751,11 +7743,8 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: var(--gv-fs
 .gv-app.gv-skin-calm .gv-btn-danger-ghost { color: var(--gv-danger); }
 .gv-app.gv-skin-calm .gv-btn-hero-ghost { min-height: 48px; border-radius: var(--gv-calm-radius); font-size: var(--gv-fs-15); font-weight: 600; }
 .gv-app.gv-skin-calm .gv-icon-btn { border: 1px solid var(--gv-line-2); border-radius: 10px; }
-/* The live set's two skip buttons ("Set", "Exercise") are 11px (.gv-app .gv-session-skip, (0,2,0)), but the 13px Calm gives every
-   .gv-btn above is (0,3,0) and won, so in Calm they were ~11px wider than in the other skins and the top label beside them
-   ("Exercise 1/3 · Set 1/5", the flexible item of the row) lost 4px at 375px and truncated to "Exercise 1/3 · Set …". At the narrow
-   tier only (a wide pane has room) they take their own size back. tests/audit-1116-style-css.test.cjs #48. */
-.gv-app.gv-skin-calm.gv-narrow .gv-session-skip { font-size: var(--gv-fs-12); }
+/* (The live set's skip buttons once took their own 12px back here at the narrow tier so the top label beside them did not
+   truncate. They are in their own row now, at the 15 token in every skin: refinement L2, tests/live-set-actions.test.cjs.) */
 .gv-app.gv-skin-calm .gv-icon-btn-on { background: var(--gv-calm-tint); border-color: var(--gv-calm-tint-ink); color: var(--gv-calm-tint-ink); }
 .gv-app.gv-skin-calm .gv-chip { border-radius: 999px; font-size: var(--gv-fs-13); font-weight: 600; }
 .gv-app.gv-skin-calm .gv-chip.on { background: var(--gv-calm-tint); border-color: var(--gv-calm-tint-ink); color: var(--gv-calm-tint-ink); }
@@ -8002,15 +7991,12 @@ body.is-mobile .gv-app .gv-day-item-link,
    taller buttons cut the line to "Exercise 1/1 · S…". When both do not fit, the buttons move to a second row,
    kept on the right, and the line is whole. */
 .gv-app.gv-narrow .gv-session-top-extra { flex-wrap: wrap; row-gap: 4px; }
-.gv-app.gv-narrow .gv-session-skips { margin-left: auto; }
 /* Done on the reps screen (Floor, Editorial, Calm) is a full-size button now: it takes the bar's spare width
    beside the settings and mute buttons, so it is the screen's one clear action. */
-.gv-app .gv-session-rcbar > .gv-btn { flex: 1 1 auto; min-height: 48px; }
+.gv-app .gv-session-rcbar > .gv-btn { flex: 1 1 auto; min-height: 52px; }
 
-/* The setup screen's Start keeps the next section ("Equipment") off it in every skin (#16): Calm's and Editorial's
-   `.gv-hero-action` margin shorthand (0,3,0) zeroed the bottom margin, and "Equipment" began ~7px under Start.
-   Same weight, later. The poster skins' sticky Start (0,5,0) keeps its own. */
-.gv-app .gv-guidesetup .gv-setup-start { margin-bottom: 18px; }
+/* (Start has no section under it now: it sits in the pinned bar, whose own padding is its air. The #16 rule that kept
+   "Equipment" 18px off it went with that arrangement.) */
 
 /* "SESSION IN PROGRESS" (controller.js renderSessionPill). The slot sits in the root's flex column between the
    tab bar and the page, in normal flow, so it can never cover the bottom tab bar or a sticky Start. An empty
@@ -8351,3 +8337,146 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-app .gv-page > .gv-toolbar-title { margin-bottom: var(--gv-sp-12); }
 /* History's months are one list under one title: sixteen between them, the section gap is for a change of page section. */
 .gv-app .gv-section-title.gv-session-month { margin-top: var(--gv-sp-16); }
+
+/* ===== REFINE 2026-12 · L2 SESSION =====
+   The screens used during a workout, read at arm's length (design/refine-2026-12/02-workout-flow.html, B1 and D1/D2).
+   Every colour is an existing token; nothing here glows; the type is the scale (--gv-fs-*). The 15 token is the floor for
+   anything read mid-set; only a true uppercase caption (the Apex PB kicker, the unit under a dial) is the 12.
+   Tests: live-set-readable, live-set-actions, timed-player-position, session-setup-bar, session-setup-chrome. */
+
+/* ---- the header row of the live set: close, [counter | chip | clock], song, sound, gear ----
+   Sound and the counter's gear moved up here from the floor (renderActive's `live.tools`), so Tick set has the thumb to itself.
+   Every icon button in the row is 44px, the touch size (the ::after of .gv-icon-btn is the same 44 on a smaller face). */
+.gv-app .gv-session-top-row { gap: 8px; }
+.gv-app .gv-session-top-row .gv-icon-btn { flex: 0 0 auto; width: 44px; height: 44px; }
+.gv-app .gv-session-top-row .gv-icon-btn .gv-ico svg { width: 20px; height: 20px; }
+.gv-session-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.gv-session-tools:empty { display: none; }
+.gv-app .gv-session-top-row .gv-session-top-extra { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 340px) {
+  /* A 320 pane: four 44px faces and the chip do not fit one row. The face shrinks, the hit box (::after, 44) does not. */
+  .gv-app .gv-session-top-row { gap: 4px; }
+  .gv-app .gv-session-top-row .gv-icon-btn { width: 40px; height: 40px; }
+  .gv-session-tools { gap: 4px; }
+}
+
+/* ---- the three ways of moving on: ONE row of equal-width secondaries ---- */
+.gv-session-actions { display: flex; align-items: stretch; gap: 8px; margin: 0; }
+.gv-app .gv-session-actions .gv-session-act {
+  flex: 1 1 0; min-width: 0; min-height: 44px; margin: 0;
+  padding: 0 4px; justify-content: center; text-align: center;
+  font-size: var(--gv-fs-15); font-weight: 700; letter-spacing: 0; text-transform: none;
+  white-space: nowrap;
+}
+/* The clip is on the WORD, never on the button: a poster button paints its slab on a skewed ::before that reaches ~4px past the box,
+   and `overflow: hidden` on the button cut the slab's left corner square (seen in the 414 pictures). */
+.gv-app .gv-session-actions .gv-session-act > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 340px) {
+  .gv-session-actions { gap: 6px; }
+
+}
+/* The plain skins' live set was already about a screen tall at 375x667, and the floor is ~46px taller now (a row of three, then the
+   primary). The picture is what gives: on a short pane it is the same compaction the timed screen gets (gv-short / gv-shorter are
+   measured on the PANE by controller.js). Poster skins have their own thumbnail rules (.gv-live-head). */
+.gv-app.gv-skin-calm.gv-short .gv-session-exblock:not(.gv-timed-exblock) .gv-session-frame,
+.gv-app.gv-skin-floor.gv-short .gv-session-exblock:not(.gv-timed-exblock) .gv-session-frame,
+.gv-app.gv-skin-editorial.gv-short .gv-session-exblock:not(.gv-timed-exblock) .gv-session-frame { height: 120px; }
+.gv-app.gv-skin-calm.gv-shorter .gv-session-exblock:not(.gv-timed-exblock) .gv-session-frame,
+.gv-app.gv-skin-floor.gv-shorter .gv-session-exblock:not(.gv-timed-exblock) .gv-session-frame,
+.gv-app.gv-skin-editorial.gv-shorter .gv-session-exblock:not(.gv-timed-exblock) .gv-session-frame { height: 84px; }
+/* the plain skins' floor: the row, then the one filled button under it, full width */
+.gv-app .gv-session-rcbar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 8px; row-gap: 8px; }
+.gv-app .gv-session-rcbar > .gv-session-actions { flex: 0 0 auto; }
+.gv-app.gv-skin-calm .gv-session-rcbar { border-bottom: 0; }
+.gv-app .gv-session-rcbar > .gv-btn { flex: 0 0 auto; width: 100%; min-height: 52px; font-size: var(--gv-fs-17); letter-spacing: 0.04em; }
+.gv-app .gv-session-body-plain > .gv-session-actions { margin: 0 0 8px; }
+.gv-app .gv-session-body-plain > .gv-session-donebtn { width: 100%; min-height: 52px; margin-top: 0; font-size: var(--gv-fs-17); }
+
+/* ---- the timed player: the clock and the position, both at the 17 token ---- */
+.gv-app .gv-timed-clock {
+  flex: 1 1 auto; min-width: 0; text-align: center;
+  font-size: var(--gv-fs-17); font-weight: 800; line-height: 1.2; letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums; color: var(--gv-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.gv-app .gv-timed-pos {
+  margin: 4px 0 0; font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.25; letter-spacing: 0;
+  text-transform: none; color: var(--gv-ink-dim);
+}
+
+/* ---- the other lines read mid-set: the last-time figure, the field units, the rest screen's labels, the hold's Done ----
+   All at the 15 token (tests/live-set-readable.test.cjs lists every line of every live screen and fails under it). The hold's
+   hidden twin (.gv-hold-spacer) is in the list so it stays exactly as wide as Done and the play button stays centred. */
+.gv-app .gv-session-recap dt,
+.gv-app .gv-session-recap dd { font-size: var(--gv-fs-15); }
+.gv-app .gv-session-recap dt { letter-spacing: 0.04em; }
+.gv-app .gv-session-page .gv-set-unit { font-size: var(--gv-fs-15); }
+.gv-app .gv-session-rest .gv-kicker,
+.gv-app .gv-session-rest .gv-microcopy,
+.gv-app .gv-session-rest .gv-session-rest-nextset { font-size: var(--gv-fs-15); }
+.gv-app .gv-session-rest .gv-session-rest-nextset { letter-spacing: 0.06em; }
+.gv-app .gv-session-page .gv-hold-done,
+.gv-app .gv-session-page .gv-hold-spacer,
+.gv-app .gv-session-page .gv-session-finish { font-size: var(--gv-fs-15); letter-spacing: 0.04em; }
+
+/* ---- the pre-start screen: switch, dial, switches, and Start in a pinned bar ---- */
+.gv-app .gv-guidesetup .gv-toolbar { margin: 8px 0 4px; flex-wrap: nowrap; }
+.gv-app .gv-guidesetup .gv-toolbar .gv-icon-btn { flex: 0 0 auto; width: 44px; height: 44px; }
+.gv-app .gv-guidesetup .gv-toolbar-title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-app .gv-guidesetup .gv-setup-lede { margin: 0 0 12px 54px; }
+/* "Guide": a two-way switch, one thumb-wide */
+.gv-app .gv-guide-seg { display: flex; flex-wrap: nowrap; gap: 0; margin: 0 0 var(--gv-sp-16); }
+.gv-app .gv-guide-seg .gv-segmented-btn {
+  flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 8px; justify-content: center; text-align: center;
+  font-size: var(--gv-fs-15); font-weight: 800; white-space: nowrap;
+}
+.gv-app .gv-guide-seg .gv-segmented-btn:last-child { margin-left: -2px; }
+.gv-app .gv-guidesetup .gv-setup-dial { margin: 0 0 var(--gv-sp-16); }
+.gv-app .gv-guidesetup .gv-card-list { margin: 0 0 var(--gv-sp-16); }
+/* rest between sets (reps): the name, and a stepper with the figure between two 44px buttons */
+.gv-app .gv-rest-row { display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-12); cursor: default; }
+.gv-rest-stepper { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.gv-app .gv-rest-btn { flex: 0 0 auto; width: 44px; height: 44px; }
+.gv-app .gv-rest-btn[disabled] { opacity: 0.4; cursor: default; pointer-events: none; }
+.gv-rest-value {
+  min-width: 52px; text-align: center;
+  font-size: var(--gv-fs-17); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gv-ink);
+}
+/* the pinned bar: the estimate it quotes, and Start (52). It is OUT of the page's flow, fixed to the bottom of the pane
+   by `.gv-has-bar` (set per render by page-session-setup.js, cleared with gv-focus by ctx.rerender), and the page's
+   own bottom padding is the bar's height, so no control and no line of text ever sits under it. --gv-setbar-h is the
+   bar without its safe-area inset at its TALLEST: 8 + 44 (the estimate on two lines, which a 320 pane or "10 rounds · 120
+   intervals · 100 min scheduled" needs) + 8 + 52 (Start) + 8. On one line the bar is 22px shorter and the page simply
+   scrolls 22px further than it has to. */
+.gv-app.gv-has-bar { position: relative; --gv-setbar-h: 120px; }
+.gv-app.gv-has-bar .gv-page { padding-bottom: calc(var(--gv-setbar-h) + var(--gv-sp-16) + env(safe-area-inset-bottom, 0px)); margin-bottom: 0; }
+.gv-app.gv-has-bar .gv-setup-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+  box-sizing: border-box;
+  padding: 8px var(--gv-page-gutter) calc(8px + env(safe-area-inset-bottom, 0px));
+  background-color: var(--gv-bg);
+  border-top: 1px solid var(--gv-line);
+}
+.theme-dark .gv-app.gv-has-bar .gv-setup-bar { border-top-color: var(--gv-line-2); }
+.gv-app .gv-setup-bar .gv-setup-preview {
+  margin: 0 0 8px; min-height: 22px; max-height: 44px; line-height: 22px; text-align: center;
+  font-size: var(--gv-fs-15); font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--gv-ink-dim);
+  overflow: hidden;
+}
+.gv-app .gv-setup-bar .gv-hero-action,
+.gv-app .gv-setup-bar .gv-setup-start { margin: 0; padding: 0; background: transparent; background-image: none; border: 0; position: static; }
+.gv-app .gv-setup-bar .gv-btn-go { margin: 0; min-height: 52px; font-size: var(--gv-fs-24); }
+/* Obsidian mobile's floating navbar overlaps the bottom of the view; --view-bottom-spacing is the host's clearance for it
+   and a LENGTH only under these two classes (see .gv-page above). The host variable is NEVER an operand of calc() (tests/f4-vbs):
+   the bar is lifted by it (bottom, used as a value), the page's own box ends above it (margin-bottom, used as a value), and the
+   padding inside the page is only the bar's height. The inset is inside the host's figure, so the bar's own inset padding and the
+   padding's inset term go. */
+body.is-phone.is-floating-nav .gv-app.gv-has-bar .gv-setup-bar,
+body.is-phone.auto-full-screen .gv-app.gv-has-bar .gv-setup-bar {
+  bottom: var(--view-bottom-spacing, calc(52px + env(safe-area-inset-bottom, 0px)));
+  padding-bottom: 8px;
+}
+body.is-phone.is-floating-nav .gv-app.gv-has-bar .gv-page,
+body.is-phone.auto-full-screen .gv-app.gv-has-bar .gv-page {
+  padding-bottom: calc(var(--gv-setbar-h) + var(--gv-sp-16));
+  margin-bottom: var(--view-bottom-spacing, calc(52px + env(safe-area-inset-bottom, 0px)));
+}

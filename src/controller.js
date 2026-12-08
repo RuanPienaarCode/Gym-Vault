@@ -698,8 +698,9 @@ function mountApp(view) {
     clear(pageEl);
     /* Focus mode is OPT-IN PER RENDER: cleared here, re-added by the counting
        screens in page-session.js. A sticky class would hide the nav on a page
-       that has no other way out of itself. */
-    rootEl.classList.remove('gv-focus');
+       that has no other way out of itself. gv-has-bar (the session setup screen's
+       pinned bar, page-session-setup.js) is per-render the same way. */
+    rootEl.classList.remove('gv-focus', 'gv-has-bar');
     renderNavState();
     renderSessionPill();
     /* NEVER render nothing. A blank page under the nav is indistinguishable

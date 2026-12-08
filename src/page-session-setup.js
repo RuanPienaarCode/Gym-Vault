@@ -18,7 +18,7 @@
                the log fills with empty sets nothing ever played. */
 
 const { el, ico, clickableCard, toggleRow, backButton } = require('./dom');
-const { GUIDE_MODES, GUIDE_MINUTES, DEFAULT_SETTINGS } = require('./constants');
+const { GUIDE_MODES, GUIDE_MINUTES, GUIDE_REST, DEFAULT_SETTINGS } = require('./constants');
 const { equipmentFor } = require('./equipment');
 const { buildSchedule, workIntervals } = require('./timed-plan');
 const { musicRow } = require('./music-picker');
@@ -52,6 +52,22 @@ function clampMinutes(n) {
   return Math.min(GUIDE_MINUTES.max, Math.max(GUIDE_MINUTES.min, v));
 }
 
+/* The rest between sets, in seconds: the setting's own range, so a hand-edited
+   data.json cannot put a rest on this screen that the session would refuse
+   (page-session.js restSecondsFor clamps the same way). */
+function clampRest(n) {
+  const v = Math.round(Number(n));
+  if (!Number.isFinite(v)) return DEFAULT_SETTINGS.guideRestSeconds;
+  return Math.min(GUIDE_REST.max, Math.max(GUIDE_REST.min, v));
+}
+
+/* "No rest", "45 s", "1:15" - the same faces the settings tab and the rest screen use. */
+function restLabel(n) {
+  if (n <= 0) return 'No rest';
+  if (n < 60) return `${n} s`;
+  return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+}
+
 /* Seeded from settings once per visit. `seed` is fixed here rather than at
    Start so the preview below and the session you actually get are the same
    shuffle — a preview that lies about the order is worse than no preview. */
@@ -71,6 +87,9 @@ function uiState(ctx, day) {
       remember: remembered,
       oneExercise: oneExercise && remembered === 'timed',
       minutes: clampMinutes(s.guideMinutes),
+      /* Reps mode only (the row is not drawn for a timed circuit). Held here until Start,
+         like every other choice on this screen: nothing is written before it. */
+      rest: clampRest(s.guideRestSeconds),
       warmup: !!s.guideWarmup,
       cooldown: !!s.guideCooldown,
       shuffle: !!s.guideShuffle,
@@ -272,6 +291,14 @@ function render(ctx, root) {
      that path is a harmless no-op, not a double-clear. */
   ctx.state.pageCleanup = () => { ctx.state.setupUi = null; ctx.state.setup = null; };
 
+  /* A FLOW SCREEN HAS NO APP CHROME (refinement L2). The brand bar and the tab strip
+     are ~116px that nothing on this screen uses, and the pinned bar below takes the
+     place of the tab bar. Both classes are cleared by ctx.rerender at the top of EVERY
+     render (controller.js), so whichever way the user leaves - Back, a tab, Start, a
+     vault edit - the header and the tab bar are back on the very next draw. The screen
+     keeps its own Back (44px) in the toolbar below. */
+  flowChrome(ctx);
+
   /* Back used to hardcode ctx.nav('dashboard') — the exact defect #22 fixed
      for plan detail in 0.11.1, reopened here: Plans -> a plan -> Start ->
      Back, or Running -> Start -> Back, both dropped you on Today instead of
@@ -279,15 +306,13 @@ function render(ctx, root) {
      stack instead. */
   const back = backButton(ctx, 'dashboard');
 
-  /* THE ORDER IS THE FIX. This screen used to read equipment -> sets ->
-     Guide -> minutes -> toggles -> sound -> preview -> Start, which asked
-     HOW MANY before it asked WHAT KIND and pushed the only thing anyone
-     came here for off the bottom of a phone. Start was reported below the
-     fold on a 390px screen, three scrolls from "Get after it".
-
-     Now: what kind, then how many, then go — and everything that is not
-     that decision (the kit you will need, the circuit's extras, the music)
-     sits under the button, where it can be read but is never in the way. */
+  /* THE ORDER IS THE FIX, AND THEN THE BAR (refinement L2, 8 Dec 2026). What kind
+     (a two-way switch), how many (the one dial), then the switches that change the
+     answer, and Start in a bar pinned to the bottom with the estimate it quotes -
+     so the switches, the estimate and Start are one thumb apart instead of the
+     button sitting mid-page with the switches below it. What is read rather than
+     decided (the kit, the music) follows the switches and scrolls under the bar's
+     reach, never behind it (the page's bottom padding clears the bar). */
   const wrap = el('div', { class: 'gv-guidesetup' });
   root.append(wrap);
 
@@ -296,21 +321,21 @@ function render(ctx, root) {
     el('h2', { class: 'gv-toolbar-title' }, day.name || 'Session')));
   if (plan) wrap.append(el('p', { class: 'gv-hero-sub gv-setup-lede' }, plan.name));
 
-  /* 1. WHAT KIND. First, because it decides which dial comes next. */
-  wrap.append(el('div', { class: 'gv-section-title' }, ico('play'), el('span', {}, 'Guide')));
-  const modes = el('div', { class: 'gv-card-list' });
+  /* 1. WHAT KIND. First, because it decides which dial comes next. A two-way switch,
+     not two tall cards: the descriptions the cards carried ride along as titles. */
+  const modes = el('div', { class: 'gv-segmented gv-guide-seg', role: 'radiogroup', 'aria-label': 'How to be guided' });
   for (const [key, name, desc] of GUIDE_MODES) {
     const on = ui.mode === key;
-    modes.append(clickableCard(
-      { class: `gv-card gv-optrow${on ? ' on' : ''}`, role: 'radio', 'aria-checked': on ? 'true' : 'false', 'aria-label': name },
-      () => { ui.mode = key; ui.remember = key; ui.oneExercise = false; ctx.rerender(); },
-      el('div', { class: 'gv-optrow-main' },
-        el('div', { class: 'gv-optrow-name' }, name),
-        el('div', { class: 'gv-optrow-desc' }, desc || '')),
-      on ? ico('circle-check', 'gv-optrow-tick') : ''));
+    const b = el('button', {
+      class: `gv-segmented-btn${on ? ' on' : ''}`, type: 'button', role: 'radio',
+      'aria-checked': on ? 'true' : 'false', 'aria-label': name, title: desc || '',
+    }, name);
+    b.addEventListener('click', () => {
+      if (ui.mode === key) return;
+      ui.mode = key; ui.remember = key; ui.oneExercise = false; ctx.rerender();
+    });
+    modes.append(b);
   }
-  modes.setAttribute('role', 'radiogroup');
-  modes.setAttribute('aria-label', 'How to be guided');
   wrap.append(modes);
   if (ui.oneExercise && ui.mode === 'reps') {
     wrap.append(el('p', { class: 'gv-dial-note gv-setup-why' }, 'One exercise today, so this opens one set at a time.'));
@@ -347,25 +372,62 @@ function render(ctx, root) {
      by the schedule the moment it was built: offering it would be offering
      a control that does nothing. In reps mode there is no clock to set. */
   if (ui.mode === 'timed') wrap.append(minutesBlock(ctx, ui, refresh));
-  /* summary: the preview line under the dial already says "n exercises · n
+  /* summary: the preview line in the bar already says "n exercises · n
      sets", so the dial's own note does not repeat it (audit 25 Nov 2026, #16). */
-  else wrap.append(setsBlock(ctx, day, ui, refresh, { summary: true }));
+  else wrap.append(setsBlock(ctx, day, ui, refresh, { summary: true, heading: false }));
 
-  /* 3. GO. */
-  refresh();
-  wrap.append(preview);
-  start.addEventListener('click', () => beginSession(ctx, plan, day, ui));
-  wrap.append(el('div', { class: 'gv-hero-action gv-setup-start' }, start));
-
-  /* --- below the button: what you read, not what you decide --- */
-  wrap.append(equipmentBlock(ctx, day));
+  /* 3. THE SWITCHES THAT CHANGE THE ESTIMATE, directly under the dial: the circuit's
+     four, or the rest between sets in reps mode. */
   if (ui.mode === 'timed') wrap.append(togglesBlock(ctx, ui));
+  else wrap.append(restBlock(ui));
+
+  /* --- what you read, not what you decide --- */
+  wrap.append(equipmentBlock(ctx, day));
 
   const music = musicRow(ctx);
   if (music) {
     wrap.append(el('div', { class: 'gv-section-title' }, ico('music'), el('span', {}, 'Sound')));
     wrap.append(music);
   }
+
+  /* 4. GO — in the pinned bar, with the estimate it quotes. */
+  refresh();
+  start.addEventListener('click', () => beginSession(ctx, plan, day, ui));
+  wrap.append(el('div', { class: 'gv-setup-bar' },
+    preview,
+    el('div', { class: 'gv-hero-action gv-setup-start' }, start)));
+}
+
+/* Hide the app header and tab bar (gv-focus, the rule the counting screens use) and
+   tell the stylesheet this screen pins a bar to the bottom (gv-has-bar). Added per
+   render and cleared by ctx.rerender: see the note at the call. */
+function flowChrome(ctx) {
+  if (ctx.view && ctx.view.contentEl) ctx.view.contentEl.classList.add('gv-focus', 'gv-has-bar');
+}
+
+/* REST BETWEEN SETS (reps mode): the existing guideRestSeconds setting, on the screen
+   that starts the session it applies to. Held on `ui` and written at Start with the
+   other choices; 0 is a real answer ("No rest"). */
+function restBlock(ui) {
+  const value = el('div', { class: 'gv-rest-value', 'aria-live': 'polite' }, restLabel(ui.rest));
+  const step = (delta, label, icon) => {
+    const b = el('button', { class: 'gv-icon-btn gv-rest-btn', type: 'button', 'aria-label': label }, ico(icon));
+    b.addEventListener('click', () => apply(ui.rest + delta));
+    return b;
+  };
+  const less = step(-GUIDE_REST.step, 'Shorter rest between sets', 'minus');
+  const more = step(GUIDE_REST.step, 'Longer rest between sets', 'plus');
+  const apply = next => {
+    ui.rest = clampRest(next);
+    value.textContent = restLabel(ui.rest);
+    less.disabled = ui.rest <= GUIDE_REST.min;
+    more.disabled = ui.rest >= GUIDE_REST.max;
+  };
+  apply(ui.rest);
+  return el('div', { class: 'gv-card-list' },
+    el('div', { class: 'gv-card gv-optrow gv-rest-row' },
+      el('div', { class: 'gv-optrow-main' }, el('div', { class: 'gv-optrow-name' }, 'Rest between sets')),
+      el('div', { class: 'gv-rest-stepper' }, less, value, more)));
 }
 
 /* TODAY'S SETS — ONE FIELD FOR THE WHOLE SESSION.
@@ -405,7 +467,7 @@ function setsBlock(ctx, day, ui, onChange, opts) {
   const differsFromPlan = () => setsPerEntryFor(day, ui).some((n, i) => n !== planned[i]);
 
   const wrap = el('div', {});
-  wrap.append(el('div', { class: 'gv-section-title' }, ico('list'), el('span', {}, 'Sets')));
+  if (!opts || opts.heading !== false) wrap.append(el('div', { class: 'gv-section-title' }, ico('list'), el('span', {}, 'Sets')));
 
   const countEl = el('div', { class: 'gv-dial-value', 'aria-live': 'polite' });
   const unitEl = el('div', { class: 'gv-dial-unit' }, 'sets');
@@ -556,21 +618,19 @@ function togglesBlock(ctx, ui) {
 
   const list = el('div', { class: 'gv-card-list' });
   list.append(toggleRow('Warm-up',
-    noMobility ? why : `${names(blocks.warmup)}. Guidance only — not logged.`,
+    noMobility ? why : `Not logged · ${names(blocks.warmup)}`,
     ui.warmup && !noMobility,
     v => { ui.warmup = v; ctx.rerender(); },
     { disabled: noMobility }));
   list.append(toggleRow('Cool-down',
-    noMobility ? why : `${names(blocks.cooldown)}. Guidance only — not logged.`,
+    noMobility ? why : `Not logged · ${names(blocks.cooldown)}`,
     ui.cooldown && !noMobility,
     v => { ui.cooldown = v; ctx.rerender(); },
     { disabled: noMobility }));
-  list.append(toggleRow('Shuffle exercises',
-    'A different order every round, so the same circuit does not go stale.',
-    ui.shuffle, v => { ui.shuffle = v; ctx.rerender(); }));
-  list.append(toggleRow('Transitions',
-    'A short breather between exercises that names the next one.',
-    ui.transitions, v => { ui.transitions = v; ctx.rerender(); }));
+  /* Shuffle and Transitions say what they do in their names (L2 mockup: a plain row,
+     no second line), which keeps four rows within one thumb of Start. */
+  list.append(toggleRow('Shuffle', '', ui.shuffle, v => { ui.shuffle = v; ctx.rerender(); }));
+  list.append(toggleRow('Transitions', '', ui.transitions, v => { ui.transitions = v; ctx.rerender(); }));
   return list;
 }
 
@@ -644,6 +704,10 @@ function beginSession(ctx, plan, day, ui) {
        An empty object still produces a full array rather than undefined, so
        startDraft takes one code path whether or not anything was changed. */
     startDraft(ctx, plan, day, { setsPerEntry: setsPerEntryFor(day, ui) });
+    /* THE REST THIS SCREEN SHOWED IS THE REST THE SESSION USES, from its first set:
+       set in memory here, before the session draws (restSecondsFor reads ctx.settings),
+       and written to disk by rememberSetup afterwards like the rest of the choices. */
+    if (ctx.plugin && ctx.plugin.settings) { ctx.plugin.settings.guideRestSeconds = ui.rest; ctx.settings = ctx.plugin.settings; }
   }
   ctx.state.setup = null;
   ctx.enterGuided();
@@ -664,7 +728,7 @@ function rememberSetup(ctx, ui) {
       guideCooldown: ui.cooldown,
       guideShuffle: ui.shuffle,
       guideTransitions: ui.transitions,
-    });
+    }, ui.mode === 'reps' ? { guideRestSeconds: ui.rest } : null);
     ctx.settings = ctx.plugin.settings;
     Promise.resolve(ctx.plugin.saveSettings())
       .catch(e => console.error('gym-vault save guide settings', e));

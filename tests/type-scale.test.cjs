@@ -211,5 +211,29 @@ check('tab label is 13px and six tabs fit 375', () => {
   assert.ok(9 * (0.42 + trackEm) * 12 <= (320 - 8) / 6 - 2, 'at 12px EXERCISES fits a 320px phone too');
 });
 
+/* ---------- the workout screens (refinement L2, 8 Dec 2026; lines added, none changed) ---------- */
+
+check('workout screens: the lines read mid-set are the 15 token or larger, the clock and the position line the 17', () => {
+  const phone = { theme: 'dark', skin: 'calm', narrow: true, host: ['is-phone', 'is-mobile'] };
+  const SES = ['div.gv-session-page'];
+  const at = (inner, want) => {
+    for (const skin of ['calm', 'floor', 'editorial']) {
+      const chain = cx.appChain(Object.assign({}, phone, { skin }), ...SES, ...inner);
+      assert.ok(px(chain, 'font-size') >= want, `${skin}: ${inner[inner.length - 1]} is ${px(chain, 'font-size')}px, wanted ${want}+`);
+    }
+  };
+  at(['div.gv-session-top', 'div.gv-session-top-row', 'div.gv-session-top-extra', 'div.gv-session-ord'], 15);
+  at(['div.gv-session-exblock', 'div.gv-session-exhead', 'div.gv-session-target'], 15);
+  at(['div.gv-session-exblock', 'dl.gv-recap.gv-session-recap', 'div.gv-recap-line', 'dt'], 15);
+  at(['div.gv-session-exblock', 'dl.gv-recap.gv-session-recap', 'div.gv-recap-line', 'dd'], 15);
+  at(['div.gv-session-body', 'div.gv-session-rcbar', 'div.gv-session-actions', 'button.gv-btn.gv-btn-ghost.gv-btn-small.gv-session-skip.gv-session-act'], 15);
+  at(['div.gv-session-top', 'div.gv-session-top-row', 'div.gv-timed-clock'], 17);
+  at(['div.gv-session-exblock.gv-timed-exblock', 'div.gv-session-exhead', 'p.gv-timed-pos'], 17);
+  const setup = cx.appChain(Object.assign({}, phone), 'div.gv-guidesetup', 'div.gv-setup-bar', 'p.gv-setup-preview');
+  assert.ok(px(setup, 'font-size') >= 15, 'the setup estimate is at least 15px');
+  const rest = cx.appChain(Object.assign({}, phone), 'div.gv-guidesetup', 'div.gv-card-list', 'div.gv-card.gv-optrow.gv-rest-row', 'div.gv-rest-stepper', 'div.gv-rest-value');
+  assert.strictEqual(px(rest, 'font-size'), 17, 'the rest figure is the 17 token');
+});
+
 if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
 console.log('type scale OK');

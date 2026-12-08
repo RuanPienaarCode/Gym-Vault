@@ -105,9 +105,13 @@ const PLAN = '## D (any)\n\n- Push-ups | 3 x 10\n- Goblet Squat | 1 x 8 @ 20kg\n
       const b = await guided(skin, PLAN);
       tapN(b, 4);
       const sheet = q(b, '.gv-live-sheet');
-      const skips = sheet.querySelector('.gv-live-skips');
+      /* REFINEMENT L2 (8 Dec 2026). Was: the skips in a `.gv-live-skips` group beside the sound button and the gear, with a bare
+         "Skip" kicker between Later and the two. Now: ONE equal-width row `.gv-session-actions` in the sheet, three buttons in words
+         (tests/live-set-actions.test.cjs pins it in every skin); sound and the gear moved to the header. */
+      const skips = sheet.querySelector('.gv-session-actions');
       eq(skips.querySelectorAll('button').map(x => x.getAttribute('aria-label')), ['Do Push-ups later', 'Skip this set', 'Skip this exercise'], 'Later (issue #28) and both skips live in the sheet, labelled as before');
-      eq(skips.querySelector('.gv-session-skip-kicker').textContent, 'Skip', 'and the word that says what they do');
+      eq(skips.querySelectorAll('button').map(x => x.textContent.trim()), ['Later', 'Skip set', 'Skip exercise'], 'and say what they do in their own words');
+      ok(!q(b, '.gv-session-skip-kicker'), 'the bare "Skip" kicker is gone');
       ok(!inside(b, '.gv-session-top', '.gv-session-skip'), 'they are not also in the top row');
       H.click(H.byText(H.page(b.ctx), 'Tick set'));
       const draft = b.ctx.state.logDraft;
@@ -137,7 +141,7 @@ const PLAN = '## D (any)\n\n- Push-ups | 3 x 10\n- Goblet Squat | 1 x 8 @ 20kg\n
       ok(q(b, '.gv-live-hold'), 'the zone is the hold zone');
       eq(q(b, '.gv-rc-tapchip').textContent, 'Tap to stop', 'the hold is running after the count-in');
       ok(!q(b, '.gv-live-tick'), 'a hold has no Tick slab: stopping IS completing');
-      ok(inside(b, '.gv-live-sheet', '.gv-live-skips'), 'but it has the sheet and the skips');
+      ok(inside(b, '.gv-live-sheet', '.gv-session-actions'), 'but it has the sheet and the three ways of moving on (was .gv-live-skips)');
       const pause = H.byLabel(H.page(b.ctx), 'Pause');
       ok(pause, 'the pause button is there');
       H.click(pause);
@@ -183,7 +187,9 @@ const PLAN = '## D (any)\n\n- Push-ups | 3 x 10\n- Goblet Squat | 1 x 8 @ 20kg\n
         H.killProcess();
         const b = await guided(skin, body);
         eq(everyClass(b).filter(c => POSTER_CLASS.test(c)), [], `${skin}: ${body.split('\n')[2]}: not one poster class in the DOM`);
-        ok(inside(b, '.gv-session-top', '.gv-session-skip'), 'the skip buttons are still in the top bar');
+        /* L2: was "the skip buttons are still in the top bar". They are the floor's own row now, above the one primary. */
+        ok(!inside(b, '.gv-session-top', '.gv-session-skip'), 'the skip buttons are not in the top bar any more');
+        ok(inside(b, '.gv-session-rcbar', '.gv-session-actions') || inside(b, '.gv-session-body', '.gv-session-actions'), 'they are the floor row: Later, Skip set, Skip exercise');
         ok(!H.byText(H.page(b.ctx), 'Tick set'), 'nothing says "Tick set"');
         ok(q(b, '.gv-session-rcbar'), 'the old control bar is the one on screen');
       }
