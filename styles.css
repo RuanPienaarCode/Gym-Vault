@@ -8385,7 +8385,8 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-app .gv-exl-none p { margin: 0; }
 
 /* ---------- the sheets: an Obsidian Modal as a bottom sheet ---------- */
-.modal.gv-modal.gv-sheet.gv-app {
+.modal.gv-modal.gv-sheet-filters.gv-app,
+.modal.gv-modal.gv-sheet-preview.gv-app {
   position: fixed;
   top: auto;
   right: 0;
@@ -8397,7 +8398,7 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
   max-width: 560px;
   height: auto;
   min-height: 0;
-  max-height: calc(100% - 24px);
+  max-height: calc(100% - max(24px, env(safe-area-inset-top, 0px)));
   margin: 0 auto;
   padding: 0;
   overflow: hidden;
@@ -8408,10 +8409,19 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
   box-shadow: none;
   color: var(--gv-ink);
 }
-.modal.gv-sheet > .modal-close-button,
-.modal.gv-sheet > .modal-title,
-.modal.gv-sheet > .modal-header { display: none; }
-.modal.gv-sheet .modal-content { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; padding: 0; overflow: hidden; }
+/* These two draw their own head, so the host's is hidden: its header, its title and its close button, which is
+   .modal-header-button from Obsidian 1.15 and .modal-close-button before it. Named per sheet: the plan's "How this
+   plan runs" sheet (.gv-sheet-plan) uses the host's header, and a rule on every .gv-sheet took its heading away. */
+.modal.gv-modal.gv-sheet-filters.gv-app .modal-close-button,
+.modal.gv-modal.gv-sheet-filters.gv-app .modal-header-button,
+.modal.gv-modal.gv-sheet-filters.gv-app .modal-title,
+.modal.gv-modal.gv-sheet-filters.gv-app .modal-header,
+.modal.gv-modal.gv-sheet-preview.gv-app .modal-close-button,
+.modal.gv-modal.gv-sheet-preview.gv-app .modal-header-button,
+.modal.gv-modal.gv-sheet-preview.gv-app .modal-title,
+.modal.gv-modal.gv-sheet-preview.gv-app .modal-header { display: none; }
+.modal.gv-modal.gv-sheet-filters.gv-app .modal-content,
+.modal.gv-modal.gv-sheet-preview.gv-app .modal-content { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; padding: 0; overflow: hidden; }
 
 .gv-sheet .gv-sheet-grab { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; height: 12px; }
 .gv-sheet .gv-sheet-grab::before { content: ''; width: 36px; height: 4px; background: var(--gv-line-2); }
@@ -8533,7 +8543,8 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-app.gv-skin-calm .gv-exl-play { border-radius: 9px; }
 .gv-app.gv-skin-calm .gv-exl-badge { background: var(--gv-calm-fill); color: var(--gv-calm-fill-ink); border-radius: 999px; }
 .gv-app.gv-skin-calm .gv-exl-status { font-weight: 400; }
-.gv-app.gv-skin-calm.gv-sheet { border-radius: 16px 16px 0 0; }
+.modal.gv-modal.gv-sheet-filters.gv-app.gv-skin-calm,
+.modal.gv-modal.gv-sheet-preview.gv-app.gv-skin-calm { border-radius: 16px 16px 0 0; }
 .gv-app.gv-skin-calm.gv-sheet .gv-sheet-kicker,
 .gv-app.gv-skin-calm.gv-sheet .gv-sheet-lab { font-family: var(--gv-body); font-size: var(--gv-fs-13); font-weight: 600; letter-spacing: 0; text-transform: none; }
 .gv-app.gv-skin-calm.gv-sheet .gv-sheet-name { font-size: var(--gv-fs-20); font-weight: 600; text-transform: none; }
@@ -8813,7 +8824,7 @@ body.is-phone.auto-full-screen .gv-app .gv-plan-bar { --gv-bar-p: 0px; --gv-bar-
 .modal-container.gv-sheet-host { align-items: flex-end; justify-content: center; }
 .modal-container.gv-sheet-host .modal.gv-sheet {
   box-sizing: border-box;
-  width: 100%; max-width: 560px; max-height: 85%;
+  width: 100%; max-width: 560px; height: auto; min-height: 0; max-height: 85%;
   margin: 0;
   padding: var(--gv-sp-16) var(--gv-page-gutter, 16px) calc(var(--gv-sp-24) + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
@@ -8822,10 +8833,17 @@ body.is-phone.auto-full-screen .gv-app .gv-plan-bar { --gv-bar-p: 0px; --gv-bar-
   border-radius: 0;
   box-shadow: none;
 }
-.gv-sheet .modal-title {
+/* The plan sheet uses the host's own header. A phone's host pads that header, centres the title on one clipped line and
+   pads the content again; the sheet has its own gutter, so all three are told what they are here. The title row is as
+   tall as the host's close button (44px) and stops 44px short of the right edge, so the button never sits on the switch. */
+.modal.gv-modal.gv-sheet-plan .modal-header { display: block; width: auto; height: auto; margin: 0; padding: 0; }
+.modal.gv-modal.gv-sheet-plan .modal-title {
+  display: flex; align-items: center; min-height: 44px; max-width: none;
   margin: 0 0 var(--gv-sp-12); padding-right: 44px;
+  overflow: visible; white-space: normal; text-align: left;
   font-family: var(--gv-display); font-size: var(--gv-fs-24); line-height: 1.1; text-transform: uppercase; color: var(--gv-ink);
 }
+.modal.gv-modal.gv-sheet-plan .modal-content { margin: 0; padding: 0; overflow: visible; }
 .gv-sheet .gv-plan-controls { margin: 0; gap: var(--gv-sp-16); }
 
 /* ---- CALM: sentence case, a quieter and shorter page. ---- */
@@ -8845,7 +8863,7 @@ body.is-phone.auto-full-screen .gv-app .gv-plan-bar { --gv-bar-p: 0px; --gv-bar-
 .gv-app.gv-skin-calm .gv-plan-goalhead,
 .gv-app.gv-skin-calm .gv-plan-rowname,
 .gv-app.gv-skin-calm .gv-plan-barname,
-.gv-sheet.gv-skin-calm .modal-title { font-weight: 600; text-transform: none; letter-spacing: normal; }
+.modal.gv-modal.gv-sheet-plan.gv-skin-calm .modal-title { font-weight: 600; text-transform: none; letter-spacing: normal; }
 .gv-app.gv-skin-calm .gv-plan-goalhead { font-size: var(--gv-fs-20); }
 .gv-app.gv-skin-calm .gv-plan-rowname,
 .gv-app.gv-skin-calm .gv-plan-barname { font-size: var(--gv-fs-17); }

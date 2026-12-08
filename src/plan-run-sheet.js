@@ -25,6 +25,7 @@ class PlanRunModal extends Modal {
   onOpen() {
     this.modalEl.addClass('gv-modal');
     this.modalEl.addClass('gv-sheet');
+    this.modalEl.addClass('gv-sheet-plan');
     wearApp(this.modalEl);
     if (this.containerEl && typeof this.containerEl.addClass === 'function') this.containerEl.addClass('gv-sheet-host');
     this.titleEl.setText(this.opts.title || 'How this plan runs');

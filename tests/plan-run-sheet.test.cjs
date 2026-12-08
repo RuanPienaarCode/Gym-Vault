@@ -61,6 +61,7 @@ check('the sheet is a Modal dressed as a bottom sheet: dialog .gv-sheet, contain
   const m = modalWith({ title: 'How this plan runs', build: () => body('hello') });
   m.onOpen();
   assert.ok(m.modalEl.classes.has('gv-modal') && m.modalEl.classes.has('gv-sheet'));
+  assert.ok(m.modalEl.classes.has('gv-sheet-plan'), 'the plan sheet names itself, so the exercise sheets\' header-hiding rules cannot reach it');
   assert.ok(m.modalEl.classes.has('gv-app'), 'wears the app (modals.wearApp): tokens, skin and accent come with it');
   assert.ok([...m.modalEl.classes].some(c => c.indexOf('gv-skin-') === 0), 'and a skin');
   assert.ok(m.containerEl.classes.has('gv-sheet-host'), 'the container is told to seat it at the bottom');
@@ -186,7 +187,7 @@ const HOST_RULES = ['.is-phone .modal-container .modal', '.is-mobile .modal', '.
 const sheet = (skin, theme, extra) => probe.chain({ skin, theme, phone: true, narrow: true }, ...(extra || []));
 const dialog = (skin, theme, ...inner) => cx.chainOf([
   'body.theme-' + theme + '.is-mobile.is-phone', 'div.modal-container.gv-sheet-host',
-  'div.modal.gv-modal.gv-sheet.gv-app.gv-skin-' + skin + '.gv-accent-lime', ...inner]);
+  'div.modal.gv-modal.gv-sheet.gv-sheet-plan.gv-app.gv-skin-' + skin + '.gv-accent-lime', ...inner]);
 
 check('the container seats the sheet on the bottom, and the dialog out-ranks the host\'s own modal rules', () => {
   for (const skin of SKINS) {

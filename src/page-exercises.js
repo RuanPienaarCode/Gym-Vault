@@ -51,10 +51,14 @@ function render(ctx, root) {
     ico('sliders-horizontal'), el('span', {}, 'Filters'));
   const badgeHost = el('span', { class: 'gv-exl-badge-host' });
   filterBtn.append(badgeHost);
-  filterBtn.addEventListener('click', () => openFilterSheet(ctx.app, {
-    filters: ui.filters, q: ui.q, exercises: () => ctx.data.exercises, returnFocus: filterBtn,
-    onApply: next => { ui.filters = F.tidy(next); refresh(); root.scrollTop = 0; },
-  }));
+  filterBtn.addEventListener('click', () => {
+    /* A phone's button does not take focus, so the keyboard a search left up would stay up over the sheet's Apply. */
+    if (typeof search.blur === 'function') search.blur();
+    openFilterSheet(ctx.app, {
+      filters: ui.filters, q: ui.q, exercises: () => ctx.data.exercises, returnFocus: filterBtn,
+      onApply: next => { ui.filters = F.tidy(next); refresh(); root.scrollTop = 0; },
+    });
+  });
   bar.append(title, addBtn, el('div', { class: 'gv-exl-find' }, search, filterBtn));
   root.append(bar);
 
