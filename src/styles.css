@@ -1009,40 +1009,8 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 .gv-goal-mini-nums { font-family: var(--gv-display); font-size: var(--gv-fs-20); line-height: 1; color: var(--gv-lime-deep); white-space: nowrap; }
 .theme-dark .gv-app .gv-goal-mini-nums { color: var(--gv-lime); }
 
-/* ---------- exercises: editorial index ---------- */
+/* ---------- exercises: the library list is in the REFINE 2026-12 · L3 LIBRARY block at the end of this file ---------- */
 
-.gv-ex-list { border-top: 2px solid var(--gv-ink); }
-.gv-ex-card {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  cursor: pointer;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--gv-line);
-  padding: 13px 2px;
-}
-@media (hover: hover) {
-  .gv-ex-card:hover { background: var(--gv-lime-ghost); box-shadow: inset 4px 0 0 var(--gv-accent-line, var(--gv-lime)); }
-}
-.gv-ex-idx { font-family: var(--gv-display); font-size: var(--gv-fs-15); color: var(--gv-ink-dim); width: 26px; flex: 0 0 auto; }
-.gv-ex-main { flex: 1 1 auto; min-width: 0; }
-.gv-ex-name {
-  display: block;
-  font-family: var(--gv-display);
-  font-size: var(--gv-fs-20);
-  line-height: 1;
-  text-transform: uppercase;
-}
-.gv-ex-meta {
-  display: block;
-  font-size: var(--gv-fs-13);
-  font-weight: 800;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  color: var(--gv-ink-dim);
-  margin-top: 6px;
-}
 .gv-ex-best {
   flex: 0 0 auto;
   background: var(--gv-lime);
@@ -5946,7 +5914,6 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 
 /* ---------- lists ---------- */
 
-.gv-app.gv-skin-poster .gv-ex-name { font-size: var(--gv-fs-20); font-weight: 800; }
 .gv-app.gv-skin-poster .gv-plan-name { font-weight: 800; }
 .gv-app.gv-skin-poster .gv-session-date,
 .gv-app.gv-skin-poster .gv-session-day,
@@ -7628,8 +7595,6 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: var(--gv-fs
 .gv-app.gv-skin-calm .gv-profile-name,
 .gv-app.gv-skin-calm .gv-body-date,
 .gv-app.gv-skin-calm .gv-plan-name,
-.gv-app.gv-skin-calm .gv-ex-idx,
-.gv-app.gv-skin-calm .gv-ex-name,
 .gv-app.gv-skin-calm .gv-ex-best,
 .gv-app.gv-skin-calm .gv-session-date,
 .gv-app.gv-skin-calm .gv-ring-text,
@@ -7840,7 +7805,6 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: var(--gv-fs
 .gv-app.gv-skin-calm .gv-log-tally { border: 1px solid var(--gv-line); border-radius: 10px; }
 
 /* Everything else the base draws with a 2-3px ink line or an ink block. */
-.gv-app.gv-skin-calm .gv-ex-list,
 .gv-app.gv-skin-calm .gv-ladder,
 .gv-app.gv-skin-calm .gv-profile-card,
 .gv-app.gv-skin-calm .gv-log-tally,
@@ -7876,8 +7840,7 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: var(--gv-fs
 .gv-app.gv-skin-calm .gv-dial-range::-webkit-slider-thumb { border: 1px solid var(--gv-line-2); }
 .gv-app.gv-skin-calm .gv-guidesetup .gv-dial-range::-webkit-slider-thumb { background: var(--gv-calm-fill); border-color: var(--gv-calm-fill); }
 .gv-app.gv-skin-calm .gv-goal-mini-nums { font-size: var(--gv-fs-17); }
-.gv-app.gv-skin-calm .gv-plan-name,
-.gv-app.gv-skin-calm .gv-ex-name { font-size: var(--gv-fs-20); }
+.gv-app.gv-skin-calm .gv-plan-name { font-size: var(--gv-fs-20); }
 .gv-app.gv-skin-calm .gv-set-input { font-size: var(--gv-fs-17); }
 
 
@@ -8306,3 +8269,387 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-app .gv-page > .gv-toolbar-title { margin-bottom: var(--gv-sp-12); }
 /* History's months are one list under one title: sixteen between them, the section gap is for a change of page section. */
 .gv-app .gv-section-title.gv-session-month { margin-top: var(--gv-sp-16); }
+
+/* ===== REFINE 2026-12 · L3 LIBRARY ===== */
+/* The exercise library (src/page-exercises.js, exercise-filter-sheet.js, exercise-preview-sheet.js).
+
+   PAGE. Row 1 of the toolbar is the title and + Exercise, row 2 the search and ONE Filters button, then a result line,
+   then the list: the chips and controls that stood between the title and the first row are in the sheet. The list is one
+   <section> per main muscle with a sticky header. .gv-page is the scroll container (overflow-y: auto) and nothing between
+   it and the headers clips (no overflow on .gv-exl-list or .gv-exl-group), which is what position: sticky needs on iOS 15.
+   ROW. 72px at least; a 56px picture button, then ONE button (.gv-exl-open) whose ::before is stretched over the whole row,
+   the picture button stacked above it, so the row is one control and the picture a second. Every button here wears
+   .clickable-icon (dom.js el), whose host rules (display:flex, padding, hover fill, color) are set again explicitly.
+   SHEETS. An Obsidian Modal (.modal) wearing .gv-modal .gv-sheet .gv-app: fixed to the bottom edge, full width, the
+   footer padded by the home-indicator inset. No :has(), no dvh, no container queries. Colour only through the tokens. */
+
+/* ---------- toolbar: title + add, then search + Filters, then the result line ---------- */
+.gv-app .gv-toolbar.gv-toolbar-exercises .gv-toolbar-title { flex: 1 1 0; min-width: min-content; }
+.gv-app .gv-toolbar.gv-toolbar-exercises .gv-exl-find { display: flex; flex: 1 0 100%; align-items: center; gap: var(--gv-sp-8); min-width: 0; }
+.gv-app .gv-exl-find .gv-search { flex: 1 1 0; min-width: 0; }
+.gv-app .gv-exl-filters { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: var(--gv-sp-8); min-height: 44px; }
+.gv-app .gv-exl-badge-host { display: inline-flex; align-items: center; }
+.gv-app .gv-exl-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: var(--gv-lime);
+  color: var(--gv-ink-fixed);
+  font-family: var(--gv-body);
+  font-size: var(--gv-fs-12);
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.gv-app .gv-exl-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gv-sp-12);
+  min-height: 36px;
+  font-size: var(--gv-fs-15);
+  font-weight: 600;
+  color: var(--gv-ink-dim);
+}
+.gv-app .gv-exl-active { display: flex; align-items: center; flex: 0 1 auto; gap: var(--gv-sp-12); min-width: 0; }
+.gv-app .gv-exl-sum { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--gv-fs-13); font-weight: 600; }
+/* Clear: a text button drawn 36px tall in a 36px line, its hit area grown to 44 above and below. */
+.gv-app .gv-exl-clear {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 var(--gv-sp-4);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--gv-ink);
+  font-family: var(--gv-body);
+  font-size: var(--gv-fs-13);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.gv-app .gv-exl-clear::before { content: ''; position: absolute; top: -4px; right: -8px; bottom: -4px; left: -8px; }
+@media (hover: hover) {
+  .gv-app .gv-exl-clear:hover { background: transparent; color: var(--gv-ink); }
+}
+
+/* ---------- the list: a section per muscle, a sticky header, 72px rows ---------- */
+.gv-app .gv-exl-list { margin: 0; }
+.gv-app .gv-exl-group { display: block; margin: 0; }
+.gv-app .gv-exl-ghead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin: 0 calc(-1 * var(--gv-page-gutter));
+  padding: 0 var(--gv-page-gutter);
+  background: var(--gv-surface);
+  border-top: 1px solid var(--gv-line);
+  border-bottom: 1px solid var(--gv-line);
+  color: var(--gv-ink);
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-12);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gv-app .gv-exl-gcount { color: var(--gv-ink-dim); font-family: var(--gv-body); font-weight: 700; letter-spacing: 0; }
+
+.gv-app .gv-exl-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gv-sp-12);
+  min-height: 72px;
+  padding: var(--gv-sp-8) 0;
+  border-bottom: 1px solid var(--gv-line);
+}
+@media (hover: hover) {
+  .gv-app .gv-exl-row:hover { background: var(--gv-lime-ghost); }
+}
+
+/* The picture: 56 x 56, a button of its own, above the stretched hit area of the open button. */
+.gv-app .gv-exl-pic {
+  position: relative;
+  z-index: 1;
+  display: block;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--gv-surface);
+  border: 1px solid var(--gv-line);
+  box-shadow: none;
+  color: var(--gv-ink-dim);
+  cursor: pointer;
+}
+.gv-app .gv-exl-pics { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.gv-app .gv-exl-ph .gv-ico svg { width: 24px; height: 24px; opacity: 0.7; }
+.gv-app .gv-exl-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.gv-app .gv-exl-play {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: var(--gv-bg);
+  border-radius: 9px;
+  color: var(--gv-ink);
+  opacity: 0.92;
+}
+.gv-app .gv-exl-play .gv-ico svg { width: 9px; height: 9px; fill: currentColor; }
+@media (hover: hover) {
+  .gv-app .gv-exl-pic:hover { background: var(--gv-surface); color: var(--gv-ink-dim); }
+}
+
+/* The row's one control. position stays static so its ::before is placed against the row, not against the text. */
+.gv-app .gv-exl-open {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: var(--gv-sp-12);
+  min-height: 56px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--gv-ink);
+  font-family: var(--gv-body);
+  text-align: left;
+  cursor: pointer;
+}
+.gv-app .gv-exl-open::before { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+@media (hover: hover) {
+  .gv-app .gv-exl-open:hover,
+  .gv-app .gv-exl-open:active { background: transparent; color: var(--gv-ink); }
+}
+.gv-app .gv-exl-main { flex: 1 1 auto; min-width: 0; display: block; }
+.gv-app .gv-exl-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-20);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.gv-app.gv-skin-apex .gv-exl-name,
+.gv-app.gv-skin-lockin .gv-exl-name { font-weight: 800; }
+.gv-app .gv-exl-meta {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--gv-fs-13);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gv-ink-dim);
+}
+/* The best figure: quiet, on the right, only where the code knows one. */
+.gv-app .gv-exl-best {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 40px;
+  font-size: var(--gv-fs-12);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gv-ink-dim);
+}
+.gv-app .gv-exl-best b { font-family: var(--gv-display); font-size: var(--gv-fs-20); font-weight: 400; line-height: 1.1; color: var(--gv-ink); }
+.gv-app.gv-skin-apex .gv-exl-best b,
+.gv-app.gv-skin-lockin .gv-exl-best b { font-weight: 800; }
+
+/* Nothing matches. */
+.gv-app .gv-exl-none { display: flex; flex-direction: column; align-items: center; gap: var(--gv-sp-12); padding: var(--gv-sp-32) 0; text-align: center; color: var(--gv-ink-dim); font-size: var(--gv-fs-15); }
+.gv-app .gv-exl-none p { margin: 0; }
+
+/* ---------- the sheets: an Obsidian Modal as a bottom sheet ---------- */
+.modal.gv-modal.gv-sheet.gv-app {
+  position: fixed;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  min-height: 0;
+  max-height: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  background: var(--gv-bg);
+  border: 0;
+  border-top: 1px solid var(--gv-line-2);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--gv-ink);
+}
+.modal.gv-sheet > .modal-close-button,
+.modal.gv-sheet > .modal-title,
+.modal.gv-sheet > .modal-header { display: none; }
+.modal.gv-sheet .modal-content { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; padding: 0; overflow: hidden; }
+
+.gv-sheet .gv-sheet-grab { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; height: 12px; }
+.gv-sheet .gv-sheet-grab::before { content: ''; width: 36px; height: 4px; background: var(--gv-line-2); }
+.gv-sheet .gv-sheet-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--gv-sp-8);
+  min-height: 56px;
+  padding: 0 var(--gv-sp-8);
+  border-bottom: 1px solid var(--gv-line);
+}
+/* the same width as the close button on the other side, so the title is centred on the sheet */
+.gv-sheet .gv-sheet-head::after { content: ''; flex: 0 0 44px; }
+.gv-sheet .gv-sheet-x { flex: 0 0 44px; width: 44px; height: 44px; }
+.gv-sheet .gv-sheet-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.gv-sheet .gv-sheet-kicker {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-12);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gv-ink-dim);
+}
+.gv-sheet .gv-sheet-name {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-24);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--gv-ink);
+}
+.gv-app.gv-skin-apex.gv-sheet .gv-sheet-name,
+.gv-app.gv-skin-lockin.gv-sheet .gv-sheet-name { font-weight: 900; }
+
+.gv-sheet .gv-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 var(--gv-sp-16) var(--gv-sp-16); }
+.gv-sheet .gv-sheet-sec { padding-top: var(--gv-sp-16); }
+.gv-sheet .gv-sheet-lab {
+  margin: 0 0 var(--gv-sp-8);
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-12);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gv-ink-dim);
+}
+.gv-sheet .gv-sheet-chips { display: flex; flex-wrap: wrap; gap: var(--gv-sp-8); }
+.gv-sheet .gv-sheet-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: var(--gv-sp-8); }
+/* A chip and a tile are .gv-chip (every skin already draws its chip and its chosen state), grown to a 44px hit area; the
+   floor and editorial chips are 24px elsewhere and the page-only margins and hit pseudo-elements do not reach a modal. */
+.gv-app.gv-sheet .gv-chip.gv-fchip { min-height: 44px; margin: 0; }
+.gv-app.gv-sheet .gv-chip.gv-ftile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gv-sp-4);
+  width: 100%;
+  min-height: 88px;
+  margin: 0;
+  padding: var(--gv-sp-8) var(--gv-sp-4);
+  text-align: center;
+  font-family: var(--gv-body);
+  font-size: var(--gv-fs-13);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+}
+.gv-sheet .gv-ftile .gv-ico svg { width: 24px; height: 24px; }
+/* The tick: a chosen chip or tile is never told apart by colour alone. */
+.gv-sheet .gv-fchip-tick { display: inline-flex; align-items: center; }
+.gv-sheet .gv-fchip-tick svg { width: 14px; height: 14px; stroke-width: 3; }
+.gv-sheet .gv-fchip .gv-fchip-tick { order: -1; margin-right: var(--gv-sp-4); }
+.gv-sheet .gv-ftile .gv-fchip-tick { position: absolute; top: 6px; right: 6px; }
+
+.gv-sheet .gv-sheet-foot {
+  flex: 0 0 auto;
+  display: flex;
+  gap: var(--gv-sp-8);
+  padding: var(--gv-sp-12) var(--gv-sp-16);
+  padding-bottom: calc(var(--gv-sp-16) + env(safe-area-inset-bottom, 0px));
+  background: var(--gv-bg);
+  border-top: 1px solid var(--gv-line);
+}
+.gv-sheet .gv-sheet-foot .gv-btn { min-height: 52px; }
+.gv-sheet .gv-sheet-foot .gv-sheet-primary { flex: 1 1 auto; justify-content: center; }
+.gv-sheet .gv-sheet-foot .gv-sheet-clear { flex: 0 0 auto; }
+
+/* The preview: two frames side by side, or the Muscle Map, or one plain line. */
+.gv-sheet .gv-pv-body { padding-top: var(--gv-sp-16); }
+.gv-sheet .gv-pv-frames { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gv-sp-8); }
+.gv-sheet .gv-pv-frame { margin: 0; min-width: 0; text-align: center; }
+.gv-sheet .gv-pv-img { display: block; width: 100%; height: auto; max-height: 40vh; object-fit: contain; background: var(--gv-surface); border: 1px solid var(--gv-line); }
+.gv-sheet .gv-pv-frame figcaption { margin-top: var(--gv-sp-4); font-size: var(--gv-fs-13); font-weight: 600; color: var(--gv-ink-dim); }
+.gv-sheet .gv-pv-none { margin: 0; padding: var(--gv-sp-32) 0; text-align: center; font-size: var(--gv-fs-15); color: var(--gv-ink-dim); }
+.gv-sheet .gv-pv-map { margin: 0; }
+
+/* ---------- Calm: sentence case, quieter, shorter ---------- */
+.gv-app.gv-skin-calm .gv-exl-name { font-size: var(--gv-fs-17); font-weight: 600; text-transform: none; }
+.gv-app.gv-skin-calm .gv-exl-ghead { font-family: var(--gv-body); font-size: var(--gv-fs-13); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.gv-app.gv-skin-calm .gv-exl-best,
+.gv-app.gv-skin-calm .gv-exl-sum { display: none; }
+.gv-app.gv-skin-calm .gv-exl-pic { border-color: var(--gv-line-2); border-radius: var(--gv-calm-radius); }
+.gv-app.gv-skin-calm .gv-exl-play { border-radius: 9px; }
+.gv-app.gv-skin-calm .gv-exl-badge { background: var(--gv-calm-fill); color: var(--gv-calm-fill-ink); border-radius: 999px; }
+.gv-app.gv-skin-calm .gv-exl-status { font-weight: 400; }
+.gv-app.gv-skin-calm.gv-sheet { border-radius: 16px 16px 0 0; }
+.gv-app.gv-skin-calm.gv-sheet .gv-sheet-kicker,
+.gv-app.gv-skin-calm.gv-sheet .gv-sheet-lab { font-family: var(--gv-body); font-size: var(--gv-fs-13); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.gv-app.gv-skin-calm.gv-sheet .gv-sheet-name { font-size: var(--gv-fs-20); font-weight: 600; text-transform: none; }
+.gv-app.gv-skin-calm.gv-sheet .gv-chip.gv-ftile { border-radius: var(--gv-calm-radius); }
+.gv-app.gv-skin-calm .gv-pv-img { border-color: var(--gv-line-2); border-radius: var(--gv-calm-radius); }
+/* the grab handle is a drawn bar; Calm rounds it */
+.gv-app.gv-skin-calm .gv-sheet-grab::before { border-radius: 2px; }

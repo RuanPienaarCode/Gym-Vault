@@ -200,11 +200,19 @@ const { equipmentTokens } = eq;
   assert.match(src, /value: listOf\(fm && fm\.equipment\)\.join\(', '\)/,
     'the box must render an existing YAML list the way it asks you to type one');
 
-  /* And the exercise card's meta line shows labelled tokens, not the field. */
-  assert.match(src, /equipmentTokens\(ex\.fm\.equipment\)\.map\(labelFor\)/,
-    'the card used to print the raw field, so a YAML list read as "bar,bench"');
-  assert.match(src, /require\('\.\/equipment'\)/,
-    'and it must actually import them — a missing import is undefined at RENDER time, which no suite here would see');
+  /* And the exercise row's meta line shows labelled tokens, not the field. L3 moved that line from an inline
+     `equipmentTokens(ex.fm.equipment).map(labelFor)` in page-exercises.js to exercise-filter.kitLabelsOf, so the
+     pin moved with it: still labelled, still never the raw field, still imported (a missing import is undefined at
+     RENDER time, which no suite here would see). */
+  const filterSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'exercise-filter.js'), 'utf8');
+  assert.match(filterSrc, /const \{ labelFor \} = require\('\.\/equipment'\)/,
+    'and it must actually import them');
+  const F = require('../src/exercise-filter.js');
+  assert.deepStrictEqual(F.kitLabelsOf({ fm: { equipment: ['bar', 'bench'] } }), ['Pull-up bar', 'Bench'],
+    'the row used to print the raw field, so a YAML list read as "bar,bench"');
+  assert.deepStrictEqual(F.kitLabelsOf({ fm: { equipment: 'bar, kettlebell' } }), ['Pull-up bar', 'Kettlebell'],
+    'a comma string reads as two labelled kit items');
+  assert.ok(/F\.kitLabelsOf\(ex\)/.test(src), 'and the row must build its grey line from them');
 }
 
 console.log('equipment OK');
