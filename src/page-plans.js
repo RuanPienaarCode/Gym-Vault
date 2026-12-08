@@ -17,6 +17,8 @@ const { buildWeek, weeksTrained, stripCells, kitLine } = require('./plan-week');
 const { PlanRunModal } = require('./plan-run-sheet');
 const { exerciseRecap } = require('./recap');
 const { weekProgress } = require('./progress');
+const { parseFrontmatter } = require('./markdown');
+const { copyName, duplicateFm } = require('./workout-builder-logic');
 
 /* SAVES OF ONE PLAN ARE SERIAL, AND THE REFRESH WAITS FOR THEM (L2-01).
 
@@ -789,9 +791,44 @@ function openMoreMenu(ctx, plan, week, anchor, evt) {
   const menu = new Menu();
   menu.addItem(i => i.setTitle('Open note').setIcon('file-text').onClick(() => ctx.openFile(plan.file)));
   if (target) menu.addItem(i => i.setTitle(mode.altLabel).setIcon('clipboard-list').onClick(() => ctx.startAlt(plan, target.day)));
+  /* The tap is the only thing that writes: the menu itself reads nothing and creates nothing. */
+  menu.addItem(i => i.setTitle('Duplicate this plan').setIcon('copy').onClick(() => duplicatePlan(ctx, plan)));
   const r = anchor.getBoundingClientRect();
   if (evt && typeof evt.clientX === 'number' && (evt.clientX || evt.clientY)) menu.showAtMouseEvent(evt);
   else menu.showAtPosition({ x: r.left, y: r.bottom });
+}
+
+/* DUPLICATE THIS PLAN (refinement 5d). One new note beside the original: "<name> copy", then "copy 2", "copy 3" (a name that is
+   taken, in any letter case, is never overwritten: createPlan is write-if-absent and says false). The body is the original's own
+   text read fresh from the note; the frontmatter is workout-builder-logic.duplicateFm (switched off, never a second main plan). It
+   goes through ctx.io.createPlan, the writer a new plan and the starter plans use, so the original is not written at all.
+   Then the copy's page opens in EDIT MODE (the same plansUi state the pencil sets), after a reload so the copy is in the data. */
+const MAX_COPIES = 100;
+async function duplicatePlan(ctx, plan) {
+  try {
+    const text = await ctx.app.vault.read(plan.file);
+    /* An undownloaded note reads as ''. A copy of nothing is worse than no copy. */
+    if (typeof text !== 'string' || !text.trim()) { ctx.notice('Could not read that plan, so nothing was copied. Try again in a moment.'); return; }
+    const { fm, body } = parseFrontmatter(text);
+    const nextFm = duplicateFm(fm);
+    let made = null;
+    for (let n = 1; n <= MAX_COPIES && !made; n++) {
+      const name = copyName(plan.name, n);
+      try {
+        if (await ctx.io.createPlan(name, nextFm, body)) made = ctx.io.safeName(name);
+      } catch (e) {
+        /* The disk can hold a name the vault index does not list yet (a fresh sync): the next number. */
+        if (!/already exists/i.test(String((e && e.message) || e))) throw e;
+      }
+    }
+    if (!made) { ctx.notice('Could not find a free name for the copy.'); return; }
+    await ctx.reload();
+    ctx.state.plansUi = { plan: made, editing: true, open: null };
+    ctx.nav('plans', { plan: made });
+  } catch (e) {
+    console.error('gym-vault duplicate plan', e);
+    ctx.notice(`could not duplicate the plan (${(e && e.message) || e})`);
+  }
 }
 
 /* The sheet: planControls (the Active switch and the three roles) in a bottom-sheet Modal. */
