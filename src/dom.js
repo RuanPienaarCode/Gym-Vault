@@ -35,6 +35,7 @@ const el = (tag, attrs = {}, ...kids) => {
    then a neutral dot — never ship a blank box. */
 const ICON_FALLBACKS = {
   'chart-line': ['line-chart'],
+  'ellipsis': ['more-horizontal'],
   'circle-check': ['check-circle'],
   'calendar-days': ['calendar'],
   'clipboard-list': ['clipboard'],

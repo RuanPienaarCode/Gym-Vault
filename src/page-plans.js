@@ -7,12 +7,16 @@
 const { el, ico, prose, clickableCard, backButton, toggleRow, emptyLine, clear } = require('./dom');
 const { WEEKDAYS, WEEKDAY_LABELS, startModes } = require('./constants');
 const { addItem, removeItemAt, moveItem, updateItem, isRestDay, parsePrescription, isPaused, isFavourite, planRole, rxLabel, roleOf, startDayFor, ROLE_RANK } = require('./plan-parse');
-const { equipmentFor, equipmentKeys, equipmentSummary, planExerciseNames, labelFor } = require('./equipment');
+const { equipmentFor, equipmentKeys, equipmentTokens, planExerciseNames, labelFor } = require('./equipment');
 const { MUSCLE_GROUPS } = require('./constants');
 const { FormModal, ConfirmModal } = require('./modals');
-const { todayISO, weekdayKey } = require('./dates');
-const { sameName } = require('./stats');
+const { todayISO, weekdayKey, fmtShort } = require('./dates');
+const { sameName, num } = require('./stats');
 const { findMissingExercises } = require('./data');
+const { buildWeek, weeksTrained, stripCells, kitLine } = require('./plan-week');
+const { PlanRunModal } = require('./plan-run-sheet');
+const { exerciseRecap } = require('./recap');
+const { weekProgress } = require('./progress');
 
 /* SAVES OF ONE PLAN ARE SERIAL, AND THE REFRESH WAITS FOR THEM (L2-01).
 
@@ -293,7 +297,8 @@ function render(ctx, root) {
      - a MAIN plan's `(any)` day fills Today, so it stays "Today".
    `kind` is plan-parse.roleOf: main | parallel | fallback. */
 function startWhen(pick, kind, off) {
-  if (!pick.today) return `Next · ${WEEKDAY_LABELS[pick.weekday] || pick.weekday}`;
+  /* The weekday is the SHORT name ("Wed"): "Main plan · Next · Wednesday" was two lines at 414 and 375 (refinement L4). */
+  if (!pick.today) return `Next · ${shortDay(pick.weekday)}`;
   if (off) return 'Not on Today';
   if (pick.weekday === 'any' && kind !== 'main') return 'Any day';
   return 'Today';
@@ -379,36 +384,91 @@ function daysLabel(days) {
   return any ? `${plural(real, 'day')} / week + ${any} any-day` : `${plural(real, 'day')} / week`;
 }
 
+/* A plan's picture and its short names, shared by the list card and the plan page.
+
+   shortDay: the three-letter weekday ("Wed"), or "Any day" for an `any` heading.
+   exerciseOf: the exercise note a plan line names (the same fold stats.sameName uses everywhere).
+   frameOf: the first picture an exercise has (its own `image` frames, resolved by page-exercise-detail's
+            resolveExerciseImages: vault path, wikilink or https, the one rule), or null. page-exercise-detail is
+            loaded only when a note really has an `image`, so a vault with no pictures never pays for it. */
+const shortDay = wk => (wk === 'any' ? 'Any day' : (WEEKDAY_LABELS[wk] || String(wk)).slice(0, 3));
+const exerciseOf = (ctx, name) => ((ctx.data && ctx.data.exercises) || []).find(e => sameName(e.name, name)) || null;
+function frameOf(ctx, ex) {
+  if (!ex || !ex.fm || !ex.fm.image || (Array.isArray(ex.fm.image) && !ex.fm.image.length)) return null;
+  try {
+    const { resolveExerciseImages } = require('./page-exercise-detail');
+    const frames = resolveExerciseImages(ctx, ex);
+    return frames.length ? frames[0].src : null;
+  } catch (e) { return null; }
+}
+/* The icon of a neutral picture slot: the exercise's type, or a dumbbell. Names already used elsewhere in src/. */
+const TYPE_ICON = { strength: 'dumbbell', cardio: 'footprints', mobility: 'activity', skill: 'target' };
+const slotIcon = ex => TYPE_ICON[String((ex && ex.fm && ex.fm.type) || '').trim().toLowerCase()] || 'dumbbell';
+
+/* The 56px picture slot: the picture when there is one (a frame that fails to load, offline say, falls back to the
+   neutral slot rather than a broken image), else the neutral slot with the type icon. Decorative: the name is beside it. */
+function pictureSlot(src, ex) {
+  const slot = el('span', { class: 'gv-plan-slot', 'aria-hidden': 'true' });
+  const neutral = () => { slot.className = 'gv-plan-slot gv-plan-slot-neutral'; clear(slot); slot.append(ico(slotIcon(ex))); };
+  if (!src) { neutral(); return slot; }
+  const img = el('img', { class: 'gv-plan-slot-img', src, alt: '', loading: 'lazy', decoding: 'async' });
+  img.addEventListener('error', neutral);
+  slot.append(img);
+  return slot;
+}
+
+/* The role tag's words and the state, for the list card and the plan page row. */
+const TAG_WORD = { main: 'Main', parallel: 'Add-on', fallback: 'Backup' };
+const CELL_LETTER = { mon: 'M', tue: 'T', wed: 'W', thu: 'T', fri: 'F', sat: 'S', sun: 'S' };
+
 function planCards(ctx, shown, activeNow) {
   const { data } = ctx;
   const list = el('div', { class: 'gv-card-list' });
   for (const p of shown) {
     const role = planRole(p, activeNow);
-    const badge = badgeWord(p, activeNow);
+    const kind = roleOf(p.fm);
+    const tagWord = TAG_WORD[kind];
+    const paused = !isPlanOn(ctx, p);
     const active = role === 'active';
     const days = p.model.days;
-    const exerciseCount = days.reduce((n, d) => n + d.items.length, 0);
+    const names = planExerciseNames(p);
+    /* The first exercise of the plan that has a picture; the neutral slot (typed by the first exercise) otherwise. */
+    let src = null, shownEx = null;
+    for (const n of names) {
+      const ex = exerciseOf(ctx, n);
+      if (!shownEx && ex) shownEx = ex;
+      src = frameOf(ctx, ex);
+      if (src) { shownEx = ex; break; }
+    }
+    const strip = stripCells(p);
+    const week = el('div', { class: 'gv-plan-weekrow' },
+      el('span', { class: 'gv-plan-strip', 'aria-label': stripLabel(strip), role: 'img' },
+        ...strip.cells.map(c => el('span', { class: `gv-plan-cell${c.on ? ' on' : ''}`, 'aria-hidden': 'true' }, CELL_LETTER[c.key]))),
+      strip.any ? el('span', { class: 'gv-plan-anycount', 'aria-hidden': 'true', title: `${strip.any} any-day session${strip.any === 1 ? '' : 's'}` }, `+${strip.any}`) : '',
+      el('span', { class: 'gv-badge gv-plan-tag' }, tagWord));
+    const kit = kitLine(equipmentFor(data.exercises, names).map(i => i.label));
     const c = clickableCard(
-      { class: `gv-card gv-plan-card${active ? ' active' : ''}`,
-        'aria-label': `Open ${p.name}${badge ? `, ${badge}` : ''}` },
+      { class: `gv-card gv-plan-card${active ? ' active' : ''}${paused ? ' is-paused' : ''}`,
+        'aria-label': `Open ${p.name}, ${tagWord.toLowerCase()}${paused ? ', paused' : ''}` },
       () => ctx.nav('plans', { plan: p.name }),
+      pictureSlot(src, shownEx),
       el('div', { class: 'gv-plan-main' },
-        el('div', { class: 'gv-plan-name' },
-          el('span', {}, p.name),
-          badge ? el('span', { class: 'gv-badge' }, badge) : ''),
-        el('div', { class: 'gv-plan-meta' },
-          `${daysLabel(days)} · ${exerciseCount} exercise${exerciseCount === 1 ? '' : 's'}`),
-        /* What the whole plan asks you to own, so you can tell at a glance
-           whether it fits the kit you actually have. */
-        el('div', { class: 'gv-plan-kit' }, ico('dumbbell'),
-          el('span', {}, equipmentSummary(data.exercises, planExerciseNames(p)))),
-        el('div', { class: 'gv-plan-days' },
-          ...days.map(d => el('span', { class: 'gv-tag' }, `${d.weekday === 'any' ? 'any day' : d.weekday} · ${d.name}`))),
-        cardControls(ctx, p)),
-      el('div', { class: 'gv-card-actions' }, favouriteButton(ctx, p), ico('chevron-right', 'gv-dim')));
+        el('div', { class: 'gv-plan-name' }, el('span', { class: 'gv-plan-name-text' }, p.name), paused ? el('span', { class: 'gv-plan-paused' }, 'Paused') : ''),
+        week,
+        el('div', { class: 'gv-plan-meta' }, `${daysLabel(days)} · ${kit}`)),
+      el('div', { class: 'gv-card-actions' }, favouriteButton(ctx, p)));
     list.append(c);
   }
   return list;
+}
+
+/* The strip's spoken form: "Trains Monday, Wednesday and Thursday, plus 2 any-day sessions". */
+function stripLabel(strip) {
+  const on = strip.cells.filter(c => c.on).map(c => WEEKDAY_LABELS[c.key]);
+  const any = strip.any ? `${strip.any} any-day session${strip.any === 1 ? '' : 's'}` : '';
+  if (!on.length) return any ? `Trains on ${any}` : 'No days set';
+  const days = on.length > 1 ? `${on.slice(0, -1).join(', ')} and ${on[on.length - 1]}` : on[0];
+  return `Trains ${days}${any ? `, plus ${any}` : ''}`;
 }
 
 /* The star, on a list card and on the plan's own page. */
@@ -540,39 +600,9 @@ function plansHelp(ui) {
   return d;
 }
 
-/* The footer of a Plans list card: the role on the left, the Active switch on
-   the right, under a hairline so it reads apart from the plan's details. Both
-   sit inside a card that opens the plan when tapped, so every event they take
-   stops there (the star does the same). */
-function cardControls(ctx, plan) {
-  const stop = e => e.stopPropagation();
-  const role = roleOf(plan.fm);
-  const sel = el('select', { class: 'dropdown gv-plan-role-select', 'aria-label': `Role of ${plan.name}` },
-    ...ROLE_OPTIONS.map(([v, label]) => el('option', v === role ? { value: v, selected: 'selected' } : { value: v }, label)));
-  sel.value = role;
-  sel.addEventListener('click', stop);
-  sel.addEventListener('keydown', stop);
-  /* What the chosen role does, in words under the select: a hover tooltip never
-     shows on a phone (finding 10). It follows the select at once; the reload
-     after the write redraws it from the note. */
-  const desc = el('div', { class: 'gv-plan-role-desc' }, ROLES[role].desc);
-  sel.addEventListener('change', e => {
-    stop(e);
-    if (ROLES[sel.value]) { clear(desc); desc.append(document.createTextNode(ROLES[sel.value].desc)); }
-    if (sel.value !== role) changeRole(ctx, plan, sel.value);
-  });
-  const on = isPlanOn(ctx, plan);
-  const sw = el('button', {
-    class: `gv-plan-switch${on ? ' on' : ''}`, type: 'button', role: 'switch',
-    'aria-checked': on ? 'true' : 'false', 'aria-label': `${plan.name} active`,
-  }, el('span', {}, on ? 'Active' : 'Inactive'), el('span', { class: `gv-switch${on ? ' on' : ''}`, 'aria-hidden': 'true' }));
-  sw.addEventListener('keydown', stop);
-  sw.addEventListener('click', e => { stop(e); setPlanOn(ctx, plan, !on); });
-  return el('div', { class: 'gv-plan-ctl' }, el('div', { class: 'gv-plan-role' }, sel, desc), sw);
-}
-
-/* WHAT THIS PLAN DOES, AND WHETHER IT IS ON — one block at the top of a
-   plan's page, for every plan.
+/* WHAT THIS PLAN DOES, AND WHETHER IT IS ON — the body of the "How this plan runs"
+   sheet (plan-run-sheet.js), for every plan. It used to sit above the day list of
+   the plan's page; the writes below are unchanged, only where they are reached moved.
 
    First the Active switch (the thing you came to change), then the role as
    three rows, each saying in one line what it does, so the choice explains
@@ -585,12 +615,14 @@ function cardControls(ctx, plan) {
    ctx.mainPlans(): stamping `active` onto an alongside plan means nothing.
    For an add-on or backup it is `paused` (plan-parse.isPaused). Nothing is
    deleted either way; the plan stays in the library. */
-function planControls(ctx, plan) {
+function planControls(ctx, plan, after) {
+  /* `after` runs once a write has been saved and the page behind has reloaded: the sheet draws itself again from the new record. */
+  const then = p => (typeof after === 'function' ? p.then(after) : p);
   const wrap = el('div', { class: 'gv-plan-controls' });
   const role = roleOf(plan.fm);
   const on = isPlanOn(ctx, plan);
   wrap.append(toggleRow(on ? 'Active' : 'Inactive', switchLine(ctx, plan, role, on), on,
-    want => setPlanOn(ctx, plan, want),
+    want => then(setPlanOn(ctx, plan, want)),
     { label: role === 'main' ? 'Active plan' : 'Show on Today' }));
 
   const group = el('div', { class: 'gv-plan-roles', role: 'radiogroup', 'aria-label': `Role of ${plan.name}` },
@@ -605,126 +637,104 @@ function planControls(ctx, plan) {
     el('span', { class: 'gv-optrow-main' },
       el('span', { class: 'gv-optrow-name' }, label),
       el('span', { class: 'gv-optrow-desc' }, ROLES[value].desc)));
-    row.addEventListener('click', () => { if (!picked) changeRole(ctx, plan, value); });
+    row.addEventListener('click', () => { if (!picked) then(changeRole(ctx, plan, value)); });
     group.append(row);
   }
   wrap.append(group);
   return wrap;
 }
 
-function renderDetail(ctx, root, plan) {
+/* THE PLAN PAGE (refinement L4, Dec 2026): what to do next this week, and how far along you are.
 
-  const bar = el('div', { class: 'gv-toolbar' });
-  /* Back to the CALLER. This was hardcoded to the plan LIST, which is right
-     when you opened the plan from the list — and wrong from anywhere else.
-     Running's "Plan" button navigates straight here, so Back dropped you on
-     the Plans list rather than returning you to Running: the same defect
-     #22 fixed for records and exercise detail, on a route that issue did not
-     name.
+   Top to bottom: the title block with its three icon actions (star, edit, "⋯"); one compact row (role, Active or
+   Paused, "How this plan runs", which opens the sheet that holds the switch and the role picker); the weekly goal's
+   circles when a `workouts-per-week` goal exists; this week's sessions as a numbered timeline that opens a day in place;
+   two plain facts; the plan's notes, closed; Add day / Delete plan; and a sticky "Up next" bar with Start.
 
-     'plans' stays the fallback rather than the destination. Opening a plan
-     from the list is a LATERAL move — same page, different params — so the
-     stack deliberately does not push it, and with an empty stack the
-     fallback is what lands you back on the list. */
-  const back = backButton(ctx, 'plans');
-  bar.append(back, el('h2', { class: 'gv-toolbar-title' }, plan.name));
+   The week and what is done come from plan-week.js (real workout notes of this week that name this plan and this day).
+   Edit mode shows the days as the editable cards it always had, in place of the timeline. */
+function renderDetail(ctx, host, plan) {
+  /* One wrapper for the whole page: a flex column that is at least as tall as the pane (styles.css, .gv-plan-page), so the
+     sticky bar below sits on the bottom of the pane even when the week is short enough not to scroll. */
+  const root = el('div', { class: 'gv-plan-page' });
+  /* EDIT MODE is a view state, not a draft. Every change writes to the note the moment it is made — there is no Save
+     button and nothing accumulates unsaved, because a half-finished plan edit lost to a vault sync would be worse than an
+     extra write. The toggle only changes what controls are on screen.
+
+     Keyed to THIS plan's name, not a bare bool: without the key, edit mode outlived the plan it was switched on for — open
+     plan A, tap Edit, Back, open plan B, and B opened already in edit mode (it even survived a tab switch, since nothing
+     ever reset it). A plan whose name no longer matches means we navigated somewhere else since, so it reads as off.
+     `open` is the day open in the timeline (its index in the plan), kept here so a reload keeps it open. */
+  const st = ctx.state.plansUi && ctx.state.plansUi.plan === plan.name ? ctx.state.plansUi : null;
+  const editing = !!(st && st.editing);
+  const ui = st || (ctx.state.plansUi = { plan: plan.name, editing: false, open: null });
+
+  const today = todayISO();
+  const settings = ctx.settings || {};
+  const week = buildWeek({ plan, workouts: ctx.data.workouts || [], today, weekStart: settings.weekStart });
+  const on = isPlanOn(ctx, plan);
+
+  /* ---- the title block: Back and the actions on row 1, the title on its own row (fitToolbarTitles sizes it) ---- */
+  const bar = el('div', { class: 'gv-toolbar gv-toolbar-plan' });
+  /* Back to the CALLER. This was hardcoded to the plan LIST, which is right when you opened the plan from the list — and
+     wrong from anywhere else. Running's "Plan" button navigates straight here, so Back dropped you on the Plans list
+     rather than returning you to Running: the same defect #22 fixed for records and exercise detail, on a route that issue
+     did not name.
+
+     'plans' stays the fallback rather than the destination. Opening a plan from the list is a LATERAL move — same page,
+     different params — so the stack deliberately does not push it, and with an empty stack the fallback is what lands you
+     back on the list. */
   const actions = el('div', { class: 'gv-toolbar-actions' }, favouriteButton(ctx, plan));
-  /* EDIT MODE is a view state, not a draft. Every change writes to the note
-     the moment it is made — there is no Save button and nothing accumulates
-     unsaved, because a half-finished plan edit lost to a vault sync would be
-     worse than an extra write. The toggle only changes what controls are on
-     screen. */
-  /* Keyed to THIS plan's name, not a bare bool: without the key, edit mode
-     outlived the plan it was switched on for — open plan A, tap Edit, Back,
-     open plan B, and B opened already in edit mode (it even survived a tab
-     switch, since nothing ever reset it). A plan whose name no longer
-     matches means we navigated somewhere else since, so it reads as off. */
-  const editing = !!(ctx.state.plansUi && ctx.state.plansUi.plan === plan.name && ctx.state.plansUi.editing);
-  actions.append(el('button', {
-    class: `gv-btn ${editing ? '' : 'gv-btn-ghost'}`, type: 'button',
-    'aria-pressed': editing ? 'true' : 'false',
-    onclick: () => {
-      ctx.state.plansUi = { plan: plan.name, editing: !editing };
-      ctx.rerender();
-    },
-  }, ico(editing ? 'check' : 'pencil'), el('span', {}, editing ? 'Done' : 'Edit')));
-  actions.append(el('button', { class: 'gv-btn gv-btn-ghost', type: 'button', onclick: () => ctx.openFile(plan.file) },
-    ico('file-text'), el('span', {}, 'Open note')));
-  bar.append(actions);
+  const toggleEdit = () => { ctx.state.plansUi = { plan: plan.name, editing: !editing, open: null }; ctx.rerender(); };
+  actions.append(editing
+    ? el('button', { class: 'gv-btn', type: 'button', 'aria-pressed': 'true', onclick: toggleEdit }, ico('check'), el('span', {}, 'Done'))
+    : el('button', { class: 'gv-icon-btn gv-plan-edit', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Edit plan', onclick: toggleEdit }, ico('pencil')));
+  const more = el('button', { class: 'gv-icon-btn gv-plan-more', type: 'button', 'aria-label': 'More actions', 'aria-haspopup': 'menu' }, ico('ellipsis'));
+  more.addEventListener('click', e => openMoreMenu(ctx, plan, week, more, e));
+  actions.append(more);
+  bar.append(backButton(ctx, 'plans'), actions, el('h2', { class: 'gv-toolbar-title' }, plan.name));
   root.append(bar);
 
-  /* THE ONE START ON THIS PAGE, at the top (24 Nov 2026): today's day, or the
-     next one, so a plan whose days fall later in the week can still be done
-     now. It is the page's single flood; the per-day Starts below are ghost. */
-  const todayKey = weekdayKey(todayISO());
-  const pick = startDayFor(plan, todayKey);
-  /* A plan that is switched off is not on Today: its card says so, and keeps its
-     Start, because it can still be started from here (finding 44). */
-  if (pick) root.append(startCard(ctx, plan, pick, { off: !isPlanOn(ctx, plan) }));
+  /* ---- one compact row: role, state, and the way to the sheet ---- */
+  const kind = roleOf(plan.fm);
+  const run = el('button', { class: `gv-plan-runrow${on ? ' on' : ''}`, type: 'button', 'aria-haspopup': 'dialog', 'aria-label': `${ROLES[kind].label}, ${on ? 'active' : 'paused'}. How this plan runs` },
+    el('span', { class: 'gv-plan-runrole' }, ROLES[kind].label),
+    el('span', { class: 'gv-plan-rundot', 'aria-hidden': 'true' }, '·'),
+    el('span', { class: 'gv-plan-runstate' }, el('span', { class: 'gv-plan-runmark', 'aria-hidden': 'true' }), on ? 'Active' : 'Paused'),
+    el('span', { class: 'gv-plan-runhow' },
+      el('span', { class: 'gv-plan-runlong' }, 'How this plan runs'), el('span', { class: 'gv-plan-runshort' }, 'How it runs'),
+      ico('chevron-down')));
+  run.addEventListener('click', () => openRunSheet(ctx, plan));
+  root.append(run);
 
-  root.append(planControls(ctx, plan));
+  /* ---- the weekly goal, only when the user has one ---- */
+  const goal = weeklyGoal(ctx, today);
+  if (goal) root.append(goal);
 
-  if (plan.model.intro.length) {
-    /* First paragraph only until asked — a plan's rationale is worth having
-       but should not be the first wall you meet. */
-    root.append(prose(plan.model.intro, { class: 'gv-plan-intro', preview: 1 }));
+  /* ---- this week ---- */
+  /* Which lines name an exercise with no note: data.findMissingExercises' own rule (a name matches a note by
+     stats.sameName, folded or not), asked of this one plan, so the page and the "missing exercises" list can never disagree. */
+  const noNote = findMissingExercises({ exercises: ctx.data.exercises, plans: [plan], goals: [] }).map(m => m.name);
+  if (editing) {
+    for (const day of plan.model.days) root.append(editDayCard(ctx, plan, day, noNote));
+  } else if (week.rows.length) {
+    root.append(timeline(ctx, plan, week, ui, noNote));
   }
 
-  /* THIS PAGE IS A READING DOCUMENT (Editorial Floor). It is coaching prose,
-     day lists and equipment tags — so it gets ONE acting flood, not one per
-     day. Every day card used to carry a solid Start, which made a six-day
-     plan six acting blocks and left nothing for the eye to land on.
+  /* ---- two plain facts, each only when it can be said ---- */
+  const facts = [];
+  if (!editing && week.allDone) facts.push('All sessions done this week.');
+  const trained = weeksTrained(plan, ctx.data.workouts || [], settings.weekStart);
+  if (!editing && trained > 0) facts.push(`Trained ${trained} week${trained === 1 ? '' : 's'} on this plan`);
+  if (facts.length) {
+    root.append(el('div', { class: 'gv-plan-facts' }, ...facts.map((f, i) => el('p', { class: i === 0 && week.allDone ? 'gv-plan-weekdone' : 'gv-plan-trained' }, f))));
+  }
 
-     The one flood is the start card at the top of the page (today's day, or
-     the plan's next one), so every day card's Start below is ghost.
-
-     Start stays on every day either way — starting a specific day from the
-     plan is a real action, and this is a change of register, not of
-     function. */
-  /* Which lines name an exercise with no note: data.findMissingExercises' own
-     rule (a name matches a note by stats.sameName, folded or not), asked of this
-     one plan, so the page and the "missing exercises" list can never disagree. */
-  const noNote = findMissingExercises({ exercises: ctx.data.exercises, plans: [plan], goals: [] }).map(m => m.name);
-  for (const day of plan.model.days) {
-    const card = el('div', { class: 'gv-card gv-day-card' });
-    card.append(el('div', { class: 'gv-day-head' },
-      el('div', {},
-        el('div', { class: 'gv-day-title' }, day.name),
-        el('div', { class: 'gv-day-sub' }, day.weekday === 'any' ? 'Any day' : WEEKDAY_LABELS[day.weekday] || day.weekday)),
-      /* Start opens what Settings → Start opens says; the other way sits
-         beside it, so the log is never reached by starting and leaving a
-         guided session (issue #28). */
-      el('div', { class: 'gv-start-pair' },
-        el('button', {
-          class: 'gv-btn gv-btn-small gv-btn-ghost gv-start-alt',
-          type: 'button',
-          'aria-label': `${startModes(ctx.settings).altLabel}: ${day.name}`,
-          onclick: () => ctx.startAlt(plan, day),
-        }, el('span', {}, startModes(ctx.settings).altLabel)),
-        el('button', {
-          class: 'gv-btn gv-btn-small gv-btn-ghost',
-          type: 'button',
-          onclick: () => ctx.start(plan, day),
-        }, ico('play'), el('span', {}, 'Start')))));
-    if (day.notes.length) card.append(prose(day.notes, { class: 'gv-day-note', preview: 1 }));
-    const kit = equipmentFor(ctx.data.exercises, day.items.map(it => it.exercise));
-    if (kit.length) {
-      card.append(el('div', { class: 'gv-chips gv-day-kit' },
-        ...kit.map(item => el('span', { class: 'gv-tag' }, item.label))));
-    }
-    const ul = el('div', { class: 'gv-day-items' });
-    day.items.forEach((it, idx) => {
-      /* No remove button outside edit mode. It used to sit beside every
-         line in the read view with no confirm and no undo — a mis-tap on a
-         phone silently rewrote the plan note. Edit mode already carries the
-         same button (below), so removing a line now takes a deliberate step
-         into edit mode first. */
-      ul.append(editing ? editableItem(ctx, plan, day, it, idx) : planItemRow(ctx, it, noNote));
-    });
-    ul.append(el('button', { class: 'gv-add-line', type: 'button', onclick: () => openAddItem(ctx, plan, day) },
-      ico('plus'), el('span', {}, 'Add exercise')));
-    card.append(ul);
-    root.append(card);
+  /* ---- the plan's own notes, closed ---- */
+  if (plan.model.intro.length) {
+    const d = el('details', { class: 'gv-plan-notes' }, el('summary', {}, el('span', {}, 'Notes'), ico('chevron-down')));
+    d.append(prose(plan.model.intro, { class: 'gv-plan-intro' }));
+    root.append(d);
   }
 
   const foot = el('div', { class: 'gv-toolbar gv-toolbar-foot' },
@@ -753,6 +763,174 @@ function renderDetail(ctx, root, plan) {
       }).open(),
     }, ico('trash-2'), el('span', {}, 'Delete plan')));
   root.append(foot);
+
+  /* ---- the sticky bar: the one Start. Not drawn for a paused plan, while editing, or with nothing left this week. ---- */
+  if (on && !editing && week.upNext) {
+    const next = week.upNext;
+    const start = el('button', { class: 'gv-btn gv-plan-barstart', type: 'button', 'aria-label': `Start ${next.name}` }, ico('play'), el('span', {}, 'Start'));
+    start.addEventListener('click', () => ctx.start(plan, next.day));
+    root.append(el('div', { class: 'gv-plan-bar' },
+      el('span', { class: 'gv-plan-barico', 'aria-hidden': 'true' }, ico('calendar-check')),
+      el('div', { class: 'gv-plan-bartext' },
+        el('div', { class: 'gv-kicker' }, `Up next · ${next.weekday === weekdayKey(today) ? 'Today' : shortDay(next.weekday)}`),
+        el('div', { class: 'gv-plan-barname' }, next.name)),
+      start));
+  }
+  host.append(root);
+}
+
+/* The "⋯" menu: Open note, and the other way in to the next session (Log manually, or Guided when Settings -> Start opens
+   says so; never the same action as Start). Obsidian's own Menu, anchored under the button, so a phone draws its sheet. */
+function openMoreMenu(ctx, plan, week, anchor, evt) {
+  const { Menu } = require('obsidian');
+  if (typeof Menu !== 'function') return;
+  const mode = startModes(ctx.settings);
+  const target = week.upNext || week.rows.find(r => !r.rest) || null;
+  const menu = new Menu();
+  menu.addItem(i => i.setTitle('Open note').setIcon('file-text').onClick(() => ctx.openFile(plan.file)));
+  if (target) menu.addItem(i => i.setTitle(mode.altLabel).setIcon('clipboard-list').onClick(() => ctx.startAlt(plan, target.day)));
+  const r = anchor.getBoundingClientRect();
+  if (evt && typeof evt.clientX === 'number' && (evt.clientX || evt.clientY)) menu.showAtMouseEvent(evt);
+  else menu.showAtPosition({ x: r.left, y: r.bottom });
+}
+
+/* The sheet: planControls (the Active switch and the three roles) in a bottom-sheet Modal. */
+function openRunSheet(ctx, plan) {
+  const name = plan.name;
+  new PlanRunModal(ctx.app, {
+    title: 'How this plan runs',
+    /* The page behind the sheet is redrawn by every write, which replaces the plan record: the body is always built from
+       the current one, and rebuilt (redraw) when a write has finished. */
+    build: modal => planControls(ctx, (ctx.data.plans.find(p => p.name === name)) || plan, () => modal.redraw()),
+  }).open();
+}
+
+/* This week's goal as circles and one line — only for a `workouts-per-week` goal the user has set (the first with a
+   positive target, the rule progress.weekProgress reads), counted by weekProgress itself. With no such goal there is no
+   target to show and nothing is made up. More than seven circles do not fit a phone: the line alone then. */
+const MAX_CIRCLES = 7;
+function weeklyGoal(ctx, today) {
+  const g = ((ctx.data && ctx.data.goals) || []).find(x => {
+    const fm = (x && x.fm) || {};
+    return fm.metric === 'workouts-per-week' && Math.round(num(fm.target) || 0) > 0;
+  });
+  if (!g) return null;
+  const settings = ctx.settings || {};
+  const wp = weekProgress({ workouts: ctx.data.workouts || [], goals: [g], daysOn: () => [], today, weekStart: settings.weekStart });
+  if (!wp || wp.source !== 'goal') return null;
+  const shown = Math.min(wp.done, wp.target);
+  const over = Math.max(0, wp.done - wp.target);
+  const circles = wp.target <= MAX_CIRCLES
+    ? el('div', { class: 'gv-plan-circles', 'aria-hidden': 'true' },
+      ...Array.from({ length: wp.target }, (_, i) => el('span', { class: `gv-plan-circle${i < shown ? ' done' : ''}` }, i < shown ? ico('check') : '')))
+    : '';
+  return el('div', { class: 'gv-card gv-plan-goal', role: 'group', 'aria-label': `Weekly goal: ${wp.done} of ${wp.target} workouts this week` },
+    circles,
+    el('div', { class: 'gv-plan-goaltext' },
+      el('div', { class: 'gv-plan-goalhead' }, `${shown} of ${wp.target} this week${over ? ` +${over}` : ''}`),
+      el('div', { class: 'gv-plan-goalsub' }, wp.met ? 'Week done' : `${wp.toGo} to go`)));
+}
+
+/* "Mon 7 Dec": the date a session was done, weekday first. */
+const doneDate = iso => `${shortDay(weekdayKey(iso))} ${fmtShort(iso)}`;
+
+/* The numbered week. Each row is one button that opens its day in place; only one day is open at a time, and the open one
+   is announced with aria-expanded. A day's exercises are built when it opens and dropped when it closes, so a plan with
+   seven days does not load seven days of pictures. */
+function timeline(ctx, plan, week, ui, noNote) {
+  const list = el('ol', { class: 'gv-plan-timeline' });
+  const rows = [];
+  const setOpen = (r, open) => {
+    r.head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    r.li.className = r.base + (open ? ' open' : '');
+    r.panel.hidden = !open;
+    if (open && !r.panel.firstChild) r.panel.append(dayPanel(ctx, plan, r.row, noNote));
+    if (!open) clear(r.panel);
+  };
+  week.rows.forEach((row, i) => {
+    const id = `gv-plan-day-${i}`;
+    const sub = row.done
+      ? `${doneDate(row.done.date)} · done${row.done.minutes ? ` · ${row.done.minutes} min` : ''}`
+      : `${shortDay(row.weekday)} · ${row.exerciseCount} exercise${row.exerciseCount === 1 ? '' : 's'}`;
+    const num = row.done ? el('span', { class: 'gv-plan-num', 'aria-hidden': 'true' }, ico('check'))
+      : el('span', { class: 'gv-plan-num', 'aria-hidden': 'true' }, row.number === null ? '' : String(row.number));
+    const head = el('button', { class: 'gv-plan-rowhead', type: 'button', 'aria-expanded': 'false', 'aria-controls': id },
+      num,
+      el('span', { class: 'gv-plan-rowmain' },
+        el('span', { class: 'gv-plan-rowname' }, row.name),
+        el('span', { class: 'gv-plan-rowsub' }, sub)),
+      el('span', { class: 'gv-plan-rowend' },
+        row.upNext ? el('span', { class: 'gv-badge gv-plan-nextflag' }, 'Up next') : '',
+        ico('chevron-down', 'gv-plan-chev')));
+    const panel = el('div', { class: 'gv-plan-daypanel', id, role: 'region', 'aria-label': row.name });
+    panel.hidden = true;
+    const base = `gv-plan-row${row.done ? ' done' : ''}${row.upNext ? ' next' : ''}${row.rest ? ' rest' : ''}`;
+    const li = el('li', { class: base }, head, panel);
+    const r = { li, head, panel, row, base, index: row.planIndex };
+    rows.push(r);
+    head.addEventListener('click', () => {
+      ui.open = ui.open === r.index ? null : r.index;
+      for (const x of rows) setOpen(x, x.index === ui.open);
+    });
+    list.append(li);
+  });
+  /* A reload keeps the day that was open open. */
+  const keep = rows.find(r => r.index === ui.open);
+  if (keep) setOpen(keep, true); else ui.open = null;
+  return list;
+}
+
+/* One opened day: its notes, the kit it needs, its exercises (picture, name, dose, last done), and its three actions. */
+function dayPanel(ctx, plan, row, noNote) {
+  const day = row.day;
+  const mode = startModes(ctx.settings);
+  const wrap = el('div', { class: 'gv-plan-daybody' });
+  if (day.notes.length) wrap.append(prose(day.notes, { class: 'gv-day-note', preview: 1 }));
+  const kit = equipmentFor(ctx.data.exercises, day.items.map(it => it.exercise));
+  if (kit.length) wrap.append(el('div', { class: 'gv-chips gv-day-kit' }, ...kit.map(item => el('span', { class: 'gv-tag' }, item.label))));
+  const items = el('div', { class: 'gv-day-items' });
+  for (const it of day.items) items.append(planItemRow(ctx, it, noNote));
+  wrap.append(items);
+  wrap.append(el('div', { class: 'gv-plan-dayactions' },
+    el('button', { class: 'gv-btn gv-btn-small gv-btn-ghost', type: 'button', 'aria-label': `Start ${day.name}`, onclick: () => ctx.start(plan, day) }, ico('play'), el('span', {}, 'Start')),
+    el('button', { class: 'gv-btn gv-btn-small gv-btn-ghost gv-start-alt', type: 'button', 'aria-label': `${mode.altLabel}: ${day.name}`, onclick: () => ctx.startAlt(plan, day) }, el('span', {}, mode.altLabel)),
+    el('button', { class: 'gv-add-line', type: 'button', onclick: () => openAddItem(ctx, plan, day) }, ico('plus'), el('span', {}, 'Add exercise'))));
+  return wrap;
+}
+
+/* EDIT MODE'S DAY: the card every day was before the timeline — its Start pair, notes, kit, editable lines and Add exercise. */
+function editDayCard(ctx, plan, day, noNote) {
+  const card = el('div', { class: 'gv-card gv-day-card' });
+  card.append(el('div', { class: 'gv-day-head' },
+    el('div', {},
+      el('div', { class: 'gv-day-title' }, day.name),
+      el('div', { class: 'gv-day-sub' }, day.weekday === 'any' ? 'Any day' : WEEKDAY_LABELS[day.weekday] || day.weekday)),
+    /* Start opens what Settings → Start opens says; the other way sits beside it, so the log is never reached by starting
+       and leaving a guided session (issue #28). */
+    el('div', { class: 'gv-start-pair' },
+      el('button', {
+        class: 'gv-btn gv-btn-small gv-btn-ghost gv-start-alt',
+        type: 'button',
+        'aria-label': `${startModes(ctx.settings).altLabel}: ${day.name}`,
+        onclick: () => ctx.startAlt(plan, day),
+      }, el('span', {}, startModes(ctx.settings).altLabel)),
+      el('button', {
+        class: 'gv-btn gv-btn-small gv-btn-ghost',
+        type: 'button',
+        onclick: () => ctx.start(plan, day),
+      }, ico('play'), el('span', {}, 'Start')))));
+  if (day.notes.length) card.append(prose(day.notes, { class: 'gv-day-note', preview: 1 }));
+  const kit = equipmentFor(ctx.data.exercises, day.items.map(it => it.exercise));
+  if (kit.length) {
+    card.append(el('div', { class: 'gv-chips gv-day-kit' },
+      ...kit.map(item => el('span', { class: 'gv-tag' }, item.label))));
+  }
+  const ul = el('div', { class: 'gv-day-items' });
+  day.items.forEach((it, idx) => ul.append(editableItem(ctx, plan, day, it, idx)));
+  ul.append(el('button', { class: 'gv-add-line', type: 'button', onclick: () => openAddItem(ctx, plan, day) },
+    ico('plus'), el('span', {}, 'Add exercise')));
+  card.append(ul);
+  return card;
 }
 
 /* One exercise line in the READ view (0.11.2 journey audit, finding L11).
@@ -765,24 +943,38 @@ function renderDetail(ctx, root, plan) {
    A plan can name an exercise with no note behind it — nothing stops a
    hand-typed line — and there the row stays inert: page-exercise-detail
    bounces straight back to the library when it can't resolve one, which
-   would only replace "goes nowhere" with "goes to the wrong somewhere". */
+   would only replace "goes nowhere" with "goes to the wrong somewhere".
+
+   The row (refinement L4): the picture slot (the exercise's first image, else a neutral slot with its type's icon), the
+   name, a grey line with the kit it needs and when it was last done (each only when the notes say so), and the dose
+   as a pill. The dose is the plan line's own words: rxLabel, "3 × 10", never recomputed. */
 function planItemRow(ctx, it, noNote) {
   const rx = rxLabel(it);
-  const ex = ctx.data.exercises.find(e => sameName(e.name, it.exercise));
+  const ex = exerciseOf(ctx, it.exercise);
+  const slot = pictureSlot(frameOf(ctx, ex), ex);
+  const dose = rx ? el('span', { class: 'gv-day-item-rx gv-plan-dose' }, rx) : '';
   if (!ex) {
     /* Say so in place (finding 45) rather than leave a line that does nothing
        when tapped and does not say why. */
     const missing = (noNote || []).some(n => sameName(n, it.exercise));
-    return el('div', { class: 'gv-day-item' },
-      el('span', { class: 'gv-day-item-name' }, it.exercise),
-      missing ? el('span', { class: 'gv-day-item-nonote' }, 'No exercise note') : '',
-      el('span', { class: 'gv-day-item-rx' }, rx));
+    return el('div', { class: 'gv-day-item gv-plan-ex' },
+      slot,
+      el('span', { class: 'gv-plan-ex-main' },
+        el('span', { class: 'gv-day-item-name' }, it.exercise),
+        missing ? el('span', { class: 'gv-day-item-nonote' }, 'No exercise note') : ''),
+      dose);
   }
+  const bits = equipmentTokens(ex.fm && ex.fm.equipment).map(labelFor);
+  const recap = exerciseRecap((ctx.data && ctx.data.workouts) || [], it.exercise);
+  if (recap && recap.last) bits.push(`Last ${fmtShort(recap.last.date)}`);
   return clickableCard(
-    { class: 'gv-day-item gv-day-item-link', 'aria-label': `Open ${it.exercise}` },
+    { class: 'gv-day-item gv-day-item-link gv-plan-ex', 'aria-label': `Open ${it.exercise}` },
     () => ctx.nav('exercise', { exercise: it.exercise, path: ex.file.path }),
-    el('span', { class: 'gv-day-item-name' }, it.exercise),
-    el('span', { class: 'gv-day-item-rx' }, rx));
+    slot,
+    el('span', { class: 'gv-plan-ex-main' },
+      el('span', { class: 'gv-day-item-name' }, it.exercise),
+      bits.length ? el('span', { class: 'gv-plan-ex-sub' }, bits.join(' · ')) : ''),
+    dose);
 }
 
 /* One exercise line, in edit mode: sets, target, move up, move down, remove.

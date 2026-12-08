@@ -45,10 +45,12 @@ const isSolid = c => !/gv-btn-ghost|gv-btn-danger-ghost/.test(c);
      Tuesday). Every day card's Start is therefore ghost. */
   assert.match(src, /class: 'gv-btn gv-btn-small gv-btn-ghost',\s*type: 'button',\s*onclick: \(\) => ctx\.start\(plan, day\)/,
     "the day-card Start must be ghost — the start card at the top is the page's one flood");
-  assert.match(src, /const pick = startDayFor\(plan, todayKey\);\s*if \(pick\) root\.append\(startCard\(ctx, plan, pick\b/,
-    'the plan page leads with one start card, chosen by the real weekday');
-  assert.match(src, /const todayKey = weekdayKey\(todayISO\(\)\)/,
-    'the start card must be chosen by the real weekday');
+  /* L4 (Dec 2026): the page's one flood is the sticky Up next bar, its day chosen by plan-week.buildWeek from the real date.
+     The old start card (startDayFor) is gone from the plan page; the Plans list's In use strip keeps it. */
+  assert.match(src, /const today = todayISO\(\);[\s\S]*?const week = buildWeek\(\{ plan, workouts: ctx\.data\.workouts \|\| \[\], today, weekStart: settings\.weekStart \}\)/,
+    'the plan page chooses its next session from the real date, through buildWeek');
+  assert.match(src, /root\.append\(el\('div', \{ class: 'gv-plan-bar' \}/,
+    'the plan page ends with one sticky Up next bar');
   /* 25 Nov 2026 (audit #9): on the Plans LIST an add-on's or backup's In use card
      takes a ghost Start (opts.ghost), so the main plan's is the one flood there.
      The class is therefore a template; judged by its fixed part, it is still the
@@ -62,10 +64,11 @@ const isSolid = c => !/gv-btn-ghost|gv-btn-danger-ghost/.test(c);
      function: starting a specific day from the plan is a real action. */
   /* ctx.start since issue #28: Settings → Start opens decides Guided or the
      log, and ctx.startAlt (the other way) sits beside it. */
+  /* L4: a day has its Start in two places, the opened row of the timeline (read view) and its edit-mode card. */
   const starts = [...src.matchAll(/ctx\.start\(plan, day\)/g)];
-  assert.strictEqual(starts.length, 1,
-    'exactly one Start handler, rendered once per day — dropping it from non-today days would remove a real action');
-  assert.strictEqual([...src.matchAll(/ctx\.startAlt\(plan, day\)/g)].length, 1, 'and the other way beside it, once per day');
+  assert.strictEqual(starts.length, 2,
+    'exactly two Start handlers, one per day in each view — dropping it from non-today days would remove a real action');
+  assert.strictEqual([...src.matchAll(/ctx\.startAlt\(plan, day\)/g)].length, 2, 'and the other way beside it, once per day in each view');
 }
 
 /* ---- GUARD 2: plan-detail day cards are a hairline, not acting weight ---- */

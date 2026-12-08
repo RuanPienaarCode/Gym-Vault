@@ -24,11 +24,14 @@
      plan page                    role picker (radiogroup) + Active switch for
                                   EVERY plan; main plan writes via
                                   setActivePlan(ctx.mainPlans(), plan|null)
+   REFINEMENT L4 (Dec 2026) moved both surfaces into ONE place: the "How this plan runs" sheet, opened from the row under a
+   plan's title. The card has neither control now (tests/plans-card.test.cjs pins that). The UI checks below drive the same
+   switch and the same three role rows, through the sheet, with the same assertions on what gets written.
    Everything drives the REAL modules. */
 
 const assert = require('node:assert');
 const Module = require('node:module');
-const { makeDocument, fire, flat, byTag, hasClass, obsidianStub: domStub } = require('./plans-dom-stub');
+const { makeDocument, fire, flat, byTag, hasClass, obsidianStub: domStub, sheetOf } = require('./plans-dom-stub');
 const fake = require('./gym-fake-vault');
 
 global.document = makeDocument();
@@ -161,45 +164,42 @@ const cardOf = (root, name) => flat(root).find(n => hasClass(n, 'gv-plan-card') 
 const switchIn = n => flat(n).find(x => x.attrs && x.attrs.role === 'switch');
 const selectIn = n => flat(n).find(x => x.tag === 'select');
 
-check('list: every card has a role dropdown showing its role, and an Active switch showing its state', () => {
-  const { root } = makeCtx();
+/* the sheet of a plan: its Active switch and its three role rows */
+const sheetFor = name => { const { root, calls } = makeCtx({ plan: name }); const body = sheetOf(root).contentEl; return { root, calls, body, sw: switchIn(body), radios: flat(body).filter(n => n.attrs && n.attrs.role === 'radio') }; };
+check('sheet: every plan\'s sheet shows its role (the pressed row) and its Active switch state', () => {
   const want = { 'Lunch Circuit': ['main', 'true'], 'Pull Day': ['main', 'false'], 'Grease the Groove': ['parallel', 'true'], 'Rest & Recovery': ['fallback', 'false'] };
+  const ROLE_ORDER = ['main', 'parallel', 'fallback'];
   for (const [name, [role, on]] of Object.entries(want)) {
-    const card = cardOf(root, name);
-    assert.ok(card, name);
-    assert.strictEqual(selectIn(card).value, role, `${name} role`);
-    assert.strictEqual(switchIn(card).attrs['aria-checked'], on, `${name} on`);
+    const { sw, radios } = sheetFor(name);
+    assert.strictEqual(ROLE_ORDER[radios.findIndex(r => r.attrs['aria-checked'] === 'true')], role, `${name} role`);
+    assert.strictEqual(sw.attrs['aria-checked'], on, `${name} on`);
   }
 });
-check('list: the switch activates / deactivates a main plan via setActivePlan(ctx.mainPlans(), …) and never opens the plan', async () => {
-  const { root, calls } = makeCtx();
-  const e1 = stopEvt(); fire(switchIn(cardOf(root, 'Pull Day')), 'click', e1);
-  const e2 = stopEvt(); fire(switchIn(cardOf(root, 'Lunch Circuit')), 'click', e2);
+check('sheet: the switch activates / deactivates a main plan via setActivePlan(ctx.mainPlans(), …)', async () => {
+  const off = sheetFor('Pull Day'); fire(off.sw, 'click', stopEvt());
+  const on = sheetFor('Lunch Circuit'); fire(on.sw, 'click', stopEvt());
   await flush();
-  assert.deepStrictEqual(calls.active, [[['Lunch Circuit', 'Pull Day'], 'Pull Day'], [['Lunch Circuit', 'Pull Day'], null]]);
-  assert.ok(e1.stopped && e2.stopped, 'the tap must stop at the switch');
-  assert.strictEqual(calls.nav.length, 0);
+  assert.deepStrictEqual(off.calls.active, [[['Lunch Circuit', 'Pull Day'], 'Pull Day']]);
+  assert.deepStrictEqual(on.calls.active, [[['Lunch Circuit', 'Pull Day'], null]]);
 });
-check('list: the switch pauses / resumes an alongside or fills-gaps plan', async () => {
-  const { root, calls } = makeCtx();
-  fire(switchIn(cardOf(root, 'Grease the Groove')), 'click', stopEvt());
-  fire(switchIn(cardOf(root, 'Rest & Recovery')), 'click', stopEvt());
+check('sheet: the switch pauses / resumes an alongside or fills-gaps plan', async () => {
+  const a = sheetFor('Grease the Groove'); fire(a.sw, 'click', stopEvt());
+  const b = sheetFor('Rest & Recovery'); fire(b.sw, 'click', stopEvt());
   await flush();
-  assert.deepStrictEqual(calls.paused, [['Grease the Groove', true], ['Rest & Recovery', false]]);
-  assert.strictEqual(calls.active.length, 0, 'an alongside plan is never handed to setActivePlan');
+  assert.deepStrictEqual(a.calls.paused, [['Grease the Groove', true]]);
+  assert.deepStrictEqual(b.calls.paused, [['Rest & Recovery', false]]);
+  assert.strictEqual(a.calls.active.length + b.calls.active.length, 0, 'an alongside plan is never handed to setActivePlan');
 });
-check('list: changing the dropdown sets the role', async () => {
-  const { root, calls } = makeCtx();
-  const sel = selectIn(cardOf(root, 'Pull Day'));
-  sel.value = 'fallback';
-  fire(sel, 'change', stopEvt());
+check('sheet: picking a role row sets the role', async () => {
+  const { radios, calls } = sheetFor('Pull Day');
+  fire(radios[2], 'click', stopEvt());
   await flush();
   assert.deepStrictEqual(calls.role, [['Pull Day', 'fallback']]);
   assert.strictEqual(calls.nav.length, 0);
 });
 check('plan page: a role picker with the three roles, current one pressed; picking one sets it', async () => {
   const { root, calls } = makeCtx({ plan: 'Pull Day' });
-  const radios = flat(root).filter(n => n.attrs && n.attrs.role === 'radio');
+  const radios = flat(sheetOf(root).contentEl).filter(n => n.attrs && n.attrs.role === 'radio');
   assert.deepStrictEqual(radios.map(r => r.textContent.match(/^(Main plan|Add-on|Backup)/)?.[1]), ['Main plan', 'Add-on', 'Backup']);
   assert.deepStrictEqual(radios.map(r => r.attrs['aria-checked']), ['true', 'false', 'false']);
   fire(radios[1], 'click', stopEvt());
@@ -208,13 +208,18 @@ check('plan page: a role picker with the three roles, current one pressed; picki
 });
 check('plan page: the Active switch is on every plan — the active main plan can be switched OFF', async () => {
   const { root, calls } = makeCtx({ plan: 'Lunch Circuit' });
-  const sw = switchIn(root);
+  const sw = switchIn(sheetOf(root).contentEl);
   assert.strictEqual(sw.attrs['aria-checked'], 'true');
   assert.ok(/^Active/.test(sw.textContent));
   fire(sw, 'click', stopEvt());
   await flush();
   assert.deepStrictEqual(calls.active, [[['Lunch Circuit', 'Pull Day'], null]]);
   assert.ok(!byTag(root, 'button').some(b => b.textContent.includes('Make active')), 'the switch replaces Make active');
+});
+check('plan page: the switch and the role picker are NOT on the page itself any more (the sheet holds them)', () => {
+  const { root } = makeCtx({ plan: 'Lunch Circuit' });
+  assert.strictEqual(flat(root).filter(n => n.attrs && (n.attrs.role === 'switch' || n.attrs.role === 'radio' || n.attrs.role === 'radiogroup')).length, 0);
+  assert.strictEqual(byTag(root, 'select').length, 0);
 });
 
 /* PLAIN WORDS (18 Nov 2026). Ruan: "user dont know what those terms means,
@@ -224,7 +229,7 @@ check('plan page: the Active switch is on every plan — the active main plan ca
 const MEANING = { 'Main plan': /Today follows/, 'Add-on': /on top of your main plan/, Backup: /no workout/ };
 check('plain words: every role row on the plan page says what it does under its name', () => {
   const { root } = makeCtx({ plan: 'Grease the Groove' });
-  const radios = flat(root).filter(n => n.attrs && n.attrs.role === 'radio');
+  const radios = flat(sheetOf(root).contentEl).filter(n => n.attrs && n.attrs.role === 'radio');
   assert.strictEqual(radios.length, 3);
   for (const r of radios) {
     const name = Object.keys(MEANING).find(k => r.textContent.startsWith(k));
@@ -244,6 +249,7 @@ check('plain words: no "Runs alongside" / "Fills gaps" jargon left on the list o
   for (const params of [{}, { plan: 'Grease the Groove' }, { plan: 'Rest & Recovery' }, { plan: 'Pull Day' }]) {
     const { root } = makeCtx(params);
     assert.ok(!/runs alongside|fills gaps/i.test(root.textContent), JSON.stringify(params));
+    if (params.plan) assert.ok(!/runs alongside|fills gaps/i.test(sheetOf(root).contentEl.textContent), `sheet ${JSON.stringify(params)}`);
   }
 });
 

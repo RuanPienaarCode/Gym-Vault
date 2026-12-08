@@ -5442,6 +5442,9 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-app.gv-skin-poster.gv-narrow .gv-nav-btn.on::after { top: 0; bottom: auto; }
 body.is-phone .gv-app.gv-skin-poster.gv-narrow .gv-nav { padding-bottom: var(--view-bottom-spacing, 0px); }
 body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding-bottom: 24px; margin-bottom: 0; }
+/* The plan page's sticky "Up next" bar (refinement L4; its rules are the L4 block at the end of this file) takes this padding as its offset: 24px, and nothing
+   added under its button for the home indicator, which the tab bar clears. Longer than the block's own default, so it wins wherever it is written. */
+body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-plan-bar { --gv-bar-p: 24px; --gv-bar-home: 0px; }
 
 .gv-app.gv-skin-poster.gv-narrow .gv-today { display: flex; flex-direction: column; }
 .gv-app.gv-skin-poster.gv-narrow .gv-hero-today { display: contents; }
@@ -5960,6 +5963,16 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-page { padding
 /* ---------- lists ---------- */
 
 .gv-app.gv-skin-poster .gv-plan-name { font-weight: 800; }
+/* The week strip of a Plans card (refinement L4): the leaning cells of the poster skins, the same slab idiom as the badge and the buttons
+   (one custom property, one skewed pseudo-element). The cell's size and letter are the L4 block at the end of this file; being later and
+   shorter, its plain fill loses to these. */
+.gv-app.gv-skin-poster .gv-plan-cell { position: relative; isolation: isolate; --gv-slab: transparent; }
+.gv-app.gv-skin-poster .gv-plan-cell.on { --gv-slab: var(--gv-lime); background: transparent; }
+.gv-app.gv-skin-poster .gv-plan-card.is-paused .gv-plan-cell.on { --gv-slab: var(--gv-line-2); background: transparent; }
+.gv-app.gv-skin-poster .gv-plan-cell::before {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
+  background-color: var(--gv-slab); transform: skewX(-12deg);
+}
 .gv-app.gv-skin-poster .gv-session-date,
 .gv-app.gv-skin-poster .gv-session-day,
 .gv-app.gv-skin-poster .gv-runday-day,
@@ -8698,3 +8711,320 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-app.gv-skin-calm .gv-pv-img { border-color: var(--gv-line-2); border-radius: var(--gv-calm-radius); }
 /* the grab handle is a drawn bar; Calm rounds it */
 .gv-app.gv-skin-calm .gv-sheet-grab::before { border-radius: 2px; }
+
+/* ===== REFINE 2026-12 · L4 PLANS =====
+   The Plans list card and the plan page (src/page-plans.js, src/plan-week.js, src/plan-run-sheet.js). Everything here is
+   on a token (no colour literal, no glow); sizes in px are boxes (a 56px picture, a 44px target, a 52px Start), not type.
+   The cards and rows are NOT skinned per skin: the poster skins' slabs come in through .gv-badge / .gv-btn, which the markup
+   already carries, and Calm's quieter version is the short block at the end. */
+
+/* ---- THE PLANS LIST CARD: a picture, the name on one line, a week strip with the role, one kit line, the star. ----
+   About 105px at 414 (it was 283 to 308): 12 padding, the name's 24px line, 8, the 22px strip row, 8, one 17px line, 12.
+   The star is out of flow in the top right corner (44px: a thumb's size), so the strip row can run under it. */
+.gv-app .gv-card.gv-plan-card {
+  position: relative;
+  align-items: flex-start;
+  gap: var(--gv-sp-12);
+  padding: var(--gv-sp-12);
+}
+.gv-app .gv-plan-card .gv-plan-main { flex: 1 1 0; min-width: 0; }
+.gv-app .gv-plan-card .gv-card-actions { position: absolute; top: 0; right: 0; margin: 0; }
+.gv-app .gv-plan-card .gv-plan-name {
+  gap: var(--gv-sp-8);
+  min-width: 0;
+  padding-right: 44px;
+  font-size: var(--gv-fs-20);
+  line-height: 24px;
+}
+.gv-app .gv-plan-card .gv-plan-name-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-app .gv-plan-paused {
+  flex: 0 0 auto;
+  font-family: var(--gv-body);
+  font-size: var(--gv-fs-12);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gv-ink-dim);
+}
+.gv-app .gv-plan-weekrow { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--gv-sp-8); row-gap: var(--gv-sp-4); margin-top: var(--gv-sp-8); }
+/* The strip takes 116px at least and up to 158; with the any-day count and the role tag beside it the row stays ONE row at 375 and
+   up (the cells give up width before the row wraps). */
+.gv-app .gv-plan-strip { display: flex; flex: 1 1 116px; min-width: 0; max-width: 158px; gap: 3px; }
+.gv-app .gv-plan-cell {
+  position: relative;
+  box-sizing: border-box;
+  display: flex; flex: 1 1 0; align-items: center; justify-content: center;
+  min-width: 0; height: 22px;
+  font-family: var(--gv-body);
+  font-size: var(--gv-fs-12);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gv-ink-dim);
+}
+.gv-app .gv-plan-cell.on { background: var(--gv-lime); color: var(--gv-ink-fixed); }
+.gv-app .gv-plan-card.is-paused .gv-plan-cell.on { background: var(--gv-line-2); color: var(--gv-ink); }
+/* "+1": the any-day sessions, drawn as an eighth, dashed cell (the meta line below says it in words). */
+.gv-app .gv-plan-anycount {
+  box-sizing: border-box; display: flex; flex: 0 0 auto; align-items: center; justify-content: center;
+  min-width: 26px; height: 22px; padding: 0 var(--gv-sp-4);
+  border: 1px dashed var(--gv-ink-dim);
+  font-size: var(--gv-fs-12); font-weight: 800; line-height: 1; color: var(--gv-ink-dim); white-space: nowrap;
+}
+.gv-app .gv-plan-tag { margin-left: auto; white-space: nowrap; }
+.gv-app .gv-plan-card .gv-plan-meta {
+  margin: var(--gv-sp-8) 0 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--gv-fs-13); font-weight: 600; line-height: 16px; letter-spacing: 0; text-transform: none;
+}
+
+/* The 56px picture slot (a list card, an opened day): the exercise's first picture, else a neutral box with its type's icon. */
+.gv-app .gv-plan-slot {
+  flex: 0 0 56px;
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  width: 56px; height: 56px;
+  overflow: hidden;
+  background: var(--gv-bg);
+  border: 1px solid var(--gv-line);
+  color: var(--gv-ink-dim);
+}
+.gv-app .gv-plan-slot-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gv-app .gv-plan-slot .gv-ico svg { width: 24px; height: 24px; }
+
+/* "In use": the kicker is one line ("Main plan · Next · Wed") and ends in an ellipsis rather than wrapping to a second. */
+.gv-app .gv-plan-start .gv-kicker { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-app .gv-plan-start .gv-alsotoday-main { min-width: 0; }
+
+/* ---- THE PLAN PAGE: the title block (Back, then the star, the pencil and the three dots on row 1; the title on row 2). ---- */
+.gv-app .gv-toolbar.gv-toolbar-plan .gv-toolbar-actions { flex: 0 0 auto; margin-left: auto; gap: var(--gv-sp-4); }
+.gv-app .gv-toolbar.gv-toolbar-plan .gv-toolbar-title { flex: 1 0 100%; min-width: 0; }
+
+/* The page's wrapper: a column at least as tall as the scroller's content box, so the bar's `margin-top: auto` sets it on the pane's bottom
+   on a short week. (An engine that does not resolve the percentage simply leaves the bar after the content: the sticky offsets
+   below still hold it in the long case.) */
+.gv-app .gv-plan-page { display: flex; flex-direction: column; min-height: 100%; }
+.gv-app .gv-plan-page > * { flex: 0 0 auto; }
+/* Edit mode keeps the day cards it always had, 12px apart (the first 12 under the row or goal above it). */
+.gv-app .gv-plan-page > .gv-day-card { margin: var(--gv-sp-12) 0 0; }
+
+/* The compact row: role · state on the left, "How this plan runs" on the right. One button, 44px tall at least. */
+.gv-app .gv-plan-runrow {
+  box-sizing: border-box;
+  display: flex; align-items: center; gap: var(--gv-sp-8);
+  width: 100%; height: auto; min-height: 48px;
+  margin: 0; padding: var(--gv-sp-8) var(--gv-sp-16);
+  background: var(--gv-surface);
+  border: 1px solid var(--gv-line);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--gv-ink);
+  font: inherit; font-size: var(--gv-fs-15);
+  text-align: left;
+  cursor: pointer;
+}
+.gv-app .gv-plan-runrole { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.gv-app .gv-plan-rundot { flex: 0 0 auto; color: var(--gv-ink-dim); }
+.gv-app .gv-plan-runstate { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--gv-sp-8); font-weight: 700; }
+.gv-app .gv-plan-runrow:not(.on) .gv-plan-runstate { color: var(--gv-ink-dim); }
+.gv-app .gv-plan-runmark { flex: 0 0 auto; box-sizing: border-box; width: 10px; height: 10px; background: var(--gv-lime); }
+.gv-app .gv-plan-runrow:not(.on) .gv-plan-runmark { background: transparent; border: 2px solid var(--gv-ink-dim); }
+.gv-app .gv-plan-runhow { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--gv-sp-4); margin-left: auto; font-size: var(--gv-fs-13); font-weight: 600; color: var(--gv-ink-dim); }
+.gv-app .gv-plan-runhow .gv-ico svg { width: 16px; height: 16px; }
+.gv-app .gv-plan-runshort { display: none; }
+/* At 320 the words would squeeze the role into an ellipsis: only the chevron stays (the button's own label says what it opens). */
+@media (max-width: 359px) {
+  .gv-app .gv-plan-runlong,
+  .gv-app .gv-plan-runshort { display: none; }
+}
+
+/* The week's goal, only for a user who set one: circles, "1 of 3 this week", "2 to go". */
+.gv-app .gv-card.gv-plan-goal {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--gv-sp-12) var(--gv-sp-16);
+  margin: var(--gv-sp-12) 0 0;
+}
+.gv-app .gv-plan-circles { display: flex; flex: 0 0 auto; gap: var(--gv-sp-8); }
+.gv-app .gv-plan-circle {
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  border: 2px solid var(--gv-ink-dim);
+  border-radius: 50%;
+  color: var(--gv-ink-fixed);
+}
+.gv-app .gv-plan-circle.done { background: var(--gv-lime); border-color: var(--gv-lime); }
+.gv-app .gv-plan-circle .gv-ico svg { width: 20px; height: 20px; }
+.gv-app .gv-plan-goaltext { flex: 1 1 120px; min-width: 0; }
+.gv-app .gv-plan-goalhead { font-family: var(--gv-display); font-size: var(--gv-fs-24); line-height: 1.1; text-transform: uppercase; }
+.gv-app .gv-plan-goalsub { margin-top: var(--gv-sp-4); font-size: var(--gv-fs-13); font-weight: 600; color: var(--gv-ink-dim); }
+
+/* This week as a numbered timeline: a circle per session on a thin line, a tick when it is done, "Up next" on the next one. */
+.gv-app .gv-plan-timeline { margin: var(--gv-sp-24) 0 0; padding: 0; list-style: none; }
+.gv-app .gv-plan-row { position: relative; margin: 0; padding: 0; border-bottom: 1px solid var(--gv-line); }
+.gv-app .gv-plan-row::before { content: ''; position: absolute; top: 0; bottom: 0; left: 17px; width: 2px; background: var(--gv-line-2); }
+.gv-app .gv-plan-row:first-child::before { top: 36px; }
+.gv-app .gv-plan-row:last-child::before { bottom: auto; height: 36px; }
+.gv-app .gv-plan-row:only-child::before { display: none; }
+.gv-app .gv-plan-rowhead {
+  position: relative;
+  box-sizing: border-box;
+  display: flex; align-items: center; gap: var(--gv-sp-12);
+  width: 100%; height: auto; min-height: 72px;
+  margin: 0; padding: var(--gv-sp-8) 0;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  color: var(--gv-ink);
+  font: inherit; text-align: left;
+  cursor: pointer;
+}
+.gv-app .gv-plan-num {
+  position: relative; z-index: 1;
+  flex: 0 0 36px;
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  background: var(--gv-bg);
+  border: 2px solid var(--gv-ink-dim);
+  border-radius: 50%;
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-17);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--gv-ink);
+}
+.gv-app .gv-plan-num .gv-ico svg { width: 20px; height: 20px; }
+.gv-app .gv-plan-row.done .gv-plan-num { background: var(--gv-lime); border-color: var(--gv-lime); color: var(--gv-ink-fixed); }
+.gv-app .gv-plan-row.next .gv-plan-num { border-color: var(--gv-accent-line, var(--gv-lime)); }
+.gv-app .gv-plan-row.rest .gv-plan-num { border-style: dashed; }
+.gv-app .gv-plan-rowmain { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gv-sp-4); }
+.gv-app .gv-plan-rowname { font-family: var(--gv-display); font-size: var(--gv-fs-20); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
+.gv-app .gv-plan-rowsub { font-size: var(--gv-fs-15); font-weight: 500; color: var(--gv-ink-dim); }
+.gv-app .gv-plan-row.rest .gv-plan-rowname { color: var(--gv-ink-dim); }
+.gv-app .gv-plan-rowend { flex: 0 0 auto; display: flex; align-items: center; gap: var(--gv-sp-8); color: var(--gv-ink-dim); }
+.gv-app .gv-plan-nextflag { white-space: nowrap; }
+.gv-app .gv-plan-chev svg { width: 20px; height: 20px; }
+.gv-app .gv-plan-row.open .gv-plan-chev { transform: rotate(180deg); }
+
+/* One opened day: its exercises as 56px-picture rows (name, a grey line, the dose as a pill), then its three actions. */
+.gv-app .gv-plan-daypanel { margin: 0 0 var(--gv-sp-16) calc(36px + var(--gv-sp-12)); }
+.gv-app .gv-plan-daypanel[hidden] { display: none; }
+.gv-app .gv-plan-daybody .gv-day-note { margin-top: 0; }
+.gv-app .gv-plan-daybody .gv-day-items { margin-top: var(--gv-sp-12); }
+.gv-app .gv-day-item.gv-plan-ex {
+  flex-wrap: nowrap; align-items: center; gap: var(--gv-sp-12);
+  padding: var(--gv-sp-8) 0;
+}
+.gv-app .gv-plan-ex-main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gv-sp-4); }
+.gv-app .gv-plan-ex-main .gv-day-item-name { flex: 0 0 auto; font-size: var(--gv-fs-17); line-height: 1.2; }
+.gv-app .gv-plan-ex-main .gv-day-item-nonote { order: 0; flex: 0 0 auto; }
+.gv-app .gv-plan-ex-sub { font-size: var(--gv-fs-13); font-weight: 500; color: var(--gv-ink-dim); overflow-wrap: anywhere; }
+.gv-app .gv-day-item-rx.gv-plan-dose {
+  flex: 0 0 auto;
+  padding: var(--gv-sp-4) var(--gv-sp-8);
+  background: var(--gv-lime-ghost);
+  font-size: var(--gv-fs-15);
+  font-weight: 700;
+}
+.gv-app .gv-plan-dayactions { display: flex; flex-wrap: wrap; gap: var(--gv-sp-8); margin-top: var(--gv-sp-12); }
+.gv-app .gv-plan-dayactions .gv-btn { flex: 1 1 0; min-width: 0; }
+.gv-app .gv-plan-dayactions .gv-add-line { flex: 1 0 100%; width: 100%; margin-top: 0; }
+
+/* Two plain facts, then the plan's own notes, closed. */
+/* The gap is on the facts themselves, not on their wrapper: Calm hides the weeks-trained line, and a wrapper with nothing visible in it
+   must not leave its 16px behind. */
+.gv-app .gv-plan-facts { margin: 0; }
+.gv-app .gv-plan-facts p { margin: var(--gv-sp-4) 0 0; font-size: var(--gv-fs-15); font-weight: 600; color: var(--gv-ink-dim); }
+.gv-app .gv-plan-facts p:first-child { margin-top: var(--gv-sp-16); }
+.gv-app .gv-plan-facts .gv-plan-weekdone { color: var(--gv-ink); }
+.gv-app .gv-plan-notes { margin: var(--gv-sp-16) 0 0; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); }
+.gv-app .gv-plan-notes summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-12);
+  min-height: 48px; list-style: none; cursor: pointer;
+  font-size: var(--gv-fs-15); font-weight: 700; color: var(--gv-ink);
+}
+.gv-app .gv-plan-notes summary::-webkit-details-marker { display: none; }
+.gv-app .gv-plan-notes summary .gv-ico svg { width: 20px; height: 20px; color: var(--gv-ink-dim); }
+.gv-app .gv-plan-notes[open] summary .gv-ico { transform: rotate(180deg); }
+.gv-app .gv-plan-notes .gv-plan-intro { margin: 0 0 var(--gv-sp-12); }
+.gv-app .gv-toolbar.gv-toolbar-foot { margin: var(--gv-sp-24) 0 0; }
+
+/* THE STICKY "UP NEXT" BAR: the one Start, always in reach. It is the page's last block and sticks to the bottom of the
+   scroll area (.gv-page, the scroller). A sticky offset stops at the scroller's padding edge, so the bar takes the page's
+   own bottom padding P as a NEGATIVE offset and margin: flush on the bottom of the pane, and flush in place at the end of
+   the page. P is the page's padding per skin, as Today's Start slab does it:
+     --gv-bar-p       the padding the page ends with (32px + the home indicator; 24px under the poster skins' tab bar; 0 when the
+                      host's floating navbar already clears the bottom: the bar then sits on top of that clearance)
+     --gv-bar-home   what the bar adds under its own button for the home indicator (the tab bar and the floating navbar carry it). */
+.gv-app .gv-plan-bar {
+  --gv-bar-p: calc(32px + env(safe-area-inset-bottom, 0px));
+  --gv-bar-home: env(safe-area-inset-bottom, 0px);
+  position: sticky;
+  bottom: calc(-1 * var(--gv-bar-p));
+  z-index: 4;
+  box-sizing: border-box;
+  display: flex; align-items: center; gap: var(--gv-sp-12);
+  margin: auto calc(-1 * var(--gv-page-gutter)) calc(-1 * var(--gv-bar-p));
+  padding: var(--gv-sp-12) var(--gv-page-gutter) calc(var(--gv-sp-12) + var(--gv-bar-home));
+  background: var(--gv-bg);
+  border-top: 1px solid var(--gv-line);
+}
+body.is-phone.is-floating-nav .gv-app .gv-plan-bar,
+body.is-phone.auto-full-screen .gv-app .gv-plan-bar { --gv-bar-p: 0px; --gv-bar-home: 0px; }
+.gv-app .gv-plan-barico { flex: 0 0 auto; display: flex; color: var(--gv-ink-dim); }
+.gv-app .gv-plan-barico .gv-ico svg { width: 24px; height: 24px; }
+.gv-app .gv-plan-bartext { flex: 1 1 0; min-width: 0; }
+.gv-app .gv-plan-bartext .gv-kicker { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gv-app .gv-plan-barname { margin-top: var(--gv-sp-4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--gv-display); font-size: var(--gv-fs-20); line-height: 1.1; text-transform: uppercase; }
+.gv-app .gv-plan-bar .gv-btn.gv-plan-barstart { flex: 0 0 auto; min-height: 52px; min-width: 112px; }
+@media (max-width: 359px) {
+  .gv-app .gv-plan-barico { display: none; }
+}
+
+/* THE SHEET: an Obsidian Modal drawn as a bottom sheet (plan-run-sheet.js). The container is told to align to the bottom;
+   the dialog is the width of the pane (a 560px column on a wide one), square on top (rounded in Calm) and clear of the home indicator. */
+.modal-container.gv-sheet-host { align-items: flex-end; justify-content: center; }
+.modal-container.gv-sheet-host .modal.gv-sheet {
+  box-sizing: border-box;
+  width: 100%; max-width: 560px; max-height: 85%;
+  margin: 0;
+  padding: var(--gv-sp-16) var(--gv-page-gutter, 16px) calc(var(--gv-sp-24) + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  background: var(--gv-bg);
+  border: 0; border-top: 1px solid var(--gv-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.gv-sheet .modal-title {
+  margin: 0 0 var(--gv-sp-12); padding-right: 44px;
+  font-family: var(--gv-display); font-size: var(--gv-fs-24); line-height: 1.1; text-transform: uppercase; color: var(--gv-ink);
+}
+.gv-sheet .gv-plan-controls { margin: 0; gap: var(--gv-sp-16); }
+
+/* ---- CALM: sentence case, a quieter and shorter page. ---- */
+.gv-app.gv-skin-calm .gv-plan-card .gv-plan-name { font-size: var(--gv-fs-17); line-height: 24px; text-transform: none; }
+.gv-app.gv-skin-calm .gv-plan-cell { border-radius: 6px; }
+.gv-app.gv-skin-calm .gv-plan-cell.on { background: var(--gv-calm-fill); color: var(--gv-calm-fill-ink); }
+.gv-app.gv-skin-calm .gv-plan-card.is-paused .gv-plan-cell.on { background: var(--gv-line-2); color: var(--gv-ink); }
+.gv-app.gv-skin-calm .gv-plan-slot { border-radius: 10px; }
+.gv-app.gv-skin-calm .gv-plan-card .gv-plan-fav { background: transparent; border-color: transparent; box-shadow: none; }
+.gv-app.gv-skin-calm .gv-plan-paused { letter-spacing: 0; text-transform: none; font-weight: 600; font-size: var(--gv-fs-13); }
+.gv-app.gv-skin-calm .gv-plan-runrow { border-radius: var(--gv-calm-radius); }
+.gv-app.gv-skin-calm .gv-plan-runmark { border-radius: 50%; background: var(--gv-calm-fill); }
+.gv-app.gv-skin-calm .gv-plan-runrow:not(.on) .gv-plan-runmark { background: transparent; }
+.gv-app.gv-skin-calm .gv-plan-runlong { display: none; }
+.gv-app.gv-skin-calm .gv-plan-runshort { display: inline; }
+.gv-app.gv-skin-calm .gv-plan-circle.done { background: var(--gv-calm-fill); border-color: var(--gv-calm-fill); color: var(--gv-calm-fill-ink); }
+.gv-app.gv-skin-calm .gv-plan-goalhead,
+.gv-app.gv-skin-calm .gv-plan-rowname,
+.gv-app.gv-skin-calm .gv-plan-barname,
+.gv-sheet.gv-skin-calm .modal-title { font-weight: 600; text-transform: none; letter-spacing: normal; }
+.gv-app.gv-skin-calm .gv-plan-goalhead { font-size: var(--gv-fs-20); }
+.gv-app.gv-skin-calm .gv-plan-rowname,
+.gv-app.gv-skin-calm .gv-plan-barname { font-size: var(--gv-fs-17); }
+.gv-app.gv-skin-calm .gv-plan-num { font-family: var(--gv-body); }
+.gv-app.gv-skin-calm .gv-plan-row.done .gv-plan-num { background: var(--gv-calm-fill); border-color: var(--gv-calm-fill); color: var(--gv-calm-fill-ink); }
+.gv-app.gv-skin-calm .gv-plan-row.next .gv-plan-num { border-color: var(--gv-ink); }
+.gv-app.gv-skin-calm .gv-day-item-rx.gv-plan-dose { background: var(--gv-calm-tint); color: var(--gv-calm-tint-ink); border-radius: 6px; font-weight: 600; }
+.gv-app.gv-skin-calm .gv-plan-trained { display: none; }
+.modal-container.gv-sheet-host .modal.gv-sheet.gv-skin-calm { border-radius: var(--gv-calm-radius) var(--gv-calm-radius) 0 0; }
+@media (max-width: 359px) {
+  .gv-app.gv-skin-calm .gv-plan-runshort { display: none; }
+}

@@ -1,6 +1,9 @@
 'use strict';
 /* B-L4-09: a plan card read "1 exercises" for a one-exercise plan (the days
-   count was already pluralised, the exercise count was not). */
+   count was already pluralised, the exercise count was not).
+
+   REFINEMENT L4 (Dec 2026): the list card no longer carries an exercise count (its third line is the days and the kit); the
+   count lives on each row of the plan page's week timeline, so the same plural rule is pinned there. */
 const assert = require('node:assert');
 const Module = require('node:module');
 const { makeDocument, flat, hasClass, obsidianStub } = require('./plans-dom-stub');
@@ -21,15 +24,19 @@ const ctx = {
   data: { plans, exercises: [] }, app: {}, state: { params: {} }, io: {}, nav() {}, rerender() {}, reload() {}, notice() {},
   activePlan: () => plans[0], mainPlans: () => plans, backTo: f => f, back() {},
 };
-const root = document.createElement('div');
-render(ctx, root);
-const metas = flat(root).filter(n => hasClass(n, 'gv-plan-meta')).map(n => n.textContent);
+const subsOf = name => {
+  const c = { ...ctx, state: { params: { plan: name } } };
+  const root = document.createElement('div');
+  render(c, root);
+  return flat(root).filter(n => hasClass(n, 'gv-plan-rowsub')).map(n => n.textContent);
+};
+const metas = [...subsOf('One'), ...subsOf('Many')];
 
 let failed = 0;
 const check = (name, fn) => { try { fn(); console.log(`  ok   ${name}`); } catch (e) { failed++; console.log(`  FAIL ${name}\n       ${e.message}`); } };
 check('B-L4-09 a one-exercise plan says "1 exercise", a longer one "3 exercises"', () => {
-  assert.ok(metas.some(m => /1 day \/ week · 1 exercise$/.test(m)), `plan card says: ${JSON.stringify(metas)}`);
-  assert.ok(metas.some(m => /2 days \/ week · 3 exercises$/.test(m)), `plan card says: ${JSON.stringify(metas)}`);
+  assert.deepStrictEqual(subsOf('One'), ['Mon · 1 exercise'], `plan page says: ${JSON.stringify(metas)}`);
+  assert.deepStrictEqual(subsOf('Many'), ['Mon · 2 exercises', 'Wed · 1 exercise'], `plan page says: ${JSON.stringify(metas)}`);
 });
 if (failed) { console.log('F5 plan card plural: FAILED'); process.exit(1); }
 console.log('F5 plan card plural OK');

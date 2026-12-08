@@ -87,8 +87,16 @@ const GV = (...s) => s;
 const CONTROLS = {
   'Today: active plan link': { chain: GV('div.gv-today', 'div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'button.gv-planswap'), drawn: { h: 16, w: 100 } },
   'Today: goal row': { chain: GV('div.gv-today', 'div.gv-goal-mini-list', 'div.gv-goal-mini'), drawn: { h: 35, w: 300 } },
-  'Plans: Log manually (link)': { chain: GV('div.gv-card.gv-plan-card', 'button.gv-start-alt.gv-start-link'), drawn: { h: 16, w: 80 } },
-  'Plans: Log manually (button)': { chain: GV('div.gv-card.gv-plan-card', 'button.gv-btn.gv-btn-small.gv-btn-ghost.gv-start-alt'), drawn: { h: 28, w: 80 } },
+  'Plans: Log manually (link)': { chain: GV('div.gv-plan-inuse', 'div.gv-card.gv-alsotoday.gv-plan-start', 'div.gv-alsotoday-main', 'button.gv-start-alt.gv-start-link'), drawn: { h: 16, w: 80 } },
+  'Plans: Log manually (button)': { chain: GV('div.gv-plan-inuse', 'div.gv-card.gv-alsotoday.gv-plan-start', 'div.gv-start-pair', 'button.gv-btn.gv-btn-small.gv-btn-ghost.gv-start-alt'), drawn: { h: 28, w: 80 } },
+  /* refinement L4: the Plans card's star, and the plan page's own controls (its title block, compact row, a day, a day's actions, the notes line) */
+  'Plans: card star': { chain: GV('div.gv-card-list', 'div.gv-card.gv-plan-card', 'div.gv-card-actions', 'button.gv-icon-btn.gv-plan-fav'), drawn: { h: 36, w: 36 } },
+  'Plan page: star / pencil / dots': { chain: GV('div.gv-plan-page', 'div.gv-toolbar.gv-toolbar-plan', 'div.gv-toolbar-actions', 'button.gv-icon-btn.gv-plan-more'), drawn: { h: 36, w: 36 } },
+  'Plan page: How this plan runs': { chain: GV('div.gv-plan-page', 'button.gv-plan-runrow'), drawn: { h: 0, w: 200 } },
+  'Plan page: a day (opens in place)': { chain: GV('div.gv-plan-page', 'ol.gv-plan-timeline', 'li.gv-plan-row', 'button.gv-plan-rowhead'), drawn: { h: 0, w: 300 } },
+  'Plan page: a day\'s Start / Log manually': { chain: GV('div.gv-plan-page', 'ol.gv-plan-timeline', 'li.gv-plan-row', 'div.gv-plan-daypanel', 'div.gv-plan-daybody', 'div.gv-plan-dayactions', 'button.gv-btn.gv-btn-small.gv-btn-ghost'), drawn: { h: 28, w: 80 } },
+  'Plan page: Notes line': { chain: GV('div.gv-plan-page', 'details.gv-plan-notes', 'summary'), drawn: { h: 0, w: 300 } },
+  'Plan page: Up next bar Start': { chain: GV('div.gv-plan-page', 'div.gv-plan-bar', 'button.gv-btn.gv-plan-barstart'), drawn: { h: 40, w: 100 } },
   'Records: date link': { chain: GV('div.gv-card-list', 'div.gv-recrow', 'button.gv-recrow-session'), drawn: { h: 16, w: 50 } },
   'Log: icon button': { chain: GV('div.gv-card.gv-log-card', 'div.gv-log-set', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
   'Log: date input': { chain: GV('div.gv-logtop', 'div.gv-logtop-lead', 'div', 'div.gv-logtop-sub', 'input.gv-log-date'), drawn: { h: 0, w: 100 } },
@@ -110,7 +118,7 @@ check('the named controls are at least 44px', () => {
       }
     }
   }
-  assert.ok(n >= 9 * 5 * 2 * 2, 'ran ' + n + ' probes');
+  assert.ok(n >= Object.keys(CONTROLS).length * 5 * 2 * 2, 'ran ' + n + ' probes');
   const seen = new Set(), lines = [];
   for (const l of bad) { const k = l.split(' / ')[0] + ' / ' + l.split(' / ')[1]; if (!seen.has(k)) { seen.add(k); lines.push(l); } }
   assert.strictEqual(lines.length, 0, lines.length + ' control(s) under 44 x 44 (the first skin/theme that shows each):\n' + lines.join('\n'));

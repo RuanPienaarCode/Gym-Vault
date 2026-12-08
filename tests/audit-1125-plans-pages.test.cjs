@@ -18,10 +18,15 @@
    46  changing the role of the plan Today follows passes { on: true }.
    6   a failed save says so, and the page is reloaded either way.
 
+   REFINEMENT L4 (Dec 2026) moved three surfaces, and the checks below follow them with the SAME assertions: the role
+   dropdown and Active switch left the list card and the plan page and live in the "How this plan runs" sheet (sheetOf);
+   the plan page's Start card became the sticky "Up next" bar (.gv-plan-bar) and its days a numbered timeline whose rows
+   open in place (openDay); the card's role label is the quiet tag.
+
    Drives the real page-plans.js over the shared DOM stub. */
 const assert = require('node:assert');
 const Module = require('node:module');
-const { makeDocument, fire, flat, byTag, hasClass, obsidianStub } = require('./plans-dom-stub');
+const { makeDocument, fire, flat, byTag, hasClass, obsidianStub, openDay, sheetOf } = require('./plans-dom-stub');
 const fake = require('./gym-fake-vault');
 
 global.document = makeDocument();
@@ -119,24 +124,30 @@ check('9: the alternative link still starts the same day (and does not open the 
   assert.deepStrictEqual(calls.startAlt, [['Main', 'Push']]);
   assert.ok(e.stopped);
 });
-check('9: the plan page keeps its single lime Start with both buttons', () => {
-  const { root } = makeCtx([MAIN], { plan: 'Main' });
-  const card = startCards(root)[0];
-  assert.ok(!hasClass(withClass(card, 'gv-plan-go')[0], 'gv-btn-ghost'));
-  assert.ok(hasClass(withClass(card, 'gv-start-pair')[0], 'gv-start-pair') && byTag(withClass(card, 'gv-start-pair')[0], 'button').length === 2);
+check('9: the plan page keeps ONE lime Start (the sticky bar); the other way in is in the opened day, and in the menu', () => {
+  const { root, calls } = makeCtx([MAIN], { plan: 'Main' });
+  const bars = withClass(root, 'gv-plan-bar');
+  assert.strictEqual(bars.length, 1);
+  const go = byTag(bars[0], 'button');
+  assert.strictEqual(go.length, 1, 'the bar holds Start and nothing else');
+  assert.ok(!hasClass(go[0], 'gv-btn-ghost'), 'lime, not ghost');
+  assert.strictEqual(go[0].attrs['aria-label'], 'Start Push');
+  fire(go[0], 'click', {});
+  assert.deepStrictEqual(calls.start, [['Main', 'Push']]);
+  openDay(root);
+  const day = withClass(root, 'gv-plan-dayactions')[0];
+  assert.deepStrictEqual(byTag(day, 'button').map(b => b.attrs['aria-label'] || text(b)), ['Start Push', 'Log manually: Push', 'Add exercise']);
+  fire(byTag(day, 'button')[1], 'click', {});
+  assert.deepStrictEqual(calls.startAlt, [['Main', 'Push']]);
 });
 
 /* ---- 10 ------------------------------------------------------------------ */
-check('10: the role select has its meaning printed under it, and it follows the select', () => {
-  const { root } = makeCtx([MAIN, ADDON, BACKUP]);
-  const card = cardOf(root, 'Add');
-  const desc = withClass(card, 'gv-plan-role-desc')[0];
-  assert.ok(desc, 'a description line exists');
-  assert.ok(/on top of your main plan/.test(text(desc)), text(desc));
-  const sel = selectIn(card);
-  sel.value = 'fallback';
-  fire(sel, 'change', stopEvt());
-  assert.ok(/Only shows on days/.test(text(desc)), `after the change: ${text(desc)}`);
+check('10: every role row in the sheet has its meaning printed under its name', () => {
+  const { root } = makeCtx([MAIN, ADDON, BACKUP], { plan: 'Add' });
+  const radios = flat(sheetOf(root).contentEl).filter(n => n.attrs && n.attrs.role === 'radio');
+  assert.strictEqual(radios.length, 3);
+  assert.ok(/on top of your main plan/.test(text(radios[1])), text(radios[1]));
+  assert.ok(/Only shows on days/.test(text(radios[2])), text(radios[2]));
 });
 
 /* ---- 34 ------------------------------------------------------------------ */
@@ -154,12 +165,13 @@ check('34: a MAIN plan\'s any-day session does fill Today, so it still says Toda
 });
 check('34: the add-on\'s Active switch says it does not appear on Today', () => {
   const { root } = makeCtx([ANYMAIN, ANYADD], { plan: 'Anytime Add' });
-  assert.ok(text(root).includes('Start it from here on any day. It does not appear on Today.'), 'switch line');
-  assert.ok(!/Its days are added to Today/.test(text(root)));
+  const sheet = text(sheetOf(root).contentEl);
+  assert.ok(sheet.includes('Start it from here on any day. It does not appear on Today.'), 'switch line');
+  assert.ok(!/Its days are added to Today/.test(sheet));
 });
 check('34: an add-on with a real weekday keeps "Its days are added to Today."', () => {
   const { root } = makeCtx([MAIN, ADDON], { plan: 'Add' });
-  assert.ok(text(root).includes('Its days are added to Today.'));
+  assert.ok(text(sheetOf(root).contentEl).includes('Its days are added to Today.'));
 });
 
 /* ---- 36 / 37 ------------------------------------------------------------- */
@@ -169,8 +181,9 @@ check('36: Backup says exactly "Only shows on days your other plans have no work
   const help = withClass(list, 'gv-plan-help')[0];
   assert.ok(text(help).includes(WORDS), text(help));
   const page = makeCtx([MAIN, BACKUP], { plan: 'Spare' }).root;
-  assert.ok(withClass(page, 'gv-plan-roleopt').some(r => text(r).includes(WORDS)));
-  assert.ok(!/your main plan has no workout/.test(text(list) + text(page)));
+  const sheet = sheetOf(page).contentEl;
+  assert.ok(withClass(sheet, 'gv-plan-roleopt').some(r => text(r).includes(WORDS)));
+  assert.ok(!/your main plan has no workout/.test(text(list) + text(page) + text(sheet)));
 });
 check('37: "How plans work" says a starred plan leads when two add-ons share a day', () => {
   const help = withClass(makeCtx([MAIN, ADDON]).root, 'gv-plan-help')[0];
@@ -200,22 +213,27 @@ check('41: real weekdays are counted distinct; a mix says "N days / week + M any
 });
 check('41: on the plan page an any day is labelled "Any day"', () => {
   const { root } = makeCtx([ANYADD], { plan: 'Anytime Add' });
-  const subs = withClass(root, 'gv-day-sub').map(text);
-  assert.deepStrictEqual(subs, ['Any day', 'Any day']);
+  const subs = withClass(root, 'gv-plan-rowsub').map(text);
+  assert.deepStrictEqual(subs, ['Any day · 1 exercise', 'Any day · 1 exercise']);
 });
 
 /* ---- 44 ------------------------------------------------------------------ */
-check('44: a switched-off plan\'s page says "Not on Today" and still has its Start card', () => {
+check('44: a switched-off plan\'s page says Paused, shows no Up next bar, and still starts its day from the opened row', () => {
   const off = plan('Off', { active: false }, [mkDay('Pull', TODAY)]);
-  const { root } = makeCtx([MAIN, off], { plan: 'Off' });
-  const card = startCards(root)[0];
-  assert.ok(card, 'the Start card stays');
-  assert.strictEqual(text(withClass(card, 'gv-kicker')[0]), 'Not on Today');
-  assert.ok(!/Today ·/.test(text(withClass(card, 'gv-kicker')[0])));
+  const { root, calls } = makeCtx([MAIN, off], { plan: 'Off' });
+  assert.strictEqual(startCards(root).length, 0, 'the old Start card is gone');
+  assert.strictEqual(withClass(root, 'gv-plan-bar').length, 0, 'a paused plan has no sticky Start');
+  assert.ok(/Paused/.test(text(withClass(root, 'gv-plan-runrow')[0])));
+  assert.ok(/Not on Today|Switch on to make Today follow it/.test(text(sheetOf(root).contentEl)), 'the sheet says why');
+  openDay(root);
+  const start = byTag(withClass(root, 'gv-plan-dayactions')[0], 'button').find(b => b.attrs['aria-label'] === 'Start Pull');
+  assert.ok(start, 'Start stays: the plan can still be started from here');
+  fire(start, 'click', {});
+  assert.deepStrictEqual(calls.start, [['Off', 'Pull']]);
 });
-check('44: an active plan\'s page still says "Today"', () => {
+check('44: an active plan\'s page says Today on its Up next bar when its next day is today', () => {
   const { root } = makeCtx([MAIN], { plan: 'Main' });
-  assert.strictEqual(text(withClass(startCards(root)[0], 'gv-kicker')[0]), 'Today');
+  assert.strictEqual(text(withClass(withClass(root, 'gv-plan-bar')[0], 'gv-kicker')[0]), 'Up next · Today');
 });
 check('44: a Backup that is ON (all rest days) gets an In use card whose action is Log recovery', () => {
   const rest = plan('Rest & Recovery', { fallback: true }, [mkDay('Rest', 'any', [])]);
@@ -247,6 +265,7 @@ check('45: a plan line with no exercise note says "No exercise note"; one with a
   const { root } = makeCtx([p], { plan: 'Notes' }, {
     data: { plans: [p], exercises: [{ name: 'Push-ups', file: { path: 'x/Push-ups.md' }, fm: {} }, { name: '90-90 Hip Switch', file: { path: 'x/90.md' }, fm: {} }] },
   });
+  openDay(root);   // L4: the lines show once the day is opened
   const rows = withClass(root, 'gv-day-item');
   const flagged = rows.filter(r => /No exercise note/.test(text(r))).map(r => text(r).replace(/\s*No exercise note.*/, ''));
   assert.strictEqual(rows.length, 3);
@@ -255,48 +274,43 @@ check('45: a plan line with no exercise note says "No exercise note"; one with a
 });
 
 /* ---- 46 ------------------------------------------------------------------ */
+const radioFor = (root, label) => flat(sheetOf(root).contentEl).find(n => n.attrs && n.attrs.role === 'radio' && text(n).startsWith(label));
 check('46: changing the role of the plan Today follows passes { on: true }', async () => {
-  const { root, calls } = makeCtx([MAIN, ADDON]);
-  const sel = selectIn(cardOf(root, 'Main'));
-  sel.value = 'parallel';
-  fire(sel, 'change', stopEvt());
+  const { root, calls } = makeCtx([MAIN, ADDON], { plan: 'Main' });
+  fire(radioFor(root, 'Add-on'), 'click', stopEvt());
   await flush();
   assert.deepStrictEqual(calls.role, [['Main', 'parallel', { on: true }]]);
 });
 check('46: a plan Today is NOT following gets no { on } argument', async () => {
   const off = plan('Off', { active: false }, [mkDay('Pull', OTHER)]);
-  const { root, calls } = makeCtx([MAIN, off]);
-  const sel = selectIn(cardOf(root, 'Off'));
-  sel.value = 'fallback';
-  fire(sel, 'change', stopEvt());
+  const { root, calls } = makeCtx([MAIN, off], { plan: 'Off' });
+  fire(radioFor(root, 'Backup'), 'click', stopEvt());
   await flush();
   assert.deepStrictEqual(calls.role, [['Off', 'fallback']]);
 });
 
 /* ---- 6 ------------------------------------------------------------------- */
+const switchOfSheet = (root) => flat(sheetOf(root).contentEl).find(x => x.attrs && x.attrs.role === 'switch');
 check('6: a failed Active switch says so and still reloads', async () => {
   const off = plan('Off', { active: false }, [mkDay('Pull', OTHER)]);
-  const { root, calls, ctx } = makeCtx([MAIN, off]);
+  const { root, calls, ctx } = makeCtx([MAIN, off], { plan: 'Off' });
   ctx.io.setActivePlan = async () => { throw new Error('disk full'); };
-  const sw = flat(cardOf(root, 'Off')).find(x => x.attrs && x.attrs.role === 'switch');
-  fire(sw, 'click', stopEvt());
+  fire(switchOfSheet(root), 'click', stopEvt());
   await flush();
   assert.deepStrictEqual(calls.notices, ['Could not save that change. Try again.']);
   assert.strictEqual(calls.reload, 1);
 });
 check('6: a failed role change says so and still reloads', async () => {
-  const { root, calls, ctx } = makeCtx([MAIN, ADDON]);
+  const { root, calls, ctx } = makeCtx([MAIN, ADDON], { plan: 'Add' });
   ctx.io.setPlanRole = async () => { throw new Error('locked'); };
-  const sel = selectIn(cardOf(root, 'Add'));
-  sel.value = 'fallback';
-  fire(sel, 'change', stopEvt());
+  fire(radioFor(root, 'Backup'), 'click', stopEvt());
   await flush();
   assert.deepStrictEqual(calls.notices, ['Could not save that change. Try again.']);
   assert.strictEqual(calls.reload, 1);
 });
 check('6: a good change reloads once and says nothing', async () => {
-  const { root, calls } = makeCtx([MAIN, ADDON]);
-  fire(flat(cardOf(root, 'Add')).find(x => x.attrs && x.attrs.role === 'switch'), 'click', stopEvt());
+  const { root, calls } = makeCtx([MAIN, ADDON], { plan: 'Add' });
+  fire(switchOfSheet(root), 'click', stopEvt());
   await flush();
   assert.deepStrictEqual(calls.notices, []);
   assert.strictEqual(calls.reload, 1);
