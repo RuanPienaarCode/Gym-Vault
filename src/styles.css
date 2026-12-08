@@ -99,6 +99,34 @@
      they still matter if the face ever fails to parse. */
   --gv-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --gv-display: 'Anton', 'Avenir Next Condensed', Impact, 'Arial Narrow', sans-serif;
+  /* THE SIZE SYSTEM (refinement 1a, Dec 2026). Nine text sizes and six spacing steps, declared HERE, once; every
+     font-size in this file goes through them (tests/type-scale.test.cjs). The px equal the names.
+       12  uppercase eyebrows and captions; the floor, never a sentence
+       13  counts, hints, tab and section labels, secondary text
+       15  body: meta lines, chips, text buttons; anything read mid-workout is 15 or more
+       17  row title (sans skins), secondary button label
+       20  row title (display skins), section title, primary button label
+       24  wordmark, card title        32  page title B, stat numeral
+       44  page title, big numeral     72  the Today hero word only
+     A typing field stays 16px (an input under it makes iOS zoom the page) and is not a step. A figure sized to its
+     box (the rep counter, the ring countdown, the minutes dial) is sized by the box and is a named exception in
+     the test. Spacing: 4 inside a label group, 8 between related controls, 12 picture to text, 16 gutter and card
+     padding, 24 between sections, 32 end of page. */
+  --gv-fs-12: 12px;
+  --gv-fs-13: 13px;
+  --gv-fs-15: 15px;
+  --gv-fs-17: 17px;
+  --gv-fs-20: 20px;
+  --gv-fs-24: 24px;
+  --gv-fs-32: 32px;
+  --gv-fs-44: 44px;
+  --gv-fs-72: 72px;
+  --gv-sp-4: 4px;
+  --gv-sp-8: 8px;
+  --gv-sp-12: 12px;
+  --gv-sp-16: 16px;
+  --gv-sp-24: 24px;
+  --gv-sp-32: 32px;
 }
 
 .gv-app {
@@ -349,7 +377,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 
 /* ---------- header + nav (reading register) ---------- */
 
-.gv-head { display: flex; align-items: center; gap: 12px; padding: 14px 18px 6px; }
+.gv-head { display: flex; align-items: center; gap: 12px; padding: 14px var(--gv-page-gutter) 6px; }
 .gv-head-actions { margin-left: auto; display: flex; gap: 4px; flex: 0 0 auto; }
 .gv-app .gv-head-btn {
   display: inline-flex;
@@ -385,7 +413,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 .gv-nav {
   display: flex;
   gap: 2px;
-  padding: 8px 18px 0;
+  padding: 8px var(--gv-page-gutter) 0;
   overflow-x: auto;
   scrollbar-width: none;
   flex: 0 0 auto;
@@ -433,7 +461,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 .gv-page {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 4px 18px 32px;
+  padding: 4px var(--gv-page-gutter) 32px;
   /* The home-indicator inset is ours to supply (the host's padding is
      overridden above). Engines without env() drop only this line. */
   padding-bottom: calc(32px + env(safe-area-inset-bottom));
@@ -1676,8 +1704,8 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin: 12px -18px 16px;       /* full-bleed ink bar inside the padded page */
-  padding: 14px 18px;
+  margin: 12px calc(-1 * var(--gv-page-gutter)) 16px;       /* full-bleed ink bar inside the padded page */
+  padding: 14px var(--gv-page-gutter);
   background: var(--gv-ink);
   color: var(--gv-surface);
 }
@@ -2936,9 +2964,10 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
 
 /* FULL-BLEED, TO THE PAGE'S REAL PADDING. The bar pulls out by the page gutter and
    puts it back as its own padding; a literal -18px inside a narrow page (12px) hung
-   6px past the viewport on the live, rest and complete screens. */
-.gv-app { --gv-page-gutter: 18px; }
-.gv-app.gv-narrow { --gv-page-gutter: 12px; }
+   6px past the viewport on the live, rest and complete screens.
+   ONE GUTTER, 16px, every width and every screen (refinement 1a: it was 18 wide and 12 narrow, so card text
+   started at 7 to 54 different left edges). The header, the tab bar's top-bar form and the page all pad by it. */
+.gv-app { --gv-page-gutter: var(--gv-sp-16); }
 .gv-session-top { margin: 12px calc(-1 * var(--gv-page-gutter)) 14px; padding: 0 var(--gv-page-gutter) 10px; border-bottom: 1px solid var(--gv-line); }
 body.is-phone .gv-app .gv-session-top { margin: 8px calc(-1 * var(--gv-page-gutter)) 8px; padding: 0 var(--gv-page-gutter) 8px; }
 .gv-session-top-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
@@ -3157,7 +3186,6 @@ body.is-phone .gv-app .gv-session-media { margin: 6px 0 0; }
 
 .gv-app.gv-narrow .gv-page, .gv-app.gv-narrow .gv-head { padding-left: var(--gv-page-gutter); padding-right: var(--gv-page-gutter); }
 .gv-app.gv-narrow .gv-nav { padding-left: 4px; padding-right: 4px; }
-.gv-app.gv-narrow .gv-logtop { margin-left: -12px; margin-right: -12px; padding-left: 14px; padding-right: 14px; }
 /* EVERY SKIN SHOWS ITS WORDS (audit 25 Nov 2026, #11). The narrow tab bar used to drop the
    labels and leave six bare icons (a flame for Today, footprints for Running) in Floor,
    Editorial and Calm; only Apex and Lock In put them back. Now every skin draws the 11px

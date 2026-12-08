@@ -419,11 +419,32 @@ function textColorOn(chain, surfaceChain, rules, extra) {
   return textOn(chain, withSheen => paintedBackground(surfaceChain, rules, extra, withSheen), rules, extra);
 }
 
+/* The size tokens (--gv-fs-12 .. --gv-fs-72, --gv-sp-4 .. --gv-sp-32) are declared once on `.gv-app` (src/styles.css).
+   A declaration that uses one is resolved THROUGH THE CASCADE before it is read, so a guard sees the number the
+   browser would. Only these two families are substituted: the split title's --gv-t1-n / --gv-t2-n are set per
+   element by the page's script and stay symbolic (pxOf reads their clamp() floor, below). */
+const SIZE_TOKEN = /var\(\s*--gv-(?:fs|sp)-\d+\s*(?:,[^)]*)?\)/g;
+let defaultRulesCache = null;
+function defaultContext() {
+  /* A bare .gv-app: where the tokens live, so a caller with only a value (a test reading a rule's declaration
+     rather than an element's computed one) still gets the real answer from the real sheet. */
+  const file = process.env.GV_STYLES_CSS || SRC_CSS;
+  if (!defaultRulesCache || defaultRulesCache.file !== file) defaultRulesCache = { file, rules: load(file) };
+  return { chain: appChain({ theme: 'dark', skin: 'apex' }), rules: defaultRulesCache.rules };
+}
+
 /* px from a font-size declaration, as a 390px-wide phone would lay it out.
-   Anything but a plain px or clamp(px, vw, px) is refused so a probe's WCAG
-   size class is never guessed. */
-function pxOf(value, viewport) {
-  const v = value.trim();
+   Anything but a plain px, clamp(px, vw, px) or a size token is refused so a probe's WCAG
+   size class is never guessed. `ctx` = { chain, rules, extra } is the element the value was declared on (what
+   computed() returns as `.chain`); without one, a bare .gv-app in the real stylesheet answers. */
+function pxOf(value, viewport, ctx) {
+  let v = value.trim();
+  if (SIZE_TOKEN.test(v)) {
+    SIZE_TOKEN.lastIndex = 0;
+    const c = ctx || defaultContext();
+    v = v.replace(SIZE_TOKEN, tok => resolveVars(c.chain, tok, c.rules, c.extra)).trim();
+  }
+  SIZE_TOKEN.lastIndex = 0;
   let m = /^(\d+(?:\.\d+)?)px$/.exec(v);
   if (m) return Number(m[1]);
   m = /^clamp\(\s*(\d+(?:\.\d+)?)px\s*,\s*(\d+(?:\.\d+)?)vw\s*,\s*(\d+(?:\.\d+)?)px\s*\)$/.exec(v);
@@ -433,7 +454,7 @@ function pxOf(value, viewport) {
      draws, which is the conservative size to class a probe by (a text smaller than 24px would be held to 4.5:1). */
   m = /^clamp\(\s*(\d+(?:\.\d+)?)px\s*,\s*calc\(.*var\(--gv-t[12]-n\)\)\s*,\s*(\d+(?:\.\d+)?)px\s*\)$/.exec(v);
   if (m) return Number(m[1]);
-  throw new Error('css-cascade: font-size "' + value + '" is not a plain px or clamp(px, vw, px) value');
+  throw new Error('css-cascade: font-size "' + value + '" is not a plain px, clamp(px, vw, px) or size-token value');
 }
 
 /* ---------- convenience ---------- */
