@@ -202,6 +202,21 @@
 /* Host-cascade override — see header comment. */
 .workspace-leaf-content .view-content.gv-app { padding: 0; overflow: hidden; }
 
+/* THE GYM'S PAPER REACHES THE TOP EDGE UNDER OBSIDIAN'S FLOATING HEADER (phone).
+   Obsidian mobile defaults to floating navigation + auto full screen: the view header is position: fixed and
+   transparent, and app.css makes room for it with a MARGIN on every view,
+   `.is-phone .mod-root .workspace-leaf-content .view-content { margin-top: var(--view-top-spacing) }` (0,4,0),
+   100px on an iPhone 11. A margin is outside the view, so that strip showed the host's own paper
+   (--system-status-background: white in light mode, black in dark) above the gym's: the gym started 100px down in
+   every skin and the screen did not fill edge to edge. The same distance is padding instead, so the paper runs under
+   the header to y=0 and the content starts where it always did. (0,5,1): out-ranks the host rule without !important.
+   --view-top-spacing is 0 on a phone with neither class, and the host sets no margin outside .mod-root (a drawer), so
+   neither of those moves. tests/floating-nav-top-edge.test.cjs */
+body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
+  margin-top: 0;
+  padding-top: var(--view-top-spacing, 0px);
+}
+
 .gv-app *, .gv-app *::before, .gv-app *::after { box-sizing: border-box; }
 
 /* Shared type registers */
