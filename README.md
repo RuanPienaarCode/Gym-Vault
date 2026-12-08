@@ -112,7 +112,7 @@ page.
 
 **Another day, another workout.** The date at the top of the log can be changed
 to today or any earlier day, so a session you forgot is saved on the day you
-did it. On Today, **Choose another workout** starts any plan's day once without
+did it. On Today, **Choose another** starts any plan's day once without
 changing which plan is active. Leave a session and a **Session in progress**
 button on every page takes you back to the screen you left.
 

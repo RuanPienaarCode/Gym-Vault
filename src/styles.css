@@ -4348,12 +4348,14 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-rw-profile-nums b { font-weight: 700; color: var(--gv-ink); }
 .gv-rw-profile-togo { font-weight: 700; color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-rw-profile-togo { color: var(--gv-lime); }
-.gv-rw-ladder { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 16px 0 0; padding: 0; }
+/* Each rung is at least as wide as its own name: at 12px (the scale's floor) "Contender" and "Challenger" are wider than
+   a fifth of a 375px card, and equal columns ran the names into each other. The spare width is still shared equally. */
+.gv-rw-ladder { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(max-content, 1fr)); gap: var(--gv-sp-8); margin: 16px 0 0; padding: 0; }
 .gv-rw-rung { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .gv-rw-rung i { display: block; height: 8px; background-color: var(--gv-line-2); }
 .gv-rw-rung.is-done i { background-color: var(--gv-lime-hi); }
 .gv-rw-rung.is-current i { background-color: var(--gv-lime); box-shadow: 0 3px 0 var(--gv-ink); }
-.gv-rw-rung span { font-size: var(--gv-fs-12); font-weight: 700; color: var(--gv-ink-dim); }
+.gv-rw-rung span { font-size: var(--gv-fs-12); font-weight: 700; color: var(--gv-ink-dim); white-space: nowrap; }
 .gv-rw-rung.is-current span { font-weight: 800; color: var(--gv-ink); }
 .gv-rw-profile-total { margin: 12px 0 0; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-rw-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gv-line); }
