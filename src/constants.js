@@ -279,6 +279,7 @@ const GOAL_METRICS = [
   'exercise-distance',  // longest single distance of `exercise` (km)
   'body-weight',        // latest Body Log weight
   'workouts-per-week',  // sessions logged in the current week
+  'minutes-per-week',   // saved minutes of this week's sessions (sum of duration_min)
 ];
 
 const MUSCLE_GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'core', 'glutes', 'quads', 'hamstrings', 'calves', 'full body'];

@@ -73,7 +73,8 @@ const PAGES = {
   },
   profile: {
     parent: [],
-    blocks: ['h2.gv-toolbar-title', 'div.gv-card.gv-profile-card', H('gv-rw-profile-slot'), H('gv-tiles'), 'div.gv-card.gv-trend-card',
+    blocks: ['h2.gv-toolbar-title', 'section.gv-card.gv-pg-card.gv-pg-week', 'section.gv-card.gv-pg-card.gv-pg-month', 'section.gv-card.gv-pg-card.gv-pg-cal',
+      'div.gv-card.gv-profile-card.gv-pg-sectioned', H('gv-rw-profile-slot'), 'div.gv-card.gv-optrow.gv-pg-records', H('gv-tiles'), 'div.gv-card.gv-trend-card',
       'div.gv-toolbar.gv-toolbar-section', H('gv-card-list'), H('gv-session-foot'), 'div.gv-toolbar.gv-toolbar-section', H('gv-photos-section'),
       H('gv-section-title'), 'div.gv-card.gv-optrow.gv-voice-link', H('gv-section-title'), 'div.gv-card.gv-profile-notes'],
   },

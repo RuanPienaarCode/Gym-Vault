@@ -158,6 +158,28 @@ function sessionsInWeek(workouts, refIso, weekStart) {
   }).length;
 }
 
+/* THE MINUTES RULE, one function. Sessions dated in [startIso, endIso): how many, their minutes (the sum of the saved
+   `duration_min` of each; a session logged by hand with no duration adds nothing), and how many of them had none
+   (`untimed`: empty, 0, junk). The Profile week and month cards and the `minutes-per-week` goal all read this, so the
+   card and the goal cannot disagree. Whole minutes: a hand-typed 0.1 + 0.2 must not print as 0.30000000000000004. */
+function sessionTotals(workouts, startIso, endIso) {
+  let sessions = 0, minutes = 0, untimed = 0;
+  for (const w of sessionsOf(workouts)) {
+    const d = workoutDate(w);
+    if (!d || d < startIso || d >= endIso) continue;
+    sessions++;
+    const m = num(w.fm && w.fm.duration_min);
+    if (m !== null && m > 0) minutes += m; else untimed++;
+  }
+  return { sessions, minutes: Math.round(minutes), untimed };
+}
+
+/* This week's saved minutes, the week through startOfWeek exactly as sessionsInWeek reads it. */
+function minutesInWeek(workouts, refIso, weekStart) {
+  const start = startOfWeek(refIso, weekStart);
+  return sessionTotals(workouts, start, addDays(start, 7)).minutes;
+}
+
 function countInWeek(dates, refIso, weekStart) {
   const start = startOfWeek(refIso, weekStart);
   const end = addDays(start, 7);
@@ -410,6 +432,9 @@ function goalCurrent(goal, ctx) {
          A goal of "4 a week" met by two doubles and no third day was
          reported as 2 while History listed 4. */
       return sessionsInWeek(ctx.workouts, ctx.today || todayISO(), ctx.weekStart);
+    case 'minutes-per-week':
+      /* Saved minutes of this week's sessions (sessionTotals): a session logged by hand with no length adds nothing. */
+      return minutesInWeek(ctx.workouts, ctx.today || todayISO(), ctx.weekStart);
     default: return null;
   }
 }
@@ -543,7 +568,7 @@ function bmi(weightKg, heightCm) {
 }
 
 module.exports = {
-  num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionsOf, sessionDates, isChallengeRun, weekStreak, exerciseBests, epley1RM, best1RM,
+  num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionTotals, minutesInWeek, sessionsOf, sessionDates, isChallengeRun, weekStreak, exerciseBests, epley1RM, best1RM,
   sessionVolume, sessionSets, countLabel, countNoun, setCounts, distanceInWeek, ladderWeek, ranOn,
   goalCurrent, goalIssue, goalProgress, newGoalDefaults, weightSeries, bmi, claimableKinds, claimedBests, setWeight,
 };

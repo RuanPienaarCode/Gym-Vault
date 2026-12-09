@@ -16,6 +16,7 @@ const METRIC_LABELS = {
   'exercise-distance': 'Longest single run (km)',
   'body-weight': 'Body weight (kg)',
   'workouts-per-week': 'Workouts per week',
+  'minutes-per-week': 'Minutes per week',
 };
 
 function render(ctx, root) {
@@ -140,7 +141,7 @@ function goalFields(ctx, g) {
     exOptions.length
       ? { key: 'exercise', label: 'Exercise', kind: 'dropdown', options: [['', '—'], ...exOptions], value: fm.exercise || '', desc: 'For the exercise metrics' }
       : { key: 'exercise', label: 'Exercise', kind: 'text', value: fm.exercise || '' },
-    { key: 'target', label: 'Target', kind: 'number', value: fm.target ?? '', desc: 'Reps, kg, or seconds — whatever the metric measures' },
+    { key: 'target', label: 'Target', kind: 'number', value: fm.target ?? '', desc: 'Reps, kg, seconds or minutes — whatever the metric measures' },
     { key: 'start_value', label: 'Starting from (optional)', kind: 'number', value: fm.start_value ?? '' },
     /* A NEW goal opens on "Automatic": nobody has chosen yet, and goalFm then reads
        the direction off the target against the current weight (a body-weight goal
@@ -164,6 +165,11 @@ const validateGoal = v => {
   if (v.metric === 'workouts-per-week') {
     const n = Number(String(v.target).trim());
     if (!Number.isInteger(n) || n < 1) return 'Workouts per week is a whole number: 1 or more.';
+  }
+  /* Whole minutes, the same shape of rule: a 45.5 target is not a thing the week card can show. */
+  if (v.metric === 'minutes-per-week') {
+    const n = Number(String(v.target).trim());
+    if (!Number.isInteger(n) || n < 1) return 'Minutes per week is a whole number: 1 or more.';
   }
   const t = parseFloat(v.target);
   if (!Number.isFinite(t) || t <= 0) return 'Set a target above zero.';

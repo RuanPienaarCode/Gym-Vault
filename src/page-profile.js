@@ -8,7 +8,10 @@ const { progressOf } = require('./voice-pack');
 const sound = require('./sound');
 const { BODY_COLUMNS } = require('./constants');
 const { todayISO, fmtShort } = require('./dates');
-const { weightSeries, bmi, num } = require('./stats');
+const { weightSeries, bmi, num, workoutDates, workoutDate, compareWorkouts } = require('./stats');
+const { allRecords } = require('./records');
+const { weekCard, monthSoFar } = require('./progress');
+const { monthGrid, shiftMonth, plannedWeekdays, dayLabel } = require('./month-calendar');
 const { FormModal } = require('./modals');
 const { POSES, poseSummary, beforeAfter, photosForPose } = require('./progress-photos');
 const { PhotoCaptureModal } = require('./photo-capture');
@@ -29,8 +32,12 @@ function render(ctx, root) {
      six pages in this pass. */
   root.append(el('h2', { class: 'gv-toolbar-title' }, 'Profile'));
 
-  /* Identity card. */
-  const idCard = el('div', { class: 'gv-card gv-profile-card' },
+  /* PROGRESS FIRST (refine 2026-12, 5b): how this week and this month are going, then the month as a calendar. Everything
+     below this line is what Profile always had, in its old order. */
+  renderProgress(ctx, root);
+
+  /* Identity card. gv-pg-sectioned: a new section starts here, so 24 above rather than the card's old 12 under the title. */
+  const idCard = el('div', { class: 'gv-card gv-profile-card gv-pg-sectioned' },
     el('div', { class: 'gv-profile-avatar' }, ico('user')),
     el('div', { class: 'gv-profile-main' },
       el('div', { class: 'gv-profile-name' }, fm.name || 'Athlete'),
@@ -45,6 +52,22 @@ function render(ctx, root) {
   root.append(idCard);
   /* Level, rank ladder and the sessions / PBs / medals counts (rewards). Empty when rewards are off or the ledger cannot be read. */
   rewardsUi.mountProfile(ctx, root);
+
+  /* Records: a full-width row under the level card (it was reached from History and, on the poster skins, a corner
+     button). Same figure the Records page counts: allRecords' rows, one per exercise and kind. */
+  const nRecords = allRecords(data.workouts || [], data.exercises || []).length;
+  const recordsDesc = nRecords ? `${nRecords} personal ${nRecords === 1 ? 'best' : 'bests'}` : 'No personal bests yet';
+  root.append(clickableCard(
+    { class: 'gv-card gv-optrow gv-pg-records', 'aria-label': `Records, ${recordsDesc}` },
+    () => ctx.nav('records'),
+    el('span', { class: 'gv-pg-rowico' }, ico('trophy')),
+    el('div', { class: 'gv-optrow-main' },
+      el('div', { class: 'gv-optrow-name' }, 'Records'),
+      el('div', { class: 'gv-optrow-desc' }, recordsDesc)),
+    ico('chevron-right', 'gv-dim')));
+  /* REMINDERS ROW SLOT (refine 2026-12, 5b): another lane's "Reminders" row (bell icon, "Reminders", its schedule line,
+     chevron) is added HERE after the merge, directly under the Records row and above the body tiles, built the way the
+     Records row above is (a .gv-card.gv-optrow with its own gv-rem- class). Nothing is drawn for it in this lane. */
 
   /* Health tiles. */
   const bmiVal = bmi(latest.weight_kg, fm.height_cm);
@@ -120,6 +143,164 @@ function render(ctx, root) {
     for (const para of notes.split(/\n\s*\n/)) noteCard.append(el('p', {}, para.replace(/\n/g, ' ')));
     root.append(noteCard);
   }
+}
+
+/* ---- progress: this week, this month, the calendar ------------------------------------------------------------- */
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const RING = { size: 96, r: 41 };
+
+/* A plain progress ring, 0..1: a track and one arc, drawn once (no animation, so nothing to quiet). The figure sits in
+   the middle as HTML (.gv-pg-num), not SVG text, which WebKit centres differently. */
+function ringSvg(frac, label) {
+  const c = 2 * Math.PI * RING.r;
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${RING.size} ${RING.size}`);
+  svg.setAttribute('class', 'gv-pg-ring');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', label);
+  const mk = (klass, dash) => {
+    const ci = document.createElementNS(SVG_NS, 'circle');
+    ci.setAttribute('cx', RING.size / 2); ci.setAttribute('cy', RING.size / 2); ci.setAttribute('r', RING.r);
+    ci.setAttribute('class', klass);
+    if (dash !== undefined) {
+      ci.setAttribute('stroke-dasharray', `${dash} ${c}`);
+      ci.setAttribute('transform', `rotate(-90 ${RING.size / 2} ${RING.size / 2})`);
+    }
+    svg.appendChild(ci);
+  };
+  mk('gv-pg-ring-track');
+  mk('gv-pg-ring-fill', c * Math.max(0, Math.min(1, frac)));
+  return svg;
+}
+
+/* "of 3 · 2 to go", "of 3 · done", "of 3 · done +1" - progress.weekWords' phrasing for a passed target. */
+function subText(a) {
+  if (a.met) return `of ${a.target} · done${a.over ? ` +${a.over}` : ''}`;
+  return `of ${a.target} · ${a.toGo} to go`;
+}
+
+/* One column of the week card. With a goal: ring + figure + "of N · M to go". Without: the plain figure and a quiet link to
+   Goals - a ring with no target would say 0% about a thing nobody asked for. */
+function weekColumn(ctx, which, name, unitWords, a) {
+  const hasGoal = a.target !== null;
+  const box = el('div', { class: `gv-pg-ringbox${hasGoal ? ' has-ring' : ''}` },
+    hasGoal ? ringSvg(a.target ? a.value / a.target : 0, `${a.value} of ${a.target} ${unitWords} this week`) : '',
+    el('span', { class: 'gv-pg-num' }, String(a.value)));
+  const sub = hasGoal
+    ? el('div', { class: 'gv-pg-sub' }, subText(a))
+    : el('button', { class: 'gv-pg-link gv-pg-set', type: 'button', onclick: () => ctx.nav('goals') }, 'Set a goal');
+  return el('div', { class: `gv-pg-col gv-pg-col-${which}` }, box, el('div', { class: 'gv-pg-name' }, name), sub);
+}
+
+function weekCardNode(ctx, data, today, weekStart) {
+  const wc = weekCard({ workouts: data.workouts || [], goals: data.goals || [], today, weekStart });
+  const card = el('section', { class: 'gv-card gv-pg-card gv-pg-week', 'aria-label': 'This week' },
+    el('div', { class: 'gv-pg-head' },
+      el('h3', { class: 'gv-pg-label' }, `This week · ${wc.label}`),
+      el('button', { class: 'gv-pg-link gv-pg-goals', type: 'button', 'aria-label': 'Open Goals', onclick: () => ctx.nav('goals') }, 'Goals')),
+    el('div', { class: 'gv-pg-cols' },
+      weekColumn(ctx, 'workouts', 'Workouts', 'workouts', wc.workouts),
+      weekColumn(ctx, 'minutes', 'Minutes', 'minutes', wc.minutes)));
+  if (wc.untimed) card.append(el('p', { class: 'gv-pg-note' }, `${wc.untimed} session${wc.untimed === 1 ? '' : 's'} had no time saved`));
+  return card;
+}
+
+function monthCardNode(data, today) {
+  const m = monthSoFar({ workouts: data.workouts || [], exercises: data.exercises || [], today });
+  const fig = (n, one, many) => el('div', { class: 'gv-pg-fig' },
+    el('b', { class: 'gv-pg-figval' }, String(n)),
+    el('span', { class: 'gv-pg-figname' }, n === 1 ? one : many));
+  return el('section', { class: 'gv-card gv-pg-card gv-pg-month', 'aria-label': m.label },
+    el('h3', { class: 'gv-pg-label' }, m.label),
+    el('div', { class: 'gv-pg-figs' },
+      fig(m.sessions, 'Session', 'Sessions'),
+      fig(m.minutes, 'Minutes', 'Minutes'),
+      fig(m.pbs, 'PB', 'PBs')));
+}
+
+/* The month calendar. The month shown and the picked day live in ctx.state.profileCal for the rest of the day (Back from a
+   session lands on the month that was open; a new day starts at the current one). The arrows redraw only the grid, in
+   place, so the page does not re-render and the arrows keep focus. */
+function calendarNode(ctx, data, today, weekStart) {
+  const state = ctx.state || (ctx.state = {});
+  let ui = state.profileCal;
+  if (!ui || ui.at !== today) ui = state.profileCal = { at: today, year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) - 1, picked: null };
+
+  const trained = new Set(workoutDates(data.workouts || []));
+  /* iso -> the session to open: the later of that day's notes (History lists them all; this lands on the last). */
+  const byDay = new Map();
+  for (const w of data.workouts || []) {
+    const d = workoutDate(w);
+    if (d && (!byDay.has(d) || compareWorkouts(byDay.get(d), w) <= 0)) byDay.set(d, w);
+  }
+  const plan = typeof ctx.activePlan === 'function' ? ctx.activePlan() : null;
+  const planned = plannedWeekdays(plan);
+
+  const prev = el('button', { class: 'gv-pg-nav gv-pg-prev', type: 'button', 'aria-label': 'Previous month' }, ico('chevron-left'));
+  const next = el('button', { class: 'gv-pg-nav gv-pg-next', type: 'button', 'aria-label': 'Next month' }, ico('chevron-right'));
+  const titleEl = el('h3', { class: 'gv-pg-caltitle', 'aria-live': 'polite' }, '');
+  const gridEl = el('div', { class: 'gv-pg-grid', role: 'group' });
+  const legendEl = el('p', { class: 'gv-pg-legend' });
+  const logLabel = el('span', {}, 'Log a past session');
+  const log = el('button', { class: 'gv-btn gv-btn-ghost gv-pg-log', type: 'button' }, ico('calendar-days'), logLabel);
+
+  let canGoNext = false;
+  const draw = () => {
+    const g = monthGrid({ year: ui.year, month: ui.month, weekStart, today, trained, planned });
+    setText(titleEl, g.title);
+    gridEl.setAttribute('aria-label', g.title);
+    canGoNext = g.canGoNext;
+    if (g.canGoNext) next.removeAttribute('disabled'); else next.setAttribute('disabled', 'true');
+    next.setAttribute('aria-disabled', g.canGoNext ? 'false' : 'true');
+    clear(gridEl);
+    for (const wd of g.weekdays) gridEl.append(el('span', { class: 'gv-pg-wd', title: wd.name }, wd.letter));
+    let anyPlanned = false;
+    for (const week of g.weeks) for (const c of week) {
+      anyPlanned = anyPlanned || c.planned;
+      const picked = c.canLog && ui.picked === c.iso;
+      const klass = ['gv-pg-day',
+        !c.inMonth && 'is-out', c.trained && 'is-trained', c.today && 'is-today', c.planned && 'is-planned', picked && 'is-picked'].filter(Boolean).join(' ');
+      const face = el('span', { class: 'gv-pg-daynum' }, String(c.day));
+      const when = dayLabel(c.iso);
+      if (c.trained) {
+        const w = byDay.get(c.iso);
+        gridEl.append(el('button', { class: klass, type: 'button', 'data-date': c.iso,
+          'aria-label': `${when}${c.today ? ', today' : ''}, trained. Open the session`,
+          onclick: () => { if (w) ctx.nav('history', { session: w.name }); } }, face));
+      } else if (c.canLog) {
+        gridEl.append(el('button', { class: klass, type: 'button', 'data-date': c.iso, 'aria-pressed': picked ? 'true' : 'false',
+          'aria-label': `${when}${c.today ? ', today' : ''}. Pick it to log a session`,
+          onclick: () => { ui.picked = ui.picked === c.iso ? null : c.iso; draw(); } }, face));
+      } else {
+        gridEl.append(el('span', { class: klass, 'data-date': c.iso, 'aria-label': c.inMonth ? `${when}${c.planned ? ', planned' : ''}` : null }, face));
+      }
+    }
+    clear(legendEl);
+    legendEl.append(legendKey('is-trained', 'Trained'), legendKey('is-today', 'Today'));
+    if (anyPlanned) legendEl.append(legendKey('is-planned', 'Planned'));
+    setText(logLabel, ui.picked ? `Log a session for ${ui.picked === today ? 'today' : `${Number(ui.picked.slice(8, 10))} ${dayLabel(ui.picked).split(' ')[2]}`}` : 'Log a past session');
+  };
+  const go = delta => { const m = shiftMonth(ui.year, ui.month, delta); ui.year = m.year; ui.month = m.month; ui.picked = null; draw(); };
+  prev.addEventListener('click', () => go(-1));
+  next.addEventListener('click', () => { if (canGoNext) go(1); });
+  log.addEventListener('click', () => ctx.startLog(null, null, ui.picked ? { date: ui.picked } : { pickDate: true }));
+
+  const card = el('section', { class: 'gv-card gv-pg-card gv-pg-cal', 'aria-label': 'Month calendar' },
+    el('div', { class: 'gv-pg-calhead' }, prev, titleEl, next),
+    gridEl, legendEl, log);
+  draw();
+  return card;
+}
+
+const setText = (node, t) => { clear(node); node.append(document.createTextNode(t)); };
+const legendKey = (klass, name) => el('span', { class: 'gv-pg-key' }, el('i', { class: `gv-pg-swatch ${klass}`, 'aria-hidden': 'true' }), name);
+
+function renderProgress(ctx, root) {
+  const { data } = ctx;
+  const today = todayISO();
+  const weekStart = (ctx.settings && ctx.settings.weekStart) || 'mon';
+  root.append(weekCardNode(ctx, data, today, weekStart), monthCardNode(data, today), calendarNode(ctx, data, today, weekStart));
 }
 
 /* The unit a body-log column is stored in, read from its declared label
