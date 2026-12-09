@@ -64,6 +64,10 @@ const EXCEPTIONS = [
   { sel: '.gv-app .gv-search', value: '16px', why: TYPING },
   { sel: '.gv-body-date', value: '16px', why: TYPING },
   { sel: '.gv-log-ex-name', value: '16px', why: TYPING },
+  /* refinement 5d (Dec 2026): the workout builder's name, free-text target and plan select */
+  { sel: '.gv-app .gv-wb-nameinput', value: '16px', why: TYPING },
+  { sel: '.gv-app .gv-wb-free', value: '16px', why: TYPING },
+  { sel: '.gv-app .gv-wb-select', value: '16px', why: TYPING },
   { sel: '.gv-app .gv-rc-typein', value: 'inherit', why: 'the type-in field wears the counter numeral size it replaces' },
   { sel: '.gv-app .gv-logtop input.gv-log-date', value: 'inherit', why: 'a field that wears its label\'s size, and the label is on the ramp' },
   { sel: '.gv-app .gv-recrow-session', value: 'inherit', why: 'a link that wears its row\'s size' },

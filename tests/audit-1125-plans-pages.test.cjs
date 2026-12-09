@@ -136,7 +136,7 @@ check('9: the plan page keeps ONE lime Start (the sticky bar); the other way in 
   assert.deepStrictEqual(calls.start, [['Main', 'Push']]);
   openDay(root);
   const day = withClass(root, 'gv-plan-dayactions')[0];
-  assert.deepStrictEqual(byTag(day, 'button').map(b => b.attrs['aria-label'] || text(b)), ['Start Push', 'Log manually: Push', 'Add exercise']);
+  assert.deepStrictEqual(byTag(day, 'button').map(b => b.attrs['aria-label'] || text(b)), ['Start Push', 'Log manually: Push', 'Add exercise', 'Add exercises from the library to Push']);
   fire(byTag(day, 'button')[1], 'click', {});
   assert.deepStrictEqual(calls.startAlt, [['Main', 'Push']]);
 });

@@ -109,6 +109,9 @@ const CONTROLS = {
   'Setup: Back': { chain: GV('div.gv-guidesetup', 'div.gv-toolbar', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
   'Setup: Guide switch': { chain: GV('div.gv-guidesetup', 'div.gv-segmented.gv-guide-seg', 'button.gv-segmented-btn'), drawn: { h: 34, w: 150 } },
   'Setup: rest between sets (minus / plus)': { chain: GV('div.gv-guidesetup', 'div.gv-card-list', 'div.gv-card.gv-optrow.gv-rest-row', 'div.gv-rest-stepper', 'button.gv-icon-btn.gv-rest-btn'), drawn: { h: 40, w: 40 } },
+  /* refinement 5d (Dec 2026): the workout builder's two ways in (its own controls are pinned in builder-layout.test.cjs) */
+  'Plans: Build a workout': { chain: GV('div.gv-wb-entryrow', 'button.gv-btn.gv-btn-ghost.gv-wb-entry'), drawn: { h: 40, w: 160 } },
+  'Plan page: a day\'s Add from library': { chain: GV('div.gv-plan-page', 'ol.gv-plan-timeline', 'li.gv-plan-row', 'div.gv-plan-daypanel', 'div.gv-plan-daybody', 'div.gv-plan-dayactions', 'div.gv-wb-addrow', 'button.gv-add-line.gv-wb-fromlib'), drawn: { h: 40, w: 140 } },
 };
 const SKINS = ['apex', 'lockin', 'floor', 'editorial', 'calm'];
 
