@@ -15,6 +15,7 @@ const { PlanPickerModal } = require('./modals');
 const { pickerRows, WorkoutPickerModal } = require('./workout-picker');
 const { pbInReach, reachText, weekPlan, weekProgress, weekWords, streakRisk, streakRiskText } = require('./progress');
 const rewardsUi = require('./rewards-ui');
+const { nudgeCard } = require('./page-reminders');
 
 /* The kit today's session needs, as chips under the prescription. Nothing
    when it's all bodyweight — "No equipment" is worth saying on the setup
@@ -238,6 +239,16 @@ function render(ctx, root) {
   /* The day, via the one rule — a note whose date this app cannot read shows
      no date rather than the string it was typed as. */
   const lastDate = last ? workoutDate(last) : null;
+
+  /* THE NUDGE (refinement 5c): one card above the hero, only when the person switched it on (Profile > Reminders), the last
+     logged session is at least N whole days old, and it was not hidden today. It shows while the app is open and does not
+     ring. reminders.nudgeModel decides; page-reminders.nudgeCard draws it. */
+  const nudge = nudgeCard(ctx, {
+    today,
+    lastSession: sessionDays.length ? sessionDays[sessionDays.length - 1] : '',
+    next: () => nudgeNext(ctx, todays, todayKeyName),
+  });
+  if (nudge) page.append(nudge);
 
   /* AN OPEN SESSION OUTRANKS TODAY'S PLAN. The nav bar stays visible during
      rest and on the completion screen, so leaving mid-session is one tap and
@@ -680,6 +691,15 @@ function nextPlannedDay(ctx, todayKeyName) {
     if (hit) return { weekday: wk, day: hit.day, plan: hit.plan };
   }
   return null;
+}
+
+/* The session the nudge card offers to start: today's first training day when it has one, else the next planned training
+   day (nextPlannedDay). Null when no plan schedules a training day at all. */
+function nudgeNext(ctx, todays, todayKeyName) {
+  const hit = todays.find(h => !isRestDay(h.day));
+  if (hit) return { plan: hit.plan, day: hit.day };
+  const n = nextPlannedDay(ctx, todayKeyName);
+  return n && n.plan ? { plan: n.plan, day: n.day } : null;
 }
 
 /* "Start <next day>" and, when `withAlt`, the other way to begin it, drawn by BOTH

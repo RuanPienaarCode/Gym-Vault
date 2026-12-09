@@ -65,7 +65,7 @@ const PAGES = {
   today: {
     parent: ['div.gv-today'],
     blocks: [
-      H('gv-slot-level'),
+      H('gv-slot-level'), 'div.gv-card.gv-rem-nudge',
       { spec: 'div.gv-hero.gv-hero-today', kids: [H('gv-hero-head'), 'button.gv-btn-go.gv-go-next', H('gv-hero-pair'), 'button.gv-btn-hero-ghost.gv-hero-freestyle'] },
       H('gv-week-head'), H('gv-week'), H('gv-slot-quest'), H('gv-week-progress'), H('gv-tiles'),
       H('gv-section-title'), H('gv-goal-mini-list'), 'p.gv-microcopy',
@@ -97,6 +97,11 @@ const PAGES = {
   },
   /* an eighth page, added by refinement L2 (8 Dec 2026): the pre-start screen, timed mode, from the plan's name down to the music row.
      Its back row + title are one header unit above this list; the pinned bar is out of flow and has no gap. */
+  /* a ninth page, added by refinement 5c (8 Dec 2026): Reminders (the nudge card above is Today's, shown only when the nudge is on) */
+  reminders: {
+    parent: [],
+    blocks: ['div.gv-toolbar.gv-rem-toolbar', 'div.gv-card.gv-rem-note', 'div.gv-card.gv-rem-card', 'div.gv-card.gv-rem-card'],
+  },
   setup: {
     parent: ['div.gv-guidesetup'],
     blocks: ['p.gv-hero-sub.gv-setup-lede', 'div.gv-segmented.gv-guide-seg', H('gv-setup-dial'), H('gv-card-list'), H('gv-setup-kit'), H('gv-section-title'), 'button.gv-card.gv-optrow.gv-setup-music'],
