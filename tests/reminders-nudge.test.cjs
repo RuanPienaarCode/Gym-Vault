@@ -121,12 +121,12 @@ check('N11 the row summary: off / days + time / nudge', () => {
   const off = { added: null, nudgeOn: false, nudgeAfter: 3 };
   assert.strictEqual(R.rowSummary(off), 'Off');
   const added = { date: '2026-12-08', time: '12:30', days: ['mon', 'wed', 'thu'], at: '18:00', how: 'opened' };
-  assert.strictEqual(R.rowSummary({ added, nudgeOn: false, nudgeAfter: 3 }), 'Mon, Wed, Thu at 18:00 · calendar');
-  assert.strictEqual(R.rowSummary({ added, nudgeOn: true, nudgeAfter: 3 }), 'Mon, Wed, Thu at 18:00 · calendar · nudge');
+  assert.strictEqual(R.rowSummary({ added, nudgeOn: false, nudgeAfter: 3 }), 'Mon, Wed, Thu at 18:00 · calendar file');
+  assert.strictEqual(R.rowSummary({ added, nudgeOn: true, nudgeAfter: 3 }), 'Mon, Wed, Thu at 18:00 · calendar file · nudge');
   assert.strictEqual(R.rowSummary({ added: null, nudgeOn: true, nudgeAfter: 3 }), 'Nudge on Today after 3 days');
   assert.strictEqual(R.rowSummary({ added: null, nudgeOn: true, nudgeAfter: 1 }), 'Nudge on Today after 1 day');
   const every = Object.assign({}, added, { days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], at: '06:30' });
-  assert.strictEqual(R.rowSummary({ added: every, nudgeOn: false, nudgeAfter: 3 }), 'Every day at 06:30 · calendar');
+  assert.strictEqual(R.rowSummary({ added: every, nudgeOn: false, nudgeAfter: 3 }), 'Every day at 06:30 · calendar file');
   /* choosing days or a time but never tapping Add to calendar is still Off: nothing was written */
   assert.strictEqual(R.rowSummary({ added: null, nudgeOn: false, nudgeAfter: 3, days: ['mon'], time: '07:00' }), 'Off');
 });

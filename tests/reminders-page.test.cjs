@@ -11,7 +11,7 @@
          NOTHING to data.json (no saveData / saveSettings; the settings object is deep-equal to a copy taken before), and
          the only thing stored is one per-device key.
      P4  the tap writes exactly one file at exactly <gym folder>/Gym Vault reminders.ics, asks the phone to open it, shows
-         the plain line and a quiet "Added <date> <time>", and stores what was written.
+         the plain line and a quiet "Saved and opened <date> <time>" (the plugin offered the file; it cannot know Calendar took it), and stores what was written.
      P5  a failed write shows a plain error, stores nothing, writes nothing else.
      P6  the controller's vault watcher does NOT reload for the .ics event after the tap (own write), and still reloads
          for an outside edit of another file (so the guard is the path, not a blanket mute).
@@ -195,8 +195,10 @@ const settle = async () => { for (let i = 0; i < 5; i++) await H.flush(); };
     const note = texts(pg, '.gv-rem-line')[0];
     assert.ok(note.indexOf('Wrote Gym/Gym Vault reminders.ics: Train at 18:00 on Mon, Wed, Thu, every week.') === 0, note);
     assert.ok(note.indexOf('To change the time, add it again. To stop, delete the events in Calendar.') > 0, note);
+    assert.ok(/It was opened for you\. Choose Calendar to add the events/.test(note), note);
+    assert.ok(!/Calendar can now add|^Added/.test(note), 'never claims the calendar took it');
     const added = texts(pg, '.gv-rem-added')[0];
-    assert.match(added, /^Added \d{1,2} [A-Z][a-z]{2}( \d{4})? \d{2}:\d{2}$/);
+    assert.match(added, /^Saved and opened \d{1,2} [A-Z][a-z]{2}( \d{4})? \d{2}:\d{2}$/);
     const st = b.stored();
     assert.deepStrictEqual(st.added.days, ['mon', 'wed', 'thu']);
     assert.strictEqual(st.added.at, '18:00');
@@ -229,7 +231,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await H.flush(); };
   await check('P4 before any tap the line says what it WILL write, and the tail', async () => {
     const b = await open();
     const pg = await goReminders(b);
-    assert.strictEqual(texts(pg, '.gv-rem-line')[0], 'Writes Gym/Gym Vault reminders.ics, then opens it so Calendar can add the events. To change the time, add it again. To stop, delete the events in Calendar.');
+    assert.strictEqual(texts(pg, '.gv-rem-line')[0], 'Writes Gym/Gym Vault reminders.ics, then opens it. Choose Calendar to add the events. To change the time, add it again. To stop, delete the events in Calendar.');
     assert.ok(pg.querySelector('.gv-rem-added').hidden);
   });
 
@@ -252,7 +254,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await H.flush(); };
     assert.deepStrictEqual(b.vault.log, [['create', PATH]]);
     const note = texts(pg, '.gv-rem-line')[0];
     assert.ok(/open it from Files/.test(note), note);
-    assert.ok(!/Calendar can now add/.test(note));
+    assert.ok(!/Choose Calendar/.test(note));
     assert.match(texts(pg, '.gv-rem-added')[0], /^Saved /);
     assert.strictEqual(b.stored().added.how, 'saved');
   });
@@ -322,7 +324,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await H.flush(); };
     H.click(addBtn(pg));
     await settle();
     row = remindersRow(b.ctx);
-    assert.strictEqual(texts(row, '.gv-rem-link-sum')[0], 'Mon, Wed, Thu at 18:00 · calendar');
+    assert.strictEqual(texts(row, '.gv-rem-link-sum')[0], 'Mon, Wed, Thu at 18:00 · calendar file');
   });
 
   await check('P7 changing the days after the tap does not change what the row says was written', async () => {
@@ -331,7 +333,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await H.flush(); };
     const pg = await goReminders(b);
     H.click(dayBtn(pg, 'mon')); H.click(addBtn(pg)); await settle();
     H.click(dayBtn(pg, 'tue'));
-    assert.strictEqual(texts(remindersRow(b.ctx), '.gv-rem-link-sum')[0], 'Mon at 18:00 · calendar');
+    assert.strictEqual(texts(remindersRow(b.ctx), '.gv-rem-link-sum')[0], 'Mon at 18:00 · calendar file');
   });
 
   await check('P8 the nudge switch is a switch, off by default; N is a stepper clamped 1-14', async () => {

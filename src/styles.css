@@ -9577,7 +9577,9 @@ body.is-phone.auto-full-screen .gv-app.gv-has-bar .gv-page {
   min-height: 0;
   max-height: none;
   margin: 0 auto;
-  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  /* bottom: the phone's keyboard does not resize the page (Obsidian sets --keyboard-height instead), so the dialog
+     shrinks its own content box by that much and the scroller and bottom bar stay above the keys */
+  padding: 0 env(safe-area-inset-right, 0px) var(--keyboard-height, 0px) env(safe-area-inset-left, 0px);
   overflow: hidden;
   background: var(--gv-bg);
   border: 0;

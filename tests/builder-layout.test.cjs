@@ -49,6 +49,8 @@ check('L1 the dialog covers the window; the host\'s header, title and close butt
     assert.strictEqual(val(m, 'max-width'), '560px', at);
     assert.strictEqual(val(m, 'max-height'), 'none', at);
     assert.strictEqual(val(m, 'overflow'), 'hidden', at);
+    /* the phone's keyboard does not resize the page, so the dialog keeps its scroller and bottom bar above it itself */
+    assert.ok(/--keyboard-height/.test(String((cx.computed(m, 'padding', rules) || {}).value || '')), `${at}: the dialog leaves room for the keyboard`);
     for (const host of ['div.modal-close-button', 'div.modal-header-button', 'div.modal-title', 'div.modal-header']) assert.strictEqual(val(wb(skin, theme, host), 'display'), 'none', `${at}: ${host}`);
     const content = wb(skin, theme, 'div.modal-content');
     assert.strictEqual(val(content, 'display'), 'flex', at);

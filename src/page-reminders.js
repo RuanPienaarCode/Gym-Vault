@@ -38,7 +38,7 @@ function failText(path, e) {
 
 /* ---- the Profile row ------------------------------------------------------- */
 
-/* A row for Profile: a bell, "Reminders", what is set ("Mon, Wed, Thu at 18:00 · calendar", or "Off") and a chevron. It
+/* A row for Profile: a bell, "Reminders", what is set ("Mon, Wed, Thu at 18:00 · calendar file", or "Off") and a chevron. It
    opens this page. The integrator places it on Profile. */
 function remindersRow(ctx) {
   const summary = R.rowSummary(makeRemindersStore(ctx.app).get());
@@ -172,14 +172,14 @@ function render(ctx, root) {
     if (none) addBtn.setAttribute('aria-describedby', 'gv-rem-reason'); else addBtn.removeAttribute('aria-describedby');
     reason.hidden = !none;
     const a = s.added;
-    let line = `Writes ${path}, then opens it so Calendar can add the events. ${TAIL}`;
+    let line = `Writes ${path}, then opens it. Choose Calendar to add the events. ${TAIL}`;
     if (a) {
       line = `Wrote ${path}: Train at ${a.at} on ${R.dayList(a.days)}, every week. ${a.how === 'opened'
-        ? 'Calendar can now add the events.'
+        ? 'It was opened for you. Choose Calendar to add the events, or save it to Files and open it there.'
         : 'It could not be opened from here, so open it from Files to add the events.'} ${TAIL}`;
     }
     note.textContent = line;
-    addedLine.textContent = a ? `${a.how === 'opened' ? 'Added' : 'Saved'} ${fmtShort(a.date)} ${a.time}` : '';
+    addedLine.textContent = a ? `${a.how === 'opened' ? 'Saved and opened' : 'Saved'} ${fmtShort(a.date)} ${a.time}` : '';
     addedLine.hidden = !a;
     errLine.textContent = error;
     errLine.hidden = !error;

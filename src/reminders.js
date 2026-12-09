@@ -209,13 +209,14 @@ const dayList = days => {
   return list.length === WEEKDAYS.length ? 'Every day' : list.map(SHORT).join(', ');
 };
 
-/* The row's second line. Only what was WRITTEN counts for the calendar (choosing days without tapping Add to calendar
-   leaves Calendar with nothing), so it reads the snapshot of the last tap, not the pickers. */
+/* The row's second line. Only what was WRITTEN counts (choosing days without tapping Add to calendar leaves Calendar
+   with nothing), so it reads the snapshot of the last tap, not the pickers. It says "calendar file", not "calendar":
+   the plugin wrote the file and offered it, and cannot know whether Calendar took it. */
 function rowSummary(s) {
   const x = s || {};
   const parts = [];
   const a = x.added;
-  if (a && cleanDays(a.days).length && isTime(a.at)) parts.push(`${dayList(a.days)} at ${a.at}`, 'calendar');
+  if (a && cleanDays(a.days).length && isTime(a.at)) parts.push(`${dayList(a.days)} at ${a.at}`, 'calendar file');
   if (x.nudgeOn === true) {
     if (parts.length) parts.push('nudge');
     else parts.push(`Nudge on Today after ${daysWord(clampAfter(x.nudgeAfter))}`);

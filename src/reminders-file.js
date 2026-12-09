@@ -59,7 +59,9 @@ async function writeOne(plugin, path, text) {
   markOwnWrite(plugin, path);
 }
 
-/* Ask the phone to open the file. 'opened' | 'unavailable' (this host has no such route) | 'failed'. Never throws. */
+/* Ask the phone to open the file. 'opened' | 'unavailable' (this host has no such route) | 'failed'. Never throws.
+   'opened' means only that the host was asked: on a phone Obsidian shows the share sheet and resolves whether or not
+   the person picks Calendar, so no caller may say the events were added. */
 async function openFile(app, path) {
   if (!app || typeof app.openWithDefaultApp !== 'function') return 'unavailable';
   try { await Promise.resolve(app.openWithDefaultApp(path)); return 'opened'; }

@@ -132,6 +132,13 @@ because the Running pages own distance.
   the same screen, and it tells you up front how many rounds you'll get.
   It runs for the time you asked for: the last set is cut short when the
   clock runs out, and skipping an interval puts its time back into the circuit.
+  **Timing** on the same screen sets the rhythm: seconds of work (45 by
+  default), seconds between exercises (10), and an optional longer rest every
+  few exercises. Two set-ups, *30s on · 15s off* and *20s on · 10s off*, fill
+  it in for you. The same sheet opens from the player (the clock pauses while
+  it is open) and changes only the intervals still to come. A time written in
+  the plan line still wins. Rests are never logged. Plan by **Minutes** or by
+  whole **Rounds**.
   A run written as `1 x` on a day with other exercises is your warm-up: it
   plays in the first round only.
 
@@ -164,6 +171,14 @@ Today shows *No active plan* with a *Choose a plan* button until you pick one.
 A plan moved to *Main plan* arrives switched off, so it never takes Today over
 by surprise.
 
+**Building a workout.** *Plans → Build a workout* picks exercises from your
+library, sets each one's sets and target, and saves them as a new day in a
+plan you choose. Nothing is written until you confirm the save, and the save
+only adds the new day to the end of the plan note. A day on a plan's page has
+*Add from library* for the same list. The three-dots menu on a plan has
+*Duplicate this plan*: the copy is named "<name> copy", arrives switched off,
+and never replaces a note that already exists.
+
 Either way the session is saved to `Gym/Workouts/` when you're done, and you
 can switch to the plain log screen mid-session without losing a thing. Warm-up
 and cool-down are guidance and are deliberately **not** logged — the plan note
@@ -190,6 +205,21 @@ total. You pick a mode when you start:
 Start one from the **Start** button on the goal's card, or the **Challenge**
 button on Goals to make a new one, or run **Start weekly challenge** from the
 command palette. Nothing is saved until you press Save on the summary.
+
+**Progress.** *Profile* opens with this week (workouts and minutes, each as a
+ring against a goal if you set one — *Minutes per week* is a goal like any
+other), the month so far, and a month calendar: trained days are filled, the
+active plan's coming days are dotted, a trained day opens that session, and
+*Log a past session* fills in a day you missed.
+
+**Reminders.** Obsidian cannot notify you while it is closed, so your
+calendar does the ringing. *Profile → Reminders* takes a time and the days
+you train and writes one calendar file, `Gym/Gym Vault reminders.ics`, then
+opens it so you can add the events to your calendar app. To change the time,
+add it again; to stop, delete the events in your calendar. *Nudge me on
+Today* shows a card on Today when you have not trained for a few days; it
+does not ring. Reminder choices are kept on the device, not in the vault, so
+two people sharing a vault each have their own.
 
 **Get plans from others.** *Plans → Browse* installs shared plans and any
 exercises they need. Point it somewhere else under Settings → *Plan library*.
@@ -388,6 +418,11 @@ closing Obsidian in the background does not lose them; Today offers the
 session back. Finishing writes it to your vault as a workout note and clears
 the stored copy; discarding clears it too.
 
+**Reminders.** Your reminder time, days and the *Nudge me on Today* choice are
+kept in Obsidian's local storage on that device only. The calendar file is
+written to your vault and handed to the phone to open; the plugin never talks
+to your calendar and sends nothing anywhere.
+
 **Clipboard.** The Export page's *Copy* button writes the export you are
 looking at to the clipboard. The plugin never reads the clipboard.
 
@@ -440,6 +475,7 @@ Gym/
   Voice/<cue>.wav       # your own recordings: count-5 … count-1, go, rep-1 … rep-30,
                         # target, record, goal — the filename is the cue
   Rewards.md            # the XP ledger: one table row per award, append-only
+  Gym Vault reminders.ics   # written only when you tap Add to calendar on Reminders
 ```
 
 **Rewards (XP, levels, weekly quest, medals).** Finishing a session earns XP,
@@ -451,8 +487,8 @@ out from your plans and logged history, never stored. Each award has a stable
 key, so paying the same one twice does nothing: a double tap on Finish, a retry,
 or the same session finishing on two synced devices cannot pay twice. Lines are
 only ever appended, so two devices merge by adding lines, and a hand-edited or
-broken line is skipped without losing the others. Today shows your level, an
-"From +N XP" chip (bonuses for a PB, a streak week or the quest pay on top) and the weekly quest; Session complete an XP card and any
+broken line is skipped without losing the others. Today shows your level, a
+"From +N XP" figure (bonuses for a PB, a streak week or the quest pay on top) and the weekly quest; Session complete an XP card and any
 medal unlocked; Records the medals; Profile your level and rank ladder. The
 *Rewards* setting (on by default) turns it all off: nothing is awarded, shown
 or written.
