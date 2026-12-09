@@ -45,6 +45,16 @@ const DEFAULT_SETTINGS = {
      itself; Next stays as "go now". Zero means no rest screen at all, which
      is the "rest (if any)" case. */
   guideRestSeconds: 60,
+  /* The timing of a TIMED circuit (src/timing.js owns the ranges and the clamp): seconds of work per exercise, seconds between
+     two exercises, and a longer rest break after every N exercises. Shared by every device on the vault, like guideMinutes. */
+  guideWorkSeconds: 45,
+  guideBetweenSeconds: 10,
+  guideBreaks: false,
+  guideBreakEvery: 6,
+  guideBreakSeconds: 30,
+  /* The timed dial counts 'minutes' or whole 'rounds'; guideRounds is the rounds count (1-20). */
+  guideBy: 'minutes',
+  guideRounds: 3,
   /* Raw base of a plan library repo (see RuanPienaarCode/gym_plans). Any
      repo with the same shape — plans.json + plans/ + exercises/ — works. */
   planRepo: 'https://raw.githubusercontent.com/RuanPienaarCode/gym_plans/main',

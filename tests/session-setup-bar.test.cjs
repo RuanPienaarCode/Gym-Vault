@@ -7,6 +7,7 @@
 
      Guide        a two-way segmented switch at the top (Reps | Timed circuit)
      Timed        the minutes dial, directly under it Warm-up, Cool-down, Shuffle, Transitions
+                  (and, from refinement 5a, the Timing row that opens the Timing sheet)
      Reps         the Sets dial, then a "Rest between sets" row
      the bar      pinned to the bottom of the pane: the live estimate line and a 52px Start
 
@@ -71,14 +72,15 @@ const startBtn = b => H.page(b.ctx).querySelectorAll('button').find(x => /^Start
       assert.ok(wrapOf(b).querySelector('.gv-dial-row'), 'and the dial is still there');
     });
 
-    await check(`${skin}: timed - the minutes dial, then Warm-up, Cool-down, Shuffle, Transitions directly under it`, async () => {
+    /* refinement 5a: a fifth row, Timing (the rhythm button that opens the Timing sheet), closes the list. */
+    await check(`${skin}: timed - the minutes dial, then Warm-up, Cool-down, Shuffle, Transitions, Timing directly under it`, async () => {
       const b = await atSetup(skin, 'timed');
       const seg = idx(b, k => k.classList.contains('gv-guide-seg'));
       const dial = idx(b, k => k.classList.contains('gv-setup-dial'));
       const list = idx(b, k => k.classList.contains('gv-card-list'));
       assert.ok(seg >= 0 && dial > seg, 'the dial is below the switch');
       assert.strictEqual(list, dial + 1, `the switches are the very next block after the dial (dial ${dial}, list ${list})`);
-      assert.deepStrictEqual(rowNames(b), ['Warm-up', 'Cool-down', 'Shuffle', 'Transitions'], 'the four, in that order');
+      assert.deepStrictEqual(rowNames(b), ['Warm-up', 'Cool-down', 'Shuffle', 'Transitions', 'Timing'], 'the five, in that order');
       assert.ok(kids(b).slice(0, dial + 2).every(k => !k.classList.contains('gv-setup-kit')), 'the kit list is not between the dial and the switches');
     });
 

@@ -20,7 +20,9 @@
 const { el, ico, clickableCard, toggleRow, backButton } = require('./dom');
 const { GUIDE_MODES, GUIDE_MINUTES, GUIDE_REST, DEFAULT_SETTINGS } = require('./constants');
 const { equipmentFor } = require('./equipment');
-const { buildSchedule, workIntervals } = require('./timed-plan');
+const { buildSchedule, workIntervals, isRunOnlyDay } = require('./timed-plan');
+const timing = require('./timing');
+const { openTimingSheet, saveTimingDefaults } = require('./timing-sheet');
 const { musicRow } = require('./music-picker');
 const { countLabel } = require('./stats');
 const { itemSets } = require('./plan-parse');
@@ -87,6 +89,11 @@ function uiState(ctx, day) {
       remember: remembered,
       oneExercise: oneExercise && remembered === 'timed',
       minutes: clampMinutes(s.guideMinutes),
+      /* THE TIMED DIAL COUNTS MINUTES OR WHOLE ROUNDS (refinement 5a): the choice and the rounds count are remembered like
+         `minutes`, written at Start. `timing` is the work / between / rest-break rhythm; the sheet's Done writes it at once. */
+      by: timing.byFromSettings(s),
+      rounds: timing.clampRounds(s.guideRounds),
+      timing: timing.timingFromSettings(s),
       /* Reps mode only (the row is not drawn for a timed circuit). Held here until Start,
          like every other choice on this screen: nothing is written before it. */
       rest: clampRest(s.guideRestSeconds),
@@ -218,13 +225,24 @@ function splitPool(pool) {
   return { warmup, cooldown };
 }
 
-function scheduleFor(ctx, day, ui) {
-  const items = ((day && day.items) || []).map(it => ({
+function scheduleItems(ctx, day) {
+  return ((day && day.items) || []).map(it => ({
     exercise: it.exercise, target: it.target, unit: unitOf(ctx, it.exercise), sets: itemSets(it),
   }));
+}
+
+/* Whole rounds and the timing rhythm mean something only for a day of exercises: a run-only day plays each run as one
+   continuous interval, with no laps to count and no work length to set. */
+const runOnly = (ctx, day) => isRunOnlyDay(scheduleItems(ctx, day));
+const byRounds = (ctx, day, ui) => ui.by === 'rounds' && !runOnly(ctx, day);
+
+function scheduleFor(ctx, day, ui) {
+  const items = scheduleItems(ctx, day);
   const blocks = splitPool(mobilityPool(ctx));
   return buildSchedule(items, {
     minutes: ui.minutes,
+    rounds: byRounds(ctx, day, ui) ? ui.rounds : 0,
+    ...timing.timingToConfig(ui.timing),
     warmup: ui.warmup, cooldown: ui.cooldown,
     shuffle: ui.shuffle, transitions: ui.transitions,
     seed: ui.seed,
@@ -371,14 +389,14 @@ function render(ctx, root) {
      decides how many rounds fit, so a set count here would be overwritten
      by the schedule the moment it was built: offering it would be offering
      a control that does nothing. In reps mode there is no clock to set. */
-  if (ui.mode === 'timed') wrap.append(minutesBlock(ctx, ui, refresh));
+  if (ui.mode === 'timed') wrap.append(minutesBlock(ctx, day, ui, refresh));
   /* summary: the preview line in the bar already says "n exercises · n
      sets", so the dial's own note does not repeat it (audit 25 Nov 2026, #16). */
   else wrap.append(setsBlock(ctx, day, ui, refresh, { summary: true, heading: false }));
 
   /* 3. THE SWITCHES THAT CHANGE THE ESTIMATE, directly under the dial: the circuit's
      four, or the rest between sets in reps mode. */
-  if (ui.mode === 'timed') wrap.append(togglesBlock(ctx, ui));
+  if (ui.mode === 'timed') wrap.append(togglesBlock(ctx, day, ui));
   else wrap.append(restBlock(ui));
 
   /* --- what you read, not what you decide --- */
@@ -572,40 +590,73 @@ function equipmentBlock(ctx, day) {
 
 /* Big number, two buttons and a slider. All three drive the same value, and
    all three update the label and the preview IN PLACE rather than
-   re-rendering — a slider that rebuilds the page mid-drag loses the drag. */
-function minutesBlock(ctx, ui, refreshPreview) {
-  const value = el('div', { class: 'gv-dial-value' }, String(ui.minutes));
+   re-rendering — a slider that rebuilds the page mid-drag loses the drag.
+
+   MINUTES OR ROUNDS (refinement 5a): a two-way choice under the number. Rounds plans whole rounds of the day's exercises
+   (1-20) and the estimate line shows the time that comes to; Minutes is the clock as it always was. Switching re-draws the
+   screen (it is a tap, not a drag). A run-only day has no rounds to count, so it keeps the plain "minutes" label. */
+function minutesBlock(ctx, day, ui, refreshPreview) {
+  const rounds = byRounds(ctx, day, ui);
+  const range0 = rounds ? { min: timing.RANGES.rounds.min, max: timing.RANGES.rounds.max, step: timing.RANGES.rounds.step } : GUIDE_MINUTES;
+  const current = () => (rounds ? ui.rounds : ui.minutes);
+  const value = el('div', { class: 'gv-dial-value' }, String(current()));
   const live = el('div', { class: 'gv-sr-only', 'aria-live': 'polite', 'aria-atomic': 'true' });
   const range = el('input', {
     class: 'gv-dial-range', type: 'range',
-    min: String(GUIDE_MINUTES.min), max: String(GUIDE_MINUTES.max), step: String(GUIDE_MINUTES.step),
-    value: String(ui.minutes), 'aria-label': 'Session length in minutes',
+    min: String(range0.min), max: String(range0.max), step: String(range0.step),
+    value: String(current()), 'aria-label': rounds ? 'Number of rounds' : 'Session length in minutes',
   });
+  const buttons = [];
 
   const apply = next => {
-    ui.minutes = clampMinutes(next);
-    value.textContent = String(ui.minutes);
-    range.value = String(ui.minutes);
-    live.textContent = `${ui.minutes} minutes`;
+    if (rounds) ui.rounds = timing.clampRounds(next); else ui.minutes = clampMinutes(next);
+    value.textContent = String(current());
+    range.value = String(current());
+    live.textContent = rounds ? countLabel(ui.rounds, 'round') : `${ui.minutes} minutes`;
+    for (const [b, dir] of buttons) b.disabled = dir < 0 ? current() <= range0.min : current() >= range0.max;
     refreshPreview();
   };
 
   const step = (delta, label) => {
     const b = el('button', { class: 'gv-dial-step', type: 'button', 'aria-label': label }, ico(delta < 0 ? 'minus' : 'plus'));
-    b.addEventListener('click', () => apply(ui.minutes + delta));
+    b.addEventListener('click', () => apply(current() + delta));
+    buttons.push([b, delta]);
     return b;
   };
   range.addEventListener('input', () => apply(range.value));
 
+  const less = step(-range0.step, rounds ? 'One round less' : 'Five minutes less');
+  const more = step(range0.step, rounds ? 'One round more' : 'Five minutes more');
+  /* only the rounds dial greys its ends (the minutes dial never did) */
+  if (rounds) for (const [b, dir] of buttons) b.disabled = dir < 0 ? current() <= range0.min : current() >= range0.max;
+
+  const under = runOnly(ctx, day)
+    ? el('div', { class: 'gv-dial-unit' }, 'minutes')
+    : byChoice(ctx, ui);
+
   return el('div', { class: 'gv-setup-dial' },
     el('div', { class: 'gv-dial-row' },
-      step(-GUIDE_MINUTES.step, 'Five minutes less'),
-      el('div', { class: 'gv-dial-readout' }, value, el('div', { class: 'gv-dial-unit' }, 'minutes')),
-      step(GUIDE_MINUTES.step, 'Five minutes more')),
+      less,
+      el('div', { class: 'gv-dial-readout' }, value, under),
+      more),
     range, live);
 }
 
-function togglesBlock(ctx, ui) {
+/* "Minutes | Rounds": the way the dial is set. Nothing is saved here; Start remembers it (rememberSetup). */
+function byChoice(ctx, ui) {
+  const seg = el('div', { class: 'gv-segmented gv-tm-by', role: 'radiogroup', 'aria-label': 'Set the dial by' });
+  for (const [key, name] of [['minutes', 'Minutes'], ['rounds', 'Rounds']]) {
+    const on = ui.by === key;
+    const b = el('button', {
+      class: `gv-segmented-btn gv-tm-by-btn${on ? ' on' : ''}`, type: 'button', role: 'radio', 'aria-checked': on ? 'true' : 'false',
+    }, name);
+    b.addEventListener('click', () => { if (ui.by === key) return; ui.by = key; ctx.rerender(); });
+    seg.append(b);
+  }
+  return seg;
+}
+
+function togglesBlock(ctx, day, ui) {
   const pool = mobilityPool(ctx);
   const noMobility = pool.length === 0;
   const blocks = splitPool(pool);
@@ -631,7 +682,36 @@ function togglesBlock(ctx, ui) {
      no second line), which keeps four rows within one thumb of Start. */
   list.append(toggleRow('Shuffle', '', ui.shuffle, v => { ui.shuffle = v; ctx.rerender(); }));
   list.append(toggleRow('Transitions', '', ui.transitions, v => { ui.transitions = v; ctx.rerender(); }));
+  /* TIMING (refinement 5a): one row that names the rhythm and opens the sheet. A run-only day has none (see runOnly). */
+  if (!runOnly(ctx, day)) list.append(rhythmRow(ctx, ui));
   return list;
+}
+
+/* The row that shows the current rhythm ("45s · 10s", "· rest 30s every 6" when on) and opens the Timing sheet. Done in the sheet
+   saves the five values as the new defaults (the one write this screen makes before Start, on an explicit tap) and the screen is
+   drawn again, so the estimate line, the Start label and this row follow at once. Closing the sheet any other way changes nothing. */
+function rhythmRow(ctx, ui) {
+  const label = timing.rhythmLabel(ui.timing, ui.transitions);
+  const row = el('button', {
+    class: 'gv-card gv-optrow gv-tm-rhythm', type: 'button',
+    'aria-label': `Timing, ${timing.rhythmSpoken(ui.timing, ui.transitions)}`,
+  },
+  el('div', { class: 'gv-optrow-main' }, el('div', { class: 'gv-optrow-name' }, 'Timing')),
+  el('span', { class: 'gv-tm-rhythm-val' }, label),
+  ico('sliders-horizontal'));
+  row.addEventListener('click', () => {
+    openTimingSheet(ctx.app, {
+      timing: ui.timing,
+      transitions: ui.transitions,
+      primary: 'Done',
+      onCommit: next => {
+        ui.timing = next;
+        saveTimingDefaults(ctx, next);
+        ctx.rerender();
+      },
+    });
+  });
+  return row;
 }
 
 /* What you are about to get, in one line. Says "scheduled" rather than the
@@ -728,7 +808,9 @@ function rememberSetup(ctx, ui) {
       guideCooldown: ui.cooldown,
       guideShuffle: ui.shuffle,
       guideTransitions: ui.transitions,
-    }, ui.mode === 'reps' ? { guideRestSeconds: ui.rest } : null);
+      guideBy: ui.by,
+      guideRounds: ui.rounds,
+    }, timing.settingsPatch(ui.timing), ui.mode === 'reps' ? { guideRestSeconds: ui.rest } : null);
     ctx.settings = ctx.plugin.settings;
     Promise.resolve(ctx.plugin.saveSettings())
       .catch(e => console.error('gym-vault save guide settings', e));

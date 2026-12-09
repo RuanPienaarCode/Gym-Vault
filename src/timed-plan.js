@@ -7,7 +7,7 @@
 
    THE SHAPE: a timed session is a flat list of intervals played in order.
 
-     lead-in → [ transition → work ] × n → cool-down
+     lead-in → [ transition | rest → work ] × n → cool-down
 
    `work` intervals are the only ones that touch the draft. Each carries the
    {entryIndex, setIndex} of the set it completes, so a finished interval
@@ -15,7 +15,7 @@
    shows — ONE DRAFT, TWO VIEWS holds in timed mode too, and Finish, history,
    records and goals all work unchanged.
 
-   Warm-up, cool-down, lead-in and transition intervals carry entryIndex:null
+   Warm-up, cool-down, lead-in, transition and rest intervals carry entryIndex:null
    and are NOT logged. They are the app's suggestion, not the plan's
    prescription: the plan note stays the source of truth for what the session
    WAS, and a generic warm-up the user never chose has no business appearing
@@ -26,7 +26,30 @@
    prescription. Everything else gets config.workSeconds, and its rep target
    rides along on the interval as guidance the screen can show ("~15 reps").
    A timer cannot count your push-ups; it can tell you how long to keep
-   doing them. */
+   doing them.
+
+   THE TIMING SETTINGS (refinement 5a). workSeconds and transitionSeconds are the
+   user's own (src/timing.js clamps them); three more shape the gaps:
+
+     REST BREAKS (restBreaks, restEvery, restSeconds). After every N-th exercise of
+     the circuit - counted across rounds, warm-up and lead-in are not exercises -
+     the gap in front of the NEXT exercise is a `rest` interval of restSeconds. It
+     takes the place of the between-exercises transition at that boundary, never
+     on top of it (the boundary costs restSeconds, not restSeconds + a transition),
+     and it is its own switch: it happens with Transitions off too. It exists only
+     as the gap in front of an exercise that follows, so there is never one after
+     the last exercise. It names the exercise it leads into and is never logged.
+
+     ROUNDS (rounds > 0). Instead of filling a clock, play exactly that many whole
+     passes over the day, every exercise at its full length. Warm-up and cool-down
+     are added on top (there is no dial time to take them out of). A day of nothing
+     but one-set runs has no rounds to count and keeps using the minutes.
+
+     PREFIX (prefix: [interval...]). The intervals already played and the one being
+     played, kept exactly as they are; the loop carries on from where they end with
+     whatever the config now says. This is how a change made mid-workout touches
+     only what is still ahead (src/timing.js applyAhead) - and because the prefix
+     lives in the config, a later skip's give-back rebuild keeps the past too. */
 
 const { targetFirstNumber, targetDurationSeconds } = require('./plan-parse');
 const { isOpenEnded } = require('./counter-target');
@@ -45,6 +68,10 @@ const TIMED_DEFAULTS = {
   warmupSeconds: 180,
   cooldownSeconds: 120,
   extraSeconds: 0,       // handed back by skips during the session (giveTimeBack)
+  restBreaks: false,     // a longer pause after every restEvery exercises
+  restEvery: 6,
+  restSeconds: 30,
+  rounds: 0,             // > 0: plan this many whole rounds instead of filling `minutes`
 };
 
 /* No interval is ever shorter than this. Guards against a hand-written
@@ -97,6 +124,13 @@ function shuffledIndices(n, next) {
    placed by continuousRuns below instead: each run one unbroken interval. */
 const isRun = item => item.unit === 'km';
 const isOneOffRun = item => isRun(item) && item.sets === 1;
+
+/* A day of nothing but one-set runs: one continuous interval per run, no laps. The setup screen offers
+   Rounds and the timing button only where this is false. */
+function isRunOnlyDay(items) {
+  const list = (items || []).filter(it => it && it.exercise);
+  return list.length > 0 && list.every(isOneOffRun);
+}
 
 /* How long one interval of this exercise runs. A duration prescription wins
    over the generic default — `Plank | 1 x 90s` means 90 seconds, and quietly
@@ -210,17 +244,33 @@ function buildSchedule(items, config) {
   }
 
   const budget = Math.max(MIN_INTERVAL_S, Math.round(cfg.minutes * 60) + Math.round(cfg.extraSeconds));
-  const warm = cfg.warmup ?blockIntervals(cfg.warmupItems, cfg.warmupSeconds, 'warmup') : [];
-  const cool = cfg.cooldown ? blockIntervals(cfg.cooldownItems, cfg.cooldownSeconds, 'cooldown') : [];
+  const continuous = list.every(isOneOffRun);
+  /* A frozen prefix has nothing to say about a continuous run (it has no laps to rebuild). */
+  const prefix = !continuous && Array.isArray(cfg.prefix) && cfg.prefix.length ? cfg.prefix : null;
+  const totalRounds = !continuous && Math.round(Number(cfg.rounds)) > 0 ? Math.round(Number(cfg.rounds)) : 0;
+  const breaks = !continuous && !!cfg.restBreaks;
+  const breakEvery = Math.max(1, Math.round(Number(cfg.restEvery)) || 1);
+  const breakSeconds = Math.max(MIN_INTERVAL_S, Math.round(Number(cfg.restSeconds)) || 0);
+  const warm = !prefix && cfg.warmup ? blockIntervals(cfg.warmupItems, cfg.warmupSeconds, 'warmup') : [];
+  const coolAll = cfg.cooldown ? blockIntervals(cfg.cooldownItems, cfg.cooldownSeconds, 'cooldown') : [];
   const spent = arr => arr.reduce((n, i) => n + i.seconds, 0);
+  /* The cool-down intervals a prefix already holds are not placed again. */
+  const cool = prefix ? coolAll.slice(prefix.filter(i => i.kind === 'cooldown').length) : coolAll;
+  const inLoop = i => i.kind === 'work' || i.kind === 'rest' || (i.kind === 'transition' && !i.leadIn);
 
   /* Warm-up and cool-down come out of the time the user asked for, not on
      top of it: "30 minutes" has to mean 30 minutes, or the toggles silently
      turn a lunch-break session into 35 minutes. */
   const leadIn = Math.max(0, Math.round(cfg.leadInSeconds));
-  let remaining = budget - spent(warm) - spent(cool) - leadIn;
+  let remaining = prefix
+    ? budget - spent(prefix.filter(i => i.kind === 'warmup')) - spent(coolAll)
+        - spent(prefix.filter(i => i.kind === 'transition' && i.leadIn)) - spent(prefix.filter(inLoop))
+    : budget - spent(warm) - spent(cool) - leadIn;
+  /* BY ROUNDS there is no clock to fill: the loop ends after the last round instead. */
+  if (totalRounds) remaining = Infinity;
 
-  intervals.push(...warm);
+  if (prefix) intervals.push(...prefix.map(iv => Object.assign({}, iv)));
+  else intervals.push(...warm);
 
   /* Round 0's order is settled BEFORE the lead-in is written, because the
      lead-in names the exercise you are about to do — and with shuffle on it
@@ -237,14 +287,13 @@ function buildSchedule(items, config) {
     return r > 0 && hasLaps ? order.filter(i => !isOneOffRun(list[i])) : order;
   };
 
-  if (leadIn > 0) {
+  if (leadIn > 0 && !prefix) {
     intervals.push({
       kind: 'transition', leadIn: true, exercise: list[orderFor(0)[0]].exercise, seconds: leadIn,
       entryIndex: null, setIndex: null, round: null, target: '', unit: null,
     });
   }
 
-  const continuous = list.every(isOneOffRun);
   if (continuous) {
     for (const iv of continuousRuns(list, orderFor(0), remaining, cfg)) {
       intervals.push(iv);
@@ -254,18 +303,50 @@ function buildSchedule(items, config) {
 
   let round = 0;
   let placedWork = 0;
+  /* Where a prefix leaves the loop: after its last exercise, in that exercise's round, and with
+     the gap in front of the next one already played when the prefix ends on one. */
+  let startPos = 0;
+  let gapPlayed = false;
+  let finished = false;
+  if (prefix) {
+    let lastWork = null;
+    for (const iv of prefix) {
+      if (iv.kind !== 'work') continue;
+      lastWork = iv;
+      setsPerEntry[iv.entryIndex]++;
+      placedWork++;
+    }
+    if (lastWork) { round = lastWork.round; startPos = orderFor(round).indexOf(lastWork.entryIndex) + 1; }
+    const last = prefix[prefix.length - 1];
+    gapPlayed = last.kind === 'rest' || last.kind === 'transition';
+    finished = prefix.some(i => i.kind === 'cooldown');
+  }
+  /* A rebuilt tail may stretch its own last exercise to the end of the clock, never one in the prefix. */
+  const tailStart = prefix ? prefix.length : 0;
   /* Grow the session one interval at a time until the clock is used up. The
      dial is the promise, so the last set is cut to the time left rather than
      dropped: a circuit stops because the time ran out, never because the next
      set was longer than what remained. */
   outer:
-  while (!continuous && intervals.length < MAX_INTERVALS) {
+  while (!continuous && !finished && intervals.length < MAX_INTERVALS) {
+    if (totalRounds && round >= totalRounds) break;
     const order = orderFor(round);
+    const from = startPos;
+    startPos = 0;
 
-    for (const entryIndex of order) {
+    for (let k = from; k < order.length; k++) {
+      const entryIndex = order[k];
       const item = list[entryIndex];
       const work = workSecondsFor(item, cfg);
-      const gap = (cfg.transitions && placedWork > 0) ? Math.max(0, Math.round(cfg.transitionSeconds)) : 0;
+      /* The gap in front of this exercise: the rest break when this boundary is a multiple of
+         `restEvery` exercises, else the between-exercises transition (when switched on). */
+      let gap = 0;
+      let gapKind = 'transition';
+      if (placedWork > 0 && !gapPlayed) {
+        if (breaks && placedWork % breakEvery === 0) { gap = breakSeconds; gapKind = 'rest'; }
+        else if (cfg.transitions) gap = Math.max(0, Math.round(cfg.transitionSeconds));
+      }
+      gapPlayed = false;
       let seconds = work;
 
       /* Always place the FIRST work interval, whatever the budget says: a
@@ -273,13 +354,19 @@ function buildSchedule(items, config) {
       if (placedWork > 0) {
         const room = remaining - gap;
         if (room < Math.min(work, MIN_CUT_SET_S)) {
-          if (remaining > 0) intervals.filter(i => i.kind === 'work').pop().seconds += remaining;
+          const stretch = intervals.map(i => i.kind).lastIndexOf('work');
+          if (remaining > 0 && stretch >= tailStart) intervals[stretch].seconds += remaining;
           break outer;
         }
         seconds = Math.min(work, room);
       }
 
-      if (gap > 0) {
+      if (gap > 0 && gapKind === 'rest') {
+        intervals.push({
+          kind: 'rest', exercise: item.exercise, seconds: gap,
+          entryIndex: null, setIndex: null, round, target: '', unit: null,
+        });
+      } else if (gap > 0) {
         intervals.push({
           kind: 'transition', leadIn: false, exercise: item.exercise, seconds: gap,
           entryIndex: null, setIndex: null, round, target: '', unit: null,
@@ -349,7 +436,9 @@ function giveTimeBack(schedule, seconds, index) {
     });
   }
   const iv = schedule.intervals[index];
-  const refit = iv && iv === workIntervals(schedule).pop()
+  /* An interval inside a frozen prefix (a mid-workout timing change) keeps its length, so there is nothing to refit. */
+  const frozen = Array.isArray(config.prefix) && index < config.prefix.length;
+  const refit = iv && !frozen && iv === workIntervals(schedule).pop()
     ? workSecondsFor(items[iv.entryIndex], config) - iv.seconds
     : 0;
   return buildSchedule(items, { ...config, extraSeconds: config.extraSeconds + freed + refit });
@@ -413,7 +502,7 @@ function initialIndex(schedule, draft, isHandled) {
     if (!set || !isHandled(set)) {
       if (firstWork) return 0;
       const prev = intervals[i - 1];
-      return prev && prev.kind === 'transition' ? i - 1 : i;
+      return prev && (prev.kind === 'transition' || prev.kind === 'rest') ? i - 1 : i;
     }
     firstWork = false;
   }
@@ -520,5 +609,5 @@ function timedSetValues(entry, set, seconds) {
 
 module.exports = {
   timedSetValues, minutesText, secondsFromMinutes, positionFor, setFor,
-  TIMED_DEFAULTS, MIN_INTERVAL_S, buildSchedule, giveTimeBack, takeTimeBack, workSecondsFor, workIntervals, initialIndex,
+  TIMED_DEFAULTS, MIN_INTERVAL_S, isRunOnlyDay, buildSchedule, giveTimeBack, takeTimeBack, workSecondsFor, workIntervals, initialIndex,
 };
