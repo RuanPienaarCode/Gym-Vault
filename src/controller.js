@@ -29,6 +29,7 @@ const pages = {
   records: require('./page-records'),
   'run-records': require('./page-run-records'),
   voice: require('./page-voice'),
+  reminders: require('./page-reminders'),
   setup: require('./page-session-setup'),
   session: require('./page-session'),
 };
@@ -859,6 +860,7 @@ function mountApp(view) {
       : ctx.state.page === 'exercise' ? 'exercises'
       : ctx.state.page === 'run-records' ? 'running'
       : ctx.state.page === 'voice' ? 'profile'
+      : ctx.state.page === 'reminders' ? 'profile'
       : ctx.state.page === 'records' ? 'history'
       /* Browse hangs off Plans; unmapped, it left NO primary tab lit at all. */
       : ctx.state.page === 'browse' ? 'plans'

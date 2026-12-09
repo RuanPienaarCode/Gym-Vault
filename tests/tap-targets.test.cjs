@@ -109,6 +109,16 @@ const CONTROLS = {
   'Setup: Back': { chain: GV('div.gv-guidesetup', 'div.gv-toolbar', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
   'Setup: Guide switch': { chain: GV('div.gv-guidesetup', 'div.gv-segmented.gv-guide-seg', 'button.gv-segmented-btn'), drawn: { h: 34, w: 150 } },
   'Setup: rest between sets (minus / plus)': { chain: GV('div.gv-guidesetup', 'div.gv-card-list', 'div.gv-card.gv-optrow.gv-rest-row', 'div.gv-rest-stepper', 'button.gv-icon-btn.gv-rest-btn'), drawn: { h: 40, w: 40 } },
+  /* refinement 5c (8 Dec 2026): the Reminders page, the Profile row and the nudge card (lines added, none changed) */
+  'Reminders: time field': { chain: GV('div.gv-card.gv-rem-card', 'label.gv-rem-timerow', 'input.gv-rem-time'), drawn: { h: 0, w: 112 } },
+  'Reminders: a weekday button': { chain: GV('div.gv-card.gv-rem-card', 'div.gv-rem-days', 'button.gv-chip.gv-rem-day'), drawn: { h: 0, w: 0 } },
+  'Reminders: Use my plan\'s days': { chain: GV('div.gv-card.gv-rem-card', 'div.gv-rem-head', 'button.gv-rem-plan'), drawn: { h: 0, w: 120 } },
+  'Reminders: Add to calendar': { chain: GV('div.gv-card.gv-rem-card', 'button.gv-btn.gv-rem-add'), drawn: { h: 0, w: 300 } },
+  'Reminders: nudge switch row': { chain: GV('div.gv-card.gv-rem-card', 'div.gv-rem-switchrow'), drawn: { h: 0, w: 300 } },
+  'Reminders: nudge stepper (minus / plus)': { chain: GV('div.gv-card.gv-rem-card', 'div.gv-rem-steprow', 'div.gv-rem-stepper', 'button.gv-icon-btn.gv-rem-step'), drawn: { h: 0, w: 0 } },
+  'Today: nudge Start': { chain: GV('div.gv-today', 'div.gv-card.gv-rem-nudge', 'div.gv-rem-nudge-actions', 'button.gv-btn.gv-btn-small.gv-rem-nudge-start'), drawn: { h: 0, w: 80 } },
+  'Today: nudge cross': { chain: GV('div.gv-today', 'div.gv-card.gv-rem-nudge', 'div.gv-rem-nudge-actions', 'button.gv-icon-btn.gv-rem-nudge-x'), drawn: { h: 0, w: 0 } },
+  'Profile: Reminders row': { chain: GV('div.gv-card.gv-optrow.gv-rem-link'), drawn: { h: 0, w: 300 } },
 };
 const SKINS = ['apex', 'lockin', 'floor', 'editorial', 'calm'];
 

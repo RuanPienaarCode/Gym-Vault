@@ -63,6 +63,7 @@ const EXCEPTIONS = [
   /* typing fields */
   { sel: '.gv-app .gv-search', value: '16px', why: TYPING },
   { sel: '.gv-body-date', value: '16px', why: TYPING },
+  { sel: '.gv-app .gv-rem-card input.gv-rem-time', value: '16px', why: TYPING },
   { sel: '.gv-log-ex-name', value: '16px', why: TYPING },
   { sel: '.gv-app .gv-rc-typein', value: 'inherit', why: 'the type-in field wears the counter numeral size it replaces' },
   { sel: '.gv-app .gv-logtop input.gv-log-date', value: 'inherit', why: 'a field that wears its label\'s size, and the label is on the ramp' },
