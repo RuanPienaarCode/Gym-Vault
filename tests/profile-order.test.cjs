@@ -33,7 +33,7 @@ const top = r => r.root.children.filter(n => n.nodeType === 1);
 const marker = n => {
   const c = cls(n);
   if (n.tag === 'h2' && c.includes('gv-toolbar-title')) return 'title';
-  for (const k of ['gv-pg-week', 'gv-pg-month', 'gv-pg-cal', 'gv-profile-card', 'gv-rw-profile-slot', 'gv-pg-records', 'gv-tiles', 'gv-trend-card', 'gv-photos-section', 'gv-voice-link', 'gv-profile-notes']) if (c.includes(k)) return k;
+  for (const k of ['gv-pg-week', 'gv-pg-month', 'gv-pg-cal', 'gv-profile-card', 'gv-rw-profile-slot', 'gv-pg-records', 'gv-rem-link', 'gv-tiles', 'gv-trend-card', 'gv-photos-section', 'gv-voice-link', 'gv-profile-notes']) if (c.includes(k)) return k;
   if (c.includes('gv-toolbar-section')) return 'section-toolbar';
   if (c.includes('gv-card-list')) return 'body-rows';
   if (c.includes('gv-session-foot')) return 'body-foot';
@@ -45,7 +45,7 @@ check('P1 block order: title, This week, month so far, calendar, then what Profi
   const r = full();
   assert.deepStrictEqual(top(r).map(marker), [
     'title', 'gv-pg-week', 'gv-pg-month', 'gv-pg-cal',
-    'gv-profile-card', 'gv-pg-records', 'gv-tiles', 'gv-trend-card',
+    'gv-profile-card', 'gv-pg-records', 'gv-rem-link', 'gv-tiles', 'gv-trend-card',
     'section-toolbar', 'body-rows', 'body-foot', 'section-toolbar', 'gv-photos-section',
     'section-title', 'gv-voice-link',
   ]);
@@ -85,14 +85,16 @@ check('P6 the Records row is the only Records control on the page (no unlabelled
   const buttons = []; F.walk(r.root, n => { if (n.attrs && /records/i.test(String(n.attrs['aria-label'] || ''))) buttons.push(n); });
   assert.strictEqual(buttons.length, 1);
 });
-check('P7 the Reminders slot is a comment under the Records row, not DOM: nothing sits between Records and the tiles', () => {
+check('P7 the Reminders row sits directly under the Records row and above the tiles, and opens the Reminders page', () => {
   const r = full();
   const o = top(r).map(marker);
-  assert.strictEqual(o[o.indexOf('gv-pg-records') + 1], 'gv-tiles');
+  assert.strictEqual(o[o.indexOf('gv-pg-records') + 1], 'gv-rem-link');
+  assert.strictEqual(o[o.indexOf('gv-rem-link') + 1], 'gv-tiles');
+  const row = one(r.root, 'gv-rem-link');
+  assert.strictEqual(text(one(row, 'gv-optrow-name')), 'Reminders');
+  assert.ok(text(one(row, 'gv-optrow-desc')).length > 0, 'the row says what is set');
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'page-profile.js'), 'utf8');
-  const i = src.indexOf('gv-pg-records');
-  assert.ok(i > 0);
-  assert.ok(/REMINDERS ROW SLOT/.test(src.slice(i, i + 1500)), 'a commented slot for the Reminders row follows the Records row');
+  assert.ok(/root\.append\(remindersRow\(ctx\)\)/.test(src), 'Profile draws the row the Reminders page exports, not a copy of it');
 });
 check('P8 everything below the new blocks is unchanged: tiles, trend, body log rows, photos shell, voice link', () => {
   const r = full();
@@ -100,7 +102,7 @@ check('P8 everything below the new blocks is unchanged: tiles, trend, body log r
   assert.strictEqual(text(one(r.root, 'gv-section-title-inline')), 'Weight trend');
   assert.strictEqual(all(r.root, 'gv-body-row').length, 2);
   assert.strictEqual(all(r.root, 'gv-photos-section').length, 1);
-  assert.deepStrictEqual(all(r.root, 'gv-optrow-name').map(text), ['Records', 'Count yourself in'], 'Records first, the voice row last');
+  assert.deepStrictEqual(all(r.root, 'gv-optrow-name').map(text), ['Records', 'Reminders', 'Count yourself in'], 'Records first, Reminders under it, the voice row last');
   assert.strictEqual(all(r.root, 'gv-voice-link').length, 1);
 });
 check('P9 a data set with no workouts, goals or exercises still renders (the older Profile guards pass a bare data object)', () => {

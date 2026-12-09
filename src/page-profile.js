@@ -17,6 +17,7 @@ const { POSES, poseSummary, beforeAfter, photosForPose } = require('./progress-p
 const { PhotoCaptureModal } = require('./photo-capture');
 const { renderPhotoViewer } = require('./photo-viewer');
 const rewardsUi = require('./rewards-ui');
+const { remindersRow } = require('./page-reminders');
 
 function render(ctx, root) {
   const { data } = ctx;
@@ -65,9 +66,9 @@ function render(ctx, root) {
       el('div', { class: 'gv-optrow-name' }, 'Records'),
       el('div', { class: 'gv-optrow-desc' }, recordsDesc)),
     ico('chevron-right', 'gv-dim')));
-  /* REMINDERS ROW SLOT (refine 2026-12, 5b): another lane's "Reminders" row (bell icon, "Reminders", its schedule line,
-     chevron) is added HERE after the merge, directly under the Records row and above the body tiles, built the way the
-     Records row above is (a .gv-card.gv-optrow with its own gv-rem- class). Nothing is drawn for it in this lane. */
+  /* Reminders: the row the Reminders page exports (bell, what is set on this device, chevron), directly under Records.
+     It reads the per-device store only; nothing here writes. */
+  root.append(remindersRow(ctx));
 
   /* Health tiles. */
   const bmiVal = bmi(latest.weight_kg, fm.height_cm);

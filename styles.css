@@ -9431,6 +9431,7 @@ body.is-phone.auto-full-screen .gv-app.gv-has-bar .gv-page {
 .gv-app .gv-card.gv-optrow.gv-pg-records { margin: var(--gv-sp-12) 0 0; min-height: 64px; gap: var(--gv-sp-12); }
 .gv-app .gv-pg-rowico { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--gv-pg-mark); }
 .gv-app .gv-pg-rowico .gv-ico svg { width: 22px; height: 22px; }
+
 /* ===== REFINE 2026-12 · 5c REMINDERS =====
    The Reminders page (a page of its own under Profile), the Profile row that opens it, and the nudge card on Today.
    Every class starts gv-rem-. Colours come only from the existing tokens (no literals, no glow, no coloured shadow): the
@@ -9543,9 +9544,10 @@ body.is-phone.auto-full-screen .gv-app.gv-has-bar .gv-page {
 .gv-app .gv-rem-stepval { min-width: 36px; text-align: center; font-family: var(--gv-display); font-size: var(--gv-fs-24); line-height: 1; }
 
 /* The Profile row: a bell in the accent, the name, what is set, a chevron. */
-.gv-app .gv-card.gv-optrow.gv-rem-link { margin: 0; min-height: 64px; }
-.gv-app .gv-rem-link-ico { flex: 0 0 auto; display: inline-flex; color: var(--gv-accent-text, var(--gv-lime-deep)); }
-.gv-app .gv-rem-link-ico svg { width: 24px; height: 24px; }
+/* On Profile the row sits under the Records row and is built like it: 12 above, a 32px icon box, a 22px glyph. */
+.gv-app .gv-card.gv-optrow.gv-rem-link { margin: var(--gv-sp-12) 0 0; min-height: 64px; gap: var(--gv-sp-12); }
+.gv-app .gv-rem-link-ico { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--gv-accent-text, var(--gv-lime-deep)); }
+.gv-app .gv-rem-link-ico svg { width: 22px; height: 22px; }
 
 /* The nudge on Today: one card above the hero, 12 above and 12 below. The level row above it carries a bottom margin of 12 and
    the poster skins' hero carries no top margin at all, so the card brings its own 12 each side: with block margins collapsing the
