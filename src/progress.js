@@ -17,8 +17,9 @@
    of the user. */
 
 const records = require('./records');
-const { num, sameName, sessionsInWeek, weekStreak } = require('./stats');
-const { weekdayKey, addDays, startOfWeek } = require('./dates');
+const { num, sameName, sessionsInWeek, weekStreak, sessionTotals } = require('./stats');
+const { weekdayKey, addDays, startOfWeek, toISO, fromISO } = require('./dates');
+const { weekRangeLabel, monthName } = require('./month-calendar');
 const { targetIsDuration, targetWeight } = require('./plan-parse');
 const { weekSchedule } = require('./rewards');
 const { WEEKDAY_LABELS } = require('./constants');
@@ -211,6 +212,72 @@ function weekProgress({ workouts, goals, daysOn, today, weekStart }) {
   };
 }
 
+/* ---------- Profile: this week and this month ---------- */
+
+/* The first goal of `metric` with a positive whole target, or null: the rule weekProgress applies to workouts-per-week,
+   shared with the new minutes-per-week so both goals are picked the same way. Unlike weekProgress it never falls back to
+   the plan: the Profile card says "Set a goal" instead of inventing a target. */
+function goalTargetOf(goals, metric) {
+  for (const g of goals || []) {
+    const fm = (g && g.fm) || {};
+    const t = Math.round(num(fm.target) || 0);
+    if (fm.metric === metric && t > 0) return t;
+  }
+  return null;
+}
+
+/* One ring's worth of a figure against an optional target: the figure, the target (null when no goal), what is left, and
+   whether it is met or passed. `over` is the surplus, said once ("of 3 - done +1"), never "4 of 3". */
+function against(value, target) {
+  if (target === null) return { value, target: null, toGo: null, met: false, over: 0, pct: null };
+  return { value, target, toGo: Math.max(0, target - value), met: value >= target, over: Math.max(0, value - target), pct: Math.min(100, Math.round((value / target) * 100)) };
+}
+
+/* PROFILE, "This week": the sessions and saved minutes of the week holding `today`, against the user's own
+   workouts-per-week / minutes-per-week goals (null target = no such goal, nothing made up). The week is
+   dates.startOfWeek with the Settings week start, the rule sessionsInWeek and the Today ring count with; the figures come
+   from stats.sessionTotals, the rule the minutes goal evaluates with. `untimed` is how many of the week's sessions had no
+   saved length, so the card can say so instead of quietly under-counting. */
+function weekCard({ workouts, goals, today, weekStart }) {
+  const start = startOfWeek(today, weekStart);
+  const t = sessionTotals(workouts, start, addDays(start, 7));
+  return {
+    start,
+    end: addDays(start, 6),
+    label: weekRangeLabel(start),
+    workouts: against(t.sessions, goalTargetOf(goals, 'workouts-per-week')),
+    minutes: against(t.minutes, goalTargetOf(goals, 'minutes-per-week')),
+    untimed: t.untimed,
+  };
+}
+
+/* Every time a best was BEATEN, dated: the same events rewards' Personal Best Hunter counts (an exercise once, each
+   kind it may claim, records.recordHistory entries with a `prev` - the baseline is the first time you did something, not a
+   record). Records carry the day they were set, so a month can be asked. tests/profile-month-so-far.test.cjs pins that
+   the total equals the medal's own count. */
+function pbEvents(workouts, exercises) {
+  const seen = [];
+  const out = [];
+  for (const ex of exercises || []) {
+    if (!ex || !ex.name || seen.some(n => sameName(n, ex.name))) continue;
+    seen.push(ex.name);
+    for (const kind of records.claimableKinds(ex)) {
+      for (const h of records.recordHistory(workouts, ex.name, kind)) if (h.prev !== null) out.push({ date: h.date || null, exercise: ex.name, kind });
+    }
+  }
+  return out;
+}
+
+/* PROFILE, "<Month> so far": sessions, saved minutes and PBs from the 1st of the month holding `today` up to today. */
+function monthSoFar({ workouts, exercises, today }) {
+  const d = fromISO(today);
+  const first = toISO(new Date(d.getFullYear(), d.getMonth(), 1));
+  const end = addDays(today, 1);
+  const t = sessionTotals(workouts, first, end);
+  const pbs = pbEvents(workouts, exercises).filter(e => e.date && e.date >= first && e.date < end).length;
+  return { first, name: monthName(d.getMonth()), label: `${monthName(d.getMonth())} so far`, sessions: t.sessions, minutes: t.minutes, pbs };
+}
+
 /* The week's count as words, for the header over the week strip, the ring's figure and caption, and the ring's
    spoken label. A week can exceed its target (a fifth session in a four-session week) and "5 of 4 done" is not a
    sentence: past the target the count is held at the target and the surplus is said once, "4 of 4 done +1". The
@@ -265,5 +332,5 @@ function streakRiskText(r) {
 
 module.exports = {
   classifyKind, entryShape, claimableBest, liveBest, pbTarget, pbDelta, marginText, pctText,
-  pbInReach, reachText, figureText, weekPlan, weekProgress, weekWords, weekKept, streakRisk, streakRiskText, REACH_STEP,
+  pbInReach, reachText, figureText, weekPlan, weekProgress, weekCard, goalTargetOf, pbEvents, monthSoFar, weekWords, weekKept, streakRisk, streakRiskText, REACH_STEP,
 };

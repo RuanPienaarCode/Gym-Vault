@@ -109,6 +109,14 @@ const CONTROLS = {
   'Setup: Back': { chain: GV('div.gv-guidesetup', 'div.gv-toolbar', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
   'Setup: Guide switch': { chain: GV('div.gv-guidesetup', 'div.gv-segmented.gv-guide-seg', 'button.gv-segmented-btn'), drawn: { h: 34, w: 150 } },
   'Setup: rest between sets (minus / plus)': { chain: GV('div.gv-guidesetup', 'div.gv-card-list', 'div.gv-card.gv-optrow.gv-rest-row', 'div.gv-rest-stepper', 'button.gv-icon-btn.gv-rest-btn'), drawn: { h: 40, w: 40 } },
+  /* refine 2026-12 lane 5b (8 Dec 2026): Profile's progress blocks (lines added, none changed). The calendar day is as wide as its
+     column: 44.1px at 375, 49px at 414, 36.6px at 320 (the harness measures it; 320 is the one width a 7-column grid cannot reach 44 on). */
+  'Profile: Goals link': { chain: GV('section.gv-card.gv-pg-card.gv-pg-week', 'div.gv-pg-head', 'button.gv-pg-link.gv-pg-goals'), drawn: { h: 0, w: 60 } },
+  'Profile: Set a goal link': { chain: GV('section.gv-card.gv-pg-card.gv-pg-week', 'div.gv-pg-cols', 'div.gv-pg-col.gv-pg-col-workouts', 'button.gv-pg-link.gv-pg-set'), drawn: { h: 0, w: 90 } },
+  'Profile: calendar month arrow': { chain: GV('section.gv-card.gv-pg-card.gv-pg-cal', 'div.gv-pg-calhead', 'button.gv-pg-nav.gv-pg-prev'), drawn: { h: 0, w: 0 } },
+  'Profile: calendar day': { chain: GV('section.gv-card.gv-pg-card.gv-pg-cal', 'div.gv-pg-grid', 'button.gv-pg-day'), drawn: { h: 0, w: 44 } },
+  'Profile: Log a past session': { chain: GV('section.gv-card.gv-pg-card.gv-pg-cal', 'button.gv-btn.gv-btn-ghost.gv-pg-log'), drawn: { h: 0, w: 150 } },
+  'Profile: Records row': { chain: GV('div.gv-card.gv-optrow.gv-pg-records'), drawn: { h: 0, w: 300 } },
 };
 const SKINS = ['apex', 'lockin', 'floor', 'editorial', 'calm'];
 
