@@ -122,7 +122,7 @@ check('A1 the three dots: Open note and the other way in to the next session; ea
   menus.length = 0;
   fire(more, 'click', { clientX: 5, clientY: 6 });
   assert.strictEqual(menus.length, 1);
-  assert.deepStrictEqual(menus[0].items.map(i => i.title), ['Open note', 'Log manually']);
+  assert.deepStrictEqual(menus[0].items.map(i => i.title), ['Open note', 'Log manually', 'Duplicate this plan']);
   assert.deepStrictEqual(menus[0].at, { x: 5, y: 6 });
   menus[0].items[0].fn();
   assert.deepStrictEqual(calls.open, [plan.file.path]);
@@ -132,7 +132,7 @@ check('A1 the three dots: Open note and the other way in to the next session; ea
   const g = render({ settings: { startOpens: 'log' } });
   const m2 = one(g.root, 'gv-plan-more'); m2.getBoundingClientRect = () => ({ left: 0, bottom: 0 });
   fire(m2, 'click', {});
-  assert.deepStrictEqual(menus[0].items.map(i => i.title), ['Open note', 'Guided'], 'Settings -> Start opens: log makes the other way in "Guided", never the same action as Start');
+  assert.deepStrictEqual(menus[0].items.map(i => i.title), ['Open note', 'Guided', 'Duplicate this plan'], 'Settings -> Start opens: log makes the other way in "Guided", never the same action as Start');
 });
 
 /* ---------- A2: the compact row ---------- */

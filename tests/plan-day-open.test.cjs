@@ -163,7 +163,11 @@ check('A5 the opened day has its three actions: Start (quiet), Log manually (Gui
   const { root, calls, plan } = render();
   openDay(root, 1);
   const actions = all(panelOf(root, 1), 'gv-plan-dayactions')[0];
-  const [start, alt, add] = actions.children;
+  const [start, alt, addrow] = actions.children;
+  /* 5d: "Add exercise" now shares a row with "Add from library" */
+  assert.ok(hasClass(addrow, 'gv-wb-addrow'));
+  const [add, lib] = addrow.children;
+  assert.ok(hasClass(lib, 'gv-add-line') && /Add from library/.test(lib.textContent));
   assert.strictEqual(start.attrs['aria-label'], 'Start B Push');
   assert.ok(hasClass(start, 'gv-btn-ghost'), 'quiet: the page keeps ONE lime Start, the bar\'s');
   assert.strictEqual(alt.attrs['aria-label'], 'Log manually: B Push');
@@ -225,9 +229,15 @@ check('A5 the day\'s buttons are 44px tall and share the row; Add exercise takes
     const btn = day(o, 'div.gv-plan-daybody', 'div.gv-plan-dayactions', 'button.gv-btn.gv-btn-small.gv-btn-ghost');
     assert.ok(probe.len(btn, 'min-height') >= 44, `${skin}: 44px`);
     assert.strictEqual(probe.value(btn, 'flex'), '1 1 0', `${skin}: the two share the row`);
-    const add = day(o, 'div.gv-plan-daybody', 'div.gv-plan-dayactions', 'button.gv-add-line');
-    assert.strictEqual(probe.value(add, 'flex'), '1 0 100%', `${skin}: its own row`);
-    assert.ok(probe.len(add, 'min-height') >= 44, `${skin}: 44px`);
+    /* 5d: "Add exercise" now shares its own full row with "Add from library" (div.gv-wb-addrow); each is 44px and grows
+       to fill the row, wrapping to a row each where the two do not fit */
+    const addrow = day(o, 'div.gv-plan-daybody', 'div.gv-plan-dayactions', 'div.gv-wb-addrow');
+    assert.strictEqual(probe.value(addrow, 'flex'), '1 0 100%', `${skin}: its own row`);
+    for (const btn of ['button.gv-add-line', 'button.gv-add-line.gv-wb-fromlib']) {
+      const add = day(o, 'div.gv-plan-daybody', 'div.gv-plan-dayactions', 'div.gv-wb-addrow', btn);
+      assert.strictEqual(probe.value(add, 'flex'), '1 1 auto', `${skin}: ${btn} fills the row`);
+      assert.ok(probe.len(add, 'min-height') >= 44, `${skin}: ${btn} 44px`);
+    }
   }
 });
 

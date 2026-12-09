@@ -53,7 +53,9 @@ const rules = cx.load();
    out-rank the raised base width or the sets box turns 82px and the target box
    118px. */
 const SIZED = ['gv-set-input', 'gv-set-input-narrow', 'gv-session-weight', 'gv-session-distance',
-  'gv-timed-input', 'gv-edititem-sets', 'gv-rc-targetinput'];
+  'gv-timed-input', 'gv-edititem-sets', 'gv-rc-targetinput',
+  /* 5d builder: full-width name and free-target boxes (the width is 100% by design) */
+  'gv-wb-nameinput', 'gv-wb-free'];
 /* A text input that takes its width from flex, not from a width rule. */
 const UNSIZED_TEXT = ['gv-edititem-target'];
 

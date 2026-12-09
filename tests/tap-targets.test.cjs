@@ -127,6 +127,9 @@ const CONTROLS = {
   'Today: nudge Start': { chain: GV('div.gv-today', 'div.gv-card.gv-rem-nudge', 'div.gv-rem-nudge-actions', 'button.gv-btn.gv-btn-small.gv-rem-nudge-start'), drawn: { h: 0, w: 80 } },
   'Today: nudge cross': { chain: GV('div.gv-today', 'div.gv-card.gv-rem-nudge', 'div.gv-rem-nudge-actions', 'button.gv-icon-btn.gv-rem-nudge-x'), drawn: { h: 0, w: 0 } },
   'Profile: Reminders row': { chain: GV('div.gv-card.gv-optrow.gv-rem-link'), drawn: { h: 0, w: 300 } },
+  /* refinement 5d (Dec 2026): the workout builder's two ways in (its own controls are pinned in builder-layout.test.cjs) */
+  'Plans: Build a workout': { chain: GV('div.gv-wb-entryrow', 'button.gv-btn.gv-btn-ghost.gv-wb-entry'), drawn: { h: 40, w: 160 } },
+  'Plan page: a day\'s Add from library': { chain: GV('div.gv-plan-page', 'ol.gv-plan-timeline', 'li.gv-plan-row', 'div.gv-plan-daypanel', 'div.gv-plan-daybody', 'div.gv-plan-dayactions', 'div.gv-wb-addrow', 'button.gv-add-line.gv-wb-fromlib'), drawn: { h: 40, w: 140 } },
 };
 const SKINS = ['apex', 'lockin', 'floor', 'editorial', 'calm'];
 

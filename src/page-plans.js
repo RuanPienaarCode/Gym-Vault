@@ -17,6 +17,9 @@ const { buildWeek, weeksTrained, stripCells, kitLine } = require('./plan-week');
 const { PlanRunModal } = require('./plan-run-sheet');
 const { exerciseRecap } = require('./recap');
 const { weekProgress } = require('./progress');
+const { parseFrontmatter } = require('./markdown');
+const { copyName, duplicateFm } = require('./workout-builder-logic');
+const { openBuilder } = require('./workout-builder');
 
 /* SAVES OF ONE PLAN ARE SERIAL, AND THE REFRESH WAITS FOR THEM (L2-01).
 
@@ -209,6 +212,8 @@ function render(ctx, root) {
     /* Quiet, so the lime on this page is left for Start (finding 9). */
     el('button', { class: 'gv-btn gv-btn-ghost gv-plan-add', type: 'button', onclick: () => openAddPlan(ctx) }, ico('plus'), el('span', {}, 'Plan')));
   root.append(bar);
+  /* The builder's way in sits in its own block under the toolbar (the toolbar's pinned row is not touched). */
+  root.append(builderEntry(ctx));
 
   if (!data.plans.length) {
     root.append(emptyLine('No plans yet — create one, or run setup from Settings.'));
@@ -789,9 +794,44 @@ function openMoreMenu(ctx, plan, week, anchor, evt) {
   const menu = new Menu();
   menu.addItem(i => i.setTitle('Open note').setIcon('file-text').onClick(() => ctx.openFile(plan.file)));
   if (target) menu.addItem(i => i.setTitle(mode.altLabel).setIcon('clipboard-list').onClick(() => ctx.startAlt(plan, target.day)));
+  /* The tap is the only thing that writes: the menu itself reads nothing and creates nothing. */
+  menu.addItem(i => i.setTitle('Duplicate this plan').setIcon('copy').onClick(() => duplicatePlan(ctx, plan)));
   const r = anchor.getBoundingClientRect();
   if (evt && typeof evt.clientX === 'number' && (evt.clientX || evt.clientY)) menu.showAtMouseEvent(evt);
   else menu.showAtPosition({ x: r.left, y: r.bottom });
+}
+
+/* DUPLICATE THIS PLAN (refinement 5d). One new note beside the original: "<name> copy", then "copy 2", "copy 3" (a name that is
+   taken, in any letter case, is never overwritten: createPlan is write-if-absent and says false). The body is the original's own
+   text read fresh from the note; the frontmatter is workout-builder-logic.duplicateFm (switched off, never a second main plan). It
+   goes through ctx.io.createPlan, the writer a new plan and the starter plans use, so the original is not written at all.
+   Then the copy's page opens in EDIT MODE (the same plansUi state the pencil sets), after a reload so the copy is in the data. */
+const MAX_COPIES = 100;
+async function duplicatePlan(ctx, plan) {
+  try {
+    const text = await ctx.app.vault.read(plan.file);
+    /* An undownloaded note reads as ''. A copy of nothing is worse than no copy. */
+    if (typeof text !== 'string' || !text.trim()) { ctx.notice('Could not read that plan, so nothing was copied. Try again in a moment.'); return; }
+    const { fm, body } = parseFrontmatter(text);
+    const nextFm = duplicateFm(fm);
+    let made = null;
+    for (let n = 1; n <= MAX_COPIES && !made; n++) {
+      const name = copyName(plan.name, n);
+      try {
+        if (await ctx.io.createPlan(name, nextFm, body)) made = ctx.io.safeName(name);
+      } catch (e) {
+        /* The disk can hold a name the vault index does not list yet (a fresh sync): the next number. */
+        if (!/already exists/i.test(String((e && e.message) || e))) throw e;
+      }
+    }
+    if (!made) { ctx.notice('Could not find a free name for the copy.'); return; }
+    await ctx.reload();
+    ctx.state.plansUi = { plan: made, editing: true, open: null };
+    ctx.nav('plans', { plan: made });
+  } catch (e) {
+    console.error('gym-vault duplicate plan', e);
+    ctx.notice(`could not duplicate the plan (${(e && e.message) || e})`);
+  }
 }
 
 /* The sheet: planControls (the Active switch and the three roles) in a bottom-sheet Modal. */
@@ -894,7 +934,7 @@ function dayPanel(ctx, plan, row, noNote) {
   wrap.append(el('div', { class: 'gv-plan-dayactions' },
     el('button', { class: 'gv-btn gv-btn-small gv-btn-ghost', type: 'button', 'aria-label': `Start ${day.name}`, onclick: () => ctx.start(plan, day) }, ico('play'), el('span', {}, 'Start')),
     el('button', { class: 'gv-btn gv-btn-small gv-btn-ghost gv-start-alt', type: 'button', 'aria-label': `${mode.altLabel}: ${day.name}`, onclick: () => ctx.startAlt(plan, day) }, el('span', {}, mode.altLabel)),
-    el('button', { class: 'gv-add-line', type: 'button', onclick: () => openAddItem(ctx, plan, day) }, ico('plus'), el('span', {}, 'Add exercise'))));
+    addRow(ctx, plan, day)));
   return wrap;
 }
 
@@ -927,8 +967,7 @@ function editDayCard(ctx, plan, day, noNote) {
   }
   const ul = el('div', { class: 'gv-day-items' });
   day.items.forEach((it, idx) => ul.append(editableItem(ctx, plan, day, it, idx)));
-  ul.append(el('button', { class: 'gv-add-line', type: 'button', onclick: () => openAddItem(ctx, plan, day) },
-    ico('plus'), el('span', {}, 'Add exercise')));
+  ul.append(addRow(ctx, plan, day));
   card.append(ul);
   return card;
 }
@@ -1131,6 +1170,50 @@ function openAddDay(ctx, plan) {
       await saveThenReload(ctx, plan);
     },
   }).open();
+}
+
+/* "Add exercise" (one, from a list) and "Add from library" (several, with a dose each) side by side on an opened day. */
+function addRow(ctx, plan, day) {
+  return el('div', { class: 'gv-wb-addrow' },
+    el('button', { class: 'gv-add-line', type: 'button', onclick: () => openAddItem(ctx, plan, day) }, ico('plus'), el('span', {}, 'Add exercise')),
+    el('button', {
+      class: 'gv-add-line gv-wb-fromlib', type: 'button', 'aria-label': `Add exercises from the library to ${day.name}`,
+      onclick: e => addFromLibrary(ctx, plan, day, e.currentTarget),
+    }, ico('list-plus'), el('span', {}, 'Add from library')));
+}
+
+/* The Plans page's "Build a workout": choose several exercises, give each a dose, then save it as a day of a plan or run it once. */
+function builderEntry(ctx) {
+  const btn = el('button', {
+    class: 'gv-btn gv-btn-ghost gv-wb-entry', type: 'button',
+    onclick: e => openBuilder(ctx, { returnFocus: e.currentTarget }),
+  }, ico('hammer'), el('span', {}, 'Build a workout'));
+  return el('div', { class: 'gv-wb-entryrow' }, btn, el('span', { class: 'gv-wb-entrynote' }, 'Pick exercises, set each dose, save it as a day or run it once.'));
+}
+
+/* The builder from an opened day: nothing is written until its last confirm, and then the chosen lines are appended to
+   THIS day and the plan is saved by the same path every structural edit takes (saveSerial: refused when the note changed
+   outside the app). Resolves true when saved; false leaves the builder open on what was chosen. */
+function addFromLibrary(ctx, plan, day, opener) {
+  openBuilder(ctx, {
+    plan, day, planName: plan.name, returnFocus: opener,
+    commit: async items => {
+      /* A refused save reloads the page, which replaces the plan records: a second try must act on the current ones. */
+      const curPlan = ctx.data.plans.find(p => p.name === plan.name);
+      const curDay = curPlan && curPlan.model.days.find(d => d.weekday === day.weekday && sameName(d.name, day.name));
+      if (!curDay) { ctx.notice(`${day.name} is no longer in ${plan.name}. Nothing was added.`); return false; }
+      for (const item of items) addItem(curDay, { ...item });
+      let saved = false;
+      try { saved = (await saveSerial(ctx, curPlan)) !== false; } catch (e) {
+        console.error('gym-vault plan save', e);
+        ctx.notice(`could not save the plan (${e.message || e})`);
+      }
+      await savesSettled(curPlan);
+      /* Saved: show the note as it now is. Not saved: show it as the note says, and the builder stays open on what was chosen. */
+      try { await ctx.reload(); } catch (e) { console.error('gym-vault reload', e); }
+      return saved;
+    },
+  });
 }
 
 function openAddItem(ctx, plan, day) {

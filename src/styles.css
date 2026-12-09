@@ -9535,3 +9535,390 @@ body.is-phone.auto-full-screen .gv-app.gv-has-bar .gv-page {
 .gv-app.gv-skin-calm .gv-rem-stepval { font-family: inherit; font-weight: 600; }
 .gv-app.gv-skin-calm .gv-card.gv-optrow.gv-rem-link { border-radius: var(--gv-calm-radius); }
 
+
+/* ===== REFINE 2026-12 · 5d BUILDER ===== */
+/* The workout builder (src/workout-builder.js) and its two ways in on the Plans page (src/page-plans.js).
+
+   WAYS IN. "Build a workout" is its own row under the Plans toolbar (the toolbar's four children and their two rows are
+   pinned by tests/audit-1125-styles-design #9); "Add from library" shares a row with "Add exercise" on an opened day and
+   on an edit-mode day card, each button as wide as its words, wrapping to a row each when the two do not fit.
+   THE FLOW. A plain Obsidian Modal wearing .gv-modal + .gv-app + the skin, like the rep counter: fixed over the whole
+   window (560px at most, centred, on a wide window), the host's own title, header and close button hidden, the content
+   a column. Every state is a header (56px, a 44px button each side), then ONE scrolling region, then (Review, Save) a
+   bottom bar holding only the 52px confirm. The typing fields (the name, a free-text target) are inside the scrolling
+   region, never in a pinned bar, so the on-screen keyboard can scroll them into view.
+   ADD reuses the library's own row (.gv-exl-row, 72px, 56px picture) with a 44px mark in place of the best figure; the
+   picture is decorative here, so a tap on it goes to the row. No :has(), no dvh, no container queries; colour only
+   through the tokens. Calm: sentence case, its body face, its tint for a chosen thing. */
+
+/* ---------- the Plans page: "Build a workout", "Add from library" ---------- */
+/* A bottom margin of its own: the "In use" block under it opens with only 4px (it was written to sit under the toolbar). */
+.gv-app .gv-wb-entryrow { display: flex; align-items: center; gap: var(--gv-sp-12); margin: var(--gv-sp-12) 0 var(--gv-sp-12); }
+.gv-app .gv-wb-entryrow .gv-wb-entry { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
+.gv-app .gv-wb-entrynote { flex: 1 1 0; min-width: 0; margin: 0; font-size: var(--gv-fs-13); line-height: 1.35; color: var(--gv-ink-dim); }
+.gv-app .gv-wb-addrow { display: flex; flex-wrap: wrap; gap: var(--gv-sp-8); margin-top: var(--gv-sp-8); }
+.gv-app .gv-plan-dayactions .gv-wb-addrow { flex: 1 0 100%; margin-top: 0; }
+.gv-app .gv-wb-addrow .gv-add-line { flex: 1 1 auto; width: auto; min-width: 0; margin-top: 0; white-space: nowrap; }
+
+/* ---------- the dialog ---------- */
+.modal.gv-modal.gv-wb.gv-app {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  overflow: hidden;
+  background: var(--gv-bg);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--gv-ink);
+}
+.modal-container.mod-dim .modal.gv-modal.gv-wb.gv-app { box-shadow: none; }
+.modal.gv-modal.gv-wb.gv-app .modal-close-button,
+.modal.gv-modal.gv-wb.gv-app .modal-header-button,
+.modal.gv-modal.gv-wb.gv-app .modal-title,
+.modal.gv-modal.gv-wb.gv-app .modal-header { display: none; }
+.modal.gv-modal.gv-wb.gv-app .modal-content { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; padding: 0; overflow: hidden; }
+.gv-app .gv-wb-shell { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+
+/* the header: a button each side, the state's name between */
+.gv-app .gv-wb-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--gv-sp-8);
+  min-height: 56px;
+  padding: var(--gv-sp-8);
+  padding-top: calc(var(--gv-sp-8) + env(safe-area-inset-top, 0px));
+  background: var(--gv-bg);
+  border-bottom: 1px solid var(--gv-line);
+}
+.gv-app .gv-wb-hl,
+.gv-app .gv-wb-hr { flex: 0 0 auto; display: flex; align-items: center; }
+.gv-app .gv-wb-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+/* the kicker wraps rather than cuts: on Save it carries the workout's name and its totals, read whole */
+.gv-app .gv-wb-kicker {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-12);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gv-ink-dim);
+}
+.gv-app .gv-wb-name {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-20);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--gv-ink);
+}
+.gv-app.gv-skin-apex .gv-wb-name,
+.gv-app.gv-skin-lockin .gv-wb-name { font-weight: 900; }
+.gv-app .gv-wb-name:focus { outline: none; }
+.gv-app .gv-wb-hbtn { flex: 0 0 auto; min-height: 44px; margin: 0; padding: 0 var(--gv-sp-12); white-space: nowrap; }
+.gv-app .gv-wb-hbtn[disabled] { opacity: 0.45; cursor: default; }
+.gv-app .gv-wb-review .gv-wb-count { margin-left: var(--gv-sp-4); background: var(--gv-ink-fixed); color: var(--gv-lime); }
+
+/* ---------- ADD: the tray strip, search + Filters, the list ---------- */
+.gv-app .gv-wb-tray { flex: 0 0 auto; padding: var(--gv-sp-12) var(--gv-sp-16) var(--gv-sp-8); border-bottom: 1px solid var(--gv-line); }
+.gv-app .gv-wb-trayhead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--gv-sp-12); font-size: var(--gv-fs-15); }
+.gv-app .gv-wb-trayhead b { font-weight: 700; }
+.gv-app .gv-wb-totals { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--gv-fs-13); font-weight: 600; color: var(--gv-ink-dim); }
+.gv-app .gv-wb-strip { display: flex; gap: var(--gv-sp-8); min-height: 76px; margin-top: var(--gv-sp-8); overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.gv-app .gv-wb-strip::-webkit-scrollbar { display: none; }
+.gv-app .gv-wb-hint { margin: 0; font-size: var(--gv-fs-15); color: var(--gv-ink-dim); }
+.gv-app .gv-wb-strip .gv-wb-hint { align-self: center; }
+.gv-app .gv-wb-chip {
+  flex: 0 0 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gv-sp-4);
+  width: 64px;
+  height: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--gv-ink);
+  cursor: pointer;
+}
+.gv-app .gv-wb-chip .gv-wb-chip-pic { flex: 0 0 48px; width: 48px; height: 48px; pointer-events: none; }
+.gv-app .gv-wb-chip-name { display: block; max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--gv-fs-12); font-weight: 600; line-height: 1.2; }
+@media (hover: hover) {
+  .gv-app .gv-wb-chip:hover { background: transparent; color: var(--gv-ink); }
+}
+
+.gv-app .gv-wb-find { flex: 0 0 auto; display: flex; align-items: center; gap: var(--gv-sp-8); padding: var(--gv-sp-12) var(--gv-sp-16) 0; }
+.gv-app .gv-wb-find .gv-search { flex: 1 1 0; min-width: 0; margin: 0; }
+.gv-app .gv-wb-status { flex: 0 0 auto; padding: 0 var(--gv-sp-16); }
+.gv-app .gv-wb-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 var(--gv-sp-16) calc(var(--gv-sp-16) + env(safe-area-inset-bottom, 0px)); }
+.gv-app .gv-wb-list .gv-exl-ghead { margin: 0 calc(-1 * var(--gv-sp-16)); padding: 0 var(--gv-sp-16); }
+.gv-app .gv-wb-row .gv-wb-pic { pointer-events: none; cursor: default; }
+/* the mark: a 44px square with +, filled with a tick once chosen (the tick, not the colour alone, says so) */
+.gv-app .gv-wb-mark {
+  flex: 0 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: var(--gv-surface);
+  border: 2px solid var(--gv-line-2);
+  color: var(--gv-ink);
+}
+.gv-app .gv-wb-mark .gv-ico svg { width: 20px; height: 20px; }
+.gv-app .gv-wb-pick.on .gv-wb-mark { background: var(--gv-lime); border-color: var(--gv-lime); color: var(--gv-ink-fixed); }
+.gv-app .gv-wb-pick.on .gv-wb-mark .gv-ico svg { stroke-width: 3; }
+
+/* ---------- REVIEW and SAVE: one scrolling body, a bottom bar with the confirm ---------- */
+.gv-app .gv-wb-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 var(--gv-sp-16) var(--gv-sp-24); }
+.gv-app .gv-wb-lab {
+  display: block;
+  margin: 0 0 var(--gv-sp-8);
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-12);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gv-ink-dim);
+}
+.gv-app .gv-wb-namebox { padding-top: var(--gv-sp-16); }
+.gv-app .gv-wb-nameinput,
+.gv-app .gv-wb-free {
+  display: block;
+  box-sizing: border-box;
+  min-height: 48px;
+  margin: 0;
+  padding: var(--gv-sp-12);
+  background: var(--gv-surface);
+  border: 2px solid var(--gv-line-2);
+  border-radius: 0;
+  color: var(--gv-ink);
+  font-family: var(--gv-body);
+  font-weight: 600;
+}
+/* Full width on purpose. The width rule names the element so it out-ranks the
+   host's `.is-mobile input[type='text']` (0,2,1) like the log boxes do. */
+body .gv-app input.gv-wb-nameinput,
+body .gv-app input.gv-wb-free { width: 100%; }
+.gv-app .gv-wb-nameinput { font-size: 16px; }
+.gv-app .gv-wb-free { font-size: 16px; }
+.gv-app .gv-wb-nameinput:focus,
+.gv-app .gv-wb-free:focus { outline: none; border-color: var(--gv-ink); box-shadow: none; }
+.gv-app .gv-wb-help,
+.gv-app .gv-wb-problem { margin: var(--gv-sp-4) 0 0; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
+.gv-app .gv-wb-help:empty,
+.gv-app .gv-wb-problem:empty { display: none; }
+.gv-app .gv-wb-lede,
+.gv-app .gv-wb-sum { margin: var(--gv-sp-16) 0 var(--gv-sp-8); font-size: var(--gv-fs-15); font-weight: 600; color: var(--gv-ink-dim); }
+
+/* one chosen exercise: up/down, picture, name + dose, remove */
+.gv-app .gv-wb-items { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--gv-line); }
+.gv-app .gv-wb-item { margin: 0; padding: 0; border-bottom: 1px solid var(--gv-line); }
+.gv-app .gv-wb-empty { padding: var(--gv-sp-16) 0; font-size: var(--gv-fs-15); color: var(--gv-ink-dim); }
+.gv-app .gv-wb-irow { display: flex; align-items: center; gap: var(--gv-sp-8); min-height: 88px; padding: var(--gv-sp-4) 0; }
+.gv-app .gv-wb-moves { flex: 0 0 44px; display: flex; flex-direction: column; }
+.gv-app .gv-wb-move,
+.gv-app .gv-wb-remove { flex: 0 0 auto; width: 44px; height: 44px; margin: 0; padding: 0; }
+.gv-app .gv-wb-move { border-width: 0; background: transparent; color: var(--gv-ink-dim); }
+.gv-app .gv-wb-move[disabled] { opacity: 0.3; cursor: default; }
+/* up / down are quiet arrows: the poster skins' slab behind every icon button would draw two leaning blocks stacked on
+   each other. Written without the poster hook (shared poster rules live in the Apex section, skin-family.test.cjs):
+   (0,4,0) out-ranks `.gv-app.gv-skin-poster .gv-icon-btn` and ties its :hover, which this later rule wins. The other
+   skins never read --gv-slab, so it is harmless there. */
+.gv-app .gv-wb-moves .gv-icon-btn.gv-wb-move { --gv-slab: transparent; background: transparent; }
+.gv-app .gv-wb-ipic { flex: 0 0 56px; pointer-events: none; }
+.gv-app .gv-wb-icol { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--gv-sp-4); }
+.gv-app .gv-wb-iname {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-17);
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.gv-app.gv-skin-apex .gv-wb-iname,
+.gv-app.gv-skin-lockin .gv-wb-iname { font-weight: 800; }
+.gv-app .gv-wb-dose {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gv-sp-8);
+  max-width: 100%;
+  min-height: 44px;
+  height: auto;
+  margin: 0;
+  padding: 0 var(--gv-sp-12);
+  background: var(--gv-lime-ghost);
+  border: 2px solid var(--gv-line-2);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--gv-ink);
+  font-family: var(--gv-body);
+  font-size: var(--gv-fs-15);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gv-app .gv-wb-doselabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gv-app .gv-wb-dose .gv-ico svg { width: 16px; height: 16px; }
+.gv-app .gv-wb-item.open .gv-wb-dose { border-color: var(--gv-ink); }
+@media (hover: hover) {
+  .gv-app .gv-wb-dose:hover { background: var(--gv-lime-ghost); color: var(--gv-ink); }
+}
+
+/* the dose controls, opened in place under their exercise */
+.gv-app .gv-wb-ed { display: flex; flex-direction: column; gap: var(--gv-sp-12); margin: 0 0 var(--gv-sp-12); padding: var(--gv-sp-12); background: var(--gv-surface); border: 1px solid var(--gv-line-2); }
+.gv-app .gv-wb-edrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gv-sp-8); }
+.gv-app .gv-wb-edlab,
+.gv-app .gv-wb-pairlab { font-size: var(--gv-fs-15); font-weight: 600; color: var(--gv-ink-dim); }
+.gv-app .gv-wb-edkind .gv-wb-edlab { flex: 1 0 100%; }
+.gv-app .gv-wb-seg { display: flex; flex: 1 0 100%; flex-wrap: nowrap; gap: 0; }
+.gv-app .gv-wb-seg .gv-segmented-btn { flex: 1 1 0; min-width: 0; min-height: 44px; margin: 0; padding: 0 var(--gv-sp-4); justify-content: center; text-align: center; white-space: nowrap; }
+.gv-app .gv-wb-pair { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gv-sp-4) var(--gv-sp-8); }
+.gv-app .gv-wb-pair .gv-wb-pairlab { flex: 1 0 100%; }
+.gv-app .gv-wb-stepper { gap: var(--gv-sp-4); }
+.gv-app .gv-wb-step { width: 44px; height: 44px; margin: 0; padding: 0; }
+.gv-app .gv-wb-val { min-width: 40px; }
+.gv-app .gv-wb-dash { color: var(--gv-ink-dim); font-weight: 700; }
+.gv-app .gv-wb-pv { margin: 0; padding-top: var(--gv-sp-8); border-top: 1px solid var(--gv-line); font-size: var(--gv-fs-13); line-height: 1.5; color: var(--gv-ink-dim); overflow-wrap: anywhere; }
+.gv-app .gv-wb-code,
+.gv-app .gv-wb-file { font-family: SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; color: var(--gv-ink); }
+.gv-app .gv-wb-code { font-size: var(--gv-fs-13); font-weight: 600; background: transparent; }
+
+/* the bottom bar: the confirm only */
+.gv-app .gv-wb-foot { flex: 0 0 auto; display: flex; padding: var(--gv-sp-12) var(--gv-sp-16); padding-bottom: calc(var(--gv-sp-12) + env(safe-area-inset-bottom, 0px)); background: var(--gv-bg); border-top: 1px solid var(--gv-line); }
+/* (0,3,0): the poster skins' `.gv-app.gv-skin-poster .gv-btn` would otherwise hold the confirm at 44 */
+.gv-app .gv-wb-foot .gv-wb-primary { flex: 1 1 auto; min-height: 52px; margin: 0; justify-content: center; font-size: var(--gv-fs-15); }
+.gv-app .gv-wb-primary[disabled] { opacity: 0.45; cursor: default; }
+
+/* SAVE: two choices, the plan and the day, the text that will be written */
+.gv-app .gv-wb-choices { display: flex; flex-direction: column; gap: var(--gv-sp-12); padding-top: var(--gv-sp-16); }
+.gv-app .gv-wb-choice { padding: var(--gv-sp-12); background: var(--gv-surface); border: 2px solid var(--gv-line); }
+.gv-app .gv-wb-choice.on { border-color: var(--gv-ink); }
+.gv-app .gv-wb-choice.off { opacity: 0.6; }
+.gv-app .gv-wb-radio {
+  display: flex;
+  align-items: center;
+  gap: var(--gv-sp-12);
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--gv-ink);
+  font-family: var(--gv-body);
+  font-size: var(--gv-fs-17);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .gv-app .gv-wb-radio:hover { background: transparent; color: var(--gv-ink); }
+}
+.gv-app .gv-wb-dot { flex: 0 0 22px; box-sizing: border-box; width: 22px; height: 22px; border: 2px solid var(--gv-ink-dim); border-radius: 50%; }
+.gv-app .gv-wb-choice.on .gv-wb-dot { border: 7px solid var(--gv-ink); }
+.gv-app .gv-wb-cdesc { margin: var(--gv-sp-4) 0 0 34px; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
+.gv-app .gv-wb-pc { margin-top: var(--gv-sp-12); }
+.gv-app .gv-wb-select {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 var(--gv-sp-12);
+  background-color: var(--gv-bg);
+  border: 2px solid var(--gv-line-2);
+  border-radius: 0;
+  color: var(--gv-ink);
+  font-family: var(--gv-body);
+  font-weight: 600;
+}
+.gv-app .gv-wb-select { font-size: 16px; }
+.gv-app .gv-wb-daylab { margin-top: var(--gv-sp-12); }
+.gv-app .gv-wb-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gv-sp-8); }
+.gv-app .gv-wb-days .gv-wb-day { min-width: 0; min-height: 44px; margin: 0; padding: 0 var(--gv-sp-4); justify-content: center; text-align: center; }
+.gv-app .gv-wb-filelab { margin-top: var(--gv-sp-24); }
+.gv-app .gv-wb-file {
+  margin: 0;
+  padding: var(--gv-sp-12);
+  background: var(--gv-surface);
+  border: 1px solid var(--gv-line-2);
+  font-size: var(--gv-fs-13);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gv-app .gv-wb-note { margin: var(--gv-sp-8) 0 0; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
+.gv-app .gv-wb-warn { margin: var(--gv-sp-12) 0 0; font-size: var(--gv-fs-15); font-weight: 600; color: var(--gv-danger); }
+.gv-app .gv-wb-warn:empty { display: none; }
+.gv-app .gv-wb-changename { min-height: 44px; margin-top: var(--gv-sp-8); }
+
+/* ---------- a 320 phone: nothing in the header or a dose is cut ----------
+   The header's two buttons keep row 1 and the state's kicker and name take a row of their own (the Save kicker carries the
+   name and the totals, which must be read whole). A chosen exercise's picture is 40px and its dose drops the pencil, and a
+   long dose wraps inside its button rather than losing its figures behind an ellipsis. */
+/* the one-line note beside "Build a workout" only where it fits on two lines */
+@media (max-width: 400px) {
+  .gv-app .gv-wb-entrynote { display: none; }
+}
+@media (max-width: 360px) {
+  .gv-app .gv-wb-head { flex-wrap: wrap; justify-content: space-between; row-gap: var(--gv-sp-4); }
+  .gv-app .gv-wb-title { order: 3; flex: 1 0 100%; }
+  .gv-app .gv-wb-ipic { flex: 0 0 40px; width: 40px; height: 40px; }
+  .gv-app .gv-wb-dose { padding: var(--gv-sp-4) var(--gv-sp-8); white-space: normal; text-align: left; }
+  .gv-app .gv-wb-dose .gv-ico { display: none; }
+  .gv-app .gv-wb-doselabel { overflow: visible; }
+}
+
+/* ---------- Calm: sentence case, its body face, its tint ---------- */
+.gv-app.gv-skin-calm .gv-wb-kicker,
+.gv-app.gv-skin-calm .gv-wb-lab { font-family: var(--gv-body); font-size: var(--gv-fs-13); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.gv-app.gv-skin-calm .gv-wb-name { font-family: var(--gv-body); font-size: var(--gv-fs-17); font-weight: 600; text-transform: none; }
+.gv-app.gv-skin-calm .gv-wb-iname { font-family: var(--gv-body); font-size: var(--gv-fs-17); font-weight: 600; text-transform: none; }
+.gv-app.gv-skin-calm .gv-wb-entrynote { display: none; }
+.gv-app.gv-skin-calm .gv-wb-mark { border: 1px solid var(--gv-line-2); border-radius: var(--gv-calm-radius); }
+.gv-app.gv-skin-calm .gv-wb-pick.on .gv-wb-mark { background: var(--gv-calm-fill); border-color: var(--gv-calm-fill); color: var(--gv-calm-fill-ink); }
+.gv-app.gv-skin-calm .gv-wb-review .gv-wb-count { background: var(--gv-calm-fill-ink); color: var(--gv-calm-fill); border-radius: 999px; }
+.gv-app.gv-skin-calm .gv-wb-dose { background: var(--gv-calm-tint); border: 1px solid var(--gv-calm-tint); border-radius: var(--gv-calm-radius); color: var(--gv-calm-tint-ink); }
+.gv-app.gv-skin-calm .gv-wb-item.open .gv-wb-dose { border-color: var(--gv-calm-tint-ink); }
+.gv-app.gv-skin-calm .gv-wb-ed,
+.gv-app.gv-skin-calm .gv-wb-choice,
+.gv-app.gv-skin-calm .gv-wb-file { border-width: 1px; border-radius: var(--gv-calm-radius); }
+.gv-app.gv-skin-calm .gv-wb-choice.on { border-color: var(--gv-calm-tint-ink); }
+.gv-app.gv-skin-calm .gv-wb-choice.on .gv-wb-dot { border-color: var(--gv-calm-tint-ink); }
+.gv-app.gv-skin-calm .gv-wb-nameinput,
+.gv-app.gv-skin-calm .gv-wb-free,
+.gv-app.gv-skin-calm .gv-wb-select { border-width: 1px; border-radius: var(--gv-calm-radius); }
