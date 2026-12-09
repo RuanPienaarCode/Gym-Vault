@@ -9072,3 +9072,88 @@ body.is-phone.auto-full-screen .gv-app.gv-has-bar .gv-page {
 .gv-app.gv-skin-lockin .gv-hero-meta .gv-rw-xpchip { color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-apex .gv-hero-today .gv-hero-notes,
 .gv-app.gv-skin-lockin .gv-hero-today .gv-hero-notes { display: block; margin: var(--gv-sp-12) 0 0; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
+
+/* ===== REFINE 2026-12 · 5a TIMING =====
+   The Timing sheet (src/timing-sheet.js, in the app's own bottom sheet), its row on the pre-start screen, the Minutes | Rounds
+   choice under the timed dial, and the Rest interval of the player. Every colour is an existing token; nothing glows; the type is
+   the scale (--gv-fs-*): names 15, the line under a name 13, the values 20, the quick set-ups 15. Every control is 44px or more.
+   Each rule carries a gv-tm- class of its own. Tests: timing-sheet, timing-apply-midway, timing-css. */
+
+/* ---- the sheet ---- */
+.gv-app .gv-tm-sheet { display: flex; flex-direction: column; }
+.gv-app .gv-tm-note { margin: 0 0 var(--gv-sp-12); font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
+.gv-app .gv-tm-kick {
+  margin: 0 0 var(--gv-sp-8);
+  font-family: var(--gv-display); font-size: var(--gv-fs-12); font-weight: 800; line-height: 1.2;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--gv-ink-dim);
+}
+.gv-app .gv-tm-presets { display: flex; flex-wrap: nowrap; gap: var(--gv-sp-8); margin: 0 0 var(--gv-sp-8); }
+.gv-app .gv-tm-presets .gv-segmented-btn {
+  flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 var(--gv-sp-8); justify-content: center; text-align: center;
+  font-size: var(--gv-fs-15); font-weight: 800; letter-spacing: 0; text-transform: none;
+}
+.gv-app .gv-tm-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-12);
+  box-sizing: border-box; min-height: 56px; padding: var(--gv-sp-8) 0;
+  border-bottom: 1px solid var(--gv-line);
+}
+.theme-dark .gv-app .gv-tm-row { border-bottom-color: var(--gv-line-2); }
+.gv-app .gv-tm-row[hidden] { display: none; }
+.gv-app .gv-tm-label { flex: 1 1 auto; min-width: 0; }
+.gv-app .gv-tm-name { font-size: var(--gv-fs-15); font-weight: 700; line-height: 1.3; color: var(--gv-ink); }
+.gv-app .gv-tm-sub { margin-top: 2px; font-size: var(--gv-fs-13); line-height: 1.35; color: var(--gv-ink-dim); }
+.gv-app .gv-tm-row.gv-tm-off .gv-tm-name,
+.gv-app .gv-tm-row.gv-tm-off .gv-tm-val { opacity: 0.55; }
+.gv-app .gv-tm-step { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.gv-app .gv-tm-btn { flex: 0 0 auto; width: 44px; height: 44px; }
+.gv-app .gv-tm-btn .gv-ico svg { width: 20px; height: 20px; }
+.gv-app .gv-tm-btn[disabled] { opacity: 0.4; cursor: default; pointer-events: none; }
+.gv-app .gv-tm-val {
+  min-width: 56px; text-align: center;
+  font-family: var(--gv-display); font-size: var(--gv-fs-20); font-weight: 800; line-height: 1.1;
+  font-variant-numeric: tabular-nums; color: var(--gv-ink);
+}
+.gv-app .gv-tm-switchrow { cursor: pointer; }
+/* The foot sticks to the bottom of the sheet (the dialog is the scroller): the dialog gives up its bottom padding (gv-tm-dialog) and
+   the foot carries the 24px + home-indicator inset itself, so Reset and the primary button are always on screen. */
+.modal-container.gv-sheet-host .modal.gv-sheet.gv-tm-dialog { padding-bottom: 0; }
+.gv-app .gv-tm-foot {
+  position: sticky; bottom: 0; z-index: 1;
+  margin: var(--gv-sp-12) calc(-1 * var(--gv-page-gutter, 16px)) 0;
+  padding: var(--gv-sp-12) var(--gv-page-gutter, 16px) calc(var(--gv-sp-24) + env(safe-area-inset-bottom, 0px));
+  background: var(--gv-bg);
+}
+.gv-app .gv-tm-keep { border-bottom: 0; }
+.gv-app .gv-tm-btnrow { display: flex; align-items: stretch; gap: var(--gv-sp-8); }
+.gv-app .gv-tm-foot .gv-tm-reset { flex: 0 0 auto; min-height: 52px; padding: 0 var(--gv-sp-24); font-size: var(--gv-fs-15); }
+.gv-app .gv-tm-foot .gv-tm-primary { flex: 1 1 auto; width: auto; min-width: 0; margin: 0; min-height: 52px; font-size: var(--gv-fs-20); }
+
+/* ---- the row on the pre-start screen: the name, the rhythm, the sliders icon ---- */
+.gv-app .gv-tm-rhythm {
+  width: 100%; height: auto; min-height: 56px; text-align: left; font: inherit; color: var(--gv-ink);
+  padding: 10px var(--gv-sp-16); border-radius: 0;
+}
+.gv-app.gv-skin-calm .gv-tm-rhythm { border-radius: 10px; }
+.gv-app .gv-tm-rhythm .gv-optrow-main { flex: 0 0 auto; }
+.gv-app .gv-tm-rhythm-val {
+  flex: 1 1 auto; min-width: 0; text-align: right;
+  font-size: var(--gv-fs-15); font-weight: 700; line-height: 1.3; color: var(--gv-ink-dim);
+}
+.gv-app .gv-tm-rhythm .gv-ico { flex: 0 0 auto; color: var(--gv-ink-dim); }
+.gv-app .gv-tm-rhythm .gv-ico svg { width: 20px; height: 20px; }
+
+/* ---- Minutes | Rounds, under the dial's number ---- */
+.gv-app .gv-tm-by { flex-wrap: nowrap; gap: 0; margin: var(--gv-sp-8) 0 0; }
+.gv-app .gv-tm-by .gv-segmented-btn { flex: 0 0 auto; min-height: 44px; padding: 0 var(--gv-sp-8); font-size: var(--gv-fs-12); font-weight: 800; }
+.gv-app .gv-tm-by .gv-segmented-btn:last-child { margin-left: -2px; }
+
+/* ---- a Rest interval on the player reads like the breather before it ---- */
+.gv-timed-rest .gv-timed-count { color: var(--gv-lime-deep); }
+.theme-dark .gv-app .gv-timed-rest .gv-timed-count { color: var(--gv-lime); }
+
+/* ---- Calm: sentence case, nothing leaning ---- */
+.gv-app.gv-skin-calm .gv-tm-kick { font-family: inherit; font-size: var(--gv-fs-13); letter-spacing: 0; text-transform: none; font-weight: 700; }
+.gv-app.gv-skin-calm .gv-tm-val { font-family: inherit; font-weight: 700; }
+.gv-app.gv-skin-calm .gv-tm-by .gv-segmented-btn { text-transform: none; letter-spacing: 0; font-size: var(--gv-fs-13); }
+.gv-app.gv-skin-calm .gv-tm-foot .gv-tm-primary { font-size: var(--gv-fs-17); }
+

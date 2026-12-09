@@ -48,7 +48,8 @@ const at = (needle, what) => {
   const guide = at("class: 'gv-segmented gv-guide-seg'", 'the Guide switch');
   const modes = at('wrap.append(modes)', 'the Guide radio group');
   const dial = at("if (ui.mode === 'timed') wrap.append(minutesBlock", 'the one dial');
-  const switches = at("if (ui.mode === 'timed') wrap.append(togglesBlock(ctx, ui));", "the circuit's switches");
+  /* refinement 5a: togglesBlock takes the day too (a run-only day has no Timing row). */
+  const switches = at("if (ui.mode === 'timed') wrap.append(togglesBlock(ctx, day, ui));", "the circuit's switches");
   const rest = at('else wrap.append(restBlock(ui));', 'the rest between sets row');
   const bar = at("class: 'gv-setup-bar' }", 'the pinned bar');
   const preview = at('preview,', 'the estimate in the bar');

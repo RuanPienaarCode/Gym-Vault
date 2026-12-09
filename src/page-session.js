@@ -42,6 +42,8 @@ const { mountMuscleMap, canDraw } = require('./muscle-map');
 const { motionFor, noteSteps, visualPrefs, rememberDetail } = require('./motion-library');
 const { musicButton } = require('./music-picker');
 const timedPlan = require('./timed-plan');
+const timing = require('./timing');
+const { openTimingSheet, saveTimingDefaults } = require('./timing-sheet');
 const timerState = require('./timer-state');
 const { classifyKind, liveBest, pbTarget, pbDelta, marginText, pctText } = require('./progress');
 const chrome = require('./live-chrome');
@@ -798,7 +800,7 @@ function exerciseBlock(ctx, sess, entry, opts) {
   const showTarget = entry.target && !(timed && opts.target);
   const ex = findExercise(ctx, entry.exercise);
   const head = el('div', { class: 'gv-session-exhead' },
-    el('h2', { class: 'gv-display gv-session-exname' }, entry.exercise),
+    el('h2', { class: 'gv-display gv-session-exname' }, (opts && opts.title) || entry.exercise),
     opts && opts.pos ? el('p', { class: 'gv-timed-pos' }, opts.pos) : '',
     showTarget ? el('div', { class: 'gv-session-target' }, entry.target) : '',
     /* Last time and your bests (issue #28), the same lines the log card shows;
@@ -2422,6 +2424,8 @@ function startInterval(sess, index) {
      is unchanged. */
   Object.assign(tp, tp.paused ? timerState.frozenClock(0) : timerState.startClock(Date.now()));
   tp.index = index;
+  /* The furthest interval reached, so a timing change made after stepping Previous still leaves the played ones alone. */
+  tp.maxIndex = Math.max(tp.maxIndex || 0, index);
   tp.spokenAt = null;
   tp.announcedFor = null;
 }
@@ -2434,9 +2438,10 @@ function announcementFor(schedule, index) {
   const iv = schedule.intervals[index];
   if (!iv) return null;
   if (iv.kind === 'transition') return iv.leadIn ? `Starting with ${iv.exercise}` : `Next, ${iv.exercise}`;
+  if (iv.kind === 'rest') return `Rest, then ${iv.exercise}`;
   if (iv.kind === 'work') {
     const prev = schedule.intervals[index - 1];
-    return prev && prev.kind === 'transition' ? null : iv.exercise;
+    return prev && (prev.kind === 'transition' || prev.kind === 'rest') ? null : iv.exercise;
   }
   return iv.exercise;
 }
@@ -2574,7 +2579,8 @@ function timedTopBar(ctx, draft, sess, schedule, iv) {
   const label = iv.kind === 'work'
     ? lines.positionLine(workDone, workTotal, iv.round, schedule.continuous ? 0 : schedule.rounds)
     : iv.kind === 'transition' ? (iv.leadIn ? 'Get ready' : 'Next up')
-      : iv.kind === 'warmup' ? 'Warm-up' : 'Cool-down';
+      : iv.kind === 'rest' ? `Up next: ${iv.exercise}`
+        : iv.kind === 'warmup' ? 'Warm-up' : 'Cool-down';
 
   /* THE CLOCK: time spent of the circuit's own planned total, in the header where the
      old small position text was. The tick below keeps it moving; this is the first paint. */
@@ -2590,12 +2596,72 @@ function timedTopBar(ctx, draft, sess, schedule, iv) {
         exitButton(ctx, draft),
         clock,
         musicButton(ctx) || '',
-        sound),
+        sound,
+        schedule.continuous ? '' : timingButton(ctx, draft, sess)),
       bar),
     fill: bar.firstChild,
     clock,
     label,
   };
+}
+
+/* ---------- the timing sheet, from the player ---------- (refinement 5a)
+
+   A sliders button in the header opens the Timing sheet over the running circuit. Opening it PAUSES the clock; closing it
+   without Apply puts the clock back as it was (a clock that was already paused stays paused). Apply rebuilds only what comes
+   after the furthest interval reached (timing.applyAhead): the interval in play, the elapsed clock and everything logged are
+   untouched, and the "of mm:ss" total and "Interval n of N" follow the new schedule. "Keep for next time" (off) is what also
+   writes the five values to the settings; without it they belong to this workout only. A run-only circuit has no work length to
+   change and has no button. */
+function timingButton(ctx, draft, sess) {
+  const b = el('button', { class: 'gv-icon-btn gv-tm-open', type: 'button', 'aria-label': 'Timing' }, ico('sliders-horizontal'));
+  b.addEventListener('click', () => openTimingFromPlayer(ctx, draft, sess));
+  return b;
+}
+
+function openTimingFromPlayer(ctx, draft, sess) {
+  const tp = sess.timed;
+  const schedule = draft.timed;
+  if (!tp || !schedule || !schedule.source) return;
+  if (sess.timingSheet && !sess.timingSheet.closed) return;
+  const wasRunning = !tp.paused;
+  if (wasRunning) {
+    Object.assign(tp, timerState.pauseClock(tp, Date.now()));
+    sound.cancel();
+    ctx.rerender(); // the screen behind the sheet reads "Paused"
+  }
+  const config = schedule.source.config;
+  sess.timingSheet = openTimingSheet(ctx.app, {
+    timing: timing.timingFromConfig(config),
+    transitions: config.transitions !== false,
+    primary: 'Apply',
+    note: 'The workout is paused while this is open.',
+    keep: true,
+    onCommit: (next, opts) => applyTimingMidway(ctx, draft, sess, schedule, next, opts && opts.keep),
+    onClosed: () => resumeAfterTimingSheet(ctx, sess, tp, wasRunning),
+  });
+}
+
+function applyTimingMidway(ctx, draft, sess, schedule, next, keep) {
+  /* The session may have moved on while the sheet was open (left, finished): then there is nothing to change. */
+  if (ctx.state.session !== sess || draft.timed !== schedule || !sess.timed) return;
+  if (!timing.sameTiming(next, timing.timingFromConfig(schedule.source.config))) {
+    const rebuilt = timing.applyAhead(schedule, timing.reachedIndex(sess.timed), next);
+    if (rebuilt !== schedule) {
+      draft.timed = rebuilt;
+      growToSchedule(ctx, draft, rebuilt.setsPerEntry);
+      timing.trimToSchedule(draft, rebuilt.setsPerEntry);
+      keepDraft(ctx);
+    }
+  }
+  if (keep) saveTimingDefaults(ctx, next);
+}
+
+function resumeAfterTimingSheet(ctx, sess, tp, wasRunning) {
+  sess.timingSheet = null;
+  if (ctx.state.session !== sess || sess.timed !== tp) return;
+  if (wasRunning && tp.paused) Object.assign(tp, timerState.resumeClock(tp, Date.now()));
+  ctx.rerender();
 }
 
 /* The timed dial's largest size: past this a ring on a tablet is just empty
@@ -2620,7 +2686,10 @@ function renderTimedInterval(ctx, root, draft, sess, iv) {
      demonstration media animates here too. A warm-up or transition has no
      draft entry — it passes the interval's own name and target instead,
      which is all exerciseBlock reads. */
-  root.append(exerciseBlock(ctx, sess, entry || { exercise: iv.exercise, target: iv.target || '' }, { timed: true, target: iv.target || '', pos: top.label }));
+  /* A REST says "Rest" in the heading and names what is next on the line under it; the picture is the next exercise's, as on a transition. */
+  const isRest = iv.kind === 'rest';
+  root.append(exerciseBlock(ctx, sess, entry || { exercise: iv.exercise, target: iv.target || '' },
+    { timed: true, target: iv.target || '', pos: top.label, title: isRest ? 'Rest' : '' }));
 
   const ring = countdown.countdownRing(200);
   const digits = el('div', { class: 'gv-timed-count' }, String(Math.ceil(iv.seconds)));
