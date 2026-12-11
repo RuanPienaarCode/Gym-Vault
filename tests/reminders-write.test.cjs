@@ -59,7 +59,7 @@ check('W2 a second tap overwrites only that file; every other file is untouched'
   const before = new Map(v._disk);
   v._log.length = 0;
   await addToCalendar(plugin, Object.assign({}, OPTS, { time: '06:45', days: ['tue'] }));
-  assert.deepStrictEqual(v._log, [['modify', PATH]]);
+  assert.deepStrictEqual(v._log, [['process', PATH]]);
   for (const [k, text] of before) if (k !== PATH) assert.strictEqual(v._disk.get(k), text, `${k} changed`);
   assert.strictEqual(v._disk.size, before.size, 'no new file');
   assert.ok(v._disk.get(PATH).indexOf('DTSTART:20261208T064500') > 0, 'the file now holds the new time');
@@ -118,12 +118,12 @@ check('W5 a failed write rejects and leaves nothing behind (create refused)', as
   assert.deepStrictEqual(v._log, [['create-attempt', PATH]], 'one attempt, at the one path');
 });
 
-check('W5 a failed overwrite (modify refused) leaves the OLD file as it was', async () => {
+check('W5 a failed overwrite (process refused) leaves the OLD file as it was', async () => {
   const v = makeVault([['Gym/Gym Vault reminders.ics', 'OLD']]);
-  v.modify = async f => { v._log.push(['modify-attempt', f.path]); throw new Error('read only'); };
+  v.process = async f => { v._log.push(['process-attempt', f.path]); throw new Error('read only'); };
   await assert.rejects(() => addToCalendar(makePlugin(v), OPTS), /read only/);
   assert.strictEqual(v._disk.get(PATH), 'OLD');
-  assert.deepStrictEqual(v._log, [['modify-attempt', PATH]]);
+  assert.deepStrictEqual(v._log, [['process-attempt', PATH]]);
 });
 
 check('W5 the host not opening is not a failed write: the file is there and one write was made', async () => {
@@ -166,7 +166,7 @@ check('W8 a file on disk the index has not caught up with is written through the
 check('W8 the same file under another letter case is modified, never duplicated', async () => {
   const v = makeVault([['Gym/gym vault REMINDERS.ics', 'OLD']]);
   await addToCalendar(makePlugin(v), OPTS);
-  assert.deepStrictEqual(v._log, [['modify', 'Gym/gym vault REMINDERS.ics']]);
+  assert.deepStrictEqual(v._log, [['process', 'Gym/gym vault REMINDERS.ics']]);
   assert.strictEqual(v._disk.size, 1);
 });
 

@@ -35,7 +35,7 @@ async function onDisk(vault, path) {
   try { return !!(await ad.exists(path)); } catch (e) { return false; }
 }
 
-/* Write `text` at `path`: modify the file when the vault has it (any letter case), write through the adapter when it is on disk
+/* Write `text` at `path`: rewrite the file (vault.process) when the vault has it (any letter case), write through the adapter when it is on disk
    but the index has not caught up, else create it. One write, to one path. Throws on failure. */
 async function writeOne(plugin, path, text) {
   const vault = plugin.app.vault;
@@ -44,7 +44,7 @@ async function writeOne(plugin, path, text) {
   markOwnWrite(plugin, path);
   if (have) {
     markOwnWrite(plugin, have.path);
-    await vault.modify(have, text);
+    await vault.process(have, () => text);
     markOwnWrite(plugin, have.path);
   } else if (await onDisk(vault, path)) {
     await vault.adapter.write(path, text);
