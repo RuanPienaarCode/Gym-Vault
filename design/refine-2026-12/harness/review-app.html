@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym review app</title>
+<link rel="stylesheet" href="gym.css">
+<style>
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;font-size:16px;background:#000}
+  body.theme-light{background:#fff}
+  #host{position:relative;overflow:hidden;background:var(--background-primary,#000)}
+  #host .workspace-leaf-content{display:flex;flex-direction:column}
+  #host .view-content{flex:1 1 auto;min-height:0}
+</style></head>
+<body class="is-mobile is-phone theme-dark">
+<div id="host"></div>
+<script src="review-bundle.js"></script>
+<script>
+  /* ?page=dashboard|plans|planpage|browse|exercises|exercisepage|setup|session|timed|log|history|records|running|goals|profile
+     &skin=apex|calm &accent=lime &theme=dark|light &width=414 &height=896 &mode=reps|timed &plan= &exercise= */
+  const q = Object.fromEntries(new URLSearchParams(location.search));
+  window.__ready = window.__mount(q).then(r => { window.__done = true; return true; })
+    .catch(e => { window.__fail = String(e && e.stack || e); document.title = 'FAIL'; });
+</script>
+</body></html>

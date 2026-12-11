@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Push-ups in Motion</title>
+<style>
+/* ============================================================================
+   GYM VAULT — exercise media, three alternatives to stock photos
+   One parametric push-up rig (two-circle IK: body pivots on the toes, hands
+   stay planted, elbow solved from arm lengths) drawn three ways. Palette
+   lifted from src/styles.css. Self-contained: no network, no build, no lib.
+   ============================================================================ */
+:root {
+  --gv-bg: #f5f7ef; --gv-surface: #ffffff; --gv-line: #e2e8d8; --gv-line-2: #cfd9be;
+  --gv-ink: #141a0e; --gv-ink-dim: #5b6551; --gv-lime: #84cc16; --gv-lime-hi: #a3e635;
+  --gv-lime-deep: #4b790e; --gv-lime-ghost: #f4fbe8; --gv-danger: #b91c1c; --gv-amber: #d97706;
+  --gv-ember: #ea580c; --gv-ink-fixed: #141a0e;
+  --gv-display: 'Anton', 'Avenir Next Condensed', Impact, 'Arial Narrow', sans-serif;
+  --gv-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --gv-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gv-bg: #10140b; --gv-surface: #171c10; --gv-line: #2a3320; --gv-line-2: #39452a;
+    --gv-ink: #eef3e6; --gv-ink-dim: #9aa48c; --gv-lime-ghost: #1d2712; --gv-lime-deep: #a3e635;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --gv-bg: #10140b; --gv-surface: #171c10; --gv-line: #2a3320; --gv-line-2: #39452a;
+  --gv-ink: #eef3e6; --gv-ink-dim: #9aa48c; --gv-lime-ghost: #1d2712; --gv-lime-deep: #a3e635;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--gv-bg); color: var(--gv-ink); font: 15px/1.5 var(--gv-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 32px 16px 80px; }
+
+header.top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 28px; }
+.kicker { font: 700 11px/1 var(--gv-body); letter-spacing: .16em; text-transform: uppercase; color: var(--gv-lime-deep); margin: 0 0 10px; }
+h1 { font: 400 clamp(40px, 7vw, 76px)/.92 var(--gv-display); text-transform: uppercase; margin: 0; letter-spacing: .01em; }
+h1 em { font-style: normal; color: var(--gv-lime); }
+.lede { max-width: 640px; color: var(--gv-ink-dim); margin: 14px 0 0; }
+.theme-btn { border: 1px solid var(--gv-line-2); background: var(--gv-surface); color: var(--gv-ink); border-radius: 999px; padding: 8px 14px; font: 600 13px var(--gv-body); cursor: pointer; }
+
+/* --- today strip --- */
+.today { display: flex; gap: 14px; align-items: center; background: var(--gv-surface); border: 1px dashed var(--gv-line-2); border-radius: 14px; padding: 14px 16px; margin-bottom: 36px; color: var(--gv-ink-dim); font-size: 14px; }
+.today b { color: var(--gv-ink); }
+.today .frames { display: flex; gap: 6px; flex: none; }
+.today .frames span { width: 54px; height: 40px; border-radius: 6px; background: repeating-linear-gradient(45deg, var(--gv-line), var(--gv-line) 4px, var(--gv-line-2) 4px, var(--gv-line-2) 8px); display: grid; place-items: center; font: 700 10px var(--gv-mono); color: var(--gv-ink-dim); }
+
+/* --- option card --- */
+.opt { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0; background: var(--gv-surface); border: 1px solid var(--gv-line); border-radius: 20px; overflow: hidden; margin-bottom: 28px; }
+@media (max-width: 820px) { .opt { grid-template-columns: 1fr; } }
+.stage { position: relative; min-height: 300px; display: flex; flex-direction: column; }
+.stage svg.rig { width: 100%; height: auto; display: block; }
+.notes { padding: 24px 24px 22px; border-left: 1px solid var(--gv-line); display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 820px) { .notes { border-left: 0; border-top: 1px solid var(--gv-line); } }
+.notes .num { font: 400 15px var(--gv-display); color: var(--gv-lime-deep); letter-spacing: .06em; }
+.notes h2 { font: 400 34px/1 var(--gv-display); text-transform: uppercase; margin: 0; }
+.notes p { margin: 0; color: var(--gv-ink-dim); font-size: 14px; }
+.notes ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13.5px; }
+.notes li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
+.notes li::before { content: '+'; font-weight: 800; color: var(--gv-lime-deep); }
+.notes li.con::before { content: '–'; color: var(--gv-ember); }
+.tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+.tag { font: 700 10.5px/1 var(--gv-mono); letter-spacing: .04em; padding: 6px 8px; border-radius: 6px; background: var(--gv-lime-ghost); color: var(--gv-lime-deep); border: 1px solid var(--gv-line); }
+
+/* controls under stages */
+.ctrls { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 16px 16px; align-items: center; }
+.chip { border: 1px solid var(--gv-line-2); background: transparent; color: var(--gv-ink); border-radius: 999px; padding: 6px 12px; font: 600 12.5px var(--gv-body); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--gv-ink); color: var(--gv-bg); border-color: var(--gv-ink); }
+
+/* ===== A — Coach Line ===== */
+#stageA { background: radial-gradient(120% 90% at 30% 20%, var(--gv-lime-ghost), transparent 60%); }
+.a-body { stroke: var(--gv-ink); stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.a-head { fill: var(--gv-ink); }
+.a-ghost { stroke: var(--gv-line-2); stroke-linecap: round; fill: none; }
+.a-ghost-head { fill: var(--gv-line-2); }
+.a-muscle { stroke: var(--gv-lime); stroke-linecap: round; fill: none; filter: drop-shadow(0 0 6px var(--gv-lime-hi)); }
+.a-floor { stroke: var(--gv-line-2); stroke-width: 2; }
+.a-shadow { fill: var(--gv-ink); opacity: .07; }
+.a-box { fill: var(--gv-line); stroke: var(--gv-line-2); stroke-width: 1.5; }
+.a-phase { font: 400 26px var(--gv-display); fill: var(--gv-ink); letter-spacing: .03em; }
+.a-phase-sub { font: 700 10px var(--gv-mono); fill: var(--gv-ink-dim); letter-spacing: .12em; }
+.tempo { display: grid; grid-template-columns: 4fr 1fr 2.4fr 1.6fr; gap: 4px; padding: 0 16px; }
+.tempo div { height: 6px; border-radius: 3px; background: var(--gv-line); position: relative; overflow: hidden; }
+.tempo div i { position: absolute; inset: 0; width: 0; background: var(--gv-lime); border-radius: 3px; }
+.tempo-lbl { display: grid; grid-template-columns: 4fr 1fr 2.4fr 1.6fr; gap: 4px; padding: 6px 16px 0; font: 700 9.5px var(--gv-mono); letter-spacing: .1em; color: var(--gv-ink-dim); text-transform: uppercase; }
+.tempo-lbl span.on { color: var(--gv-lime-deep); }
+.legend { display: flex; gap: 14px; font: 600 11.5px var(--gv-body); color: var(--gv-ink-dim); padding: 4px 16px 0; }
+.legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; background: var(--gv-lime); vertical-align: middle; margin-right: 6px; box-shadow: 0 0 6px var(--gv-lime-hi); }
+
+/* ===== B — Telestrator ===== */
+#stageB { background: #0a0d07; color: #e8eedd;
+  background-image: linear-gradient(rgba(163,230,53,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(163,230,53,.05) 1px, transparent 1px);
+  background-size: 24px 24px; }
+#stageB .ctrls .chip { color: #e8eedd; border-color: #39452a; }
+#stageB .ctrls .chip[aria-pressed="true"] { background: #f87171; border-color: #f87171; color: #0a0d07; }
+.b-body { stroke: #e8eedd; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.b-head { fill: #e8eedd; }
+.b-floor { stroke: #39452a; stroke-width: 2; }
+.b-line { stroke-width: 2; stroke-dasharray: 7 6; fill: none; transition: stroke .25s; }
+.b-ok { stroke: #a3e635; } .b-bad { stroke: #f87171; }
+.b-arc { fill: rgba(251,191,36,.18); stroke: #fbbf24; stroke-width: 1.6; }
+.b-deg { font: 700 13px var(--gv-mono); fill: #fbbf24; }
+.b-depth { stroke: #38bdf8; stroke-width: 1.6; stroke-dasharray: 3 5; }
+.b-depth-lbl { font: 700 9.5px var(--gv-mono); fill: #38bdf8; letter-spacing: .12em; }
+.b-vert { stroke: #a3e635; stroke-width: 1.4; stroke-dasharray: 2 4; }
+.b-dot { fill: #38bdf8; }
+.b-ring { fill: none; stroke: #38bdf8; stroke-width: 2; }
+.b-chip-bg { rx: 4; }
+.b-chip-txt { font: 800 10px var(--gv-mono); letter-spacing: .1em; fill: #0a0d07; }
+.lower-third { margin: 0 16px; display: flex; align-items: stretch; height: 44px; overflow: hidden; border-radius: 6px; background: #141a0e; border: 1px solid #2a3320; }
+.lower-third .n { width: 44px; display: grid; place-items: center; background: #a3e635; color: #0a0d07; font: 400 24px var(--gv-display); flex: none; }
+.lower-third .t { display: flex; align-items: center; padding: 0 14px; font: 700 14px var(--gv-body); letter-spacing: .01em; white-space: nowrap; }
+.lower-third .t.enter { animation: lt-in .45s cubic-bezier(.2,.9,.25,1); }
+@keyframes lt-in { from { transform: translateY(100%); opacity: 0; } to { transform: none; opacity: 1; } }
+.b-hud { position: absolute; top: 12px; left: 16px; font: 700 10px var(--gv-mono); letter-spacing: .14em; color: #9aa48c; display: flex; gap: 8px; align-items: center; }
+.b-hud .rec { width: 8px; height: 8px; border-radius: 50%; background: #f87171; animation: blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+
+/* ===== C — Rep Sync ===== */
+#stageC { background: radial-gradient(90% 80% at 35% 40%, #1d2712, #0a0d07 70%); color: #eef3e6; user-select: none; -webkit-user-select: none; }
+.c-tap { position: relative; cursor: pointer; touch-action: manipulation; outline: none; }
+.c-tap:focus-visible { box-shadow: inset 0 0 0 2px #a3e635; }
+.c-bone { stroke: rgba(207,217,190,.55); stroke-width: 3; stroke-linecap: round; fill: none; }
+.c-joint { fill: #0a0d07; stroke: #a3e635; stroke-width: 2.5; }
+.c-joint.hot { fill: #a3e635; }
+.c-headring { fill: none; stroke: #a3e635; stroke-width: 2.5; }
+.c-trail { stroke: #a3e635; stroke-linecap: round; fill: none; }
+.c-floor { stroke: #2a3320; stroke-width: 2; }
+.c-count { position: absolute; right: 18px; top: 10px; text-align: right; pointer-events: none; }
+.c-count .big { font: 400 84px/.9 var(--gv-display); color: #eef3e6; display: block; transition: transform .18s cubic-bezier(.2,1.6,.4,1); }
+.c-count .big.pop { transform: scale(1.18); color: #a3e635; }
+.c-count .of { font: 700 11px var(--gv-mono); color: #9aa48c; letter-spacing: .12em; }
+.c-hint { position: absolute; left: 18px; top: 14px; font: 700 10px var(--gv-mono); letter-spacing: .14em; color: #9aa48c; pointer-events: none; }
+.c-hint b { color: #a3e635; }
+.c-pips { display: flex; gap: 4px; padding: 0 16px; }
+.c-pips i { flex: 1; height: 6px; border-radius: 3px; background: #2a3320; transition: background .3s; }
+.c-pips i.done { background: #a3e635; box-shadow: 0 0 8px rgba(163,230,53,.5); }
+#stageC .ctrls .chip { color: #eef3e6; border-color: #39452a; }
+#stageC .ctrls .chip[aria-pressed="true"] { background: #a3e635; color: #0a0d07; border-color: #a3e635; }
+#stageC input[type=range] { flex: 1; min-width: 120px; accent-color: #a3e635; }
+.c-lbl { font: 700 10px var(--gv-mono); color: #9aa48c; letter-spacing: .12em; }
+
+/* --- compare --- */
+h3.sec { font: 400 30px var(--gv-display); text-transform: uppercase; margin: 44px 0 14px; }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--gv-line); border-radius: 14px; background: var(--gv-surface); }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13.5px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--gv-line); vertical-align: top; }
+th { font: 700 10.5px var(--gv-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gv-ink-dim); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 700; }
+.y { color: var(--gv-lime-deep); font-weight: 700; } .n { color: var(--gv-ember); font-weight: 700; }
+.also { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.also div { background: var(--gv-surface); border: 1px solid var(--gv-line); border-radius: 14px; padding: 14px 16px; font-size: 13.5px; color: var(--gv-ink-dim); }
+.also b { display: block; color: var(--gv-ink); margin-bottom: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .b-hud .rec { animation: none; }
+  .lower-third .t.enter { animation: none; }
+  .c-count .big { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <p class="kicker">Gym Vault · exercise media exploration</p>
+    <h1>Push-ups, <em>in motion</em></h1>
+    <p class="lede">Three ways to replace the stock photos. All three are drawn live in SVG from one push-up rig: the body pivots on the toes, the hands stay put, and the elbow is solved from the arm lengths. That means no image files, no licences and no network, and they work in both themes. One rig can cover every variant.</p>
+  </div>
+  <button class="theme-btn" id="themeBtn" type="button">Toggle theme</button>
+</header>
+
+<div class="today">
+  <div class="frames"><span>START</span><span>END</span></div>
+  <div><b>Today:</b> two open-source stills, start and end, cross-faded every few seconds in <code>guidedImageBlock()</code>. They need a network connection, the photos don't match the app's style, the in-between movement is missing, and there's nothing to say <em>why</em> the form matters.</div>
+</div>
+
+<!-- ============================ A ============================ -->
+<section class="opt">
+  <div class="stage" id="stageA">
+    <svg class="rig" id="svgA" viewBox="0 0 420 250" role="img" aria-label="A line-drawn athlete doing push-ups: lowering for two counts, pausing, then pressing up, with the chest and triceps highlighted as they work."></svg>
+    <div class="tempo" aria-hidden="true"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
+    <div class="tempo-lbl" aria-hidden="true"><span>Lower · 2s</span><span>Hold</span><span>Press · 1s</span><span>Reset</span></div>
+    <div class="legend"><span><i></i>Working muscles: chest + triceps</span></div>
+    <div class="ctrls" id="variantsA" role="group" aria-label="Push-up variant">
+      <button class="chip" data-v="standard" aria-pressed="true">Standard</button>
+      <button class="chip" data-v="knees" aria-pressed="false">Knees</button>
+      <button class="chip" data-v="incline" aria-pressed="false">Incline</button>
+      <button class="chip" data-v="decline" aria-pressed="false">Feet-elevated</button>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="num">01 / Loop</span>
+    <h2>Coach Line</h2>
+    <p>A clean figure in the app's own ink, looping at the plan's actual tempo. The muscles doing the work glow lime and get brighter as the load builds at the bottom. A faint ghost shows the opposite end of the movement, so even a paused frame reads as a movement.</p>
+    <ul>
+      <li>Drops straight into the session card where the cross-fade is now</li>
+      <li>The tempo bar can follow the plan's own tempo (e.g. 2-1-1-0)</li>
+      <li>Four variants from one rig: tap the chips</li>
+      <li class="con">Needs a rig per movement pattern (push, squat, hinge, pull…)</li>
+    </ul>
+    <div class="tag-row"><span class="tag">~3 KB / exercise</span><span class="tag">offline</span><span class="tag">theme-aware</span></div>
+  </div>
+</section>
+
+<!-- ============================ B ============================ -->
+<section class="opt">
+  <div class="stage" id="stageB">
+    <div class="b-hud"><span class="rec"></span>FORM CHECK · SIDE VIEW</div>
+    <svg class="rig" id="svgB" viewBox="0 0 420 250" role="img" aria-label="Broadcast-style form breakdown of a push-up: a body-line guide, a live elbow angle, and a depth target the chest must reach."></svg>
+    <div class="lower-third" aria-live="polite"><span class="n" id="cueN">1</span><span class="t" id="cueT">Hands under shoulders</span></div>
+    <div class="ctrls">
+      <button class="chip" id="faultB" aria-pressed="false">Show the fault: sagging hips</button>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="num">02 / Teach</span>
+    <h2>Telestrator</h2>
+    <p>A sports-broadcast breakdown. The body-line guide is checked live and turns red when the hips sag. The elbow angle reads out as you move, and a depth line shows where the chest needs to reach. Each rep brings up the next cue in the lower third.</p>
+    <ul>
+      <li>Explains <em>why</em>, not just what. Ideal for the exercise detail page</li>
+      <li>"Show the fault" lets you compare good and bad form: a picture beats a paragraph</li>
+      <li>Cues come from the exercise note, so they're plain data</li>
+      <li class="con">Too busy for mid-set. Better on the detail page than in a session</li>
+    </ul>
+    <div class="tag-row"><span class="tag">detail page</span><span class="tag">cues from note</span><span class="tag">fault toggle</span></div>
+  </div>
+</section>
+
+<!-- ============================ C ============================ -->
+<section class="opt">
+  <div class="stage" id="stageC">
+    <div class="c-tap" id="tapC" tabindex="0" role="button" aria-label="Tap to count a rep; the figure performs it">
+      <span class="c-hint"><b>TAP</b> = 1 REP · OR PACE ME</span>
+      <div class="c-count"><span class="big" id="countC">0</span><span class="of">OF 12 REPS</span></div>
+      <svg class="rig" id="svgC" viewBox="0 0 420 250" aria-hidden="true"></svg>
+    </div>
+    <div class="c-pips" id="pipsC"></div>
+    <div class="ctrls">
+      <button class="chip" id="paceC" aria-pressed="false">Pace me · 2-0-1</button>
+      <span class="c-lbl">SCRUB</span>
+      <input type="range" id="scrubC" min="0" max="100" value="0" aria-label="Scrub through the movement">
+      <button class="chip" id="resetC">Reset</button>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="num">03 / Count</span>
+    <h2>Rep Sync</h2>
+    <p>Motion-capture style: joints and bones leaving light trails. Here the figure <em>is</em> the counter. Each tap on the existing tap zone plays one rep and adds it to the count. "Pace me" flips it round so the figure sets the tempo and you follow, like a metronome you can see.</p>
+    <ul>
+      <li>Fits the existing tap and tilt counter: one animated rep per counted rep</li>
+      <li>Scrub to any point to study a position</li>
+      <li>Pace mode gives tempo work a beat to follow without sound</li>
+      <li class="con">Most code of the three. The mocap look is a style change from the app's ink</li>
+    </ul>
+    <div class="tag-row"><span class="tag">session page</span><span class="tag">hooks into counter</span><span class="tag">pacer</span></div>
+  </div>
+</section>
+
+<h3 class="sec">Side by side</h3>
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th></th><th>Today (stock stills)</th><th>01 Coach Line</th><th>02 Telestrator</th><th>03 Rep Sync</th></tr></thead>
+  <tbody>
+    <tr><td>Works offline</td><td class="n">No</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+    <tr><td>Shows the movement</td><td>2 frames</td><td class="y">Full, at tempo</td><td class="y">Full + form</td><td class="y">Full, on tap</td></tr>
+    <tr><td>Matches app theme</td><td class="n">No</td><td class="y">Light + dark</td><td>Own dark look</td><td>Own dark look</td></tr>
+    <tr><td>Licensing</td><td>Per-image attribution</td><td class="y">Ours</td><td class="y">Ours</td><td class="y">Ours</td></tr>
+    <tr><td>Best place</td><td>—</td><td>Session card</td><td>Exercise detail</td><td>Session counter</td></tr>
+    <tr><td>Build cost</td><td>—</td><td>Low: one rig per pattern</td><td>Medium: + overlay layer</td><td>Medium: + counter wiring</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 class="sec">Also considered</h3>
+<div class="also">
+  <div><b>Real video loops (MP4 / WebM)</b>Looks the most real, but each clip is 0.3–2 MB, shot clips are hard to license, and they would bloat a vault that syncs over iCloud. They also look photographic next to the app's graphic style.</div>
+  <div><b>Lottie animations</b>Designer-made and crisp, with a large free library. But it needs a ~60 KB player bundled in, the free packs rarely have every variant, and the colours don't follow the theme without hand-editing.</div>
+  <div><b>AI-generated clips</b>Quick to make in bulk, but form is unreliable (hands drift, elbows bend the wrong way). That's the one thing an exercise demo must get right.</div>
+</div>
+
+</div>
+
+<script>
+'use strict';
+/* ---------- theme ---------- */
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+});
+
+/* ---------- the rig ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const UA = 48, FA = 46, FLOOR = 214;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const VARIANTS = {
+  standard: { P: [348, 204], L: 205, handY: 212, hipF: .5, kneeF: .25, foot: 'toe' },
+  knees:    { P: [304, 207], L: 150, handY: 212, hipF: .36, kneeF: 0, foot: 'shin' },
+  incline:  { P: [352, 204], L: 205, handY: 166, hipF: .5, kneeF: .25, foot: 'toe', box: 'hands' },
+  decline:  { P: [352, 164], L: 205, handY: 212, hipF: .5, kneeF: .25, foot: 'toe', box: 'feet' },
+};
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const len = a => Math.hypot(a[0], a[1]);
+const unit = a => mul(a, 1 / len(a));
+const lerpP = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+for (const v of Object.values(VARIANTS)) {
+  v.rTop = UA + FA - 2;                                   // arm almost locked at the top
+  const dy = v.P[1] - (v.handY - v.rTop);
+  v.H = [v.P[0] - Math.sqrt(v.L * v.L - dy * dy), v.handY]; // hands under shoulders at the top
+  v.rBot = Math.max(40, v.L - len(sub(v.P, v.H)) + 6);
+}
+
+/* Upper intersection of circle(P, R) and circle(H, r): where the shoulder is. */
+function shoulderAt(P, R, H, r) {
+  const d = sub(H, P), D = len(d);
+  const a = (R * R - r * r + D * D) / (2 * D), h = Math.sqrt(Math.max(0, R * R - a * a));
+  const m = add(P, mul(d, a / D));
+  const p1 = [m[0] + h * d[1] / D, m[1] - h * d[0] / D], p2 = [m[0] - h * d[1] / D, m[1] + h * d[0] / D];
+  return p1[1] < p2[1] ? p1 : p2;
+}
+
+/* t: 0 = top (arms locked), 1 = bottom. sag pushes the hips toward the floor. */
+function pose(v, t, sag = 0) {
+  const r = v.rTop + (v.rBot - v.rTop) * t;
+  const S = shoulderAt(v.P, v.L, v.H, r);
+  const u = unit(sub(S, v.P)), n = [u[1], -u[0]][1] < 0 ? [u[1], -u[0]] : [-u[1], u[0]]; // n points up
+  let hip = add(v.P, mul(u, v.L * v.hipF));
+  if (sag) hip = sub(hip, mul(n, sag));
+  const knee = v.kneeF ? lerpP(v.P, hip, v.kneeF / v.hipF) : null;
+  const D = len(sub(v.H, S));
+  const al = Math.acos(clamp((UA * UA + D * D - FA * FA) / (2 * UA * D), -1, 1));
+  const base = Math.atan2(v.H[1] - S[1], v.H[0] - S[0]);
+  const e1 = [S[0] + UA * Math.cos(base + al), S[1] + UA * Math.sin(base + al)];
+  const e2 = [S[0] + UA * Math.cos(base - al), S[1] + UA * Math.sin(base - al)];
+  const E = e1[0] > e2[0] ? e1 : e2;                       // elbows point back, toward the feet
+  const head = add(S, add(mul(u, 25), mul(n, 7)));
+  const neck = add(S, add(mul(u, 11), mul(n, 3)));
+  const chest = add(S, add(mul(u, -14), mul(n, -9)));
+  let toe;
+  if (v.foot === 'toe') toe = [v.P[0] - 5, v.P[1] + 9];
+  else toe = add(v.P, [46, -26]);
+  return { P: v.P, S, E, H: v.H, hip, knee, head, neck, chest, toe, u, n };
+}
+
+const elbowDeg = p => {
+  const a = unit(sub(p.S, p.E)), b = unit(sub(p.H, p.E));
+  return Math.round(Math.acos(clamp(a[0] * b[0] + a[1] * b[1], -1, 1)) * 180 / Math.PI);
+};
+
+/* svg helpers */
+function mk(parent, tag, attrs) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  parent.appendChild(n); return n;
+}
+const pts = arr => arr.filter(Boolean).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+const ease = x => .5 - Math.cos(Math.PI * x) / 2;
+
+/* A tempo cycle: [phase, seconds] → t. Returns {t, phase index, phase progress}. */
+function cycle(time, phases) {
+  const total = phases.reduce((s, p) => s + p[1], 0);
+  let x = time % total, i = 0;
+  while (x > phases[i][1]) { x -= phases[i][1]; i++; }
+  const f = x / phases[i][1], k = phases[i][0];
+  const t = k === 'down' ? ease(f) : k === 'hold' ? 1 : k === 'up' ? 1 - ease(f) : 0;
+  return { t, i, f, rep: Math.floor(time / total) };
+}
+
+/* ======================= A — Coach Line ======================= */
+(() => {
+  const svg = document.getElementById('svgA');
+  let v = VARIANTS.standard;
+  const shadow = mk(svg, 'ellipse', { class: 'a-shadow', ry: 5 });
+  const box = mk(svg, 'rect', { class: 'a-box', rx: 4 });
+  mk(svg, 'line', { class: 'a-floor', x1: 20, x2: 400, y1: FLOOR, y2: FLOOR });
+  const gBody = mk(svg, 'polyline', { class: 'a-ghost', 'stroke-width': 12 });
+  const gArm = mk(svg, 'polyline', { class: 'a-ghost', 'stroke-width': 9 });
+  const gHead = mk(svg, 'circle', { class: 'a-ghost-head', r: 11 });
+  const legs = mk(svg, 'polyline', { class: 'a-body', 'stroke-width': 12 });
+  const torso = mk(svg, 'polyline', { class: 'a-body', 'stroke-width': 17 });
+  const chestM = mk(svg, 'line', { class: 'a-muscle', 'stroke-width': 7 });
+  const arm = mk(svg, 'polyline', { class: 'a-body', 'stroke-width': 9.5 });
+  const triM = mk(svg, 'line', { class: 'a-muscle', 'stroke-width': 5 });
+  const head = mk(svg, 'circle', { class: 'a-head', r: 11.5 });
+  const phaseT = mk(svg, 'text', { class: 'a-phase', x: 24, y: 42 });
+  const phaseS = mk(svg, 'text', { class: 'a-phase-sub', x: 25, y: 58 });
+  const bars = [...document.querySelectorAll('#stageA .tempo i')];
+  const lbls = [...document.querySelectorAll('#stageA .tempo-lbl span')];
+  const PH = [['down', 2], ['hold', .5], ['up', 1.2], ['top', .8]];
+  const NAMES = [['LOWER', 'SLOW · CONTROL'], ['HOLD', 'CHEST NEAR FLOOR'], ['PRESS', 'DRIVE THE FLOOR AWAY'], ['RESET', 'BRACE · BREATHE']];
+
+  function draw(p, ghost) {
+    legs.setAttribute('points', pts(v.foot === 'toe' ? [p.toe, p.P, p.knee, p.hip] : [p.toe, p.P, p.hip]));
+    torso.setAttribute('points', pts([p.hip, p.S, p.neck]));
+    arm.setAttribute('points', pts([p.S, p.E, p.H]));
+    head.setAttribute('cx', p.head[0]); head.setAttribute('cy', p.head[1]);
+    const c0 = add(p.S, add(mul(p.u, -4), mul(p.n, -6))), c1 = add(p.S, add(mul(p.u, -26), mul(p.n, -6)));
+    chestM.setAttribute('x1', c0[0]); chestM.setAttribute('y1', c0[1]); chestM.setAttribute('x2', c1[0]); chestM.setAttribute('y2', c1[1]);
+    const tA = lerpP(p.S, p.E, .2), tB = lerpP(p.S, p.E, .85);
+    triM.setAttribute('x1', tA[0]); triM.setAttribute('y1', tA[1]); triM.setAttribute('x2', tB[0]); triM.setAttribute('y2', tB[1]);
+    gBody.setAttribute('points', pts(v.foot === 'toe' ? [ghost.toe, ghost.P, ghost.hip, ghost.S, ghost.neck] : [ghost.toe, ghost.P, ghost.hip, ghost.S, ghost.neck]));
+    gArm.setAttribute('points', pts([ghost.S, ghost.E, ghost.H]));
+    gHead.setAttribute('cx', ghost.head[0]); gHead.setAttribute('cy', ghost.head[1]);
+    const mx = (p.S[0] + p.P[0]) / 2, sy = v.box === 'feet' ? FLOOR : FLOOR;
+    shadow.setAttribute('cx', mx); shadow.setAttribute('cy', sy + 3); shadow.setAttribute('rx', Math.abs(p.P[0] - p.S[0]) / 2 + 20);
+  }
+  function setBox() {
+    if (v.box === 'hands') { box.setAttribute('x', v.H[0] - 34); box.setAttribute('y', v.handY); box.setAttribute('width', 62); box.setAttribute('height', FLOOR - v.handY); box.style.display = ''; }
+    else if (v.box === 'feet') { box.setAttribute('x', v.P[0] - 30); box.setAttribute('y', v.P[1] + 9); box.setAttribute('width', 64); box.setAttribute('height', FLOOR - v.P[1] - 9); box.style.display = ''; }
+    else box.style.display = 'none';
+  }
+  setBox();
+
+  document.getElementById('variantsA').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    v = VARIANTS[b.dataset.v]; setBox();
+    for (const c of e.currentTarget.children) c.setAttribute('aria-pressed', String(c === b));
+    if (REDUCED) frame(0);
+  });
+
+  let lastI = -1;
+  function frame(time) {
+    const c = REDUCED ? { t: 1, i: 1, f: 1 } : cycle(time, PH);
+    const p = pose(v, c.t);
+    draw(p, pose(v, c.t > .5 ? 0 : 1));
+    const load = .25 + .75 * c.t;
+    chestM.style.opacity = load; triM.style.opacity = load;
+    if (c.i !== lastI) {
+      phaseT.textContent = NAMES[c.i][0]; phaseS.textContent = NAMES[c.i][1];
+      lbls.forEach((l, k) => l.classList.toggle('on', k === c.i)); lastI = c.i;
+    }
+    bars.forEach((b, k) => { b.style.width = (k < c.i ? 100 : k === c.i ? c.f * 100 : 0) + '%'; });
+  }
+  register(document.getElementById('stageA'), frame);
+})();
+
+/* ======================= B — Telestrator ======================= */
+(() => {
+  const svg = document.getElementById('svgB');
+  const v = VARIANTS.standard;
+  const PH = [['down', 1.8], ['hold', .7], ['up', 1.1], ['top', 1.1]];
+  const CUES = ['Hands under shoulders', 'Squeeze glutes · body in one line', 'Elbows back at ~45°, not flared', 'Chest to a fist off the floor', 'Press the floor away · lock out'];
+  let sag = 0, sagTarget = 0;
+
+  const bottom = pose(v, 1);
+  const depthY = bottom.chest[1];
+  mk(svg, 'line', { class: 'b-floor', x1: 20, x2: 400, y1: FLOOR, y2: FLOOR });
+  const depth = mk(svg, 'line', { class: 'b-depth', x1: 70, x2: 260, y1: depthY, y2: depthY });
+  const depthL = mk(svg, 'text', { class: 'b-depth-lbl', x: 72, y: depthY - 6 }); depthL.textContent = 'CHEST TARGET';
+  const vert = mk(svg, 'line', { class: 'b-vert' });
+  const bodyLine = mk(svg, 'line', { class: 'b-line b-ok' });
+  const legs = mk(svg, 'polyline', { class: 'b-body', 'stroke-width': 10 });
+  const torso = mk(svg, 'polyline', { class: 'b-body', 'stroke-width': 14 });
+  const arm = mk(svg, 'polyline', { class: 'b-body', 'stroke-width': 8 });
+  const head = mk(svg, 'circle', { class: 'b-head', r: 10.5 });
+  const arc = mk(svg, 'path', { class: 'b-arc' });
+  const deg = mk(svg, 'text', { class: 'b-deg' });
+  const ring = mk(svg, 'circle', { class: 'b-ring', r: 6 });
+  const dot = mk(svg, 'circle', { class: 'b-dot', r: 3.5 });
+  const chipBg = mk(svg, 'rect', { rx: 4, height: 20, width: 118, x: 290, y: 22 });
+  const chipT = mk(svg, 'text', { class: 'b-chip-txt', x: 299, y: 36 });
+  const hipMark = mk(svg, 'circle', { r: 9, fill: 'none', 'stroke-width': 2 });
+
+  const cueN = document.getElementById('cueN'), cueT = document.getElementById('cueT');
+  const faultBtn = document.getElementById('faultB');
+  faultBtn.addEventListener('click', () => {
+    sagTarget = sagTarget ? 0 : 15;
+    faultBtn.setAttribute('aria-pressed', String(!!sagTarget));
+    if (REDUCED) { sag = sagTarget; frame(0); }
+  });
+
+  let lastCue = -1;
+  function frame(time) {
+    sag += (sagTarget - sag) * .08;
+    const c = REDUCED ? { t: 1, i: 1, f: 1, rep: 0 } : cycle(time, PH);
+    const p = pose(v, c.t, sag);
+    legs.setAttribute('points', pts([p.toe, p.P, p.knee, p.hip]));
+    torso.setAttribute('points', pts([p.hip, p.S, p.neck]));
+    arm.setAttribute('points', pts([p.S, p.E, p.H]));
+    head.setAttribute('cx', p.head[0]); head.setAttribute('cy', p.head[1]);
+
+    // body line: ankle → head extended
+    const a0 = add(p.P, mul(p.u, -14)), a1 = add(p.head, mul(p.u, 16));
+    bodyLine.setAttribute('x1', a0[0]); bodyLine.setAttribute('y1', a0[1]); bodyLine.setAttribute('x2', a1[0]); bodyLine.setAttribute('y2', a1[1]);
+    const bad = sag > 6;
+    bodyLine.setAttribute('class', 'b-line ' + (bad ? 'b-bad' : 'b-ok'));
+    chipBg.setAttribute('fill', bad ? '#f87171' : '#a3e635');
+    chipT.textContent = bad ? '✕ HIPS SAGGING' : '✓ ONE STRAIGHT LINE';
+    const w = chipT.getComputedTextLength() + 18;
+    chipBg.setAttribute('width', w); chipBg.setAttribute('x', 404 - w); chipT.setAttribute('x', 413 - w);
+    hipMark.setAttribute('cx', p.hip[0]); hipMark.setAttribute('cy', p.hip[1]);
+    hipMark.setAttribute('stroke', '#f87171'); hipMark.style.opacity = bad ? 1 : 0;
+
+    // elbow angle arc
+    const r = 17, a = unit(sub(p.S, p.E)), b = unit(sub(p.H, p.E));
+    const s0 = add(p.E, mul(a, r)), s1 = add(p.E, mul(b, r));
+    const cross = a[0] * b[1] - a[1] * b[0];
+    arc.setAttribute('d', `M${p.E[0]},${p.E[1]} L${s0[0]},${s0[1]} A${r},${r} 0 0 ${cross > 0 ? 1 : 0} ${s1[0]},${s1[1]} Z`);
+    const mid = unit(add(a, b)); const lp = add(p.E, mul(mid, -30));
+    deg.setAttribute('x', lp[0] - 8); deg.setAttribute('y', lp[1] + 4); deg.textContent = elbowDeg(p) + '°';
+
+    // hands-under-shoulders guide fades out as you descend
+    vert.setAttribute('x1', p.S[0]); vert.setAttribute('y1', p.S[1] - 18); vert.setAttribute('x2', p.H[0]); vert.setAttribute('y2', p.H[1]);
+    vert.style.opacity = Math.max(0, 1 - c.t * 2.2);
+
+    // depth target lights up when reached
+    dot.setAttribute('cx', p.chest[0]); dot.setAttribute('cy', p.chest[1]);
+    const hit = c.t > .97;
+    ring.setAttribute('cx', p.chest[0]); ring.setAttribute('cy', depthY);
+    ring.setAttribute('r', hit ? 6 + (c.i === 1 ? c.f * 10 : 0) : 6); ring.style.opacity = hit ? 1 - (c.i === 1 ? c.f : 0) : 0;
+    depth.style.strokeWidth = hit ? 2.6 : 1.6;
+
+    // cue per phase, advancing each rep
+    // top alternates set-up cues per rep; lowering → elbows; bottom → depth; press → lock out
+    const cue = REDUCED ? 3 : [2, 3, 4, c.rep % 2][c.i];
+    if (cue !== lastCue) {
+      lastCue = cue; cueN.textContent = cue + 1; cueT.textContent = CUES[cue];
+      cueT.classList.remove('enter'); void cueT.offsetWidth; cueT.classList.add('enter');
+    }
+  }
+  register(document.getElementById('stageB'), frame);
+})();
+
+/* ======================= C — Rep Sync ======================= */
+(() => {
+  const svg = document.getElementById('svgC');
+  const v = VARIANTS.standard;
+  const TARGET = 12;
+  mk(svg, 'line', { class: 'c-floor', x1: 20, x2: 400, y1: FLOOR, y2: FLOOR });
+  const TRAIL = 22, JOINTS = ['head', 'S', 'E', 'hip'];
+  const trails = JOINTS.map(() => Array.from({ length: TRAIL - 1 }, (_, k) =>
+    mk(svg, 'line', { class: 'c-trail', 'stroke-width': (1 - k / TRAIL) * 5, opacity: (1 - k / TRAIL) * .55 })));
+  const hist = [];
+  const bones = mk(svg, 'polyline', { class: 'c-bone' });
+  const arm = mk(svg, 'polyline', { class: 'c-bone' });
+  const headR = mk(svg, 'circle', { class: 'c-headring', r: 10 });
+  const jointEls = ['toe', 'P', 'knee', 'hip', 'S', 'E', 'H'].map(k => [k, mk(svg, 'circle', { class: 'c-joint', r: 4.5 })]);
+
+  const countEl = document.getElementById('countC'), pips = document.getElementById('pipsC');
+  for (let i = 0; i < TARGET; i++) pips.appendChild(document.createElement('i'));
+  const scrub = document.getElementById('scrubC'), paceBtn = document.getElementById('paceC');
+  let count = 0, queue = 0, repT0 = null, t = 0, pacing = false, paceT0 = 0, scrubbing = false;
+  const REP = [['down', .55], ['hold', .08], ['up', .45]];
+  const PACE = [['down', 2], ['hold', .05], ['up', 1], ['top', .9]];
+
+  function bump() {
+    count = Math.min(TARGET, count + 1);
+    countEl.textContent = count; countEl.classList.add('pop');
+    setTimeout(() => countEl.classList.remove('pop'), 160);
+    [...pips.children].forEach((p, i) => p.classList.toggle('done', i < count));
+  }
+  const tap = () => { if (pacing || count + queue >= TARGET) return; queue++; scrubbing = false; };
+  const zone = document.getElementById('tapC');
+  zone.addEventListener('pointerdown', tap);
+  zone.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); tap(); } });
+  paceBtn.addEventListener('click', () => {
+    pacing = !pacing; paceBtn.setAttribute('aria-pressed', String(pacing));
+    paceT0 = performance.now() / 1000; lastPaceRep = 0; scrubbing = false; queue = 0; repT0 = null;
+  });
+  scrub.addEventListener('input', () => { scrubbing = true; pacing = false; paceBtn.setAttribute('aria-pressed', 'false'); t = scrub.value / 100; });
+  document.getElementById('resetC').addEventListener('click', () => {
+    count = 0; queue = 0; repT0 = null; countEl.textContent = '0';
+    [...pips.children].forEach(p => p.classList.remove('done'));
+  });
+
+  let lastPaceRep = 0;
+  function frame(time) {
+    if (pacing) {
+      const c = cycle(time - paceT0, PACE);
+      t = c.t;
+      if (c.rep > lastPaceRep) { lastPaceRep = c.rep; if (count < TARGET) bump(); else { pacing = false; paceBtn.setAttribute('aria-pressed', 'false'); } }
+    } else if (!scrubbing) {
+      if (repT0 === null && queue > 0) repT0 = time;
+      if (repT0 !== null) {
+        const dur = REP.reduce((s, p) => s + p[1], 0), el = time - repT0;
+        if (REDUCED) { t = 0; queue--; repT0 = null; bump(); }
+        else if (el >= dur) { t = 0; queue--; repT0 = null; bump(); }
+        else t = cycle(el, REP).t;
+      } else {
+        t += (0 - t) * .1; // settle back to the top
+      }
+    }
+    if (!scrubbing) scrub.value = Math.round(t * 100);
+    const p = pose(v, t);
+    bones.setAttribute('points', pts([p.toe, p.P, p.knee, p.hip, p.S, p.neck]));
+    arm.setAttribute('points', pts([p.S, p.E, p.H]));
+    headR.setAttribute('cx', p.head[0]); headR.setAttribute('cy', p.head[1]);
+    for (const [k, n] of jointEls) {
+      n.setAttribute('cx', p[k][0]); n.setAttribute('cy', p[k][1]);
+      n.classList.toggle('hot', (k === 'E' || k === 'S') && t > .85);
+    }
+    hist.unshift(JOINTS.map(k => p[k])); if (hist.length > TRAIL) hist.pop();
+    trails.forEach((segs, j) => segs.forEach((ln, k) => {
+      const a = hist[k] && hist[k][j], b = hist[k + 1] && hist[k + 1][j];
+      if (!a || !b || REDUCED) { ln.style.display = 'none'; return; }
+      ln.style.display = '';
+      ln.setAttribute('x1', a[0]); ln.setAttribute('y1', a[1]); ln.setAttribute('x2', b[0]); ln.setAttribute('y2', b[1]);
+    }));
+  }
+  register(document.getElementById('stageC'), frame, true);
+})();
+
+/* ---------- one rAF loop, only for stages on screen ---------- */
+function register(stage, frame, always) {
+  const s = { frame, visible: false, always };
+  register.list = register.list || [];
+  register.list.push(s);
+  new IntersectionObserver(es => { s.visible = es[0].isIntersecting; }).observe(stage);
+  frame(0);
+}
+(function loop() {
+  const now = performance.now() / 1000;
+  for (const s of register.list) if (s.visible && (!REDUCED || s.always)) s.frame(now);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

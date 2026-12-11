@@ -1,0 +1,940 @@
+{
+ "meta": {
+  "harness": "_preview/review-app.html",
+  "dpr": 2,
+  "generated": "2026-12-08T20:14:25.385Z",
+  "note": "Sample data only. Pane height equals viewport height."
+ },
+ "screens": {
+  "exercises-apex-dark-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 3,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-toolbar-exercises \"Exercises Exe",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 35,
+     "example": "Chest",
+     "exampleEl": "span \"Chest\""
+    },
+    {
+     "px": 13,
+     "count": 74,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 1,
+     "example": "68 exercises",
+     "exampleEl": "span.gv-exl-count \"68 exercises\""
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "Search exercises…",
+     "exampleEl": "input.gv-search[search] \"Search exercise"
+    },
+    {
+     "px": 17,
+     "count": 2,
+     "example": "Exercise",
+     "exampleEl": "span \"Exercise\""
+    },
+    {
+     "px": 20,
+     "count": 79,
+     "example": "Dumbbell Floor Press",
+     "exampleEl": "span.gv-exl-name \"Dumbbell Floor Press\""
+    },
+    {
+     "px": 24,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Exercises",
+     "exampleEl": "h2.gv-toolbar-title \"Exercises\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "600": 80,
+    "700": 12,
+    "800": 97,
+    "900": 4
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "1.02px": 2,
+    "normal": 171,
+    "0.96px": 12
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 35,
+     "example": "Chest",
+     "el": "span \"Chest\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Chest",
+    "el": "span \"Chest\""
+   },
+   "tapTargets": {
+    "total": 148,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 3,
+    "gaps": [
+     12,
+     0
+    ],
+    "distinctGaps": [
+     0,
+     12
+    ],
+    "heights": [
+     112,
+     36,
+     5348
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-toolbar-exercises \"Exe",
+     "div.gv-exl-status \"68 exercises\"",
+     "div.gv-exl-list \"Chest3 Dumbbell Floor P"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 5532,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [
+    {
+     "el": "h3.gv-exl-ghead \"Chest3\"",
+     "position": "sticky",
+     "top": 216,
+     "bottom": 248,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Back15\"",
+     "position": "sticky",
+     "top": 467,
+     "bottom": 499,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Shoulders9\"",
+     "position": "sticky",
+     "top": 1594,
+     "bottom": 1626,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Biceps2\"",
+     "position": "sticky",
+     "top": 2283,
+     "bottom": 2315,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Triceps2\"",
+     "position": "sticky",
+     "top": 2461,
+     "bottom": 2493,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Forearms2\"",
+     "position": "sticky",
+     "top": 2639,
+     "bottom": 2671,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Core8\"",
+     "position": "sticky",
+     "top": 2817,
+     "bottom": 2849,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Glutes3\"",
+     "position": "sticky",
+     "top": 3433,
+     "bottom": 3465,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Quads14\"",
+     "position": "sticky",
+     "top": 3684,
+     "bottom": 3716,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Hamstrings3\"",
+     "position": "sticky",
+     "top": 4738,
+     "bottom": 4770,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Calves2\"",
+     "position": "sticky",
+     "top": 4989,
+     "bottom": 5021,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Full body5\"",
+     "position": "sticky",
+     "top": 5167,
+     "bottom": 5199,
+     "h": 32
+    }
+   ],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 84,
+     "n": 136
+    },
+    {
+     "x": 16,
+     "n": 14
+    },
+    {
+     "x": 372,
+     "n": 11
+    },
+    {
+     "x": 390,
+     "n": 11
+    },
+    {
+     "x": 384,
+     "n": 3
+    },
+    {
+     "x": 389,
+     "n": 3
+    },
+    {
+     "x": 314,
+     "n": 1
+    },
+    {
+     "x": 317,
+     "n": 1
+    },
+    {
+     "x": 350,
+     "n": 1
+    },
+    {
+     "x": 366,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 14,
+   "media": [
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    },
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    },
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    },
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    },
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    },
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Exercises\"",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -4725,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "exercises-apex-dark-414.png",
+    "exercises-apex-dark-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 5532,
+    "ch": 783
+   },
+   "scrollFrameTop": 666,
+   "atBottom": {
+    "covered": [
+     {
+      "el": "button.gv-exl-pic.clickable-icon \"Previe",
+      "coveredBy": "h3.gv-exl-ghead \"Hamstrings3\"",
+      "y": 57
+     },
+     {
+      "el": "button.gv-exl-open.clickable-icon \"Open ",
+      "coveredBy": "h3.gv-exl-ghead \"Hamstrings3\"",
+      "y": 57
+     }
+    ],
+    "stickyBars": [
+     {
+      "el": "h3.gv-exl-ghead \"Chest3\"",
+      "position": "sticky",
+      "top": -4314,
+      "bottom": -4282,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Back15\"",
+      "position": "sticky",
+      "top": -3187,
+      "bottom": -3155,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Shoulders9\"",
+      "position": "sticky",
+      "top": -2498,
+      "bottom": -2466,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Biceps2\"",
+      "position": "sticky",
+      "top": -2320,
+      "bottom": -2288,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Triceps2\"",
+      "position": "sticky",
+      "top": -2142,
+      "bottom": -2110,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Forearms2\"",
+      "position": "sticky",
+      "top": -1964,
+      "bottom": -1932,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Core8\"",
+      "position": "sticky",
+      "top": -1348,
+      "bottom": -1316,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Glutes3\"",
+      "position": "sticky",
+      "top": -1097,
+      "bottom": -1065,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Quads14\"",
+      "position": "sticky",
+      "top": -43,
+      "bottom": -11,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Hamstrings3\"",
+      "position": "sticky",
+      "top": 56,
+      "bottom": 88,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Calves2\"",
+      "position": "sticky",
+      "top": 240,
+      "bottom": 272,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Full body5\"",
+      "position": "sticky",
+      "top": 418,
+      "bottom": 450,
+      "h": 32
+     }
+    ],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 24
+   }
+  },
+  "exercises-apex-dark-375": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow",
+    "gv-short",
+    "gv-shorter"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 3,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-toolbar-exercises \"Exercises Exe",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 35,
+     "example": "Chest",
+     "exampleEl": "span \"Chest\""
+    },
+    {
+     "px": 13,
+     "count": 74,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 1,
+     "example": "68 exercises",
+     "exampleEl": "span.gv-exl-count \"68 exercises\""
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "Search exercises…",
+     "exampleEl": "input.gv-search[search] \"Search exercise"
+    },
+    {
+     "px": 17,
+     "count": 2,
+     "example": "Exercise",
+     "exampleEl": "span \"Exercise\""
+    },
+    {
+     "px": 20,
+     "count": 79,
+     "example": "Dumbbell Floor Press",
+     "exampleEl": "span.gv-exl-name \"Dumbbell Floor Press\""
+    },
+    {
+     "px": 24,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Exercises",
+     "exampleEl": "h2.gv-toolbar-title \"Exercises\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "600": 80,
+    "700": 12,
+    "800": 97,
+    "900": 4
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "1.02px": 2,
+    "normal": 171,
+    "0.96px": 12
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 35,
+     "example": "Chest",
+     "el": "span \"Chest\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Chest",
+    "el": "span \"Chest\""
+   },
+   "tapTargets": {
+    "total": 148,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 3,
+    "gaps": [
+     12,
+     0
+    ],
+    "distinctGaps": [
+     0,
+     12
+    ],
+    "heights": [
+     112,
+     36,
+     5348
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-toolbar-exercises \"Exe",
+     "div.gv-exl-status \"68 exercises\"",
+     "div.gv-exl-list \"Chest3 Dumbbell Floor P"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 375,
+    "bodyClientW": 375,
+    "docScrollW": 375,
+    "docClientW": 375,
+    "pageScrollW": 375,
+    "pageClientW": 375,
+    "rootScrollW": 375,
+    "rootClientW": 375,
+    "pageScrollH": 5532,
+    "pageClientH": 554,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [
+    {
+     "el": "span.gv-exl-meta \"Strength · Hamstrings · Dumbbell",
+     "scrollW": 218,
+     "clientW": 215,
+     "ellipsis": true
+    }
+   ],
+   "stickyBars": [
+    {
+     "el": "h3.gv-exl-ghead \"Chest3\"",
+     "position": "sticky",
+     "top": 216,
+     "bottom": 248,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Back15\"",
+     "position": "sticky",
+     "top": 467,
+     "bottom": 499,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Shoulders9\"",
+     "position": "sticky",
+     "top": 1594,
+     "bottom": 1626,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Biceps2\"",
+     "position": "sticky",
+     "top": 2283,
+     "bottom": 2315,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Triceps2\"",
+     "position": "sticky",
+     "top": 2461,
+     "bottom": 2493,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Forearms2\"",
+     "position": "sticky",
+     "top": 2639,
+     "bottom": 2671,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Core8\"",
+     "position": "sticky",
+     "top": 2817,
+     "bottom": 2849,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Glutes3\"",
+     "position": "sticky",
+     "top": 3433,
+     "bottom": 3465,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Quads14\"",
+     "position": "sticky",
+     "top": 3684,
+     "bottom": 3716,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Hamstrings3\"",
+     "position": "sticky",
+     "top": 4738,
+     "bottom": 4770,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Calves2\"",
+     "position": "sticky",
+     "top": 4989,
+     "bottom": 5021,
+     "h": 32
+    },
+    {
+     "el": "h3.gv-exl-ghead \"Full body5\"",
+     "position": "sticky",
+     "top": 5167,
+     "bottom": 5199,
+     "h": 32
+    }
+   ],
+   "nav": {
+    "top": 610,
+    "bottom": 667,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 610,
+    "h": 554
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 84,
+     "n": 136
+    },
+    {
+     "x": 16,
+     "n": 14
+    },
+    {
+     "x": 333,
+     "n": 11
+    },
+    {
+     "x": 351,
+     "n": 11
+    },
+    {
+     "x": 345,
+     "n": 3
+    },
+    {
+     "x": 350,
+     "n": 3
+    },
+    {
+     "x": 275,
+     "n": 1
+    },
+    {
+     "x": 278,
+     "n": 1
+    },
+    {
+     "x": 311,
+     "n": 1
+    },
+    {
+     "x": 327,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 14,
+   "media": [
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    },
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    },
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    },
+    {
+     "el": "img.gv-exl-img \"\"",
+     "w": 54,
+     "h": 54,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Exercises\"",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -4954,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "exercises-apex-dark-375.png",
+    "exercises-apex-dark-375-scroll.png"
+   ],
+   "scroll": {
+    "sh": 5532,
+    "ch": 554
+   },
+   "scrollFrameTop": 471,
+   "atBottom": {
+    "covered": [
+     {
+      "el": "button.gv-exl-pic.clickable-icon \"Previe",
+      "coveredBy": "span \"Calves\"",
+      "y": 79
+     },
+     {
+      "el": "button.gv-exl-open.clickable-icon \"Open ",
+      "coveredBy": "h3.gv-exl-ghead \"Calves2\"",
+      "y": 79
+     }
+    ],
+    "stickyBars": [
+     {
+      "el": "h3.gv-exl-ghead \"Chest3\"",
+      "position": "sticky",
+      "top": -4543,
+      "bottom": -4511,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Back15\"",
+      "position": "sticky",
+      "top": -3416,
+      "bottom": -3384,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Shoulders9\"",
+      "position": "sticky",
+      "top": -2727,
+      "bottom": -2695,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Biceps2\"",
+      "position": "sticky",
+      "top": -2549,
+      "bottom": -2517,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Triceps2\"",
+      "position": "sticky",
+      "top": -2371,
+      "bottom": -2339,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Forearms2\"",
+      "position": "sticky",
+      "top": -2193,
+      "bottom": -2161,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Core8\"",
+      "position": "sticky",
+      "top": -1577,
+      "bottom": -1545,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Glutes3\"",
+      "position": "sticky",
+      "top": -1326,
+      "bottom": -1294,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Quads14\"",
+      "position": "sticky",
+      "top": -272,
+      "bottom": -240,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Hamstrings3\"",
+      "position": "sticky",
+      "top": -21,
+      "bottom": 11,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Calves2\"",
+      "position": "sticky",
+      "top": 56,
+      "bottom": 88,
+      "h": 32
+     },
+     {
+      "el": "h3.gv-exl-ghead \"Full body5\"",
+      "position": "sticky",
+      "top": 189,
+      "bottom": 221,
+      "h": 32
+     }
+    ],
+    "nav": {
+     "top": 610,
+     "bottom": 667,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 24
+   }
+  }
+ },
+ "failed": {}
+}

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muscle Map for Push-ups — Build plan</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel-2:#1d212b; --line:#2a2f3a;
+    --ink:#e7eaf0; --muted:#9aa3b2; --muted-2:#6f81a3;
+    --accent:#5b9dff; --accent-2:#7c5cff;
+    --crit:#f06464; --warn:#f5a524; --ok:#3ecf8e; --info:#5bb8ff;
+    --lime:#a3e635;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --radius:12px; --maxw:960px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:linear-gradient(180deg,#0c0e12,var(--bg) 240px);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px;padding-bottom:4rem}
+  main{max-width:var(--maxw);margin:0 auto;padding:48px 24px 96px}
+  a{color:var(--accent)}
+  header.hero{padding:8px 0 28px;border-bottom:1px solid var(--line);margin-bottom:36px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:34px;line-height:1.15;margin:10px 0 8px;letter-spacing:-.02em}
+  h1 .accent{color:var(--lime)}
+  .lede{color:var(--muted);font-size:17px;max-width:70ch;margin:0}
+  h2{font-size:23px;margin:46px 0 14px;letter-spacing:-.01em;border-left:3px solid var(--accent);padding-left:.6rem}
+  h3{font-size:17px;margin:26px 0 8px;color:var(--muted)}
+  p{margin:10px 0} ul,ol{margin:10px 0;padding-left:22px} li{margin:5px 0}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;list-style:none;padding:0}
+  .toc a{font-size:13px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:5px 11px;border-radius:999px}
+  .toc a:hover{color:var(--ink);border-color:var(--accent)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin:16px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  code{font-family:var(--mono);font-size:.88em;background:#10131a;border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+  pre{background:#10131a;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;overflow:auto;margin:12px 0;font-size:13.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;font-size:inherit}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted-2);font-weight:600;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .muted{color:var(--muted)}
+  .callout{border:1px solid var(--line);border-left:4px solid var(--info);background:var(--panel);border-radius:var(--radius);padding:14px 18px;margin:16px 0}
+  .callout.warn{border-left-color:var(--warn)} .callout.ok{border-left-color:var(--ok)}
+  .callout b{display:block;margin-bottom:4px}
+  .phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+  .phase{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .phase .n{font:700 12px var(--mono);color:var(--accent);letter-spacing:.08em}
+  .phase h3{margin:4px 0 6px;color:var(--ink)}
+  .phase ul{font-size:14px;padding-left:18px;margin:0}
+  .pill{display:inline-block;font:700 11px var(--mono);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .pill.prime{color:#fbbf24;border-color:#7c5a12} .pill.stab{color:var(--lime);border-color:#3f6212} .pill.new{color:var(--info);border-color:#1e4a6b}
+  .q{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;margin:12px 0}
+  .q b{color:var(--warn)}
+  footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted-2);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="eyebrow">Gym Vault · build plan · awaiting go-ahead</div>
+    <h1>Muscle Map for <span class="accent">Push-ups</span></h1>
+    <p class="lede">The animated anatomy mannequin from the v2 design page becomes how the plugin shows a push-up. It replaces the two stock photos on the exercise page and in the guided session. People choose a <b>Basic</b> or <b>Detailed</b> view and a male or female body. This covers push-ups only; every other exercise keeps its photos.</p>
+    <nav aria-label="Contents">
+      <ul class="toc">
+        <li><a href="#decide">Decisions for you</a></li>
+        <li><a href="#what">What you'll see</a></li>
+        <li><a href="#muscles">Muscles</a></li>
+        <li><a href="#contract">Contract</a></li>
+        <li><a href="#tests">Tests</a></li>
+        <li><a href="#phases">Phases</a></li>
+        <li><a href="#out">Out of scope</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="callout ok"><b>Done when</b>
+    On the <code>Push-ups</code> exercise page and in a guided session, the animated Muscle Map replaces the photos and plays in a loop. Basic and Detailed both work, as do the male and female bodies, and the choice is remembered. The guard suite passes with the new tests. The preview harness proves it on a phone-width screen, in both themes and with reduced motion on. Nothing is committed, released or deployed to the vault until you say so.</div>
+
+  <section id="decide">
+    <h2>Decisions for you</h2>
+    <p>Each one has a default. If you're happy with all three, just say "go ahead".</p>
+    <div class="q"><b>1 · The photos on the Push-ups exercise page.</b> Default: the Muscle Map replaces them, and a small <em>Photos</em> link below still opens the originals. The alternative is to remove the photos entirely for push-ups.</div>
+    <div class="q"><b>2 · The other push-up exercises.</b> Default: only the note called <code>Push-ups</code>, as you asked. Close-grip, Explosive and Feet-elevated push-ups use the same animation and would each be a small follow-up after you've seen this one.</div>
+    <div class="q"><b>3 · Where the Basic/Detailed switch lives.</b> Default: in both places. A small switch on the visual itself (one tap, remembered), plus a matching option in Settings next to the new <em>Body: Male / Female</em> option.</div>
+  </section>
+
+  <section id="what">
+    <h2>What you'll see</h2>
+    <div class="grid2">
+      <div class="panel">
+        <h3 style="margin-top:0">Basic: how to do it</h3>
+        <ul>
+          <li>The mannequin doing push-ups at the note's tempo (about 2 s down, a short hold, 1 s up)</li>
+          <li>The working muscles in colour: amber to red as they take load, lime for the muscles holding the plank</li>
+          <li>One quiet line underneath: <em>Working: chest · triceps · front shoulder · Holding: core · glutes · …</em></li>
+          <li>No labels or numbers, so it stays readable mid-set on a phone</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">Detailed: what's happening</h3>
+        <ul>
+          <li>Everything in Basic, plus a label on each muscle with its Latin name and live load %, or <em>HOLD</em> for the stabilisers</li>
+          <li>A load bar under the figure</li>
+          <li>A caption that steps through the note's numbered steps ("Hands under the shoulders…") in time with the reps</li>
+          <li>Best on the exercise page or a tablet. On a phone, the labels sit in rows above and below the figure, never on top of it</li>
+        </ul>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Where</th><th>Today</th><th>After</th></tr></thead>
+      <tbody>
+        <tr><td>Exercise page (Push-ups)</td><td>Two stock photos, start and finish</td><td>Muscle Map in your chosen view, with a Photos link if decision 1 is the default</td></tr>
+        <tr><td>Guided session card</td><td>Photos cross-fading every few seconds</td><td>Muscle Map. It keeps playing through rests and set changes without restarting from the top</td></tr>
+        <tr><td>Settings tab</td><td>No visual settings</td><td><em>Exercise visual: Basic / Detailed</em> and <em>Body: Male / Female</em></td></tr>
+        <tr><td>Reduced motion on</td><td>Photos don't cycle; tap to switch</td><td>Shows the bottom of the push-up as a still; tap to step to the top</td></tr>
+        <tr><td>Offline</td><td>Photos fail and show "Images unavailable"</td><td>Works fully, because nothing is downloaded</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="muscles">
+    <h2>Muscles: 6 today, 10 after</h2>
+    <p>The design page shows six. The plan adds four that actually work in a push-up and read clearly from the side. Prime movers come from the note's <code>muscles:</code> field (<code>[chest, triceps, core]</code>), so editing the note changes what lights up.</p>
+    <table>
+      <thead><tr><th>Region</th><th>Latin</th><th>Role in a push-up</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Chest</td><td>pectoralis major</td><td>Pushes the body up</td><td><span class="pill prime">prime</span></td></tr>
+        <tr><td>Front shoulder</td><td>anterior deltoid</td><td>Helps the chest</td><td><span class="pill prime">prime</span></td></tr>
+        <tr><td>Triceps</td><td>triceps brachii</td><td>Straightens the elbow</td><td><span class="pill prime">prime</span></td></tr>
+        <tr><td>Core</td><td>rectus abdominis</td><td>Keeps the body in one straight line</td><td><span class="pill stab">hold</span></td></tr>
+        <tr><td>Glutes</td><td>gluteus maximus</td><td>Stop the hips sagging</td><td><span class="pill stab">hold</span></td></tr>
+        <tr><td>Quads</td><td>quadriceps</td><td>Keep the knees locked</td><td><span class="pill stab">hold</span></td></tr>
+        <tr><td>Side of ribs</td><td>serratus anterior</td><td>Holds the shoulder blades flat at the top</td><td><span class="pill stab">hold</span> <span class="pill new">new</span></td></tr>
+        <tr><td>Obliques</td><td>obliquus externus</td><td>Stop the trunk twisting</td><td><span class="pill stab">hold</span> <span class="pill new">new</span></td></tr>
+        <tr><td>Upper back</td><td>trapezius</td><td>Controls the shoulder blades on the way down</td><td><span class="pill stab">hold</span> <span class="pill new">new</span></td></tr>
+        <tr><td>Forearms</td><td>wrist flexors</td><td>Hold the wrist and hand on the floor</td><td><span class="pill stab">hold</span> <span class="pill new">new</span></td></tr>
+      </tbody>
+    </table>
+    <p class="muted">"core" in the note is a prime mover, but in a push-up its job is holding, so it shows as a holding muscle. A motion can mark a group as holding even when the note lists it.</p>
+  </section>
+
+  <section id="contract">
+    <h2>Contract: agreed before the first test</h2>
+    <h3>New files (flat in <code>src/</code>, so the existing iOS, innerHTML and export guards scan them automatically)</h3>
+    <table>
+      <thead><tr><th>File</th><th>Job</th><th>DOM?</th></tr></thead>
+      <tbody>
+        <tr><td><code>motion-geom.js</code></td><td>Vector maths, tapered limb outlines, muscle bands, smoothing, 2-bone IK</td><td>No</td></tr>
+        <tr><td><code>motion-body.js</code></td><td>Male and female mannequin profiles, skull and ear outlines</td><td>No</td></tr>
+        <tr><td><code>motion-library.js</code></td><td>The push-up motion (keyframes, tempo, load per phase, muscle roles) and <code>motionFor(ex)</code></td><td>No</td></tr>
+        <tr><td><code>muscle-map.js</code></td><td>Mounts the animated SVG, handles Basic/Detailed, pauses when off-screen, returns <code>stop()</code></td><td>Yes</td></tr>
+      </tbody>
+    </table>
+    <h3>Signatures</h3>
+<pre><code>motionFor(ex)                    → motion | null
+    // fm.motion === 'push-up', or name "Push-ups" (case/space-insensitive)
+    // null for everything else → the existing photo path, untouched
+
+poseAt(motion, seconds, body)    → { parts, joints, load /* 0..1 */, phase /* 'down'|'hold'|'up'|'top' */, rep }
+    // body: 'male' | 'female'; pure, deterministic, no DOM
+
+muscleRoles(motion, ex)          → { prime: RegionId[], hold: RegionId[] }
+    // prime = note's muscles: ∩ motion.prime, plus motion.alwaysPrime
+    // hold  = motion.hold, plus any note group the motion marks as holding
+    // unknown groups in the note are ignored, never thrown
+
+mountMuscleMap(host, { ex, motion, detail, body, steps, onDetail }) → stop()
+    // detail: 'basic' | 'detailed'; steps: the note's numbered lines (may be [])
+    // onDetail(next) is called when the user flips the switch on the visual</code></pre>
+    <h3>Settings (flat keys, because <code>loadSettings</code> is a shallow merge)</h3>
+<pre><code>exerciseVisual: 'basic'    // 'basic' | 'detailed'
+exerciseBody:   'male'     // 'male' | 'female'</code></pre>
+    <h3>Failure and edge cases</h3>
+    <ul>
+      <li><b>No motion for an exercise:</b> <code>motionFor</code> returns null and photos render exactly as today.</li>
+      <li><b>Session re-render:</b> the session page rebuilds its card on every set. The previous Muscle Map's <code>stop()</code> runs in the same teardown spot as today's photo timer (<code>sess.stopMuscleMap</code>, cleared before the next render and in <code>pageCleanup</code>), so a loop never outlives its DOM.</li>
+      <li><b>Off-screen or app in the background:</b> the animation pauses (IntersectionObserver plus <code>visibilitychange</code>). No battery use while it isn't visible.</li>
+      <li><b>Reduced motion:</b> a still pose, with tap to step. Never auto-plays.</li>
+      <li><b>A muscle the note names that the motion doesn't draw</b> (e.g. "back"): ignored. It still shows in the tag row above as today.</li>
+      <li><b>iOS 15 floor:</b> no lookbehind regex, no innerHTML, no Node APIs, and only SVG attributes, never inline styles. The existing guards enforce all of this.</li>
+    </ul>
+  </section>
+
+  <section id="tests">
+    <h2>Named tests (written first, red before green)</h2>
+    <ol>
+      <li><code>motionFor</code> matches "Push-ups", "push-ups " and <code>motion: push-up</code>, and returns null for "Bodyweight Squat" and "Close-grip Push-ups".</li>
+      <li>Over 60 sampled frames, for both bodies, every limb keeps its length within 0.5 px.</li>
+      <li>Over the whole loop, hands and toes stay planted, with drift of 0.5 px or less.</li>
+      <li>At the bottom the chest is within a fist of the floor; at the top the elbows are at 165° or more (near lockout).</li>
+      <li><code>muscleRoles</code> for <code>[chest, triceps, core]</code> gives prime = chest, front delt, triceps and hold = core, obliques, serratus, glutes, quads, traps, forearms.</li>
+      <li>Every region has a label and a Latin name, and produces a non-empty, NaN-free outline for both bodies.</li>
+      <li>The settings defaults are <code>exerciseVisual:'basic'</code> and <code>exerciseBody:'male'</code>, and an older saved settings file without them still loads.</li>
+      <li>In the session harness, a re-render calls the previous <code>stop()</code> exactly once, and leaving the page calls it too.</li>
+      <li>The existing guard suites pass unchanged with the new files: iOS hazards, innerHTML, module exports, undeclared identifiers and the CSS guards.</li>
+    </ol>
+    <p class="muted">The guard suite renders no pages, so visual proof comes from a new preview-harness page (<code>_preview/musclemap.html</code>) checked in the browser: Basic and Detailed × male and female × light and dark × 390 px phone width, plus reduced motion.</p>
+  </section>
+
+  <section id="phases">
+    <h2>Phases</h2>
+    <div class="phases">
+      <div class="phase"><div class="n">PHASE 1</div><h3>Engine</h3><ul><li>Port the v2 geometry and IK into <code>motion-geom</code>/<code>motion-body</code></li><li>Tests 2–4 and 6 go red, then green</li></ul></div>
+      <div class="phase"><div class="n">PHASE 2</div><h3>Push-up + muscles</h3><ul><li><code>motion-library</code>: keyframes, tempo, 10 regions</li><li>Tests 1 and 5</li></ul></div>
+      <div class="phase"><div class="n">PHASE 3</div><h3>Renderer</h3><ul><li><code>muscle-map.js</code>: Basic/Detailed, auto-framing, label rows, pause, reduced motion</li><li>Harness page and browser proof</li></ul></div>
+      <div class="phase"><div class="n">PHASE 4</div><h3>Wire in</h3><ul><li>Exercise page and session card, plus settings</li><li>Tests 7–9 and a full <code>npm test</code></li></ul></div>
+      <div class="phase"><div class="n">PHASE 5</div><h3>Prove + hand back</h3><ul><li>Build, harness pass, independent review</li><li>Your OK before deploying to the vault</li></ul></div>
+    </div>
+    <div class="callout warn"><b>Working safely alongside the other session</b>
+      Built in its own worktree (<code>.claude/worktrees/muscle-map</code>) on <code>feat/muscle-map</code>, branched from <code>origin/main</code> at 0.13.0 (the Apex skin release); the primary checkout and its uncommitted design files are untouched. Only the paths this feature owns get staged. No commit, push or release until you ask.</div>
+  </section>
+
+  <section id="out">
+    <h2>Out of scope (for now)</h2>
+    <ul>
+      <li>The other 128 exercises. They keep their photos. The engine is built so each later exercise is keyframe data, not new code, but about 15 sideways or rotating moves (jumping jacks, lateral raise, side plank, Russian twist…) will also need a front-view body first.</li>
+      <li>The illustrated Athlete and Studio styles, plus the hair, face and eyes work. The Muscle Map uses the plain mannequin head.</li>
+      <li>Close-grip, Explosive and Feet-elevated push-ups (decision 2).</li>
+      <li>A release, and changes to the <code>gym_plans</code> repo. Matching is by name, so no exercise note needs editing.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Plan written 10 Oct 2026 from the v2 design page (<code>design/exercise-motion-pushups-v2.html</code>) and a read of <code>page-exercise-detail.js</code>, <code>page-session.js</code>, <code>constants.js</code> and <code>settings-tab.js</code>. Self-contained, no network at runtime.</p>
+  </footer>
+</main>
+</body>
+</html>

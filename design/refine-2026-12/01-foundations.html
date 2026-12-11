@@ -1,0 +1,818 @@
+<!doctype html>
+<!-- DESIGN EXPLORATION, not production. Static mock: inline CSS, no JavaScript, no network. "After" frames are drawn here on the proposed scale; they are not rendered by the plugin. "Before" pictures are real renders of the plugin in design/refine-2026-12/current/. All figures inside the phone frames are SAMPLE data. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Vault refinement, lane 1: foundations (type, spacing, chrome, rows, buttons)</title>
+<link rel="stylesheet" href="../../src/font.css">
+<style>
+/* ======================= DOCUMENT (the page around the phones) ======================= */
+*{box-sizing:border-box}
+html{background:#e9ecef}
+body{margin:0;color:#14181c;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:32px 24px 96px}
+main>h1{font-size:32px;line-height:1.15;margin:0 0 8px}
+main>h2{font-size:24px;line-height:1.2;margin:64px 0 8px;padding-top:24px;border-top:2px solid #14181c}
+main>h3{font-size:17px;line-height:1.3;margin:32px 0 8px}
+p,li{max-width:80ch}
+p{margin:8px 0}
+a{color:#1f4d00}
+a:focus-visible,summary:focus-visible{outline:3px solid #14181c;outline-offset:2px}
+.note{font-size:13px;color:#454d56}
+.intent{border-left:4px solid #14181c;background:#fff;padding:8px 16px;margin:16px 0;max-width:90ch}
+.intent b{display:block;font-size:13px;color:#454d56;font-weight:600;margin-bottom:4px}
+.pair{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap;margin:16px 0}
+.col{width:414px}
+.col.w375{width:375px}
+.cap{font-size:13px;line-height:1.45;color:#454d56;margin:8px 0 0}
+.cap b{color:#14181c}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#14181c;color:#fff;padding:2px 8px;margin-bottom:8px}
+.tag.b{background:#fff;color:#14181c;border:1px solid #14181c;padding:1px 7px}
+table{border-collapse:collapse;background:#fff;font-size:14px;line-height:1.4}
+th,td{padding:8px 12px;border:1px solid #cfd5db;text-align:left;vertical-align:top}
+th{background:#f3f5f7;font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:#fff;border:1px solid #cfd5db;padding:16px}
+.card h3{margin:0 0 8px;font-size:15px}
+.card ul{margin:0;padding-left:20px}
+.card li{font-size:14px;margin:4px 0}
+.sample{display:inline-block;background:#fff4c2;color:#4a3b00;font-size:12px;font-weight:700;padding:2px 8px;letter-spacing:.04em}
+details{background:#fff;border:1px solid #cfd5db;padding:8px 16px;margin:16px 0}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+code{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#eef1f4;padding:1px 4px}
+.glance td:first-child{font-weight:700}
+
+/* ======================= THE SCALE, AS TOKENS (what the mock itself uses) ======================= */
+:root{
+  --fs-12:12px;--fs-13:13px;--fs-15:15px;--fs-17:17px;--fs-20:20px;--fs-24:24px;--fs-32:32px;--fs-44:44px;--fs-72:72px;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --display:'Barlow Condensed','Anton','Avenir Next Condensed',Impact,'Arial Narrow',sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+
+/* ======================= PHONE FRAMES ======================= */
+.fr{position:relative;width:414px;height:896px;overflow:hidden;flex:none;box-shadow:0 0 0 1px #9aa3ad;background:#fff}
+.fr.s375{width:375px;height:667px}
+.fr img{display:block;width:100%;height:auto}
+.fr.crop{height:300px}
+.fr.strip{height:57px}
+.fr.strip.s375{height:57px}
+
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 var(--fs-15)/1.4 var(--body);overflow:hidden}
+.apex.dark{--bg:#0a0b0d;--surface:#16191d;--line:#262b31;--line2:#3b424a;--ink:#f2f4f5;--dim:#aeb5bd;--chip:#20252b;--cell:#1a1e23;--track:#1e2227;--lime:#c3f04a;--acc:#c3f04a;--accline:#c3f04a;--onlime:#141a0e;--amber:#f2b53c;--lift:none}
+.apex.light{--bg:#ffffff;--surface:#ffffff;--line:#e6e2d8;--line2:#8e887a;--ink:#17150f;--dim:#57524a;--chip:#f1efe9;--cell:#f4f2ec;--track:#e3dfd4;--lime:#c3f04a;--acc:#3a6309;--accline:#4b7d0e;--onlime:#141a0e;--amber:#a15c07;--lift:0 1px 0 #e6e2d8,0 10px 24px -12px rgba(23,21,15,.22)}
+.calm.light{--bg:#e0e8d4;--surface:#ecf1e4;--line:#d2dbc4;--line2:#bcc7ab;--ink:#243020;--dim:#4b5741;--fill:#426b0b;--fillink:#ffffff;--tint:#d9e9bd;--acc:#426b0b;--accline:#426b0b;--chip:#ecf1e4;--cell:#ecf1e4;--track:#cdd7bd;--lift:none}
+
+/* type roles */
+.disp{font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:0;line-height:1}
+.lab{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-12);line-height:1.2;color:var(--dim)}
+.f12{font-size:var(--fs-12)}.f13{font-size:var(--fs-13)}.f15{font-size:var(--fs-15)}.f17{font-size:var(--fs-17)}.f20{font-size:var(--fs-20)}.f24{font-size:var(--fs-24)}.f32{font-size:var(--fs-32)}.f44{font-size:var(--fs-44)}.f72{font-size:var(--fs-72)}
+.dim{color:var(--dim)}.acc{color:var(--acc)}.sp{flex:1}
+.lab.l13{font-size:var(--fs-13)}
+.calm .disp,.calm .lab{font-family:var(--body);font-style:normal;text-transform:none;letter-spacing:0;font-weight:700}
+.calm .lab{font-weight:600}
+
+/* the leaning slab, same construction as the plugin (transparent box, ::before skewed -12deg) */
+.slab{position:relative;isolation:isolate;border:0;background:transparent}
+.slab::before{content:'';position:absolute;top:var(--pull,0);bottom:var(--pull,0);left:0;right:0;z-index:-1;background:var(--slab);transform:skewX(-12deg)}
+.calm .slab::before{display:none}
+
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:20px;height:20px}
+
+/* head: 56 tall */
+.head{height:56px;flex:none;display:flex;align-items:center;gap:8px;padding:0 16px}
+.logo{width:32px;height:32px;display:grid;place-items:center;--slab:var(--lime);color:var(--onlime)}
+.logo .ic{width:18px;height:18px;stroke-width:2.25}
+.calm .logo{background:var(--fill);color:var(--fillink);border-radius:10px}
+.wordmark{font-size:var(--fs-24);margin-left:4px}
+.calm .wordmark{font-weight:700}
+.hbtn{width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--dim);padding:0;margin-right:-6px}
+.hbtn+.hbtn{margin-left:-6px}
+
+/* tab bar: 56 tall, 13px labels */
+.nav{position:absolute;left:0;right:0;bottom:0;height:56px;display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--line)}
+.nav.static{position:relative;border-top:0;height:56px}
+.tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--dim);font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-13);line-height:1.1;min-width:0}
+.tab .ic{width:22px;height:22px}
+.tab.on{color:var(--acc)}
+.tab.on::after{content:'';position:absolute;top:-1px;left:18%;right:18%;height:4px;background:var(--accline);transform:skewX(-24deg)}
+.calm .nav.top{position:relative;border-top:0;border-bottom:1px solid var(--line);padding:0 8px;height:60px}
+.calm .tab{font-family:var(--body);font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;border-radius:10px;margin:4px 0}
+.calm .tab.on{background:var(--tint);color:var(--acc)}
+.calm .tab.on::after{top:auto;bottom:3px;height:3px;left:28%;right:28%;border-radius:3px;transform:none;background:var(--fill)}
+
+.page{flex:1;min-height:0;overflow:hidden;position:relative}
+
+/* level strip: one row, 56 tall */
+.level{display:flex;align-items:center;gap:12px;padding:8px 16px;height:56px}
+.hexw{position:relative;width:40px;height:44px;flex:none;display:grid;place-items:center}
+.hexw svg{position:absolute;inset:0;width:100%;height:100%}
+.hexw b{position:relative;font-size:var(--fs-20);color:var(--acc)}
+.lv-main{flex:1;min-width:0}
+.lv-row{display:flex;align-items:baseline;gap:8px}
+.bar{height:8px;margin-top:4px;background:var(--track);transform:skewX(-14deg)}
+.bar i{display:block;height:100%;background:var(--lime)}
+.calm .bar{transform:none;border-radius:8px;overflow:hidden}.calm .bar i{background:var(--fill)}
+.calm .hexw svg{display:none}.calm .hexw{width:40px;height:40px;border:2px solid var(--fill);border-radius:50%}
+
+/* Today hero (poster). Stays graphite in every theme. */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:0 16px 20px;color:#f2f4f5;background:linear-gradient(180deg,#1d2228,#0e1013)}
+.hero::before{content:'';position:absolute;inset:0;z-index:-2;background:repeating-linear-gradient(100deg,rgba(255,255,255,.035) 0 1px,transparent 1px 22px)}
+.hero::after{content:'';position:absolute;top:0;bottom:0;right:-40px;width:150px;z-index:-1;background:#181f0e;transform:skewX(-16deg)}
+.hero .lab{color:#aeb5bd}
+.hero-top{display:flex;align-items:center;justify-content:space-between;height:44px;gap:8px}
+.plink{display:inline-flex;align-items:center;gap:4px;height:44px;color:#c3f04a;border-bottom:0;white-space:nowrap}
+.plink span{border-bottom:1px dashed #c3f04a;line-height:1.2;color:#c3f04a}
+.plink .lab{color:#c3f04a}
+.hero-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.title-out{-webkit-text-stroke:1.5px #c3f04a;color:transparent}
+.hero-sub{margin:8px 0 0;font-size:var(--fs-15);line-height:1.4;color:#aeb5bd;max-width:30ch}
+.streak{width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.streak .hexw{width:56px;height:62px}
+.streak .hexw b{font-size:var(--fs-32);color:#f2b53c}
+.streak .lab{color:#f2b53c;white-space:nowrap}
+.hero.calmhero{display:none}
+
+/* actions: button hierarchy */
+.acts{padding:16px 16px 0;display:flex;flex-direction:column}
+.btn{border:0;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;cursor:pointer;color:var(--ink);font:inherit}
+.btn .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.btn-1{height:52px;padding:0 16px;--slab:var(--lime);color:var(--onlime);font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-20);width:100%}
+.btn-1 .ic{width:22px;height:22px;stroke-width:2.5}
+.btn-1.in{height:44px;width:auto;font-size:var(--fs-17);padding:0 16px;flex:none}
+.btn-2{height:44px;padding:0 12px;--slab:var(--chip);font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-17);flex:1}
+.btn-3{height:44px;background:none;border:0;padding:0 4px;color:var(--acc);font-weight:700;font-size:var(--fs-15);justify-content:center}
+.btn-3 .ic{width:20px;height:20px}
+.row2{display:flex;gap:8px;margin-top:8px}
+.calm .btn-1{background:var(--fill);color:var(--fillink);border-radius:12px;font-family:var(--body);font-style:normal;text-transform:none;letter-spacing:0;font-weight:700;font-size:var(--fs-17)}
+.calm .btn-2{background:transparent;border:1px solid var(--line2);border-radius:12px;font-family:var(--body);font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;font-size:var(--fs-15);color:var(--ink)}
+.apex .btn-2{color:var(--ink)}
+
+/* sections */
+.sec{padding:24px 16px 0}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.sec-h .disp{font-size:var(--fs-20)}
+.calm .sec-h .disp{font-size:var(--fs-17)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day{position:relative;isolation:isolate;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;--slab:var(--cell);color:var(--ink)}
+.day b{font-family:var(--display);font-style:italic;font-weight:900;font-size:var(--fs-20);line-height:1;text-transform:uppercase}
+.day small{font-family:var(--display);font-style:italic;font-weight:800;font-size:var(--fs-12);line-height:1.2;color:var(--dim);letter-spacing:.08em}
+.day.done{--slab:var(--lime);color:var(--onlime)}.day.done small{color:var(--onlime)}
+.day.today::before{box-shadow:inset 0 0 0 2px var(--ink)}
+.calm .week{gap:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.calm .day{height:56px;border-right:1px solid var(--line)}.calm .day:last-child{border-right:0}
+.calm .day b{font-family:var(--body);font-style:normal;font-weight:600;font-size:var(--fs-15)}
+.calm .day small{font-family:var(--body);font-style:normal;font-size:var(--fs-12);letter-spacing:0}
+.calm .day.done{background:transparent;color:var(--ink)}.calm .day.done small{color:var(--acc)}
+.calm .day.today{background:var(--tint)}.calm .day.today::before{display:none}
+.panel{background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift);padding:16px;margin-top:16px}
+.calm .panel{border-radius:12px}
+.panel-h{display:flex;justify-content:space-between;align-items:baseline}
+.panel .q{font-size:var(--fs-17);font-weight:700;margin:4px 0 8px}
+.panel .bar{height:8px;margin-top:0}
+.goalrow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.goalrow .b{font-weight:700}
+.panel-f{display:flex;justify-content:space-between;margin-top:8px;font-size:var(--fs-13);color:var(--dim)}
+
+/* page title blocks */
+.tb{display:flex;align-items:flex-end;justify-content:space-between;padding:8px 16px 0}
+.pt{font-size:var(--fs-44);line-height:44px}
+.tools{display:flex;gap:8px;padding:12px 16px 0}
+.srch{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line2);background:var(--surface);color:var(--dim);font-size:16px;white-space:nowrap;overflow:hidden}
+.srch .ic{width:20px;height:20px}
+.chips{position:relative;display:flex;gap:8px;padding:12px 16px 0;overflow:hidden}
+.chips::after{content:'';position:absolute;right:0;top:12px;bottom:0;width:32px;background:linear-gradient(90deg,rgba(10,11,13,0),var(--bg))}
+.chip{flex:none;height:44px;padding:0 16px;display:flex;align-items:center;--slab:var(--chip);--pull:4px;font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:var(--fs-15);color:var(--ink)}
+.chip.on{--slab:var(--lime);color:var(--onlime)}
+.head.b .pt{font-size:var(--fs-32);line-height:32px;margin-left:8px}
+
+/* list rows: 80 tall with a 56 picture slot */
+.list{margin-top:8px}
+.rowi{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:80px;border-bottom:1px solid var(--line)}
+.pic{flex:none;width:56px;height:56px;background:var(--chip);border:1px solid var(--line);display:grid;place-items:center;color:var(--dim)}
+.pic.date{flex-direction:column;gap:0;border:0;background:transparent;align-content:center}
+.pic.date b{font-size:var(--fs-32);line-height:1}
+.tx{flex:1;min-width:0}
+.nm{font-size:var(--fs-20);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calm .nm{font-size:var(--fs-17)}
+.mt{font-size:var(--fs-15);color:var(--dim);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.tail{display:flex;align-items:center;gap:4px;color:var(--dim);flex:none}
+.monthlab{display:flex;align-items:center;gap:8px;padding:24px 16px 8px;color:var(--acc)}
+.monthlab .lab{font-size:var(--fs-13);color:var(--ink)}
+.heat{display:flex;gap:16px;align-items:center;padding:16px 16px 0}
+.grid{flex:1;display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
+.grid i{display:block;height:14px;background:var(--cell);transform:skewX(-12deg)}
+.grid i.a{background:var(--lime)}
+.grid i.now{box-shadow:inset 0 0 0 2px var(--ink)}
+.cell-note{padding:8px 16px 0;font-size:var(--fs-13);color:var(--dim);display:flex;justify-content:space-between}
+
+/* dimension marks beside crops */
+.dims{font-size:13px;line-height:1.5;margin:8px 0 0}
+.dims td{padding:4px 8px;font-size:13px}
+
+/* ramp panel */
+.ramp{background:#0a0b0d;color:#f2f4f5;padding:16px 24px;font-size:13px}
+.ramp .r{display:grid;grid-template-columns:72px 1fr 380px;gap:16px;align-items:center;border-bottom:1px solid #262b31;padding:8px 0;min-height:44px}
+.ramp .r:last-child{border-bottom:0}
+.ramp .px{font-family:var(--display);font-style:italic;font-weight:900;font-size:20px;color:#c3f04a}
+.ramp .role{color:#aeb5bd;font-size:13px;line-height:1.4}
+.ramp .role b{color:#f2f4f5}
+.ramp .samp{white-space:nowrap;overflow:hidden}
+.ramp .samp .disp{color:#f2f4f5}
+.spr{background:#0a0b0d;color:#f2f4f5;padding:16px 24px}
+.spr .r{display:grid;grid-template-columns:48px 160px 1fr;gap:16px;align-items:center;padding:8px 0;min-height:36px;border-bottom:1px solid #262b31;font-size:13px}
+.spr .r:last-child{border-bottom:0}
+.spr .px{font-family:var(--display);font-style:italic;font-weight:900;font-size:20px;color:#c3f04a}
+.spr .bar2{height:16px;background:#c3f04a;transform:skewX(-12deg);transform-origin:left}
+.spr .role{color:#aeb5bd}
+
+/* rules card */
+.rules{background:#fff;border:2px solid #14181c;padding:24px}
+.rules .g{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.rules h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.rules p,.rules li{font-size:14px;line-height:1.45}
+.rules ul{margin:0;padding-left:18px}
+.rules .k{font-weight:700}
+.rules table{font-size:13px;width:100%}
+.rules td,.rules th{padding:4px 8px}
+.btnmini{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;background:none;border:0;margin:8px 0 0;font:inherit}
+.btnmini::before{content:'';position:absolute;top:0;bottom:0;left:0;right:0;z-index:-1;background:var(--s);transform:skewX(-12deg)}
+.btnmini.p{height:52px;--s:#c3f04a;color:#141a0e;font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:20px}
+.btnmini.s{height:44px;--s:#20252b;color:#f2f4f5;font-family:var(--display);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:17px}
+.btnmini.t{height:44px;color:#3a6309;font-weight:700;font-size:15px}
+.btnmini.t::before{display:none}
+.dark-pad{background:#0a0b0d;padding:12px 16px 8px;margin-top:8px}
+.dark-pad .btnmini.t{color:#c3f04a}
+.dim-line{display:flex;gap:8px;align-items:center;font-size:12px;color:#454d56}
+.edgeviz{position:relative;height:96px;background:#0a0b0d;margin-top:8px}
+.edgeviz i{position:absolute;top:0;bottom:0;width:1px;background:#c3f04a}
+.edgeviz span{position:absolute;bottom:4px;font-size:12px;color:#aeb5bd;transform:translateX(4px)}
+</style>
+</head>
+<body>
+
+<!-- icon sprite (drawn here, simple strokes) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .2 1.5 1 2 2 2-1-3-.5-5 1-8z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M4.5 14.5l5 5M2.5 16.5l2 2M14.5 4.5l5 5M16.5 2.5l2 2"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+  <symbol id="i-steps" viewBox="0 0 24 24"><ellipse cx="8" cy="9" rx="2.5" ry="4"/><ellipse cx="16" cy="13" rx="2.5" ry="4"/><path d="M7 16v3M15 20v1"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-hex" viewBox="0 0 40 44"><polygon points="20,2 37,11 37,33 20,42 3,33 3,11" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+</svg>
+
+<main>
+
+<h1>Foundations: one type scale, one spacing scale, shared chrome</h1>
+<p class="note">Design lane 1 of 4, 8 Dec 2026. Gym Vault 0.20.0 (<code>main</code> at cd6bb89). Sample data throughout: the same starter-plan fixture the before pictures use.</p>
+
+<div class="intent"><b>What I understood the ask to be</b>
+Ruan said the plugin "needs work and refinement, spacing, font sizes". This lane shows what Apex looks like on his own screens when every font size comes from nine steps and every gap from six, so he can say "yes, that" or "no". Workout flow, library/filters and plans/progress are other lanes and are not drawn here.</div>
+
+<p><b>How to read this page.</b> <span class="tag b">Before</span> pictures are real renders of the plugin (harness, 414 wide, from <code>design/refine-2026-12/current/</code>; Obsidian's own <code>app.css</code> is not loaded in them, and Today was captured on a rest day). <span class="tag">After</span> frames are drawn in this file with the plugin's own colours, its embedded Barlow Condensed and its leaning-slab construction; they are not rendered by the plugin, so a pixel may differ once built. No glows or coloured shadows anywhere. Nothing under 12px in an after frame.</p>
+
+<h3>At a glance (measured, before from <code>measurements.json</code>; after from this file rendered in Chromium)</h3>
+<table class="glance">
+  <tr><th>Screen, 414 wide, Apex dark</th><th class="n">Before</th><th class="n">After</th></tr>
+  <tr><td>Today: distinct font sizes on screen</td><td class="n">19</td><td class="n">8</td></tr>
+  <tr><td>Today: Start label</td><td class="n">32px, wraps to 2 lines</td><td class="n">20px, 1 line, 52px tall</td></tr>
+  <tr><td>Today: height of the button stack (4 full-width buttons)</td><td class="n">284px</td><td class="n">152px (1 primary, 2 secondary side by side, 1 text)</td></tr>
+  <tr><td>Today: header, level strip and hero before the first button</td><td class="n">64 + 72 + 4 + 312 = 452px</td><td class="n">56 + 56 + 194 = 306px</td></tr>
+  <tr><td>Exercises: header + title + toolbar, before the chips</td><td class="n">255px</td><td class="n">168px (A) / 112px (B)</td></tr>
+  <tr><td>Exercises: top of the first row</td><td class="n">y = 491</td><td class="n">y = 228 (A) / y = 172 (B)</td></tr>
+  <tr><td>Exercises: rows visible at 414x896 / at 375x667</td><td class="n">4 / 1</td><td class="n">7 (A), 8 (B) / 4 (A)</td></tr>
+  <tr><td>Exercises: distinct font sizes, smallest</td><td class="n">9, 10.5px</td><td class="n">8 (7 steps and the 16 typing field), 12px</td></tr>
+  <tr><td>History: distinct font sizes, smallest</td><td class="n">9, 10.5px</td><td class="n">8, 12px</td></tr>
+  <tr><td>Tab-bar label</td><td class="n">11px</td><td class="n">13px, six still fit at 375</td></tr>
+</table>
+
+<!-- ========================================================================= 1 -->
+<h2 id="scale">1. The scale</h2>
+
+<p>The plugin has no size tokens today: 97 distinct <code>font-size</code> values (37 px sizes, 60 other forms), 116 distinct <code>padding</code> values. The proposal is nine text sizes and six spacing steps. It starts from the provisional scale in the shared brief and departs from it in the places listed under the ramps.</p>
+
+<h3>Type ramp, each step drawn at its size</h3>
+<div class="ramp" role="table" aria-label="Type ramp">
+  <div class="r"><div class="px">72</div><div class="samp"><span class="disp" style="font-size:72px;line-height:1">Rest day</span></div><div class="role"><b>Poster.</b> Today's hero word only, up to about 11 characters. Longer day names step down to 44 (the plugin's <code>.is-long</code> idea, kept). Today it is 112px.</div></div>
+  <div class="r"><div class="px">44</div><div class="samp"><span class="disp" style="font-size:44px;line-height:1">Exercises</span></div><div class="role"><b>Page title, variant A.</b> Big numerals (streak, record figure).</div></div>
+  <div class="r"><div class="px">32</div><div class="samp"><span class="disp" style="font-size:32px;line-height:1">Training plans</span></div><div class="role"><b>Page title, variant B.</b> Stat numerals. Calm card title.</div></div>
+  <div class="r"><div class="px">24</div><div class="samp"><span class="disp" style="font-size:24px;line-height:1">Gym Vault</span></div><div class="role"><b>Wordmark, card title.</b></div></div>
+  <div class="r"><div class="px">20</div><div class="samp"><span class="disp" style="font-size:20px;line-height:1">Archer pull-ups</span></div><div class="role"><b>Display skins: row title, section title, primary button label.</b></div></div>
+  <div class="r"><div class="px">17</div><div class="samp"><span style="font-size:17px;font-weight:700">Band face pulls</span> &nbsp; <span class="disp" style="font-size:17px">Log manually</span></div><div class="role"><b>Sans skins: row title.</b> Secondary button label. Card question text.</div></div>
+  <div class="r"><div class="px">15</div><div class="samp"><span style="font-size:15px;color:#aeb5bd">Back, biceps, core. Next up: B on Wednesday.</span></div><div class="role"><b>Body.</b> Row meta line, chips, hero sentence, text buttons. Anything read mid-workout is 15 or larger.</div></div>
+  <div class="r"><div class="px">13</div><div class="samp"><span style="font-size:13px;color:#aeb5bd">200 XP to Level 2 &middot; 68 exercises</span> &nbsp; <span class="lab l13">Dec 2026</span></div><div class="role"><b>Secondary.</b> Counts, timestamps, hints, tab labels, section labels.</div></div>
+  <div class="r"><div class="px">12</div><div class="samp"><span class="lab">Wk streak &middot; Tuesday</span></div><div class="role"><b>Floor.</b> Uppercase eyebrows and captions only. Never a sentence, never read mid-set.</div></div>
+  <div class="r"><div class="px">16</div><div class="samp"><span style="font-size:16px;color:#aeb5bd">Search exercises</span></div><div class="role"><b>Typing fields only</b> (today's value, kept). Not a ramp step.</div></div>
+</div>
+<p class="note">Rule: uppercase text at 17px or smaller is tracked 0.08em; larger uppercase and all sentence text is 0. Display face = Barlow Condensed 800/900 italic (the two weights <code>font.css</code> embeds). Sans = the plugin's system stack.</p>
+
+<h3>Spacing ramp</h3>
+<div class="spr" role="table" aria-label="Spacing ramp">
+  <div class="r"><div class="px">4</div><div><div class="bar2" style="width:4px"></div></div><div class="role">Inside a label group; icon to text; a title to its meta line.</div></div>
+  <div class="r"><div class="px">8</div><div><div class="bar2" style="width:8px"></div></div><div class="role">Between related controls (a button pair, chips, a bar under a label).</div></div>
+  <div class="r"><div class="px">12</div><div><div class="bar2" style="width:12px"></div></div><div class="role">Picture to text; row padding top and bottom; a field under a title.</div></div>
+  <div class="r"><div class="px">16</div><div><div class="bar2" style="width:16px"></div></div><div class="role"><b>Page gutter. Card padding.</b> Between blocks inside a section.</div></div>
+  <div class="r"><div class="px">24</div><div><div class="bar2" style="width:24px"></div></div><div class="role">Between sections.</div></div>
+  <div class="r"><div class="px">32</div><div><div class="bar2" style="width:32px"></div></div><div class="role">End of page, above the tab bar. Nothing else.</div></div>
+</div>
+
+<h3>Where this departs from the provisional scale, and why</h3>
+<ol>
+  <li><b>Page title is two ramp steps, not a clamp.</b> The provisional <code>clamp(32px, 9vw, 40px)</code> has 32 as one end and 40 is not a step. Variant A uses 44, variant B uses 32. No <code>vw</code>: "TRAINING PLANS" at 44 is 264px wide and fits a 343px column at 375.</li>
+  <li><b>72 added for Today's hero word.</b> Apex's identity is one giant condensed-italic word; today it is 112px over two lines. 72 keeps the poster and puts "REST DAY" on one line (246px wide). It is the only step that exists for one screen.</li>
+  <li><b>16 stays for typing fields.</b> Three declarations today (<code>.gv-search</code>, <code>.gv-body-date</code>, <code>.gv-log-ex-name</code>). iOS WebKit zooms the page on focus when an input is under 16px unless the viewport forbids zoom. I did not check Obsidian's viewport tag, so I kept the safe value.</li>
+  <li><b>Row title is 20 in the display skins and 17 in the sans skins.</b> No new step: condensed capitals at 20 carry the weight of sans at 17. Today the exercise name is 24.8px, so the list name still reads as the loudest thing in the row.</li>
+  <li><b>Row height 80 with a picture, 64 for text-only rows.</b> The provisional 64 with a 56 slot leaves 4px above and below the picture, which touches the hairlines. 12px is the spacing step that fits.</li>
+  <li><b>Compact primary button, 44 tall and 17px,</b> when it sits beside a 44px field (Exercises: "+ Exercise"). Standing primary stays 52.</li>
+  <li><b>Tab labels 13.</b> The provisional scale named no tab size; today it is 11.</li>
+</ol>
+<p>Unchanged from the provisional scale: spacing 4/8/12/16/24/32, gutter 16, card padding 16, tap floor 44, primary 52, letter-spacing rule.</p>
+
+<h3>What today's values collapse into (counted from <code>src/styles.css</code>)</h3>
+<p>Rule used: nearest step, ties go up, nothing below 12. 359 plain-px <code>font-size</code> declarations: <b>198 move, 161 stay</b> (157 already on a step, 3 typing fields at 16, 1 hack). 70 more declarations use <code>clamp()</code>, <code>min()</code>, <code>em</code> or <code>inherit</code>.</p>
+<table>
+  <tr><th>New step</th><th>Today's values that collapse into it (value x declarations)</th><th class="n">Move</th><th class="n">Already there</th></tr>
+  <tr><td>12</td><td><b>7.6</b> x1, <b>8.5</b> x1, <b>9.2</b> x1, <b>9.5</b> x1, 10 x10, <b>10.5</b> x22, 11 x37, <b>11.5</b> x10 (bold = half-pixel or odd)</td><td class="n">83</td><td class="n">46</td></tr>
+  <tr><td>13</td><td><b>12.5</b> x8, <b>13.5</b> x6</td><td class="n">14</td><td class="n">30</td></tr>
+  <tr><td>15</td><td>14 x26</td><td class="n">26</td><td class="n">27</td></tr>
+  <tr><td>17</td><td>16 x7 (the other 3 are typing fields and stay 16), 18 x10</td><td class="n">17</td><td class="n">15</td></tr>
+  <tr><td>20</td><td>19 x9, 21 x4</td><td class="n">13</td><td class="n">22</td></tr>
+  <tr><td>24</td><td>22 x14, 25 x1, 26 x3</td><td class="n">18</td><td class="n">8</td></tr>
+  <tr><td>32</td><td>28 x4, 30 x7, 34 x2, 36 x4</td><td class="n">17</td><td class="n">4</td></tr>
+  <tr><td>44</td><td>38 x1, 40 x2, 46 x2, 52 x3</td><td class="n">8</td><td class="n">5</td></tr>
+  <tr><td>72</td><td>58 x1, 60 x1</td><td class="n">2</td><td class="n">0</td></tr>
+  <tr><td colspan="2"><b>Total, plain px</b></td><td class="n"><b>198</b></td><td class="n"><b>161</b></td></tr>
+  <tr><td>fluid</td><td>48 title and numeral <code>clamp()</code>s (hero 52-92, page title 36-60, 96px Records, and so on) go to 72 / 44 / 32. 16 size to the box or to the word length (rep counter <code>min(46vw, 19vh, 208px)</code>, split-title <code>var(--gv-t1-n)</code>) and stay as named exceptions. 6 are <code>em</code> or <code>inherit</code> and stay.</td><td class="n">48</td><td class="n">22</td></tr>
+</table>
+<p class="note">Honest limit: 83 declarations move up to 12 only because 12 is the floor. That is a lift of 0.5 to 4.4px. About a quarter of them are meta lines a person reads, and those should be 13 or 15 by role. The table cannot decide that; it is done screen by screen (the three redrawn screens below do it). The Muscle Map labels (7.6px, 9.2px) are drawn inside a figure and need a look at 12 before anyone commits to the move.</p>
+
+<table>
+  <tr><th>Spacing (plain px values in <code>gap</code>, <code>padding</code>, <code>margin</code>)</th><th>Goes to</th><th class="n">Values</th></tr>
+  <tr><td>Already 4, 8, 12, 16, 24, 32</td><td>stay</td><td class="n">370</td></tr>
+  <tr><td>2, 3</td><td>4</td><td class="n">68</td></tr>
+  <tr><td>5, 6, 7</td><td>8</td><td class="n">130</td></tr>
+  <tr><td>9, 10, 11 (10 alone is 125)</td><td>8 or 12, by role: 8 inside a group, 12 between a picture and text</td><td class="n">137</td></tr>
+  <tr><td>13, 14, 15 (14 alone is 74)</td><td>16 (12 where it is a row's own padding)</td><td class="n">79</td></tr>
+  <tr><td>18, 20, 22, 25, 26, 28, 30</td><td>16 or 24, by role</td><td class="n">57</td></tr>
+  <tr><td>34, 38 and one-off offsets (76 to 114)</td><td>32, or left alone where they are sizes not gaps</td><td class="n">10</td></tr>
+  <tr><td colspan="2"><b>Off-ramp total</b> (26 distinct values)</td><td class="n"><b>481</b></td></tr>
+</table>
+<p class="note">Counted over plain-px values only; <code>calc()</code>, <code>var()</code> and <code>clamp()</code> forms and 30 negative margins are excluded. Today's page gutter is 18px wide and 12px in a narrow pane (<code>.gv-app { --gv-page-gutter }</code>, lines 2925-2926); it becomes 16 in both.</p>
+
+<!-- ========================================================================= 2 -->
+<h2 id="chrome">2. Page chrome, before and after</h2>
+<p>Today the header is 64px and the page-title toolbar is 179px, so 255px (28% of an 896px screen) goes before the first control. On Records the toolbar is 218px (96px title).</p>
+
+<h3>Title block: two variants (header + title + search/action row, cropped to the top 300px)</h3>
+<div class="pair">
+  <div class="col">
+    <span class="tag b">Before</span>
+    <div class="fr crop"><img src="current/exercises-apex-dark-414.png" alt="Before: Exercises header, 50px title and toolbar, 414 wide" width="414"></div>
+    <p class="cap"><b>Header 64 + toolbar 179 + 12 gap = 255px.</b> Title 49.7px with big margins; search field and "+ Exercise" are 12px from the screen edge.</p>
+  </div>
+  <div class="col">
+    <span class="tag">After, variant A</span>
+    <div class="fr crop"><div class="app apex dark">
+      <div class="head"><span class="logo slab"><svg class="ic"><use href="#i-bell"/></svg></span><span class="wordmark disp">Gym Vault</span><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="tb"><h1 class="pt disp" style="margin:0">Exercises</h1><span class="f13 dim" style="padding-bottom:4px">68 exercises</span></div>
+      <div class="tools"><div class="srch"><svg class="ic"><use href="#i-search"/></svg>Search exercises</div><button class="btn btn-1 in slab"><svg class="ic s"><use href="#i-plus"/></svg><span class="lbl">Exercise</span></button></div>
+    </div></div>
+    <p class="cap"><b>Keeps the big italic word. Header 56 + block 112 = 168px</b> (87px back, 34%). Title 44px on a 44px line, 16px gutter, count sits on the title's baseline. <b>Gains:</b> Apex's one-word-per-screen identity stays on every page. <b>Costs:</b> 56px more than B; the title still repeats what the active tab already says.</p>
+  </div>
+  <div class="col">
+    <span class="tag">After, variant B</span>
+    <div class="fr crop"><div class="app apex dark">
+      <div class="head b"><span class="logo slab"><svg class="ic"><use href="#i-bell"/></svg></span><h1 class="pt disp" style="margin:0 0 0 8px">Exercises</h1><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="tools" style="padding-top:8px"><div class="srch"><svg class="ic"><use href="#i-search"/></svg>Search 68 exercises</div><button class="btn btn-1 in slab"><svg class="ic s"><use href="#i-plus"/></svg><span class="lbl">Exercise</span></button></div>
+    </div></div>
+    <p class="cap"><b>Compact. The title lives in the header row: 56 + 56 = 112px</b> (143px back, 56%). The count moves into the placeholder. <b>Gains:</b> a further 56px, about 0.7 of a row. <b>Costs:</b> the "GYM VAULT" wordmark is gone from inner pages; the title is 32px, so the poster feel is quieter; at 375 "TRAINING PLANS" (192px at 32) does not fit beside the logo mark and three icons (167px free), so the logo mark must drop off inner pages.</p>
+  </div>
+</div>
+
+<h3>Tab bar: 11px labels to 13px</h3>
+<div class="pair">
+  <div class="col">
+    <span class="tag b">Before, 414</span>
+    <div class="fr strip"><img src="current/exercises-apex-dark-414.png" style="margin-top:-839px" alt="Before: six tabs with 11px labels" width="414"></div>
+    <span class="tag" style="margin-top:16px">After, 414</span>
+    <div class="fr strip"><div class="app apex dark"><nav class="nav" aria-label="Sections (mock)">
+      <span class="tab"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab on"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav></div></div>
+  </div>
+  <div class="col w375">
+    <span class="tag b">Before, 375</span>
+    <div class="fr strip s375"><img src="current/exercises-apex-dark-375.png" style="margin-top:-610px" alt="Before: six tabs at 375" width="375"></div>
+    <span class="tag" style="margin-top:16px">After, 375</span>
+    <div class="fr strip s375"><div class="app apex dark"><nav class="nav" aria-label="Sections at 375 (mock)">
+      <span class="tab"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab on"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav></div></div>
+  </div>
+  <div style="flex:1;min-width:300px;max-width:520px">
+    <p><b>Do six tabs still fit at 375? Yes, at 13px.</b> Each tab is 62.5px wide at 375. The widest label, EXERCISES, measures 58.7px at 13px with 0.08em tracking (measured in Chromium with the plugin's Barlow Condensed), leaving about 1.9px each side, and the italic lean takes some of that. At 12px it is 54.1px (4px each side). At 14px it is 63.2px and does not fit.</p>
+    <p>So no tab has to move at 375 and 390 or 414. It is tight, so the one rule to add: at 360 wide or below the label drops to 12 (the existing <code>.gv-nav</code> already scrolls sideways in a narrow desktop pane, so nothing breaks there). Check it once on his mother's 375 phone, which I cannot do from here.</p>
+    <p class="note">Tab bar height: 56 (was 57). Icon 22px. Active tab keeps the short leaning bar on the top rule.</p>
+  </div>
+</div>
+
+<!-- ========================================================================= 3 -->
+<h2 id="screens">3. Three real screens on the scale (Apex dark)</h2>
+
+<h3>3a. Today: rest day (the picture) and a workout day</h3>
+<p>Fixes: the Start label (32px, wraps) becomes 20px on one line with ellipsis if a long day name ever needs it; four equal full-width buttons become one primary, a pair of secondary and one text button; the level strip drops from three rows to one; the hero word goes from 112px over two lines to 72px on one; the plan link no longer clips (today it is 499px wide in a 414px screen).</p>
+<div class="pair">
+  <div class="col">
+    <span class="tag b">Before, rest day</span>
+    <div class="fr"><img src="current/today-apex-dark-414.png" alt="Before: Today on a rest day, Apex dark" width="414"></div>
+    <p class="cap">Level strip 72px. Hero 312px. Start button 32px type on two lines, then three more full-width 40-52px buttons: 284px of buttons, the week strip is under the tab bar.</p>
+  </div>
+
+  <div class="col">
+    <span class="tag">After, rest day</span>
+    <div class="fr" id="f-today"><div class="app apex dark">
+      <div class="head"><span class="logo slab"><svg class="ic"><use href="#i-bell"/></svg></span><span class="wordmark disp">Gym Vault</span><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="page">
+        <div class="level"><span class="hexw acc"><svg><use href="#i-hex"/></svg><b class="disp">1</b></span><div class="lv-main"><div class="lv-row"><b class="disp f20">Level 1</b><span class="lab">Rookie</span><span class="sp"></span><span class="f13 acc">200 XP to Level 2</span></div><div class="bar"><i style="width:2%"></i></div></div></div>
+        <div class="hero">
+          <div class="hero-top"><span class="lab">8 Dec &middot; Tuesday</span><span class="plink"><span class="lab">Get over the bar</span><svg class="ic s"><use href="#i-swap"/></svg></span></div>
+          <div class="hero-row"><h2 class="disp f72" style="margin:0">Rest <span class="title-out">day</span></h2><div class="streak"><span class="hexw" style="color:#f2b53c"><svg><use href="#i-hex"/></svg><b class="disp">7</b></span><span class="lab">Wk streak</span></div></div>
+          <p class="hero-sub">Next up: B &middot; Push + Volume on Wednesday. Progress lives on rest days.</p>
+        </div>
+        <div class="acts">
+          <button class="btn btn-1 slab" type="button"><span class="lbl">Start B &middot; Push + Volume</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+          <div class="row2"><button class="btn btn-2 slab" type="button"><span class="lbl">Choose another</span></button><button class="btn btn-2 slab" type="button"><span class="lbl">Log manually</span></button></div>
+          <button class="btn btn-3" type="button" style="margin-top:4px"><svg class="ic"><use href="#i-plus"/></svg><span class="lbl">Log a freestyle session</span></button>
+        </div>
+        <div class="sec" style="padding-top:16px">
+          <div class="sec-h"><span class="disp">This week</span><span class="lab l13">1 of 3 done</span></div>
+          <div class="week">
+            <div class="day done slab"><b>M</b><small>A</small></div><div class="day today slab"><b>T</b><small>&ndash;</small></div><div class="day slab"><b>W</b><small>B</small></div><div class="day slab"><b>T</b><small>C</small></div><div class="day slab"><b>F</b><small>&ndash;</small></div><div class="day slab"><b>S</b><small>&ndash;</small></div><div class="day slab"><b>S</b><small>&ndash;</small></div>
+          </div>
+          <div class="panel"><div class="panel-h"><span class="lab">Weekly quest</span><span class="f13 acc">+120 XP</span></div><div class="q">Do 55 sets this week</div><div class="bar"><i style="width:23%"></i></div><div class="panel-f"><span>13 / 55 sets</span><span class="acc">42 to go</span></div></div>
+          <div class="sec-h" style="margin-top:24px"><span class="disp">Goals in flight</span></div><div class="goalrow"><span class="f17 b">Dead hang</span><span class="f13 dim">42s of 45s</span></div><div class="bar"><i style="width:93%"></i></div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections (mock)"><span class="tab on"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav>
+    </div></div>
+    <p class="cap">One primary (52, lime slab). Pair of secondary (44, graphite slab). One text button. "Choose another workout" is cut to "Choose another" so a pair fits; that is a wording change Ruan should OK.</p>
+  </div>
+
+  <div class="col">
+    <span class="tag">After, workout day</span>
+    <div class="fr" id="f-today-w"><div class="app apex dark">
+      <div class="head"><span class="logo slab"><svg class="ic"><use href="#i-bell"/></svg></span><span class="wordmark disp">Gym Vault</span><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="page">
+        <div class="level"><span class="hexw acc"><svg><use href="#i-hex"/></svg><b class="disp">1</b></span><div class="lv-main"><div class="lv-row"><b class="disp f20">Level 1</b><span class="lab">Rookie</span><span class="sp"></span><span class="f13 acc">200 XP to Level 2</span></div><div class="bar"><i style="width:2%"></i></div></div></div>
+        <div class="hero">
+          <div class="hero-top"><span class="lab">9 Dec &middot; Wednesday</span><span class="plink"><span class="lab">Get over the bar</span><svg class="ic s"><use href="#i-swap"/></svg></span></div>
+          <div class="hero-row"><div><span class="lab" style="display:block;margin-bottom:4px">Workout B</span><h2 class="disp f44" style="margin:0">Push <span class="title-out">+ volume</span></h2></div><div class="streak"><span class="hexw" style="color:#f2b53c"><svg><use href="#i-hex"/></svg><b class="disp">7</b></span><span class="lab">Wk streak</span></div></div>
+          <p class="hero-sub">8 exercises &middot; about 40 min</p>
+        </div>
+        <div class="acts">
+          <button class="btn btn-1 slab" type="button"><span class="lbl">Start B &middot; Push + Volume</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+          <div class="row2"><button class="btn btn-2 slab" type="button"><span class="lbl">Choose another</span></button><button class="btn btn-2 slab" type="button"><span class="lbl">Log manually</span></button></div>
+          <button class="btn btn-3" type="button" style="margin-top:4px"><svg class="ic"><use href="#i-plus"/></svg><span class="lbl">Log a freestyle session</span></button>
+        </div>
+        <div class="sec" style="padding-top:16px">
+          <div class="sec-h"><span class="disp">This week</span><span class="lab l13">1 of 3 done</span></div>
+          <div class="week">
+            <div class="day done slab"><b>M</b><small>A</small></div><div class="day slab"><b>T</b><small>&ndash;</small></div><div class="day today slab"><b>W</b><small>B</small></div><div class="day slab"><b>T</b><small>C</small></div><div class="day slab"><b>F</b><small>&ndash;</small></div><div class="day slab"><b>S</b><small>&ndash;</small></div><div class="day slab"><b>S</b><small>&ndash;</small></div>
+          </div>
+          <div class="panel"><div class="panel-h"><span class="lab">Weekly quest</span><span class="f13 acc">+120 XP</span></div><div class="q">Do 55 sets this week</div><div class="bar"><i style="width:23%"></i></div><div class="panel-f"><span>13 / 55 sets</span><span class="acc">42 to go</span></div></div>
+          <div class="sec-h" style="margin-top:24px"><span class="disp">Goals in flight</span></div><div class="goalrow"><span class="f17 b">Dead hang</span><span class="f13 dim">42s of 45s</span></div><div class="bar"><i style="width:93%"></i></div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections (mock)"><span class="tab on"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav>
+    </div></div>
+    <p class="cap">Same stack, same sizes; only the hero changes. No before picture exists for a workout day (the harness captured a rest day). Long day names drop the hero from 72 to 44, and the button label ellipsises rather than wraps.</p>
+  </div>
+</div>
+
+<h3>3b. Exercises list: chip wall, row anatomy, Edit and Delete off the row</h3>
+<p>Fixes: the 13-chip wall (200px) becomes one scrolling line of chips (44px tall, 36px drawn) with a faded right edge; each row gets a 56px picture slot and a 20px name; the meta line goes from 10.5px tracked capitals to a 15px sentence; the pencil and trash buttons leave the row, so the whole row is the tap target. Variants A and B are the two title blocks from section 2.</p>
+<div class="pair">
+  <div class="col">
+    <span class="tag b">Before, 414</span>
+    <div class="fr"><img src="current/exercises-apex-dark-414.png" alt="Before: Exercises list" width="414"></div>
+    <p class="cap">First row at y = 491. Four rows, no pictures, rows 71 to 119px tall, two 44px buttons on every row.</p>
+  </div>
+
+  <div class="col">
+    <span class="tag">After, variant A</span>
+    <div class="fr" id="f-ex-a"><div class="app apex dark">
+      <div class="head"><span class="logo slab"><svg class="ic"><use href="#i-bell"/></svg></span><span class="wordmark disp">Gym Vault</span><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="page">
+        <div class="tb"><h1 class="pt disp" style="margin:0">Exercises</h1><span class="f13 dim" style="padding-bottom:4px">68 exercises</span></div>
+        <div class="tools"><div class="srch"><svg class="ic"><use href="#i-search"/></svg>Search exercises</div><button class="btn btn-1 in slab"><svg class="ic s"><use href="#i-plus"/></svg><span class="lbl">Exercise</span></button></div>
+        <div class="chips"><span class="chip on slab">All</span><span class="chip slab">Chest</span><span class="chip slab">Back</span><span class="chip slab">Shoulders</span><span class="chip slab">Biceps</span><span class="chip slab">Triceps</span></div>
+        <div class="list">
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Archer pull-ups</div><div class="mt">Back, biceps, core</div></div><div class="tail"><span class="lab">Skill</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Band face pulls</div><div class="mt">Shoulders, back</div></div><div class="tail"><span class="lab">Mobility</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Band pull-aparts</div><div class="mt">Shoulders, back</div></div><div class="tail"><span class="lab">Mobility</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Bodyweight squat</div><div class="mt">Quads, glutes</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Box jumps</div><div class="mt">Quads, glutes, calves</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Bulgarian split squat</div><div class="mt">Quads, glutes</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Burpees</div><div class="mt">Full body</div></div><div class="tail"><span class="lab">Cardio</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Calf raises</div><div class="mt">Calves</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections (mock)"><span class="tab"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab on"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav>
+    </div></div>
+    <p class="cap">Variant A. Picture slot is a placeholder block (a free-exercise-db frame or the Muscle Map goes there). Text edges: 16 (title, search), 84 (row text, beside the slot).</p>
+  </div>
+
+  <div class="col">
+    <span class="tag">After, variant B</span>
+    <div class="fr" id="f-ex-b"><div class="app apex dark">
+      <div class="head b"><span class="logo slab"><svg class="ic"><use href="#i-bell"/></svg></span><h1 class="pt disp" style="margin:0 0 0 8px">Exercises</h1><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="page">
+        <div class="tools" style="padding-top:8px"><div class="srch"><svg class="ic"><use href="#i-search"/></svg>Search 68 exercises</div><button class="btn btn-1 in slab"><svg class="ic s"><use href="#i-plus"/></svg><span class="lbl">Exercise</span></button></div>
+        <div class="chips"><span class="chip on slab">All</span><span class="chip slab">Chest</span><span class="chip slab">Back</span><span class="chip slab">Shoulders</span><span class="chip slab">Biceps</span><span class="chip slab">Triceps</span></div>
+        <div class="list">
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Archer pull-ups</div><div class="mt">Back, biceps, core</div></div><div class="tail"><span class="lab">Skill</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Band face pulls</div><div class="mt">Shoulders, back</div></div><div class="tail"><span class="lab">Mobility</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Band pull-aparts</div><div class="mt">Shoulders, back</div></div><div class="tail"><span class="lab">Mobility</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Bodyweight squat</div><div class="mt">Quads, glutes</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Box jumps</div><div class="mt">Quads, glutes, calves</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Bulgarian split squat</div><div class="mt">Quads, glutes</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Burpees</div><div class="mt">Full body</div></div><div class="tail"><span class="lab">Cardio</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Calf raises</div><div class="mt">Calves</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Chin-ups</div><div class="mt">Back, biceps</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections (mock)"><span class="tab"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab on"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav>
+    </div></div>
+    <p class="cap">Variant B. Same rows, 56px higher.</p>
+  </div>
+</div>
+
+<h4 style="margin:24px 0 0;font-size:15px">The same list at 375 x 667 (his mother's phone), before and after A</h4>
+<div class="pair">
+  <div class="col w375">
+    <span class="tag b">Before, 375</span>
+    <div class="fr s375"><img src="current/exercises-apex-dark-375.png" alt="Before: Exercises at 375" width="375"></div>
+    <p class="cap">One row visible.</p>
+  </div>
+  <div class="col w375">
+    <span class="tag">After A, 375</span>
+    <div class="fr s375" id="f-ex-375"><div class="app apex dark">
+      <div class="head"><span class="logo slab"><svg class="ic"><use href="#i-bell"/></svg></span><span class="wordmark disp">Gym Vault</span><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="page">
+        <div class="tb"><h1 class="pt disp" style="margin:0">Exercises</h1><span class="f13 dim" style="padding-bottom:4px">68 exercises</span></div>
+        <div class="tools"><div class="srch"><svg class="ic"><use href="#i-search"/></svg>Search exercises</div><button class="btn btn-1 in slab"><svg class="ic s"><use href="#i-plus"/></svg><span class="lbl">Exercise</span></button></div>
+        <div class="chips"><span class="chip on slab">All</span><span class="chip slab">Chest</span><span class="chip slab">Back</span><span class="chip slab">Shoulders</span><span class="chip slab">Biceps</span></div>
+        <div class="list">
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Archer pull-ups</div><div class="mt">Back, biceps, core</div></div><div class="tail"><span class="lab">Skill</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Band face pulls</div><div class="mt">Shoulders, back</div></div><div class="tail"><span class="lab">Mobility</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Band pull-aparts</div><div class="mt">Shoulders, back</div></div><div class="tail"><span class="lab">Mobility</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Bodyweight squat</div><div class="mt">Quads, glutes</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic"><svg class="ic"><use href="#i-bell"/></svg></div><div class="tx"><div class="nm disp">Box jumps</div><div class="mt">Quads, glutes, calves</div></div><div class="tail"><span class="lab">Strength</span><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections (mock)"><span class="tab"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab on"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav>
+    </div></div>
+    <p class="cap" id="cap375">Four full rows and the start of a fifth (before: one).</p>
+  </div>
+  <div style="flex:1;min-width:300px;max-width:520px">
+    <p><b>Where do Edit and Delete go?</b> Off the row. The exercise detail page already has an Edit button (<code>src/page-exercise-detail.js:89</code>) but no Delete: today Delete exists only as the trash button on the list row (<code>src/page-exercises.js:138</code>). So this change also means adding Delete (with its existing confirm dialog) to the detail page, or into the Edit dialog. That is a small piece of new work, not a restyle.</p>
+    <p><b>Chip line.</b> One scrolling row hides chips past the fade. The library lane may replace it with a Filters button and sheet; the row is still the right shape for the muscle group chips if the sheet is not built.</p>
+  </div>
+</div>
+
+<h3>3c. History: a list of sessions</h3>
+<p>Fixes: the 16-week grid spans the full width instead of 60% of it; the flame illustration (160px) becomes the same amber hexagon Today uses for the streak; the session row gets a date slot the same size as the exercise picture (56), a 20px title and a 15px meta line; the trash button leaves the row; "Records" and "Log a past session" become one pair of secondary buttons.</p>
+<div class="pair">
+  <div class="col">
+    <span class="tag b">Before</span>
+    <div class="fr"><img src="current/history-apex-dark-414.png" alt="Before: History" width="414"></div>
+    <p class="cap">Title 49.7px, grid 60% wide, flame block, then 74px rows with 10.5px capitals and a trash button; 51 text nodes under 13px.</p>
+  </div>
+  <div class="col">
+    <span class="tag">After</span>
+    <div class="fr" id="f-hist"><div class="app apex dark">
+      <div class="head"><span class="logo slab"><svg class="ic"><use href="#i-bell"/></svg></span><span class="wordmark disp">Gym Vault</span><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="page">
+        <div class="tb"><h1 class="pt disp" style="margin:0">History</h1><span class="f13 dim" style="padding-bottom:4px">22 sessions</span></div>
+        <div class="row2" style="padding:12px 16px 0;margin:0"><button class="btn btn-2 slab" type="button"><svg class="ic s"><use href="#i-trophy"/></svg><span class="lbl">Records</span></button><button class="btn btn-2 slab" type="button"><svg class="ic s"><use href="#i-cal"/></svg><span class="lbl">Log a past one</span></button></div>
+        <div class="heat">
+          <div class="grid" aria-label="Sample 16-week grid">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="now"></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i class="a"></i><i></i><i class="a"></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="streak"><span class="hexw" style="color:#f2b53c"><svg><use href="#i-hex"/></svg><b class="disp">7</b></span><span class="lab" style="color:#f2b53c">Wk streak</span></div>
+        </div>
+        <div class="monthlab"><svg class="ic s"><use href="#i-cal"/></svg><span class="lab l13">Dec 2026</span></div>
+        <div style="border-top:1px solid var(--line)">
+          <div class="rowi"><div class="pic date"><b class="disp">7</b><span class="lab">Dec</span></div><div class="tx"><div class="nm disp">A &middot; Pull priority</div><div class="mt">13 sets &middot; 34 min</div></div><div class="tail"><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic date"><b class="disp">3</b><span class="lab">Dec</span></div><div class="tx"><div class="nm disp">C &middot; Legs, hinge &amp; core</div><div class="mt">11 sets &middot; 1,092 kg &middot; 31 min</div></div><div class="tail"><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic date"><b class="disp">2</b><span class="lab">Dec</span></div><div class="tx"><div class="nm disp">B &middot; Push + volume</div><div class="mt">10 sets &middot; 31 min</div></div><div class="tail"><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+        </div>
+        <div class="monthlab"><svg class="ic s"><use href="#i-cal"/></svg><span class="lab l13">Nov 2026</span></div>
+        <div style="border-top:1px solid var(--line)">
+          <div class="rowi"><div class="pic date"><b class="disp">30</b><span class="lab">Nov</span></div><div class="tx"><div class="nm disp">A &middot; Pull priority</div><div class="mt">12 sets &middot; 33 min</div></div><div class="tail"><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic date"><b class="disp">28</b><span class="lab">Nov</span></div><div class="tx"><div class="nm disp">B &middot; Push + volume</div><div class="mt">10 sets &middot; 30 min</div></div><div class="tail"><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+          <div class="rowi"><div class="pic date"><b class="disp">26</b><span class="lab">Nov</span></div><div class="tx"><div class="nm disp">C &middot; Legs, hinge &amp; core</div><div class="mt">11 sets &middot; 980 kg &middot; 32 min</div></div><div class="tail"><svg class="ic s"><use href="#i-chev"/></svg></div></div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections (mock)"><span class="tab"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab on"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav>
+    </div></div>
+    <p class="cap">Five session rows are visible above the tab bar (before: three, then a month header). The plan name is dropped from the row when it is the active plan, which is what makes the meta line fit on one line. Records uses the same row: name left, big figure right, same 80px height.</p>
+  </div>
+  <div style="flex:1;min-width:280px;max-width:420px">
+    <p><b>Two small decisions inside this frame.</b></p>
+    <ol>
+      <li>"Log a past session" is shortened to "Log a past one" so the pair fits at 17px.</li>
+      <li>Streak badge: History shows an orange flame illustration today and Today shows an amber hexagon. I drew the hexagon on both so one mark means one thing. That is a look change beyond spacing and type.</li>
+    </ol>
+    <p class="note">Delete moves to the session page, as with exercises. I did not check whether that page has a Delete today.</p>
+  </div>
+</div>
+
+<!-- ========================================================================= 4 -->
+<h2 id="skins">4. The same Today across skins</h2>
+<p>Same sizes, same spacing, same heights, same button hierarchy. Apex white-light keeps the hero graphite (as the plugin does) and lifts the white cards with a hairline and a grey drop. Calm keeps sentence case, sage paper, 12px corners, and its top tab bar.</p>
+<div class="pair">
+  <div class="col">
+    <span class="tag b">Before, Apex light</span>
+    <div class="fr"><img src="current/today-apex-light-414.png" alt="Before: Today, Apex light" width="414"></div>
+  </div>
+  <div class="col">
+    <span class="tag">After, Apex light</span>
+    <div class="fr" id="f-light"><div class="app apex light">
+      <div class="head"><span class="logo slab"><svg class="ic"><use href="#i-bell"/></svg></span><span class="wordmark disp">Gym Vault</span><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <div class="page">
+        <div class="level"><span class="hexw acc"><svg><use href="#i-hex"/></svg><b class="disp">1</b></span><div class="lv-main"><div class="lv-row"><b class="disp f20">Level 1</b><span class="lab">Rookie</span><span class="sp"></span><span class="f13 acc">200 XP to Level 2</span></div><div class="bar"><i style="width:2%"></i></div></div></div>
+        <div class="hero">
+          <div class="hero-top"><span class="lab">8 Dec &middot; Tuesday</span><span class="plink"><span class="lab">Get over the bar</span><svg class="ic s"><use href="#i-swap"/></svg></span></div>
+          <div class="hero-row"><h2 class="disp f72" style="margin:0">Rest <span class="title-out">day</span></h2><div class="streak"><span class="hexw" style="color:#f2b53c"><svg><use href="#i-hex"/></svg><b class="disp">7</b></span><span class="lab">Wk streak</span></div></div>
+          <p class="hero-sub">Next up: B &middot; Push + Volume on Wednesday. Progress lives on rest days.</p>
+        </div>
+        <div class="acts">
+          <button class="btn btn-1 slab" type="button"><span class="lbl">Start B &middot; Push + Volume</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+          <div class="row2"><button class="btn btn-2 slab" type="button"><span class="lbl">Choose another</span></button><button class="btn btn-2 slab" type="button"><span class="lbl">Log manually</span></button></div>
+          <button class="btn btn-3" type="button" style="margin-top:4px"><svg class="ic"><use href="#i-plus"/></svg><span class="lbl">Log a freestyle session</span></button>
+        </div>
+        <div class="sec" style="padding-top:16px">
+          <div class="sec-h"><span class="disp">This week</span><span class="lab l13">1 of 3 done</span></div>
+          <div class="week">
+            <div class="day done slab"><b>M</b><small>A</small></div><div class="day today slab"><b>T</b><small>&ndash;</small></div><div class="day slab"><b>W</b><small>B</small></div><div class="day slab"><b>T</b><small>C</small></div><div class="day slab"><b>F</b><small>&ndash;</small></div><div class="day slab"><b>S</b><small>&ndash;</small></div><div class="day slab"><b>S</b><small>&ndash;</small></div>
+          </div>
+          <div class="panel"><div class="panel-h"><span class="lab">Weekly quest</span><span class="f13 acc">+120 XP</span></div><div class="q">Do 55 sets this week</div><div class="bar"><i style="width:23%"></i></div><div class="panel-f"><span>13 / 55 sets</span><span class="acc">42 to go</span></div></div>
+          <div class="sec-h" style="margin-top:24px"><span class="disp">Goals in flight</span></div><div class="goalrow"><span class="f17 b">Dead hang</span><span class="f13 dim">42s of 45s</span></div><div class="bar"><i style="width:93%"></i></div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections (mock)"><span class="tab on"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav>
+    </div></div>
+    <p class="cap">Light: graphite hero, white page, accent text in the deep green (#3a6309) so small text holds contrast on white.</p>
+  </div>
+</div>
+<div class="pair">
+  <div class="col">
+    <span class="tag b">Before, Calm light</span>
+    <div class="fr"><img src="current/today-calm-light-414.png" alt="Before: Today, Calm light" width="414"></div>
+  </div>
+  <div class="col">
+    <span class="tag">After, Calm light</span>
+    <div class="fr" id="f-calm"><div class="app calm light">
+      <div class="head"><span class="logo"><svg class="ic"><use href="#i-bell"/></svg></span><span class="wordmark disp">Gym Vault</span><span class="sp"></span><button class="hbtn" aria-label="Profile"><svg class="ic"><use href="#i-user"/></svg></button><button class="hbtn" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg></button><button class="hbtn" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      <nav class="nav top" aria-label="Sections (mock)"><span class="tab on"><svg class="ic"><use href="#i-flame"/></svg>Today</span><span class="tab"><svg class="ic"><use href="#i-bell"/></svg>Exercises</span><span class="tab"><svg class="ic"><use href="#i-clip"/></svg>Plans</span><span class="tab"><svg class="ic"><use href="#i-target"/></svg>Goals</span><span class="tab"><svg class="ic"><use href="#i-steps"/></svg>Running</span><span class="tab"><svg class="ic"><use href="#i-hist"/></svg>History</span></nav>
+      <div class="page">
+        <div class="level" style="margin-top:8px"><span class="hexw acc"><svg><use href="#i-hex"/></svg><b class="disp">1</b></span><div class="lv-main"><div class="lv-row"><b class="disp f17">Level 1</b><span class="sp"></span><span class="f13 acc" style="font-weight:600">200 XP to Level 2</span></div><div class="bar"><i style="width:2%"></i></div></div></div>
+        <div style="padding:8px 16px 0">
+          <div class="panel" style="margin-top:0">
+            <div class="f13 dim">Tuesday 8 December &middot; <span class="acc" style="font-weight:600;border-bottom:1px dashed var(--acc)">Get over the bar</span></div>
+            <h2 class="disp f32 acc" style="margin:4px 0 0;font-weight:700">Rest day</h2>
+            <p style="margin:8px 0 16px;font-size:15px">Next up: B &middot; Push + Volume on Wednesday. Progress lives on rest days.</p>
+            <button class="btn btn-1" type="button"><span class="lbl">Start B &middot; Push + Volume</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+            <div class="row2"><button class="btn btn-2" type="button"><span class="lbl">Choose another</span></button><button class="btn btn-2" type="button"><span class="lbl">Log manually</span></button></div>
+            <button class="btn btn-3" type="button" style="margin:4px auto 0"><svg class="ic"><use href="#i-plus"/></svg><span class="lbl">Log a freestyle session</span></button>
+          </div>
+        </div>
+        <div class="sec" style="padding-top:16px">
+          <div class="week">
+            <div class="day done"><b>M</b><small>A &#10003;</small></div><div class="day today"><b>T</b><small>&ndash;</small></div><div class="day"><b>W</b><small>B</small></div><div class="day"><b>T</b><small>C</small></div><div class="day"><b>F</b><small>&ndash;</small></div><div class="day"><b>S</b><small>&ndash;</small></div><div class="day"><b>S</b><small>&ndash;</small></div>
+          </div>
+          <div class="panel" style="margin-top:16px"><div class="panel-h"><span class="lab">Weekly quest</span><span class="f13 acc" style="font-weight:600">+120 XP</span></div><div class="q">Do 55 sets this week</div><div class="bar"><i style="width:23%"></i></div><div class="panel-f"><span>13 / 55 sets</span><span class="acc" style="font-weight:600">42 to go</span></div></div>
+        </div>
+      </div>
+    </div></div>
+    <p class="cap">Calm: short and sentence case. Level strip and week strip are the quiet versions; the goals and tiles that sit below in the plugin are left out of this frame on purpose. Primary is the deep olive fill with white text, secondary an outline, third a text button. Tab labels are 13px sans (they were 13 already).</p>
+  </div>
+</div>
+
+<!-- ========================================================================= 5 -->
+<h2 id="rules">5. The rules card</h2>
+<div class="rules">
+  <div class="g">
+    <div>
+      <h3>Gutter and edges</h3>
+      <ul>
+        <li><span class="k">Page gutter 16</span> on both sides, every width, every screen (today 18 wide / 12 narrow).</li>
+        <li><span class="k">Card padding 16.</span></li>
+        <li>Text left edges allowed: <span class="k">16</span> (flat content), <span class="k">32</span> (inside a card), <span class="k">84</span> (beside a 56 picture: 16 + 56 + 12). Three. (The harness counts 37 distinct text left edges on Today now.)</li>
+        <li>Full-bleed things (hero, tab bar) pad their content by 16 too.</li>
+      </ul>
+      <div class="edgeviz" aria-hidden="true"><i style="left:16px"></i><span style="left:16px">16</span><i style="left:84px"></i><span style="left:84px">84</span><i style="left:32px;opacity:.5"></i><span style="left:32px;bottom:24px">32</span></div>
+    </div>
+    <div>
+      <h3>Heights and tap targets</h3>
+      <table>
+        <tr><th>Thing</th><th class="n">px</th></tr>
+        <tr><td>Tap target floor (anything pressable)</td><td class="n">44</td></tr>
+        <tr><td>Primary button, standing</td><td class="n">52</td></tr>
+        <tr><td>Primary beside a field; secondary; text button; field; chip (36 drawn)</td><td class="n">44</td></tr>
+        <tr><td>List row, text only (min)</td><td class="n">64</td></tr>
+        <tr><td>List row with a 56 picture or date slot</td><td class="n">80</td></tr>
+        <tr><td>Header; tab bar; level strip; week cell</td><td class="n">56</td></tr>
+      </table>
+      <p>Whole row is the tap target. Text links get a 44px hit box even if drawn small.</p>
+    </div>
+    <div>
+      <h3>Type, who gets which size</h3>
+      <table>
+        <tr><th>Role</th><th class="n">px</th></tr>
+        <tr><td>Today hero word (short)</td><td class="n">72</td></tr>
+        <tr><td>Page title A / big numeral</td><td class="n">44</td></tr>
+        <tr><td>Page title B / stat numeral</td><td class="n">32</td></tr>
+        <tr><td>Wordmark, card title</td><td class="n">24</td></tr>
+        <tr><td>Section title; row title (display); primary label</td><td class="n">20</td></tr>
+        <tr><td>Row title (sans); secondary label; compact primary</td><td class="n">17</td></tr>
+        <tr><td>Body, meta, chips, text button</td><td class="n">15</td></tr>
+        <tr><td>Counts, hints, tab and section labels</td><td class="n">13</td></tr>
+        <tr><td>Uppercase eyebrow, floor</td><td class="n">12</td></tr>
+        <tr><td>Typing field</td><td class="n">16</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Section label, line, weight</h3>
+      <ul>
+        <li><span class="k">Section label:</span> 13, display 800 italic, uppercase, 0.08em, dim; 24 above, 8 below. Count at the right, 13 sentence case.</li>
+        <li><span class="k">Section title</span> (when a section earns one): 20, display 900 italic.</li>
+        <li><span class="k">Line height:</span> 1 for display 20 and up; 1.1 to 1.3 for row titles and meta; 1.4 for body. Nothing under 1.</li>
+        <li><span class="k">Weights:</span> display 800 and 900 only; sans 400 and 700 (600 folds into 700).</li>
+        <li><span class="k">Tracking:</span> 0.08em on uppercase at 17 or less; otherwise 0.</li>
+        <li>Calm: sentence case, 12px corners on cards and buttons, no slabs.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:24px">Button levels (Apex dark shown)</h3>
+  <div class="g" style="grid-template-columns:repeat(3,1fr)">
+    <div><div class="dark-pad"><div class="btnmini p">Start workout</div></div><p><span class="k">Primary, 52.</span> Lime slab, dark ink, 20px display. One per screen section. Label is one line: it ellipsises, it never wraps. Beside a field it drops to 44 and 17px.</p></div>
+    <div><div class="dark-pad"><div class="btnmini s">Log manually</div></div><p><span class="k">Secondary, 44.</span> Graphite slab, 17px display. Two side by side get labels of about 14 characters each, no more.</p></div>
+    <div><div class="dark-pad"><div class="btnmini t">+ Log a freestyle session</div></div><p><span class="k">Text, 44.</span> No box. 15px sans bold in the accent text colour. For the third and fourth action on a screen.</p></div>
+  </div>
+</div>
+
+<!-- ========================================================================= 6 -->
+<h2 id="cost">6. What it costs</h2>
+<p><b>Size of the job.</b> <code>src/styles.css</code> is 8,077 lines with no size or spacing tokens. By my count: 198 plain-px font sizes and 48 title clamps move; 481 off-scale spacing values move; 74 <code>@media</code> blocks and 56 <code>.gv-narrow</code> selectors are where today's small-screen shrinking lives, and each one that shrinks type has to be removed or justified. Apex and Lock In share the <code>.gv-skin-poster</code> rules (lines 4338 onward), so a change written there moves both skins unless it is scoped to <code>.gv-skin-apex</code>.</p>
+
+<h3>Order of work</h3>
+<ol>
+  <li><b>Tokens first, no visible change.</b> Add <code>--gv-fs-12 ... --gv-fs-72</code>, <code>--gv-sp-1 ... --gv-sp-6</code>, and set the gutter to 16. Add one guard test that lists the allowed sizes and counts off-scale declarations, and make it a ratchet (the count may only go down).</li>
+  <li><b>Teach the test helper about <code>var()</code>.</b> <code>tests/css-cascade.js</code> <code>pxOf()</code> (lines 425-436) refuses any font size that is not plain px or <code>clamp(px, vw, px)</code> and throws. The moment one declaration becomes <code>var(--gv-fs-15)</code>, every guard that reads a size through it throws. It already has a <code>resolveVars()</code> (line 301), so the fix is small, but it has to land before step 3. (The cheaper alternative is to keep literal px in the declarations, snap them in place, and let the allow-list test be the "token". It loses the single place to change a size.)</li>
+  <li><b>Screen by screen:</b> chrome first (header, tab bar, title block, toolbar: it touches every page), then Today, Exercises, History and Records, then the rest (Plans, Browse, Log, Profile, Running, Goals, Setup). The live set and the timed screen go last: they size to the box, and the workout-flow lane may change them.</li>
+  <li>One commit per screen group, a before/after pair of harness PNGs at 414 and 375 for each, <code>npm run build</code> before <code>npm run preview</code>, <code>npm test</code>. The plugin is public and in the community store, so these ship as minor releases, not one big one; his wife and mother run Calm and the 375 phone.</li>
+</ol>
+
+<h3>Guard tests that pin pixel values and would move</h3>
+<p>Found by <code>grep -nE "font-size|fontSize|px|gutter"</code> over <code>tests/</code>: 45 files match. I opened the ones below and read the lines cited. The rest matched the pattern and I did not open them.</p>
+<table>
+  <tr><th>File (lines I read)</th><th>What it pins</th><th>Effect of this proposal</th></tr>
+  <tr><td><code>tests/css-cascade.js</code> 425-436</td><td><code>pxOf()</code> only accepts <code>Npx</code>, <code>clamp(Npx, Nvw, Npx)</code> and the split-title form. Used for WCAG size class in <code>contrast.test.cjs</code> (line 400) and for sizes in <code>audit-1116-style-css.test.cjs</code> (261).</td><td>Throws on <code>var()</code> font sizes until it resolves them first.</td></tr>
+  <tr><td><code>tests/apex-review-notes.test.cjs</code> 301, 320-335</td><td>Hero title is exactly <code>clamp(52px, 19vw, 92px)</code>; the models assume a 12px gutter and 16px hero padding; compact label drops at least 8px.</td><td>The literal changes (hero 72 / 44). The gutter constant 12 becomes 16 and the model must be rebased.</td></tr>
+  <tr><td><code>tests/lockin-skin.test.cjs</code> 433</td><td>The same <code>clamp(52px, 19vw, 92px)</code> for Lock In.</td><td>Unchanged if the new sizes are scoped to Apex only. Changes if the shared poster rules are touched.</td></tr>
+  <tr><td><code>tests/audit-1116-style-css.test.cjs</code> (25 matches; read 255-270)</td><td>#48: Calm's narrow skip buttons drop from 13px to 11px and must give back at least 4px; #51 counter <code>clamp(64px, 34vw, 320px)</code>; #50 tile columns by pane width.</td><td>#48 conflicts with the 12px floor (11px is not allowed) and has to be rewritten. #51 is a fit-to-box size and stays.</td></tr>
+  <tr><td><code>tests/audit-1125-styles-design.test.cjs</code> 157</td><td>Plan role description is 12px.</td><td>Stays 12; passes.</td></tr>
+  <tr><td><code>tests/f4-chip-hit.test.cjs</code> 5-28</td><td>Floor and Editorial chips are 24px visible (10.5px type, padding 5+5) and get a transparent 44px hit box.</td><td>Only if chips in those older skins are moved to 12/13px: the 24 constant changes.</td></tr>
+  <tr><td><code>tests/w4-btn-small.test.cjs</code> 1-12</td><td>Small-button padding cascade across skins (<code>7px 11px</code> vs <code>10px 16px</code>).</td><td>Changes if padding moves to 8/12/16.</td></tr>
+  <tr><td><code>tests/css-guards.test.cjs</code> 60-61; <code>tests/w4-touch-boxes.test.cjs</code>; <code>tests/audit-1125-integration-runtime.test.cjs</code> 60-61</td><td>Nav buttons and small controls keep a 44px box.</td><td>Hold. They already assert the floor this proposal keeps.</td></tr>
+  <tr><td><code>tests/f4-pulse-overflow.test.cjs</code> 28, 45; <code>tests/f4-setup-bleed.test.cjs</code> 7-25; <code>tests/ticker-clip.test.cjs</code> 75-83; <code>tests/live-poster-css.test.cjs</code> 107-108</td><td>Written around the narrowest gutter being 12px; the bleed rules use <code>var(--gv-page-gutter)</code>.</td><td>Pass with 16 because the rules follow the variable. The 12 constants become conservative and should be updated so they describe the real number.</td></tr>
+  <tr><td><code>tests/f4-live-fit.test.cjs</code> 80-83; <code>tests/live-poster-css.test.cjs</code> 125; <code>tests/int-live-unit-size.test.cjs</code>; <code>tests/w4-countin-fit.test.cjs</code> 55-58; <code>tests/live-weight-width.test.cjs</code> 43</td><td>Live-set and count-in sizes: <code>min(vw, vh, px)</code> forms and zone heights.</td><td>Untouched if the live set stays a named fit-to-box exception, which is what I propose.</td></tr>
+</table>
+<p class="note">Two things I could not settle from reading: whether the 10 declarations moving 18px to 17px relied on the "large text" 3:1 contrast class in <code>contrast.test.cjs</code> (it classes by size from <code>pxOf</code>; I did not read how weight enters), and whether <code>.gv-log-ex-name</code> is a typing field. Both are checked by running the suite after the change, not before.</p>
+
+<details>
+  <summary>All 45 test files that matched the pattern (for the record)</summary>
+  <p style="font-size:13px">apex-review-notes, audit-1116-style-css, w4-touch-boxes, w4-countin-fit, f4-chip-hit, live-weight-width, host-input-width, lockin-skin, f4-live-fit, ticker-clip, reading-register, int-live-unit-size, f4-vbs, css-guards, live-poster-css, f4-setup-bleed, f4-pulse-overflow, keyboard-nav, css-cascade.js, audit-1125-styles-design, w4-photo-scrub, f4-typein, audit-1125-integration-runtime, pause-timers, media-viewer-css, guided-setup, contrast, w4-btn-small, rest-flow, nav, host-tints, w4-focus-ring, today-fidelity, today-apex-progress, setup-start-sticky, setup-order, rewards-css, muscle-map-wiring, media-viewer, media-cycle, f4-names, f4-landscape-insets, confetti, apex-skin, apex-light-mode (all in <code>tests/</code>, <code>.test.cjs</code> unless noted). Matches counted by line: apex-review-notes 30, audit-1116-style-css 25, w4-touch-boxes 17.</p>
+</details>
+
+</main>
+</body>
+</html>

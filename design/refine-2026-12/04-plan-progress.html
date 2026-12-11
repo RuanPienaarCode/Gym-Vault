@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gym Vault refinement, lane 4: plan page, progress, reminders</title>
+<!-- DESIGN EXPLORATION, mockup only. Not production code. Hand the chosen variant to the frontend specialist. -->
+<link rel="stylesheet" href="../../src/font.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html{background:#101215}
+body{margin:0;background:#101215;color:#e9ecef;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#c3f04a}
+a:focus-visible,button:focus-visible{outline:2px solid #c3f04a;outline-offset:2px}
+main{max-width:1380px;margin:0 auto;padding:32px}
+h1{font-size:32px;line-height:1.15;margin:0 0 8px}
+h2{font-size:24px;line-height:1.2;margin:0 0 8px}
+h3{font-size:20px;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 12px}
+.lede{max-width:880px;color:#c9cfd6}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:24px 0 32px}
+.facts div{background:#171a1f;border:1px solid #2a2f36;padding:16px}
+.facts h3{font-size:15px;margin:0 0 4px}
+.facts p{font-size:13px;color:#c9cfd6;margin:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 32px;padding:0;list-style:none}
+.toc a{display:inline-block;min-height:44px;line-height:44px}
+section.sec{border-top:1px solid #2a2f36;padding:32px 0}
+.intent{color:#c3f04a;font-size:15px;margin:0 0 12px;max-width:880px}
+.row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;margin:24px 0}
+.fig{margin:0;width:414px}
+.fig.w375{width:375px}
+.cap{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#aab2bb;margin:0 0 8px;min-height:32px}
+.shot{display:block;width:414px;height:896px;border:1px solid #2a2f36;border-radius:28px}
+.notes{font-size:13px;color:#c9cfd6;margin-top:12px}
+.notes p{margin:0 0 8px;font-size:13px}
+.notes b{color:#fff}
+.notes dt{font-weight:700;color:#fff;margin-top:8px}
+.notes dd{margin:0}
+.callout{background:#171a1f;border-left:4px solid #c3f04a;padding:12px 16px;margin:16px 0;max-width:880px;font-size:15px}
+.card-strip{width:414px}
+code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:#1b1f25;padding:0 4px}
+pre{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#171a1f;border:1px solid #2a2f36;padding:12px 16px;margin:8px 0 12px;overflow:auto}
+table.t{border-collapse:collapse;font-size:13px;max-width:880px;margin:8px 0 16px}
+table.t th,table.t td{border:1px solid #2a2f36;padding:8px 12px;text-align:left;vertical-align:top}
+table.t th{color:#fff}
+
+/* ---------- the mock phone ---------- */
+.phone{position:relative;overflow:hidden;background:var(--bg);color:var(--ink);border:1px solid #2a2f36;border-radius:28px;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.skin-dark{--bg:#0a0b0d;--surface:#16191d;--line:#262b31;--line2:#3b424a;--ring:#6b747d;--ink:#f2f4f5;--dim:#aeb5bd;--chip:#20252b;--cell:#1a1e23;--track:#1e2227;--lime:#c3f04a;--atext:#c3f04a;--aline:#c3f04a;--fixed:#141a0e;--lift:none;--scrim:rgba(0,0,0,.62)}
+.skin-light{--bg:#ffffff;--surface:#ffffff;--line:#e6e2d8;--line2:#8e887a;--ring:#8e887a;--ink:#17150f;--dim:#57524a;--chip:#f1efe9;--cell:#f4f2ec;--track:#e3dfd4;--lime:#c3f04a;--atext:#3a6309;--aline:#4b7d0e;--fixed:#141a0e;--lift:0 1px 0 #e6e2d8,0 10px 24px -12px rgba(23,21,15,.22);--scrim:rgba(23,21,15,.45)}
+.skin-calm{--bg:#e0e8d4;--surface:#ecf1e4;--line:#d2dbc4;--line2:#bcc7ab;--ring:#6f7d5f;--ink:#243020;--dim:#4b5741;--fill:#426b0b;--fillink:#ffffff;--tint:#d9e9bd;--tintink:#426b0b;--lift:none;--scrim:rgba(36,48,32,.45)}
+.disp{font-family:'Barlow Condensed','Anton',Impact,'Arial Narrow',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;line-height:.95;letter-spacing:0}
+.disp.w8{font-weight:800}
+.skin-calm .disp{font-family:inherit;font-style:normal;font-weight:700;text-transform:none;line-height:1.15}
+.lab{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.skin-calm .lab{letter-spacing:0;text-transform:none;font-size:13px;font-weight:600}
+.acc{color:var(--atext)}
+.dim{color:var(--dim)}
+.t2{font-size:13px;line-height:18px;color:var(--dim)}
+.sp{flex:1}
+.i{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:default}
+.slab{position:relative;isolation:isolate}
+.slab::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;z-index:-1;background:var(--slab,var(--chip));box-shadow:var(--edge,none);transform:skewX(-12deg)}
+.skin-calm .slab::before{transform:none;border-radius:var(--sr,12px)}
+.slab.lime{--slab:var(--lime);color:var(--fixed)}
+.skin-calm .slab.lime{--slab:var(--fill);color:var(--fillink)}
+.ib{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+
+/* app chrome */
+.ahead{position:absolute;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:0;padding:0 4px 0 16px}
+.logo{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;margin-right:12px}
+.wm{font-size:24px;color:var(--ink)}
+.skin-calm .wm{font-size:20px}
+.skin-calm .logo::before{border-radius:8px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;background:var(--bg);border-top:1px solid var(--line)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--dim);position:relative}
+.tab .disp{font-size:12px;line-height:14px;letter-spacing:.08em}
+.tab.on{color:var(--atext)}
+.tab.on::after{content:"";position:absolute;top:-1px;left:25%;right:25%;height:3px;background:var(--aline)}
+.ctabs{position:absolute;top:56px;left:0;right:0;height:64px;display:flex;border-bottom:1px solid var(--line);padding:0 8px}
+.ctabs .tab{flex:1;margin:4px 0}
+.ctabs .tab span{font-size:12px;line-height:14px;font-weight:500}
+.ctabs .tab.on{color:var(--tintink);background:var(--tint);border-radius:12px}
+.ctabs .tab.on::after{display:none}
+.scr{position:absolute;top:56px;bottom:64px;left:0;right:0;overflow:hidden;padding:0 16px}
+.skin-calm .scr{top:120px;bottom:0}
+.navrow{display:flex;align-items:center;height:44px;margin:0 -8px 0 -4px}
+.ptitle{font-size:var(--ttl,37px);margin:4px 0 12px;color:var(--ink)}
+.skin-calm .ptitle{font-size:var(--ttl,32px);line-height:1.15;margin:8px 0 12px}
+.card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift);padding:16px}
+.skin-calm .card{border-radius:12px;box-shadow:none}
+.hair{border-top:1px solid var(--line)}
+
+/* role row, switch, segmented */
+.rolerow{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:0 16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift);text-align:left}
+.skin-calm .rolerow{border-radius:12px;box-shadow:none}
+.rolerow b{font-weight:700;font-size:15px}
+.rolerow .on-dot{display:inline-block;width:8px;height:8px;background:var(--aline);margin-right:8px}
+.rolerow .more{font-size:13px;color:var(--dim)}
+.sw{display:inline-block;width:52px;height:28px;border:2px solid var(--ring);background:var(--chip);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:var(--dim)}
+.sw.on{background:var(--lime);border-color:var(--lime)}
+.sw.on::after{left:auto;right:2px;background:var(--fixed)}
+.skin-calm .sw{border-radius:16px;height:32px;border-color:var(--ring);background:transparent}
+.skin-calm .sw::after{border-radius:50%;top:4px;left:4px;width:20px;height:20px;background:var(--ring)}
+.skin-calm .sw.on{background:var(--fill);border-color:var(--fill)}
+.skin-calm .sw.on::after{background:#fff;right:4px}
+.seg{display:flex;gap:4px}
+.seg button{min-width:76px;height:44px;padding:0 12px;font-size:15px;font-weight:700;color:var(--ink)}
+.seg button.on{--slab:var(--lime);color:var(--fixed)}
+.rolebar{display:flex;align-items:center;gap:16px;min-height:52px}
+.rolebar .swl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-left:auto}
+
+/* goal card */
+.goal{display:flex;align-items:center;gap:16px}
+.circles{display:flex;gap:8px}
+.c{width:36px;height:36px;border-radius:50%;border:2px solid var(--ring);display:inline-flex;align-items:center;justify-content:center;color:var(--fixed)}
+.c.f{background:var(--lime);border-color:var(--lime)}
+.skin-calm .c.f{background:var(--fill);border-color:var(--fill);color:#fff}
+.c.n{border-color:var(--aline)}
+.c.s{width:28px;height:28px}
+.goal .big{font-size:24px}
+.skin-calm .goal .big{font-size:20px}
+
+/* timeline */
+.tl{list-style:none;margin:16px 0 0;padding:0}
+.tli{position:relative;display:grid;grid-template-columns:52px 1fr 24px;align-items:center;min-height:72px;border-bottom:1px solid var(--line)}
+.tli::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:2px;background:var(--ring)}
+.tli.first::before{top:50%}
+.tli.last::before{bottom:50%}
+.tli.done::before{background:var(--aline)}
+.node{width:36px;height:36px;border-radius:50%;border:2px solid var(--ring);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--dim);position:relative}
+.done .node{background:var(--lime);border-color:var(--lime);color:var(--fixed)}
+.skin-calm .done .node{background:var(--fill);border-color:var(--fill);color:#fff}
+.next .node{border-color:var(--aline);border-width:3px;color:var(--atext)}
+.tli .t1{font-size:20px;color:var(--ink)}
+.skin-calm .tli .t1{font-size:17px}
+.done .t1{color:var(--dim)}
+.tli .flag{position:absolute;right:0;top:4px;height:20px;padding:0 12px 0 16px;font-size:12px;line-height:20px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.skin-calm .tli .flag{letter-spacing:0;text-transform:none;font-size:12px;height:24px;line-height:24px;top:2px}
+.tli .chev{color:var(--dim);justify-self:end;margin-top:12px}
+.tli.done .chev,.tli.later .chev{margin-top:0}
+.tli.open{display:block;padding-bottom:0}
+.tli.open .head{display:grid;grid-template-columns:52px 1fr 24px;align-items:center;min-height:72px;position:relative}
+.xl{margin:0 0 0 52px;padding:0}
+.xi{display:flex;align-items:center;justify-content:space-between;min-height:44px;border-top:1px solid var(--line);font-size:15px}
+.xi .rx{font-size:17px;color:var(--atext)}
+.xi .rx.disp{font-size:20px}
+.xact{display:flex;gap:8px;padding:12px 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;font-size:15px;font-weight:700;color:var(--ink)}
+.btn.big{min-height:52px}
+.btn .disp{font-size:20px}
+.btn.dash{border:2px dashed var(--ring);flex:1}
+.skin-calm .btn.dash{border-radius:12px}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;min-height:24px;padding:0 12px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--atext)}
+.skin-calm .tag{letter-spacing:0;text-transform:none;font-size:12px;color:var(--tintink);background:var(--tint);border-radius:6px;padding:0 8px}
+.skin-calm .tag.slab::before{display:none}
+
+.trained{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:4px}
+.wd{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--ring);margin-left:4px}
+.wd.f{background:var(--aline);border-color:var(--aline)}
+.wd.p{border-color:var(--aline)}
+.wds{display:inline-flex;align-items:center}
+.fold{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;border-bottom:1px solid var(--line);font-size:15px;font-weight:600}
+.fold span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fold .i{color:var(--dim)}
+.sect{margin:16px 0 4px}
+
+/* sticky start */
+.sbar{position:absolute;left:0;right:0;bottom:64px;height:72px;padding:0 16px;display:flex;align-items:center;gap:8px;background:var(--bg);border-top:1px solid var(--line);z-index:3}
+.skin-calm .sbar{bottom:0;height:80px;padding-bottom:8px}
+.sbar .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.sbar .who .disp{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skin-calm .sbar .who .disp{font-size:17px}
+.start{min-width:128px;height:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px}
+.start .disp{font-size:20px}
+.skin-calm .start{font-weight:700;font-size:17px}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:2px solid var(--aline);padding:16px 16px 24px}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sheet .sh .disp{font-size:24px}
+.optrow{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 12px;border:1px solid var(--line);margin-top:-1px;background:var(--surface)}
+.skin-calm .optrow{border-radius:12px;margin-top:8px}
+.optrow.on{border-left:4px solid var(--aline);background:var(--cell)}
+.skin-calm .optrow.on{border-left:1px solid var(--line);background:var(--tint)}
+.optrow .rd{width:24px;height:24px;border-radius:50%;border:2px solid var(--ring);flex:none;position:relative}
+.optrow.on .rd{border-color:var(--ink)}
+.optrow.on .rd::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--ink)}
+.optrow b{display:block;font-size:17px;line-height:22px}
+.optrow span.d{display:block;font-size:13px;line-height:18px;color:var(--dim)}
+.actrow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:8px 12px;border:1px solid var(--line);background:var(--surface)}
+.skin-calm .actrow{border-radius:12px}
+.actrow b{display:block;font-size:17px;line-height:22px}
+
+/* notch bar (programme) */
+.notches{display:flex;gap:8px}
+.grp{flex:1;display:flex;gap:4px}
+.nt{flex:1;height:16px;background:var(--track);transform:skewX(-12deg)}
+.nt.on{background:var(--lime)}
+.nt.nx{background:transparent;box-shadow:inset 0 0 0 2px var(--aline)}
+.wl{display:flex;gap:8px;margin-top:4px}
+.wl span{flex:1;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.08em;color:var(--dim)}
+.wl span.cur{color:var(--atext)}
+
+/* plans list */
+.sbtn{display:flex;gap:8px;align-items:center;margin:0 -8px 0 0}
+.search{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line2);background:var(--surface);color:var(--dim);font-size:15px}
+.skin-calm .search{border-radius:12px}
+.pc{position:relative;display:grid;grid-template-columns:56px 1fr;column-gap:12px;padding:12px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift);margin-bottom:8px}
+.skin-calm .pc{border-radius:12px;box-shadow:none}
+.pc.act{border-left:4px solid var(--aline);padding-left:9px}
+.skin-calm .pc.act{border-left:1px solid var(--line);background:var(--tint)}
+.th{grid-row:1 / span 3;width:56px;height:56px;background:var(--cell);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--dim);background-image:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px)}
+.skin-calm .th{border-radius:8px}
+.th .i{background:var(--cell);padding:4px}
+.pc .nm{grid-column:2;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:36px;margin-bottom:8px;line-height:24px;color:var(--ink)}
+.skin-calm .pc .nm{font-size:17px}
+.pc .fav{position:absolute;top:0;right:0}
+.pc .r2{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;min-height:24px}
+.pc .r3{grid-column:2;font-size:13px;line-height:18px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk{display:flex;gap:4px}
+.wk b{width:20px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--dim)}
+.wk b.on{--slab:var(--lime);color:var(--fixed)}
+.skin-calm .wk b{width:24px;height:24px;border-radius:6px}
+.skin-calm .wk b.on{--slab:var(--fill);color:#fff}
+.skin-calm .wk b::before{border-radius:6px}
+.inuse{display:flex;align-items:center;gap:12px;min-height:72px;padding:8px 16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift);margin:8px 0 4px}
+
+/* progress */
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.rg{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.ringw{position:relative;width:84px;height:84px}
+.ringw svg{display:block}
+.ringw .fig2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--ink)}
+.rg .nm2{font-size:15px;font-weight:700}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stats3 .v{font-size:32px;color:var(--ink);line-height:1}
+.stats3 .lab{margin-top:4px}
+.calh{display:flex;align-items:center;justify-content:space-between}
+.calh .disp{font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px}
+.cal .wdn{height:24px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--dim);line-height:24px}
+.cd{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;position:relative;color:var(--ink)}
+.cd.mute{color:var(--dim)}
+.cd .dn{width:36px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.cd.tr .dn{--slab:var(--lime);color:var(--fixed)}
+.skin-calm .cd.tr .dn{--slab:var(--fill);color:#fff}
+.cd.td .dn{--slab:transparent;--edge:inset 0 0 0 2px var(--ink)}
+.cd.tr.td .dn{--slab:var(--lime);--edge:inset 0 0 0 2px var(--ink)}
+.skin-calm .cd.td .dn::before{border-radius:50%}
+.cd.pl::after{content:"";position:absolute;bottom:2px;width:6px;height:6px;border-radius:50%;background:var(--aline)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin:8px 0 4px}
+.legend i{display:inline-block;vertical-align:-2px;margin-right:4px}
+.lg-tr{width:16px;height:12px;background:var(--lime);transform:skewX(-12deg)}
+.lg-td{width:16px;height:12px;box-shadow:inset 0 0 0 2px var(--ink);transform:skewX(-12deg)}
+.lg-pl{width:6px;height:6px;border-radius:50%;background:var(--aline);margin:0 6px 0 5px!important}
+.lvl{display:flex;align-items:center;gap:16px}
+.lvl .disp{font-size:32px}
+.xp{height:16px;background:var(--track);margin:12px 0 4px;transform:skewX(-12deg)}
+.xpl{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.link{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift);margin-top:8px}
+.link b{display:block;font-size:17px;line-height:22px}
+.link .d{font-size:13px;line-height:18px;color:var(--dim)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tile{background:var(--surface);border:1px solid var(--line);box-shadow:var(--lift);padding:12px 16px;min-height:96px}
+.tile .v{font-size:32px;line-height:1;margin-top:8px;color:var(--ink)}
+.tile .v small{font-size:20px}
+
+/* reminders */
+.say{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--aline);box-shadow:var(--lift);font-size:15px;line-height:22px;margin-bottom:8px}
+.say .i{margin-top:2px;color:var(--atext)}
+.tfield{display:inline-flex;align-items:center;justify-content:center;min-width:104px;height:52px;padding:0 16px;border:1px solid var(--line2);background:var(--bg);font-size:24px;font-weight:800}
+.skin-calm .tfield{border-radius:12px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{height:44px;font-size:15px;font-weight:700;color:var(--ink)}
+.days button.on{--slab:var(--lime);color:var(--fixed)}
+.skin-calm .days button.on{--slab:var(--fill);color:#fff}
+.sentence{display:flex;align-items:center;gap:12px;font-size:17px;margin:12px 0 8px;flex-wrap:wrap}
+.step{display:inline-flex;align-items:center;gap:4px}
+.step b{min-width:40px;text-align:center;font-size:24px}
+.nudge{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--aline);box-shadow:var(--lift)}
+.nudge .tx{flex:1;font-size:15px;line-height:20px}
+
+.pill{display:inline-block;padding:0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid #3b424a;color:#c9cfd6}
+.tag{white-space:nowrap;flex:none}
+.skin-calm .tag.slab.lime{color:var(--tintink)}
+.skin-calm .pc.act .tag{background:#fff}
+.skin-calm .tli .flag{--sr:6px}
+.rolerow *{white-space:nowrap}
+.p375 .sbar .who .disp{font-size:17px}
+.p375 .start{min-width:112px}
+.nudge{flex-wrap:nowrap}
+.nudge .btn{flex:none}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-calendar-check" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18m-11 6 2 2 4-4"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.3 2.5h3.4l.6 2.4 2 .9 2.1-1.3 2.4 2.4-1.3 2.1.9 2 2.4.6v3.4l-2.4.6-.9 2 1.3 2.1-2.4 2.4-2.1-1.3-2 .9-.6 2.4h-3.4l-.6-2.4-2-.9-2.1 1.3-2.4-2.4 1.3-2.1-.9-2-2.4-.6v-3.4l2.4-.6.9-2-1.3-2.1 2.4-2.4 2.1 1.3 2-.9z"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol><symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 7v10M3 10v4M18 7v10M21 10v4M6 12h12"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-foot" viewBox="0 0 24 24"><ellipse cx="8" cy="14" rx="3" ry="5"/><ellipse cx="16" cy="9" rx="3" ry="5"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2"/></symbol><symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M10 18h4"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 8a4 4 0 0 0 6 0zM19 7l-3 8a4 4 0 0 0 6 0z"/></symbol></defs></svg>
+<main>
+<h1>Plan page, progress and reminders</h1>
+<p class="lede">Gym Vault refinement, lane 4. Intent: show how following a plan and seeing progress could read when they take the reference app's behaviour and the provisional scale, while staying Gym Vault and staying honest about what the data can hold. Primary user is Ruan on a 414px iPhone in Apex (dark, then white-light); his mother's 375px and the Calm skin are checked too. Every figure and plan name here is sample data.</p>
+<div class="facts">
+  <div><h3>Design system</h3><p>Extends Gym Vault's own tokens, read from <code>src/styles.css</code>: the Apex graphite and white blocks, lime accent, slanted slabs, Barlow Condensed italic display type, and the Calm paper and radius. Nothing from the reference app's look.</p></div>
+  <div><h3>Scale drawn with</h3><p>Type 12, 13, 15, 17, 20, 24, 32, 44 px; page title 37px at 414 and 34px at 375. Spacing 4, 8, 12, 16, 24, 32. Gutter 16, card padding 16, rows at least 64, tap targets at least 44, primary button 52. No glows. Nothing under 12px.</p></div>
+  <div><h3>Reading the screens</h3><p>Pictures marked "before" are the real plugin rendered at 2x. Everything else is a mockup: static HTML, no script. Dark and white-light use the plugin's own colour values.</p></div>
+  <div><h3>What I did not draw</h3><p>The app header and bottom tab bar are copied from today, not redesigned: lane 1 owns them. Library, filters, builder and the workout flow belong to other lanes.</p></div>
+</div>
+<ul class="toc"><li><a href="#a">A. Plan page</a></li><li><a href="#b">B. Plans list card</a></li><li><a href="#c">C. Progress</a></li><li><a href="#d">D. Reminders</a></li><li><a href="#e">E. The Calm plan page</a></li></ul>
+
+<!-- ================= A ================= -->
+<section class="sec" id="a">
+<h2>A. Plan page</h2>
+<p class="lede">Both variants put the week's sessions first as a numbered timeline with "Up next" marked and done sessions ticked, show the weekly goal as circles, keep one Start stuck to the bottom, fold Active and the role into one place, and collapse the prose notes under the timeline. They differ on the hard question: a Gym Vault plan is a weekly pattern with no length, so there is nothing to count "of 18" against.</p>
+<div class="callout"><b>The data problem, in one line.</b> Plan notes hold <code>active</code>, <code>parallel</code>, <code>fallback</code>, <code>paused</code>, <code>favourite</code>, <code>source</code> and, for running plans, <code>ladder</code> and <code>start_date</code>. Nothing gives a plan a length. Variant 1 lives with that. Variant 2 adds an optional <code>weeks</code>.</div>
+
+<div class="row">
+<figure class="fig"><figcaption class="cap">Before · Apex dark</figcaption><img class="shot" src="current/plan-apex-dark-414.png" width="414" height="896" alt="Before · Apex dark"><div class="notes"><p><b>What is wrong:</b> the Active switch and a three-row role picker sit above the day list, so the first exercise appears only after scrolling (see the second picture in the folder: <code>plan-apex-dark-414-scroll.png</code>). The Start card's Log manually and Start sit in a box mid-page, and the plan's own intro is three collapsed prose rows.</p></div></figure>
+<figure class="fig  "><figcaption class="cap">Variant 1 · Week first, today's data</figcaption><div class="phone skin-dark " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib " aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr" style="">
+    <div class="navrow"><button class="ib slab" aria-label="Back"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><span class="sp"></span>
+  <button class="ib" aria-label="Favourite"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-star"/></svg></button><button class="ib" aria-label="Edit plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="ib" aria-label="More: Open note, Delete plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+    <h2 class="ptitle disp">Get over the bar</h2>
+    <button class="rolerow"><b>Main plan</b><span class="dim">·</span><span><i class="on-dot"></i><b>Active</b></span><span class="sp"></span><span class="more">How this plan runs</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    <div class="card goal" style="margin-top:8px"><div class="circles"><span class="c  f"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="c  n"></span><span class="c  "></span></div>
+      <div><div class="big disp">1 of 3 this week</div><div class="t2">2 to go</div></div></div>
+    <ol class="tl"><li class="tli done first "><span class="node"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span>
+  <div><div class="t1 disp w8">A · Pull Priority</div><div class="t2">Mon 7 Dec · done · 34 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli next  "><span class="node">2</span>
+  <div><div class="t1 disp w8">B · Push + Volume</div><div class="t2">Wed · 5 exercises · about 30 min</div></div><span class="flag slab lime">Up next</span><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli later  last"><span class="node">3</span>
+  <div><div class="t1 disp w8">C · Legs, Hinge &amp; Core</div><div class="t2">Thu · 5 exercises · about 30 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li></ol>
+    <div class="trained"><span class="t2">Trained 7 weeks on this plan</span><span class="wds" role="img" aria-label="Last eight weeks: one missed, six met, this week in progress"><i class="wd"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd p"></i></span></div>
+    <div class="sect lab">Plan notes</div><div class="fold"><span>At-home strength, four days a week, about 30 minutes a session.</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div><div class="fold"><span>The week</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div><div class="fold"><span>Warm-up before every session (about 5 min)</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+  </div><div class="sbar">
+  <button class="ib slab" aria-label="Log manually"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-calendar-check"/></svg></button>
+  <div class="who"><span class="lab">Up next · Wed</span><span class="disp w8">B · Push + Volume</span></div>
+  <button class="start slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg><span class="disp">Start</span></button></div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab on"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes">
+  <p class="intent" style="font-size:13px"><b>Design intent:</b> stay inside the data that exists; the page becomes this week, ordered and ticked, with the controls out of the way. It trades away any sense of a longer arc.</p>
+  <dl><dt>Gains</dt><dd>All three sessions, the goal and Up next are on the first screen (before: none of them). One Start, always in thumb reach. Controls cost one row instead of about 280px.</dd><dt>Gives up</dt><dd>No "N of total". Changing role is two taps (row, then sheet). Per-day Start and Add exercise move inside the opened day.</dd></dl>
+  <dl><dt>Needs that does not exist today</dt><dd>Nothing new is stored. "Trained 7 weeks" counts weeks (by the Settings week start) that hold at least one logged workout whose <code>plan</code> is this plan. The dots show the last eight of those weeks. A row ticks when a workout this week matches both plan and day name.</dd></dl></div></figure>
+<figure class="fig  "><figcaption class="cap">Variant 2 · A programme with a length</figcaption><div class="phone skin-dark " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib " aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr"><div class="navrow"><button class="ib slab" aria-label="Back"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><span class="sp"></span>
+  <button class="ib" aria-label="Favourite"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-star"/></svg></button><button class="ib" aria-label="Edit plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="ib" aria-label="More: Open note, Delete plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-more"/></svg></button></div><h2 class="ptitle disp">Get over the bar</h2>
+      <div class="card" style="margin-top:0">
+    <div style="display:flex;align-items:baseline;justify-content:space-between"><span class="disp" style="font-size:24px">Week 3 of 6</span><span style="font-size:15px;font-weight:700">7 of 18 done</span></div>
+    <div class="notches" style="margin-top:12px" role="img" aria-label="7 of 18 sessions done"><span class="grp"><span class="nt on"></span><span class="nt on"></span><span class="nt on"></span></span><span class="grp"><span class="nt on"></span><span class="nt on"></span><span class="nt on"></span></span><span class="grp"><span class="nt on"></span><span class="nt nx"></span><span class="nt "></span></span><span class="grp"><span class="nt "></span><span class="nt "></span><span class="nt "></span></span><span class="grp"><span class="nt "></span><span class="nt "></span><span class="nt "></span></span><span class="grp"><span class="nt "></span><span class="nt "></span><span class="nt "></span></span></div>
+    <div class="wl"><span>W1</span><span>W2</span><span class="cur">W3</span><span>W4</span><span>W5</span><span>W6</span></div>
+    <div class="t2" style="margin-top:8px">Started Mon 23 Nov · ends Sun 3 Jan</div>
+    <div class="hair" style="margin:12px 0"></div>
+    <div class="goal"><div class="circles"><span class="c s f"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="c s n"></span><span class="c s "></span></div><div><span style="font-size:15px;font-weight:700">1 of 3 this week</span><div class="t2">2 to go</div></div></div></div>
+      <div style="margin-top:4px"><div class="rolebar"><div class="seg"><button class="slab on" aria-pressed="true">Main</button><button class="slab" aria-pressed="false">Add-on</button><button class="slab" aria-pressed="false">Backup</button></div>
+  <span class="swl"><span>Active</span><span class="sw on" role="switch" aria-checked="true"></span></span></div></div>
+      <div class="calh" style="margin-top:4px"><span class="lab">Week 3 · 7 to 13 Dec</span><span class="lab acc">This week</span></div>
+      <ol class="tl" style="margin-top:4px"><li class="tli done first "><span class="node"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span>
+  <div><div class="t1 disp w8">A · Pull Priority</div><div class="t2">Mon 7 Dec · done · 34 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli next  "><span class="node">8</span>
+  <div><div class="t1 disp w8">B · Push + Volume</div><div class="t2">Wed · 5 exercises · about 30 min</div></div><span class="flag slab lime">Up next</span><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli later  last"><span class="node">9</span>
+  <div><div class="t1 disp w8">C · Legs, Hinge &amp; Core</div><div class="t2">Thu · 5 exercises · about 30 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li></ol>
+      <div class="fold" style="margin-top:0"><span>Weeks 4 to 6 · 9 sessions</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+      <div class="fold"><span>Weeks 1 and 2 · 6 of 6 done</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+    </div><div class="sbar">
+  <button class="ib slab" aria-label="Log manually"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-calendar-check"/></svg></button>
+  <div class="who"><span class="lab">Up next · Wed</span><span class="disp w8">B · Push + Volume</span></div>
+  <button class="start slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg><span class="disp">Start</span></button></div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab on"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes">
+  <p class="intent" style="font-size:13px"><b>Design intent:</b> give a plan a length so "Week 3 of 6, 7 of 18 done" means something and a reset exists. It only works for plans that declare a length, and the page is taller.</p>
+  <dl><dt>Gains</dt><dd>A real programme feel: 18 notches, six week labels, numbered sessions that continue (7, 8, 9). Past and future weeks fold away. Role and Active are always visible in one row, no sheet.</dd><dt>Gives up</dt><dd>Taller than Variant 1 (programme card plus a role row). Total is a plan-level promise, so a plan that never sets it gets Variant 1 instead.</dd></dl>
+  <dl><dt>Needs that does not exist today</dt><dd>Two optional plan fields. <code>weeks: 6</code> is new. <code>start_date: 2026-11-23</code> exists already (running plans use it).</dd></dl></div></figure>
+</div>
+
+<h3>How Variant 2 counts, and what happens to plans that never set it</h3>
+<table class="t">
+<tr><th>Plan note has</th><th>Page shows</th><th>Why it is safe</th></tr>
+<tr><td><code>weeks</code> and <code>start_date</code></td><td>Week n of weeks, "done of total", notches, Reset.</td><td>Week n is the plugin's own <code>ladderWeek(start_date, today, weeks)</code>: whole 7-day spans from the start date, held at the last week. Total is weeks times the weekly goal N (the same N as the circles). Done is the count of logged workouts for this plan dated on or after <code>start_date</code>, held at the total.</td></tr>
+<tr><td>Neither (every plan today)</td><td>Variant 1's page exactly. No "of N", no notches, no Reset button.</td><td>Nothing is written to the note. The Length row in the sheet reads "No length set" and offers to add one.</td></tr>
+<tr><td><code>ladder</code> and <code>start_date</code> (running plans)</td><td>Variant 2's card with no new field.</td><td><code>export.js</code> already calls <code>ladderWeek(start_date, today, ladder.length)</code>, so the ladder's rung count can be the length. I did not read how the Running page itself picks its week, so confirm before relying on this.</td></tr>
+<tr><td><code>start_date</code> only</td><td>Open-ended "Week 3", no total.</td><td>Starting and counting are separate, so a half-set plan still behaves.</td></tr>
+</table>
+<p><b>Reset</b> writes <code>start_date</code> as the start of the current week (the plugin already does this for the running plan at set-up: <code>startOfWeek(today)</code>). That keeps programme weeks and the weekly circles on the same Monday. Logged workouts are never touched; they simply fall before the new start date. Weeks run on the calendar, not as a queue: miss a week and Week 4 still arrives, which is unlike the reference app, where sessions wait in line.</p>
+
+<div class="row">
+<figure class="fig  "><figcaption class="cap">Variant 1 · "How this plan runs" sheet</figcaption><div class="phone skin-dark " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib " aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr" style="">
+    <div class="navrow"><button class="ib slab" aria-label="Back"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><span class="sp"></span>
+  <button class="ib" aria-label="Favourite"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-star"/></svg></button><button class="ib" aria-label="Edit plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="ib" aria-label="More: Open note, Delete plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+    <h2 class="ptitle disp">Get over the bar</h2>
+    <button class="rolerow"><b>Main plan</b><span class="dim">·</span><span><i class="on-dot"></i><b>Active</b></span><span class="sp"></span><span class="more">How this plan runs</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    <div class="card goal" style="margin-top:8px"><div class="circles"><span class="c  f"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="c  n"></span><span class="c  "></span></div>
+      <div><div class="big disp">1 of 3 this week</div><div class="t2">2 to go</div></div></div>
+    <ol class="tl"><li class="tli done first "><span class="node"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span>
+  <div><div class="t1 disp w8">A · Pull Priority</div><div class="t2">Mon 7 Dec · done · 34 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli next  "><span class="node">2</span>
+  <div><div class="t1 disp w8">B · Push + Volume</div><div class="t2">Wed · 5 exercises · about 30 min</div></div><span class="flag slab lime">Up next</span><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli later  last"><span class="node">3</span>
+  <div><div class="t1 disp w8">C · Legs, Hinge &amp; Core</div><div class="t2">Thu · 5 exercises · about 30 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li></ol>
+    <div class="trained"><span class="t2">Trained 7 weeks on this plan</span><span class="wds" role="img" aria-label="Last eight weeks: one missed, six met, this week in progress"><i class="wd"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd p"></i></span></div>
+    <div class="sect lab">Plan notes</div><div class="fold"><span>At-home strength, four days a week, about 30 minutes a session.</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div><div class="fold"><span>The week</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div><div class="fold"><span>Warm-up before every session (about 5 min)</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+  </div><div class="sbar">
+  <button class="ib slab" aria-label="Log manually"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-calendar-check"/></svg></button>
+  <div class="who"><span class="lab">Up next · Wed</span><span class="disp w8">B · Push + Volume</span></div>
+  <button class="start slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg><span class="disp">Start</span></button></div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab on"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav><div class="scrim"></div><div class="sheet">
+    <div class="sh"><span class="disp">How this plan runs</span><button class="ib" aria-label="Close"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="actrow"><div><b>Active</b><span class="t2">Today follows this plan.</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+    <div class="lab" style="margin:16px 0 8px">How Today uses it</div>
+    <div class="optrow on"><span class="rd"></span><div><b>Main plan</b><span class="d">The plan Today follows. Only one can be active.</span></div></div>
+    <div class="optrow"><span class="rd"></span><div><b>Add-on</b><span class="d">Adds its days on top of your main plan.</span></div></div>
+    <div class="optrow"><span class="rd"></span><div><b>Backup</b><span class="d">Only shows on days your other plans have no workout.</span></div></div>
+    <div class="lab" style="margin:16px 0 8px">Length</div>
+    <div class="optrow" style="margin-top:0"><div style="flex:1"><b>No length set</b><span class="d">A weekly pattern that repeats. Set a length to count weeks.</span></div><svg class="i dim" width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></div>
+  </div></div><div class="notes"><p>Tap the one-line row under the title. Active and the three roles keep today's wording. A Length row sits here: "No length set" leads to Variant 2's two fields. The role is shown on the page row as "Main plan · Active", so you can read it without opening the sheet.</p></div></figure>
+<figure class="fig  "><figcaption class="cap">Variant 2 · scrolled to the bottom</figcaption><div class="phone skin-dark " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib " aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr" style="padding-top:8px">
+    <div class="fold" style="border-top:1px solid var(--line)"><span>Weeks 4 to 6 · 9 sessions</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+    <div class="fold"><span>Weeks 1 and 2 · 6 of 6 done</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+    <div class="sect lab">Plan notes</div>
+    <div class="fold"><span>At-home strength, four days a week, about 30 minutes a session.</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div><div class="fold"><span>The week</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div><div class="fold"><span>Warm-up before every session (about 5 min)</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+    <div class="sect lab" style="margin-top:24px">Programme</div>
+    <div class="optrow" style="margin-top:0"><div style="flex:1"><b>Length</b></div><span class="dim">6 weeks</span><svg class="i dim" width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></div>
+    <div class="optrow"><div style="flex:1"><b>Started</b></div><span class="dim">Mon 23 Nov</span><svg class="i dim" width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+      <button class="btn big slab"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-rotate"/></svg><span>Reset programme</span></button>
+      <button class="btn big slab"><span>Explore other plans</span></button></div>
+    <p class="t2" style="margin:12px 0 0">Reset starts week 1 again from the start of this week. Logged workouts are kept.</p>
+  </div><div class="sbar">
+  <button class="ib slab" aria-label="Log manually"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-calendar-check"/></svg></button>
+  <div class="who"><span class="lab">Up next · Wed</span><span class="disp w8">B · Push + Volume</span></div>
+  <button class="start slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg><span class="disp">Start</span></button></div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab on"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes"><p>Plan notes stay collapsed. A Programme group holds Length and Started (both editable, both write frontmatter) then Reset programme and Explore other plans, as in the reference app. Reset explains itself in one line and keeps your logs.</p></div></figure>
+<figure class="fig w375 "><figcaption class="cap">Variant 1 · 375 × 667 · Thursday, 2 of 3</figcaption><div class="phone skin-dark p375" style="width:375px;height:667px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib " aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr" style="--ttl:34px;">
+    <div class="navrow"><button class="ib slab" aria-label="Back"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><span class="sp"></span>
+  <button class="ib" aria-label="Favourite"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-star"/></svg></button><button class="ib" aria-label="Edit plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="ib" aria-label="More: Open note, Delete plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+    <h2 class="ptitle disp">Get over the bar</h2>
+    <button class="rolerow"><b>Main plan</b><span class="dim">·</span><span><i class="on-dot"></i><b>Active</b></span><span class="sp"></span><span class="more">How it runs</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    <div class="card goal" style="margin-top:8px"><div class="circles"><span class="c  f"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="c  f"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="c  n"></span></div>
+      <div><div class="big disp">2 of 3 this week</div><div class="t2">1 to go</div></div></div>
+    <ol class="tl"><li class="tli done first "><span class="node"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span>
+  <div><div class="t1 disp w8">A · Pull Priority</div><div class="t2">Mon 7 Dec · done · 34 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli done  "><span class="node"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span>
+  <div><div class="t1 disp w8">B · Push + Volume</div><div class="t2">Wed 9 Dec · done · 31 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli next  last"><span class="node">3</span>
+  <div><div class="t1 disp w8">C · Legs, Hinge &amp; Core</div><div class="t2">Thu · 5 exercises · about 30 min</div></div><span class="flag slab lime">Up next</span><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li></ol>
+    <div class="trained"><span class="t2">Trained 7 weeks on this plan</span><span class="wds" role="img" aria-label="Last eight weeks: one missed, six met, this week in progress"><i class="wd"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd p"></i></span></div>
+    <div class="sect lab">Plan notes</div><div class="fold"><span>At-home strength, four days a week, about 30 minutes a session.</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div><div class="fold"><span>The week</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div><div class="fold"><span>Warm-up before every session (about 5 min)</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+  </div><div class="sbar">
+  <button class="ib slab" aria-label="Log manually"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-calendar-check"/></svg></button>
+  <div class="who"><span class="lab">Up next · Thu</span><span class="disp w8">C · Legs, Hinge &amp; Core</span></div>
+  <button class="start slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg><span class="disp">Start</span></button></div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab on"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes"><p>The sticky Start is 72px plus the 64px tab bar, so 136px of a 667px screen is fixed. With the goal on one row, all three timeline rows still show and Up next is visible. No horizontal scroll.</p></div></figure>
+</div>
+<div class="row">
+<figure class="fig  "><figcaption class="cap">Variant 1 · white-light · Up next row opened</figcaption><div class="phone skin-light " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib " aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr" style="">
+    <div class="navrow"><button class="ib slab" aria-label="Back"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><span class="sp"></span>
+  <button class="ib" aria-label="Favourite"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-star"/></svg></button><button class="ib" aria-label="Edit plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="ib" aria-label="More: Open note, Delete plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+    <h2 class="ptitle disp">Get over the bar</h2>
+    <button class="rolerow"><b>Main plan</b><span class="dim">·</span><span><i class="on-dot"></i><b>Active</b></span><span class="sp"></span><span class="more">How this plan runs</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    <div class="card goal" style="margin-top:8px"><div class="circles"><span class="c  f"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="c  n"></span><span class="c  "></span></div>
+      <div><div class="big disp">1 of 3 this week</div><div class="t2">2 to go</div></div></div>
+    <ol class="tl"><li class="tli done first "><span class="node"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span>
+  <div><div class="t1 disp w8">A · Pull Priority</div><div class="t2">Mon 7 Dec · done · 34 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli next open  "><div class="head"><span class="node">2</span>
+        <div><div class="t1 disp w8">B · Push + Volume</div><div class="t2">Wed · 5 exercises · about 30 min</div></div><span class="flag slab lime">Up next</span><span class="chev" style="margin-top:12px"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></div>
+        <div class="xl">
+          <div class="chips" style="margin-bottom:12px"><span class="tag slab" style="--slab:var(--chip)">Pull-up bar</span><span class="tag slab" style="--slab:var(--chip)">Dumbbells</span></div>
+          <div class="xi"><span>Straight-bar Dips</span><span class="rx disp w8">5 × submax</span></div>
+          <div class="xi"><span>Push-ups</span><span class="rx disp w8">4 × 12</span></div>
+          <div class="xi"><span>Pike Push-ups</span><span class="rx disp w8">3 × 8</span></div>
+          <div class="xi"><span>Inverted Rows</span><span class="rx disp w8">3 × 8-12</span></div>
+          <div class="xi"><span>Hollow Hold</span><span class="rx disp w8">3 × 30s</span></div>
+          <div class="xact"><button class="btn slab"><span>Log manually</span></button><button class="btn dash"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg><span>Add exercise</span></button></div>
+        </div></li><li class="tli later  last"><span class="node">3</span>
+  <div><div class="t1 disp w8">C · Legs, Hinge &amp; Core</div><div class="t2">Thu · 5 exercises · about 30 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li></ol>
+    <div class="trained"><span class="t2">Trained 7 weeks on this plan</span><span class="wds" role="img" aria-label="Last eight weeks: one missed, six met, this week in progress"><i class="wd"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd f"></i><i class="wd p"></i></span></div>
+    
+  </div><div class="sbar">
+  <button class="ib slab" aria-label="Log manually"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-calendar-check"/></svg></button>
+  <div class="who"><span class="lab">Up next · Wed</span><span class="disp w8">B · Push + Volume</span></div>
+  <button class="start slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg><span class="disp">Start</span></button></div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab on"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes"><p>Opening a row shows that day's exercises, kit and the dose in the display face (today it is plain text like "5 × submax"). Per-day Log manually and Add exercise live here. The page stays one scroll. Edit mode keeps working on these rows.</p></div></figure>
+<figure class="fig"><figcaption class="cap">Variant 2 · the end state</figcaption><div class="phone skin-dark" style="width:414px;height:auto;border-radius:0"><div style="padding:16px"><div class="card">
+  <span class="lab acc">Programme done</span>
+  <div class="disp" style="font-size:24px;margin:4px 0">18 of 18 · 23 Nov to 3 Jan</div>
+  <div class="t2">Nothing is locked. You can keep logging against this plan.</div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn big slab lime" style="flex:1"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-rotate"/></svg><span>Run it again</span></button><button class="btn big slab" style="flex:1"><span>Pick another plan</span></button></div></div></div></div><div class="notes"><p>After the last week the card flips to "Programme done". Nothing is locked: Run it again resets the start date, Pick another plan goes to the list. This card replaces the programme card, not the timeline.</p></div></figure>
+</div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="sec" id="b">
+<h2>B. Plans list card</h2>
+<p class="intent"><b>Design intent:</b> one card about 104px tall (before: 239 to 269px) that still shows role, days per week, kit and favourite, and gets a picture slot. It trades away the inline Active switch and the role dropdown.</p>
+<div class="row">
+<figure class="fig"><figcaption class="cap">Before · Apex dark</figcaption><img class="shot" src="current/plans-apex-dark-414.png" width="414" height="896" alt="Before · Apex dark"><div class="notes"><p>One card and a sliver of the next fit. Each card repeats the Active switch, a role dropdown, a sentence under it, and one long tag per day.</p></div></figure>
+<figure class="fig  "><figcaption class="cap">After · Apex dark</figcaption><div class="phone skin-dark " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib " aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr">
+    <h2 class="ptitle disp" style="margin-top:16px">Training plans</h2>
+    <div class="sbtn"><div class="search"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg><span>Search plans</span></div>
+      <button class="btn slab"><span class="disp w8" style="font-size:17px">Browse</span></button><button class="btn slab"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg><span class="disp w8" style="font-size:17px">Plan</span></button></div>
+    <div class="inuse"><div style="flex:1;min-width:0"><span class="lab">In use · next Wed</span><div class="disp w8" style="font-size:20px;margin-top:4px">B · Push + Volume</div></div>
+      <button class="start slab lime" style="min-width:104px"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg><span class="disp">Start</span></button></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px;font-weight:600"><span style="display:flex;gap:8px;align-items:center"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-filter"/></svg>Filters</span><span class="dim" style="display:flex;gap:8px;align-items:center;font-weight:500"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg>How plans work</span></div>
+    <div class="pc act"><span class="th" aria-label="First exercise picture goes here"><svg class="i " width="24" height="24" aria-hidden="true"><use href="#i-image"/></svg></span>
+    <div class="nm disp w8">Get over the bar</div><button class="ib fav" aria-label="Favourite"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg></button>
+    <div class="r2"><span class="wk" role="img" aria-label="Trains on 0, 2, 3"><b class="slab on">M</b><b class="slab ">T</b><b class="slab on">W</b><b class="slab on">T</b><b class="slab ">F</b><b class="slab ">S</b><b class="slab ">S</b></span><span class="tag slab lime">Main · on</span></div>
+    <div class="r3">3 days a week · Pull-up bar, Box or step +1</div></div><div class="pc "><span class="th" aria-label="First exercise picture goes here"><svg class="i " width="24" height="24" aria-hidden="true"><use href="#i-image"/></svg></span>
+    <div class="nm disp w8">Rest &amp; recovery</div><button class="ib fav" aria-label="Favourite"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg></button>
+    <div class="r2"><span class="wk" role="img" aria-label="Trains on 6"><b class="slab ">M</b><b class="slab ">T</b><b class="slab ">W</b><b class="slab ">T</b><b class="slab ">F</b><b class="slab ">S</b><b class="slab on">S</b></span><span class="tag slab ">Backup · off</span></div>
+    <div class="r3">1 day + any day · Outdoors</div></div><div class="pc "><span class="th" aria-label="First exercise picture goes here"><svg class="i " width="24" height="24" aria-hidden="true"><use href="#i-image"/></svg></span>
+    <div class="nm disp w8">Trail base — road to 15 km</div><button class="ib fav" aria-label="Favourite"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg></button>
+    <div class="r2"><span class="wk" role="img" aria-label="Trains on 1, 5"><b class="slab ">M</b><b class="slab on">T</b><b class="slab ">W</b><b class="slab ">T</b><b class="slab ">F</b><b class="slab on">S</b><b class="slab ">S</b></span><span class="tag slab ">Add-on · off</span></div>
+    <div class="r3">2 days a week · Treadmill or road, Trail</div></div><div class="pc "><span class="th" aria-label="First exercise picture goes here"><svg class="i " width="24" height="24" aria-hidden="true"><use href="#i-image"/></svg></span>
+    <div class="nm disp w8">Kettlebell at home</div><button class="ib fav" aria-label="Favourite"><svg class="i acc" width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg></button>
+    <div class="r2"><span class="wk" role="img" aria-label="Trains on 0, 2, 4"><b class="slab on">M</b><b class="slab ">T</b><b class="slab on">W</b><b class="slab ">T</b><b class="slab on">F</b><b class="slab ">S</b><b class="slab ">S</b></span><span class="tag slab ">Main · off</span></div>
+    <div class="r3">3 days a week · Kettlebell</div></div>
+  </div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab on"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes">
+  <dl><dt>Gains</dt><dd>Four cards fit under the title, search and Start strip; today one card and a sliver of the next fit. The week is a seven-cell strip, so days per week reads at a glance instead of as three long tags. Role and state are one tag: "Main · on", "Backup · off".</dd><dt>Gives up</dt><dd>Active and the role are no longer switchable on the card; they move to the plan page. The per-day names (A, B, C) leave the list and show on the plan page.</dd></dl>
+  <dl><dt>Needs that does not exist today</dt><dd>Nothing stored. The 56 × 56 picture is the plan's first exercise image (free-exercise-db frame, or the Muscle Map for push-up, squat and pull-up). A plan whose first exercise has no image keeps the neutral slot shown here. The strip comes from the weekday of each day; "any day" plans get no lit cell. The kit line is the existing equipment list, cut to two names and "+n".</dd></dl></div></figure>
+<figure class="fig"><figcaption class="cap">The same card, white-light and Calm</figcaption>
+  <div class="phone skin-light" style="width:414px;height:auto;border-radius:0"><div style="padding:16px 16px 8px"><div class="pc act"><span class="th" aria-label="First exercise picture goes here"><svg class="i " width="24" height="24" aria-hidden="true"><use href="#i-image"/></svg></span>
+    <div class="nm disp w8">Get over the bar</div><button class="ib fav" aria-label="Favourite"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg></button>
+    <div class="r2"><span class="wk" role="img" aria-label="Trains on 0, 2, 3"><b class="slab on">M</b><b class="slab ">T</b><b class="slab on">W</b><b class="slab on">T</b><b class="slab ">F</b><b class="slab ">S</b><b class="slab ">S</b></span><span class="tag slab lime">Main · on</span></div>
+    <div class="r3">3 days a week · Pull-up bar, Box or step +1</div></div><div class="pc "><span class="th" aria-label="First exercise picture goes here"><svg class="i " width="24" height="24" aria-hidden="true"><use href="#i-image"/></svg></span>
+    <div class="nm disp w8">Rest &amp; recovery</div><button class="ib fav" aria-label="Favourite"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg></button>
+    <div class="r2"><span class="wk" role="img" aria-label="Trains on 6"><b class="slab ">M</b><b class="slab ">T</b><b class="slab ">W</b><b class="slab ">T</b><b class="slab ">F</b><b class="slab ">S</b><b class="slab on">S</b></span><span class="tag slab ">Backup · off</span></div>
+    <div class="r3">1 day + any day · Outdoors</div></div></div></div>
+  <div class="phone skin-calm" style="width:414px;height:auto;border-radius:0;margin-top:16px"><div style="padding:16px 16px 8px"><div class="pc act"><span class="th" aria-label="First exercise picture goes here"><svg class="i " width="24" height="24" aria-hidden="true"><use href="#i-image"/></svg></span>
+    <div class="nm disp w8">Get over the bar</div><button class="ib fav" aria-label="Favourite"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg></button>
+    <div class="r2"><span class="wk" role="img" aria-label="Trains on 0, 2, 3"><b class="slab on">M</b><b class="slab ">T</b><b class="slab on">W</b><b class="slab on">T</b><b class="slab ">F</b><b class="slab ">S</b><b class="slab ">S</b></span><span class="tag slab lime">Main · on</span></div>
+    <div class="r3">3 days a week · Pull-up bar, Box or step +1</div></div><div class="pc "><span class="th" aria-label="First exercise picture goes here"><svg class="i " width="24" height="24" aria-hidden="true"><use href="#i-image"/></svg></span>
+    <div class="nm disp w8">Rest and recovery</div><button class="ib fav" aria-label="Favourite"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-star"/></svg></button>
+    <div class="r2"><span class="wk" role="img" aria-label="Trains on 6"><b class="slab ">M</b><b class="slab ">T</b><b class="slab ">W</b><b class="slab ">T</b><b class="slab ">F</b><b class="slab ">S</b><b class="slab on">S</b></span><span class="tag slab ">Backup · off</span></div>
+    <div class="r3">1 day + any day · Outdoors</div></div></div></div>
+  <div class="notes"><p>White-light cards stand off the page by the hairline and drop that Apex light already uses. Calm keeps sentence case, a 12px radius and a tinted active card, with the same slots in the same places. The Calm role tag drops its slab for a quiet tint.</p></div></figure>
+</div>
+</section>
+
+<!-- ================= C ================= -->
+<section class="sec" id="c">
+<h2>C. Progress</h2>
+<p class="intent"><b>Design intent:</b> make the Profile page open with progress (this week, this month, a month calendar), then keep everything it already does well underneath. Placed on Profile, not a new tab: the tab bar already holds six, and the person icon in the header already leads here. History keeps its 16-week grid and session list.</p>
+<div class="row">
+<figure class="fig"><figcaption class="cap">Before · Profile, top</figcaption><img class="shot" src="current/profile-apex-dark-414.png" width="414" height="896" alt="Before · Profile, top"><div class="notes"><p>Today's top: an identity card, then the level card, then body tiles. Nothing on this page says how this week or this month is going.</p></div></figure>
+<figure class="fig  "><figcaption class="cap">After · Profile, top · Apex dark</figcaption><div class="phone skin-dark " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib slab lime" aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr">
+    <h2 class="ptitle disp" style="margin-top:8px">Profile</h2>
+    <div class="card">
+      <div class="calh"><span class="lab">This week · 7 to 13 Dec</span><span class="lab acc">Goals</span></div>
+      <div class="rings">
+        <div class="rg"><div class="ringw"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="none" stroke="var(--track)" stroke-width="8"/><circle cx="42" cy="42" r="38" fill="none" stroke="var(--aline)" stroke-width="8" stroke-dasharray="79.6 238.8" transform="rotate(-90 42 42)"/></svg><span class="fig2 disp">1</span></div><span class="nm2">Workouts</span><span class="t2">of 3 · 2 to go</span></div>
+        <div class="rg"><div class="ringw"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="none" stroke="var(--track)" stroke-width="8"/><circle cx="42" cy="42" r="38" fill="none" stroke="var(--aline)" stroke-width="8" stroke-dasharray="90.2 238.8" transform="rotate(-90 42 42)"/></svg><span class="fig2 disp">34</span></div><span class="nm2">Minutes</span><span class="t2">of 90 · 56 to go</span></div>
+      </div></div>
+    <div class="card" style="margin-top:8px">
+      <span class="lab">December so far</span>
+      <div class="stats3"><div><div class="v disp">3</div><div class="lab">Sessions</div></div><div><div class="v disp">96</div><div class="lab">Minutes</div></div><div><div class="v disp acc">2</div><div class="lab">PBs</div></div></div></div>
+    <div class="card" style="margin-top:8px">
+    <div class="calh"><button class="ib" aria-label="Previous month"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><span class="disp">December 2026</span><button class="ib" aria-label="Next month" style="color:var(--dim);opacity:.4"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+    <div class="cal"><span class="wdn">M</span><span class="wdn">T</span><span class="wdn">W</span><span class="wdn">T</span><span class="wdn">F</span><span class="wdn">S</span><span class="wdn">S</span><span class="cd mute"><span class="dn">30</span></span><span class="cd mute"><span class="dn slab" >1</span></span><span class="cd tr"><span class="dn slab" aria-label="trained">2</span></span><span class="cd tr"><span class="dn slab" aria-label="trained">3</span></span><span class="cd mute"><span class="dn slab" >4</span></span><span class="cd mute"><span class="dn slab" >5</span></span><span class="cd mute"><span class="dn slab" >6</span></span><span class="cd tr"><span class="dn slab" aria-label="trained">7</span></span><span class="cd td"><span class="dn slab" >8</span></span><span class="cd pl"><span class="dn slab" >9</span></span><span class="cd pl"><span class="dn slab" >10</span></span><span class="cd"><span class="dn slab" >11</span></span><span class="cd"><span class="dn slab" >12</span></span><span class="cd"><span class="dn slab" >13</span></span><span class="cd pl"><span class="dn slab" >14</span></span><span class="cd"><span class="dn slab" >15</span></span><span class="cd pl"><span class="dn slab" >16</span></span><span class="cd pl"><span class="dn slab" >17</span></span><span class="cd"><span class="dn slab" >18</span></span><span class="cd"><span class="dn slab" >19</span></span><span class="cd"><span class="dn slab" >20</span></span><span class="cd pl"><span class="dn slab" >21</span></span><span class="cd"><span class="dn slab" >22</span></span><span class="cd pl"><span class="dn slab" >23</span></span><span class="cd pl"><span class="dn slab" >24</span></span><span class="cd"><span class="dn slab" >25</span></span><span class="cd"><span class="dn slab" >26</span></span><span class="cd"><span class="dn slab" >27</span></span><span class="cd pl"><span class="dn slab" >28</span></span><span class="cd"><span class="dn slab" >29</span></span><span class="cd pl"><span class="dn slab" >30</span></span><span class="cd pl"><span class="dn slab" >31</span></span><span class="cd mute"><span class="dn">1</span></span><span class="cd mute"><span class="dn">2</span></span><span class="cd mute"><span class="dn">3</span></span></div>
+    <div class="legend"><span><i class="lg-tr"></i>Trained</span><span><i class="lg-td"></i>Today</span><span><i class="lg-pl"></i>Planned</span></div>
+    <div style="display:flex;justify-content:flex-start;margin-top:4px"><button class="btn big slab"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-calendar"/></svg><span class="disp w8" style="font-size:17px">Log a past session</span></button></div>
+  </div>
+  </div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes">
+  <dl><dt>Gains</dt><dd>This week as two plain rings: workouts against the goal, minutes against a target. This month as three figures. A month calendar with trained days lit, today ringed, planned days dotted, and "Log a past session" under it, all on the first screen.</dd><dt>Gives up</dt><dd>The identity card and level card move below the calendar. The calendar overlaps the History grid in purpose, so the two should be told apart in lane 5: month at a glance here, 16 weeks of rhythm there.</dd></dl>
+  <dl><dt>Needs that does not exist today</dt><dd><b>A weekly minutes target needs a new goal metric</b>, for example <code>minutes-per-week</code> beside <code>workouts-per-week</code>. Without one the Minutes ring has no target: it shows "34 min" as a plain figure and a "Set a minutes goal" link. Minutes are the sum of saved <code>duration_min</code>; a session logged by hand with no duration adds nothing, and the card should say how many sessions had none. Month PBs assume records carry a date (Records shows date links, so likely true; not checked).</dd></dl></div></figure>
+<figure class="fig  "><figcaption class="cap">After · Profile, below the calendar</figcaption><div class="phone skin-dark " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib slab lime" aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr" style="padding-top:8px">
+    <div class="card" style="border-top:4px solid var(--aline)">
+      <div class="lvl"><svg width="64" height="72" viewBox="0 0 64 72" aria-hidden="true"><polygon points="32,3 61,19 61,53 32,69 3,53 3,19" fill="none" stroke="var(--aline)" stroke-width="5"/><text x="32" y="48" text-anchor="middle" font-family="Barlow Condensed" font-style="italic" font-weight="900" font-size="34" fill="var(--ink)">1</text></svg>
+        <div><div class="disp">Level 1</div><div class="lab">Sample athlete · rank Rookie</div></div></div>
+      <div class="xp" role="img" aria-label="0 of 200 XP"></div>
+      <div class="xpl"><span>0 / 200 XP</span><span class="acc" style="font-weight:700">200 to go</span></div>
+      <div class="stats3 hair" style="padding-top:12px">
+        <div><div class="v disp">22</div><div class="lab">Sessions</div></div><div><div class="v disp acc">36</div><div class="lab">PBs</div></div><div><div class="v disp">6<small style="font-size:20px"> of 9</small></div><div class="lab">Medals</div></div></div></div>
+    <div class="link"><svg class="i acc" width="24" height="24" aria-hidden="true"><use href="#i-trophy"/></svg><div style="flex:1"><b>Records</b><span class="d">36 personal bests</span></div><svg class="i dim" width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></div>
+    <div class="link"><svg class="i acc" width="24" height="24" aria-hidden="true"><use href="#i-bell"/></svg><div style="flex:1"><b>Reminders</b><span class="d">Mon, Wed, Thu at 18:00 · calendar</span></div><svg class="i dim" width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></div>
+    <div class="tiles"><div class="tile"><svg class="i acc" width="20" height="20" aria-hidden="true"><use href="#i-scale"/></svg><div class="v disp">82.4<small> kg</small></div><div class="lab">Weight</div></div><div class="tile"><svg class="i acc" width="20" height="20" aria-hidden="true"><use href="#i-ruler"/></svg><div class="v disp">88<small> cm</small></div><div class="lab">Waist</div></div></div>
+    <div class="card" style="margin-top:8px"><div class="calh"><span class="disp" style="font-size:20px">Weight trend</span><span class="lab acc">-1.8 kg since 29 Oct</span></div>
+      <svg viewBox="0 0 340 64" width="100%" height="64" aria-hidden="true" style="display:block;margin-top:8px"><polyline points="8,10 150,38 328,54" fill="none" stroke="var(--aline)" stroke-width="3"/><circle cx="328" cy="54" r="4" fill="var(--aline)"/></svg></div>
+    <div class="calh" style="margin-top:16px"><span class="disp" style="font-size:24px">Body log</span><button class="btn slab"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-plus"/></svg><span class="disp w8" style="font-size:17px">Measurement</span></button></div>
+    <div class="card" style="padding:12px 16px"><div class="disp w8" style="font-size:20px">5 Dec</div><div class="t2" style="font-size:15px">weight 82.4 · waist 88</div></div>
+  </div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes">
+  <p><b>Kept, as is:</b> level and XP, the five-rank track's figures, sessions, PBs and medals, a Records link, body tiles, the weight trend and the body log. The Records row is now a full-width link instead of an unlabelled corner button. A Reminders row is added here (screen D).</p>
+  <p>No steps and no distance: the plugin cannot read the phone's health data, so those slots from the reference app are left out rather than shown empty.</p></div></figure>
+</div>
+<div class="row">
+<figure class="fig"><figcaption class="cap">Before · Profile, scrolled</figcaption><img class="shot" src="current/profile-apex-dark-414-scroll.png" width="414" height="896" alt="Before · Profile, scrolled"><div class="notes"><p>Body log and progress photos, unchanged by this proposal.</p></div></figure>
+<figure class="fig  "><figcaption class="cap">After · Profile, top · white-light</figcaption><div class="phone skin-light " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib slab lime" aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr">
+    <h2 class="ptitle disp" style="margin-top:8px">Profile</h2>
+    <div class="card">
+      <div class="calh"><span class="lab">This week · 7 to 13 Dec</span><span class="lab acc">Goals</span></div>
+      <div class="rings">
+        <div class="rg"><div class="ringw"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="none" stroke="var(--track)" stroke-width="8"/><circle cx="42" cy="42" r="38" fill="none" stroke="var(--aline)" stroke-width="8" stroke-dasharray="79.6 238.8" transform="rotate(-90 42 42)"/></svg><span class="fig2 disp">1</span></div><span class="nm2">Workouts</span><span class="t2">of 3 · 2 to go</span></div>
+        <div class="rg"><div class="ringw"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="none" stroke="var(--track)" stroke-width="8"/><circle cx="42" cy="42" r="38" fill="none" stroke="var(--aline)" stroke-width="8" stroke-dasharray="90.2 238.8" transform="rotate(-90 42 42)"/></svg><span class="fig2 disp">34</span></div><span class="nm2">Minutes</span><span class="t2">of 90 · 56 to go</span></div>
+      </div></div>
+    <div class="card" style="margin-top:8px">
+      <span class="lab">December so far</span>
+      <div class="stats3"><div><div class="v disp">3</div><div class="lab">Sessions</div></div><div><div class="v disp">96</div><div class="lab">Minutes</div></div><div><div class="v disp acc">2</div><div class="lab">PBs</div></div></div></div>
+    <div class="card" style="margin-top:8px">
+    <div class="calh"><button class="ib" aria-label="Previous month"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-chevron-left"/></svg></button><span class="disp">December 2026</span><button class="ib" aria-label="Next month" style="color:var(--dim);opacity:.4"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-chevron-right"/></svg></button></div>
+    <div class="cal"><span class="wdn">M</span><span class="wdn">T</span><span class="wdn">W</span><span class="wdn">T</span><span class="wdn">F</span><span class="wdn">S</span><span class="wdn">S</span><span class="cd mute"><span class="dn">30</span></span><span class="cd mute"><span class="dn slab" >1</span></span><span class="cd tr"><span class="dn slab" aria-label="trained">2</span></span><span class="cd tr"><span class="dn slab" aria-label="trained">3</span></span><span class="cd mute"><span class="dn slab" >4</span></span><span class="cd mute"><span class="dn slab" >5</span></span><span class="cd mute"><span class="dn slab" >6</span></span><span class="cd tr"><span class="dn slab" aria-label="trained">7</span></span><span class="cd td"><span class="dn slab" >8</span></span><span class="cd pl"><span class="dn slab" >9</span></span><span class="cd pl"><span class="dn slab" >10</span></span><span class="cd"><span class="dn slab" >11</span></span><span class="cd"><span class="dn slab" >12</span></span><span class="cd"><span class="dn slab" >13</span></span><span class="cd pl"><span class="dn slab" >14</span></span><span class="cd"><span class="dn slab" >15</span></span><span class="cd pl"><span class="dn slab" >16</span></span><span class="cd pl"><span class="dn slab" >17</span></span><span class="cd"><span class="dn slab" >18</span></span><span class="cd"><span class="dn slab" >19</span></span><span class="cd"><span class="dn slab" >20</span></span><span class="cd pl"><span class="dn slab" >21</span></span><span class="cd"><span class="dn slab" >22</span></span><span class="cd pl"><span class="dn slab" >23</span></span><span class="cd pl"><span class="dn slab" >24</span></span><span class="cd"><span class="dn slab" >25</span></span><span class="cd"><span class="dn slab" >26</span></span><span class="cd"><span class="dn slab" >27</span></span><span class="cd pl"><span class="dn slab" >28</span></span><span class="cd"><span class="dn slab" >29</span></span><span class="cd pl"><span class="dn slab" >30</span></span><span class="cd pl"><span class="dn slab" >31</span></span><span class="cd mute"><span class="dn">1</span></span><span class="cd mute"><span class="dn">2</span></span><span class="cd mute"><span class="dn">3</span></span></div>
+    <div class="legend"><span><i class="lg-tr"></i>Trained</span><span><i class="lg-td"></i>Today</span><span><i class="lg-pl"></i>Planned</span></div>
+    <div style="display:flex;justify-content:flex-start;margin-top:4px"><button class="btn big slab"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-calendar"/></svg><span class="disp w8" style="font-size:17px">Log a past session</span></button></div>
+  </div>
+  </div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes"><p>Rings and the calendar's planned dot use the deep accent line (<code>#4b7d0e</code>), the tone the plugin already uses for thin marks on white. Trained days are the bright lime slab with dark ink.</p><p>Tap a lit day to open that session. Tap the month arrows to move back; forward is dimmed in the current month.</p></div></figure>
+</div>
+</section>
+
+<!-- ================= D ================= -->
+<section class="sec" id="d">
+<h2>D. Reminders</h2>
+<p class="intent"><b>Design intent:</b> offer only what can ring. The phone's calendar rings; Gym Vault writes the calendar file. The in-app nudge is a line on Today, not a notification. The reference app's three switches would have implied push notifications the plugin cannot send.</p>
+<div class="row">
+<figure class="fig  "><figcaption class="cap">Reminders · Apex dark</figcaption><div class="phone skin-dark " style="width:414px;height:896px"><header class="ahead">
+  <span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib slab lime" aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button>
+  <button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button>
+  <button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header><div class="scr">
+    <div class="navrow" style="margin-top:8px"><button class="ib slab" aria-label="Back"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><h2 class="disp" style="font-size:37px;margin:0 0 0 12px">Reminders</h2></div>
+    <div class="say" style="margin-top:12px"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-info"/></svg><span>Obsidian cannot notify you while it is closed, so your calendar does the ringing.</span></div>
+    <div class="card">
+      <div class="calh" style="min-height:44px"><span class="lab">Calendar reminder</span><button class="btn" style="color:var(--atext);padding:0"><span>Use my plan's days</span></button></div>
+      <div class="sentence"><span>Remind me to train at</span><span class="tfield disp">18:00</span></div>
+      <div class="lab" style="margin:8px 0 4px">On</div>
+      <div class="days" role="group" aria-label="Days"><button class="slab on" aria-pressed="true">M</button><button class="slab " aria-pressed="false">T</button><button class="slab on" aria-pressed="true">W</button><button class="slab on" aria-pressed="true">T</button><button class="slab " aria-pressed="false">F</button><button class="slab " aria-pressed="false">S</button><button class="slab " aria-pressed="false">S</button></div>
+      <button class="btn big slab lime" style="width:100%;margin-top:16px"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-calendar"/></svg><span class="disp">Add to calendar</span></button>
+      <p class="t2" style="margin:8px 0 0">Writes Gym/Gym Vault reminders.ics, then opens it so Calendar can add the events. To change the time, add it again. To stop, delete the events in Calendar.</p>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="calh" style="min-height:44px"><div style="flex:1"><div style="font-size:17px;font-weight:700;line-height:22px">Nudge me on Today</div><div class="t2">Shown when you open Gym Vault. It does not ring.</div></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+      <div class="sentence" style="margin:12px 0 0;flex-wrap:nowrap"><span>Nudge after</span><span class="step"><button class="ib slab" aria-label="Fewer days"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-minus"/></svg></button><b class="disp">3</b><button class="ib slab" aria-label="More days"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-plus"/></svg></button></span><span>days</span></div>
+    </div>
+  </div><nav class="tabbar" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span class="disp w8">Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span class="disp w8">Exercises</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span class="disp w8">Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span class="disp w8">Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span class="disp w8">Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span class="disp w8">History</span></span></nav></div><div class="notes">
+  <p><b>One sentence on the page:</b> "Obsidian cannot notify you while it is closed, so your calendar does the ringing."</p>
+  <dl><dt>Gains</dt><dd>Two honest controls. "Add to calendar" is a button, not a switch, because it is an action with no on state to keep in sync. The nudge is the only switch, and says it does not ring.</dd><dt>Gives up</dt><dd>No "next workout" reminder and no "after N days" ring. Both need a notification the app cannot send while closed; the calendar event covers the daily case.</dd></dl>
+  <dl><dt>Needs that does not exist today</dt><dd>Two new settings (time, days) and a nudge setting (days, default 3). The file is written to <code>Gym/Gym Vault reminders.ics</code>: weekly repeating events with an alarm at the start time, using fixed event ids so adding it again updates the events. The nudge reads the date of the last logged workout. This is the route the owner's reminders plugin uses; I did not open that plugin, so the exact file layout is a hand-off check.</dd></dl></div></figure>
+<figure class="fig"><figcaption class="cap">The nudge, as it shows on Today</figcaption><div class="phone skin-dark" style="width:414px;height:auto;border-radius:0"><div style="padding:16px"><div class="lab" style="margin-bottom:8px">On Today · Friday · last session was Monday</div><div class="nudge"><div class="tx"><b>It has been 3 days.</b> Next is B · Push + Volume.</div><button class="btn slab lime"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-play"/></svg><span class="disp">Start</span></button><button class="ib" aria-label="Dismiss"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-x"/></svg></button></div></div></div><div class="notes"><p>A one-line card at the top of Today, shown only when the last logged session is at least the chosen number of days old. Start opens the next session; the cross hides it for the day. It appears only while the app is open.</p></div></figure>
+<figure class="fig"><figcaption class="cap">Limits to design around</figcaption><div class="notes" style="margin-top:0">
+  <dl><dt>It cannot switch itself off.</dt><dd>Once Calendar has the events, the plugin cannot remove them. The card says so in one line: "To stop, delete the events in Calendar."</dd>
+  <dt>It needs one tap on the phone.</dt><dd>Opening the file hands it to Calendar, which asks to add the events. I could not test this on an iPhone, so the exact steps are unverified.</dd>
+  <dt>It only rings if Calendar alerts are on.</dt><dd>That is a phone setting. Gym Vault cannot check it.</dd>
+  <dt>Where it lives.</dt><dd>As a Reminders row on Profile (shown in C). Obsidian's own settings tab would also work, but time and day chips fit better in the plugin's own page.</dd>
+  <dt>Calm.</dt><dd>Same card, sentence case, 12px radius, the sentence kept as is. It is already short.</dd></dl></div></figure>
+</div>
+</section>
+
+<!-- ================= E ================= -->
+<section class="sec" id="e">
+<h2>E. The Calm version of the plan page</h2>
+<p class="intent"><b>Design intent:</b> the same structure as Variant 1, with less in it: sentence case, no uppercase labels, one note row instead of three, and no weeks-trained line. Calm's verdict from earlier was "too busy, too much text", so it keeps only what answers "what is next, and how is my week".</p>
+<div class="row">
+<figure class="fig"><figcaption class="cap">Before · Calm light</figcaption><img class="shot" src="current/plan-calm-light-414.png" width="414" height="896" alt="Before · Calm light"><div class="notes"><p>Same problem as Apex: switch and three role rows above the days.</p></div></figure>
+<figure class="fig  "><figcaption class="cap">After · Calm light</figcaption><div class="phone skin-calm " style="width:414px;height:896px"><header class="ahead"><span class="logo slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-dumbbell"/></svg></span><span class="disp wm">Gym Vault</span><span class="sp"></span>
+  <button class="ib" aria-label="Profile"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-user"/></svg></button><button class="ib" aria-label="Share"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-share"/></svg></button><button class="ib" aria-label="Settings"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-settings"/></svg></button></header>
+  <nav class="ctabs" aria-label="Pages"><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-flame"/></svg><span>Today</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-dumbbell"/></svg><span>Exercises</span></span><span class="tab on"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-clipboard"/></svg><span>Plans</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-target"/></svg><span>Goals</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-foot"/></svg><span>Running</span></span><span class="tab "><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></span></nav><div class="scr">
+    <div class="navrow" style="margin-top:8px"><button class="ib slab" aria-label="Back"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-arrow-left"/></svg></button><span class="sp"></span><button class="ib" aria-label="Favourite"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-star"/></svg></button><button class="ib" aria-label="Edit plan"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-pencil"/></svg></button><button class="ib" aria-label="More"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+    <h2 class="ptitle disp">Get over the bar</h2>
+    <button class="rolerow"><b>Main plan</b><span class="dim">·</span><b>On</b><span class="sp"></span><span class="more">How it runs</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    <div class="card goal" style="margin-top:8px"><div class="circles"><span class="c  f"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span><span class="c  n"></span><span class="c  "></span></div><div><div class="big disp">1 of 3 this week</div><div class="t2">2 to go</div></div></div>
+    <ol class="tl"><li class="tli done first "><span class="node"><svg class="i " width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg></span>
+  <div><div class="t1 disp w8">A · Pull priority</div><div class="t2">Mon 7 Dec · done · 34 min</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli next  "><span class="node">2</span>
+  <div><div class="t1 disp w8">B · Push + volume</div><div class="t2">Wednesday · 5 exercises</div></div><span class="flag slab lime">Up next</span><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li><li class="tli later  last"><span class="node">3</span>
+  <div><div class="t1 disp w8">C · Legs, hinge and core</div><div class="t2">Thursday · 5 exercises</div></div><span class="chev"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></li></ol>
+    <div class="sect"></div><div class="fold"><span>About this plan</span><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-chevron-down"/></svg></div>
+  </div><div class="sbar">
+  <button class="ib slab" aria-label="Log manually"><svg class="i " width="22" height="22" aria-hidden="true"><use href="#i-calendar-check"/></svg></button>
+  <div class="who"><span class="lab">Next · Wednesday</span><span class="disp w8">B · Push + volume</span></div>
+  <button class="start slab lime"><svg class="i " width="20" height="20" aria-hidden="true"><use href="#i-play"/></svg><span>Start</span></button></div></div><div class="notes">
+  <dl><dt>Gains</dt><dd>One screen holds the title, role in a line, the week goal, three sessions and Start. Far less text than before.</dd><dt>Gives up</dt><dd>No weeks-trained line or dots (they are on Variant 1 only). Everything else on the plan page is one tap away in the opened day or the sheet.</dd></dl>
+  <dl><dt>Needs that does not exist today</dt><dd>Nothing new. Variant 2 works in Calm the same way: the notch bar becomes a plain bar and "Week 3 of 6" stays sentence case.</dd></dl></div></figure>
+</div>
+</section>
+</main>
+</body>
+</html>

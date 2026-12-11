@@ -1,0 +1,826 @@
+{
+ "today-work-apex-dark-414": {
+  "head": {
+   "x": 0,
+   "y": 127,
+   "w": 414,
+   "h": 179,
+   "r": 414,
+   "b": 306
+  },
+  "title": {
+   "x": 16,
+   "y": 216.1,
+   "w": 306,
+   "h": 26.9,
+   "r": 322,
+   "b": 243
+  },
+  "titleFs": "32px",
+  "titleLines": 1,
+  "titleFirstFs": "32px",
+  "titleCls": "gv-display gv-hero-title is-fit-32 is-split",
+  "over": {
+   "x": 16,
+   "y": 180.4,
+   "w": 306,
+   "h": 14.4,
+   "r": 322,
+   "b": 194.8
+  },
+  "overFs": "12px",
+  "hex": {
+   "x": 330,
+   "y": 163,
+   "w": 68,
+   "h": 80,
+   "r": 398,
+   "b": 243
+  },
+  "sub": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "subFs": "15px",
+  "meta": {
+   "x": 16,
+   "y": 251,
+   "w": 382,
+   "h": 21,
+   "r": 398,
+   "b": 272
+  },
+  "metaFs": "15px",
+  "level": {
+   "x": 16,
+   "y": 56,
+   "w": 382,
+   "h": 59,
+   "r": 398,
+   "b": 115
+  },
+  "page": {
+   "x": 0,
+   "y": 56,
+   "w": 414,
+   "h": 783,
+   "r": 414,
+   "b": 839
+  },
+  "kicker": {
+   "x": 16,
+   "y": 139,
+   "w": 382,
+   "h": 16,
+   "r": 398,
+   "b": 155
+  },
+  "hOverflow": false,
+  "titleTextRight": 242.2,
+  "titleHitsBadge": false,
+  "titleClipped": false,
+  "slab": {
+   "x": 0,
+   "y": 729,
+   "w": 414,
+   "h": 110,
+   "r": 414,
+   "b": 839
+  },
+  "slabPos": "sticky",
+  "nav": {
+   "x": 0,
+   "y": 839,
+   "w": 414,
+   "h": 57,
+   "r": 414,
+   "b": 896
+  },
+  "xpChip": "From +180 XP"
+ },
+ "today-work-apex-dark-375": {
+  "head": {
+   "x": 0,
+   "y": 127,
+   "w": 375,
+   "h": 179,
+   "r": 375,
+   "b": 306
+  },
+  "title": {
+   "x": 16,
+   "y": 216.1,
+   "w": 267,
+   "h": 26.9,
+   "r": 283,
+   "b": 243
+  },
+  "titleFs": "32px",
+  "titleLines": 1,
+  "titleFirstFs": "32px",
+  "titleCls": "gv-display gv-hero-title is-fit-32 is-split",
+  "over": {
+   "x": 16,
+   "y": 180.4,
+   "w": 267,
+   "h": 14.4,
+   "r": 283,
+   "b": 194.8
+  },
+  "overFs": "12px",
+  "hex": {
+   "x": 291,
+   "y": 163,
+   "w": 68,
+   "h": 80,
+   "r": 359,
+   "b": 243
+  },
+  "sub": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "subFs": "15px",
+  "meta": {
+   "x": 16,
+   "y": 251,
+   "w": 343,
+   "h": 21,
+   "r": 359,
+   "b": 272
+  },
+  "metaFs": "15px",
+  "level": {
+   "x": 16,
+   "y": 56,
+   "w": 343,
+   "h": 59,
+   "r": 359,
+   "b": 115
+  },
+  "page": {
+   "x": 0,
+   "y": 56,
+   "w": 375,
+   "h": 554,
+   "r": 375,
+   "b": 610
+  },
+  "kicker": {
+   "x": 16,
+   "y": 139,
+   "w": 343,
+   "h": 16,
+   "r": 359,
+   "b": 155
+  },
+  "hOverflow": false,
+  "titleTextRight": 242.2,
+  "titleHitsBadge": false,
+  "titleClipped": false,
+  "slab": {
+   "x": 0,
+   "y": 500,
+   "w": 375,
+   "h": 110,
+   "r": 375,
+   "b": 610
+  },
+  "slabPos": "sticky",
+  "nav": {
+   "x": 0,
+   "y": 610,
+   "w": 375,
+   "h": 57,
+   "r": 375,
+   "b": 667
+  },
+  "xpChip": "From +180 XP"
+ },
+ "today-work-apex-light-414": {
+  "head": {
+   "x": 0,
+   "y": 127,
+   "w": 414,
+   "h": 179,
+   "r": 414,
+   "b": 306
+  },
+  "title": {
+   "x": 16,
+   "y": 216.1,
+   "w": 306,
+   "h": 26.9,
+   "r": 322,
+   "b": 243
+  },
+  "titleFs": "32px",
+  "titleLines": 1,
+  "titleFirstFs": "32px",
+  "titleCls": "gv-display gv-hero-title is-fit-32 is-split",
+  "over": {
+   "x": 16,
+   "y": 180.4,
+   "w": 306,
+   "h": 14.4,
+   "r": 322,
+   "b": 194.8
+  },
+  "overFs": "12px",
+  "hex": {
+   "x": 330,
+   "y": 163,
+   "w": 68,
+   "h": 80,
+   "r": 398,
+   "b": 243
+  },
+  "sub": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "subFs": "15px",
+  "meta": {
+   "x": 16,
+   "y": 251,
+   "w": 382,
+   "h": 21,
+   "r": 398,
+   "b": 272
+  },
+  "metaFs": "15px",
+  "level": {
+   "x": 16,
+   "y": 56,
+   "w": 382,
+   "h": 59,
+   "r": 398,
+   "b": 115
+  },
+  "page": {
+   "x": 0,
+   "y": 56,
+   "w": 414,
+   "h": 783,
+   "r": 414,
+   "b": 839
+  },
+  "kicker": {
+   "x": 16,
+   "y": 139,
+   "w": 382,
+   "h": 16,
+   "r": 398,
+   "b": 155
+  },
+  "hOverflow": false,
+  "titleTextRight": 242.2,
+  "titleHitsBadge": false,
+  "titleClipped": false,
+  "slab": {
+   "x": 0,
+   "y": 729,
+   "w": 414,
+   "h": 110,
+   "r": 414,
+   "b": 839
+  },
+  "slabPos": "sticky",
+  "nav": {
+   "x": 0,
+   "y": 839,
+   "w": 414,
+   "h": 57,
+   "r": 414,
+   "b": 896
+  },
+  "xpChip": "From +180 XP"
+ },
+ "today-work-calm-light-414": {
+  "head": {
+   "x": 33,
+   "y": 237,
+   "w": 348,
+   "h": 91.8,
+   "r": 381,
+   "b": 328.8
+  },
+  "title": {
+   "x": 33,
+   "y": 263,
+   "w": 348,
+   "h": 35.8,
+   "r": 381,
+   "b": 298.8
+  },
+  "titleFs": "32px",
+  "titleLines": 1,
+  "titleFirstFs": "32px",
+  "titleCls": "gv-display gv-hero-title is-fit-32 is-split",
+  "over": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "overFs": "16px",
+  "hex": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "sub": {
+   "x": 33,
+   "y": 310.8,
+   "w": 348,
+   "h": 18,
+   "r": 381,
+   "b": 328.8
+  },
+  "subFs": "15px",
+  "meta": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "metaFs": "16px",
+  "level": {
+   "x": 16,
+   "y": 149,
+   "w": 382,
+   "h": 57,
+   "r": 398,
+   "b": 206
+  },
+  "page": {
+   "x": 0,
+   "y": 135,
+   "w": 414,
+   "h": 761,
+   "r": 414,
+   "b": 896
+  },
+  "kicker": {
+   "x": 33,
+   "y": 237,
+   "w": 348,
+   "h": 16,
+   "r": 381,
+   "b": 253
+  },
+  "hOverflow": false,
+  "titleTextRight": 352.4,
+  "titleHitsBadge": false,
+  "titleClipped": false,
+  "slab": {
+   "x": 33,
+   "y": 344.8,
+   "w": 348,
+   "h": 64,
+   "r": 381,
+   "b": 408.8
+  },
+  "slabPos": "relative",
+  "nav": {
+   "x": 0,
+   "y": 64,
+   "w": 414,
+   "h": 71,
+   "r": 414,
+   "b": 135
+  },
+  "xpChip": "From +180 XP"
+ },
+ "today-none-apex-dark-414": {
+  "head": {
+   "x": 0,
+   "y": 127,
+   "w": 414,
+   "h": 179,
+   "r": 414,
+   "b": 306
+  },
+  "title": {
+   "x": 16,
+   "y": 216.1,
+   "w": 306,
+   "h": 26.9,
+   "r": 322,
+   "b": 243
+  },
+  "titleFs": "32px",
+  "titleLines": 1,
+  "titleFirstFs": "32px",
+  "titleCls": "gv-display gv-hero-title is-fit-32 is-split",
+  "over": {
+   "x": 16,
+   "y": 180.4,
+   "w": 306,
+   "h": 14.4,
+   "r": 322,
+   "b": 194.8
+  },
+  "overFs": "12px",
+  "hex": {
+   "x": 330,
+   "y": 163,
+   "w": 68,
+   "h": 80,
+   "r": 398,
+   "b": 243
+  },
+  "sub": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "subFs": "15px",
+  "meta": {
+   "x": 16,
+   "y": 251,
+   "w": 382,
+   "h": 21,
+   "r": 398,
+   "b": 272
+  },
+  "metaFs": "15px",
+  "level": {
+   "x": 16,
+   "y": 56,
+   "w": 382,
+   "h": 59,
+   "r": 398,
+   "b": 115
+  },
+  "page": {
+   "x": 0,
+   "y": 56,
+   "w": 414,
+   "h": 783,
+   "r": 414,
+   "b": 839
+  },
+  "kicker": {
+   "x": 16,
+   "y": 139,
+   "w": 382,
+   "h": 16,
+   "r": 398,
+   "b": 155
+  },
+  "hOverflow": false,
+  "titleTextRight": 242.2,
+  "titleHitsBadge": false,
+  "titleClipped": false,
+  "slab": {
+   "x": 0,
+   "y": 729,
+   "w": 414,
+   "h": 110,
+   "r": 414,
+   "b": 839
+  },
+  "slabPos": "sticky",
+  "nav": {
+   "x": 0,
+   "y": 839,
+   "w": 414,
+   "h": 57,
+   "r": 414,
+   "b": 896
+  },
+  "xpChip": "From +180 XP"
+ },
+ "today-none-apex-dark-375": {
+  "head": {
+   "x": 0,
+   "y": 127,
+   "w": 375,
+   "h": 179,
+   "r": 375,
+   "b": 306
+  },
+  "title": {
+   "x": 16,
+   "y": 216.1,
+   "w": 267,
+   "h": 26.9,
+   "r": 283,
+   "b": 243
+  },
+  "titleFs": "32px",
+  "titleLines": 1,
+  "titleFirstFs": "32px",
+  "titleCls": "gv-display gv-hero-title is-fit-32 is-split",
+  "over": {
+   "x": 16,
+   "y": 180.4,
+   "w": 267,
+   "h": 14.4,
+   "r": 283,
+   "b": 194.8
+  },
+  "overFs": "12px",
+  "hex": {
+   "x": 291,
+   "y": 163,
+   "w": 68,
+   "h": 80,
+   "r": 359,
+   "b": 243
+  },
+  "sub": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "subFs": "15px",
+  "meta": {
+   "x": 16,
+   "y": 251,
+   "w": 343,
+   "h": 21,
+   "r": 359,
+   "b": 272
+  },
+  "metaFs": "15px",
+  "level": {
+   "x": 16,
+   "y": 56,
+   "w": 343,
+   "h": 59,
+   "r": 359,
+   "b": 115
+  },
+  "page": {
+   "x": 0,
+   "y": 56,
+   "w": 375,
+   "h": 554,
+   "r": 375,
+   "b": 610
+  },
+  "kicker": {
+   "x": 16,
+   "y": 139,
+   "w": 343,
+   "h": 16,
+   "r": 359,
+   "b": 155
+  },
+  "hOverflow": false,
+  "titleTextRight": 242.2,
+  "titleHitsBadge": false,
+  "titleClipped": false,
+  "slab": {
+   "x": 0,
+   "y": 500,
+   "w": 375,
+   "h": 110,
+   "r": 375,
+   "b": 610
+  },
+  "slabPos": "sticky",
+  "nav": {
+   "x": 0,
+   "y": 610,
+   "w": 375,
+   "h": 57,
+   "r": 375,
+   "b": 667
+  },
+  "xpChip": "From +180 XP"
+ },
+ "today-none-apex-light-414": {
+  "head": {
+   "x": 0,
+   "y": 127,
+   "w": 414,
+   "h": 179,
+   "r": 414,
+   "b": 306
+  },
+  "title": {
+   "x": 16,
+   "y": 216.1,
+   "w": 306,
+   "h": 26.9,
+   "r": 322,
+   "b": 243
+  },
+  "titleFs": "32px",
+  "titleLines": 1,
+  "titleFirstFs": "32px",
+  "titleCls": "gv-display gv-hero-title is-fit-32 is-split",
+  "over": {
+   "x": 16,
+   "y": 180.4,
+   "w": 306,
+   "h": 14.4,
+   "r": 322,
+   "b": 194.8
+  },
+  "overFs": "12px",
+  "hex": {
+   "x": 330,
+   "y": 163,
+   "w": 68,
+   "h": 80,
+   "r": 398,
+   "b": 243
+  },
+  "sub": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "subFs": "15px",
+  "meta": {
+   "x": 16,
+   "y": 251,
+   "w": 382,
+   "h": 21,
+   "r": 398,
+   "b": 272
+  },
+  "metaFs": "15px",
+  "level": {
+   "x": 16,
+   "y": 56,
+   "w": 382,
+   "h": 59,
+   "r": 398,
+   "b": 115
+  },
+  "page": {
+   "x": 0,
+   "y": 56,
+   "w": 414,
+   "h": 783,
+   "r": 414,
+   "b": 839
+  },
+  "kicker": {
+   "x": 16,
+   "y": 139,
+   "w": 382,
+   "h": 16,
+   "r": 398,
+   "b": 155
+  },
+  "hOverflow": false,
+  "titleTextRight": 242.2,
+  "titleHitsBadge": false,
+  "titleClipped": false,
+  "slab": {
+   "x": 0,
+   "y": 729,
+   "w": 414,
+   "h": 110,
+   "r": 414,
+   "b": 839
+  },
+  "slabPos": "sticky",
+  "nav": {
+   "x": 0,
+   "y": 839,
+   "w": 414,
+   "h": 57,
+   "r": 414,
+   "b": 896
+  },
+  "xpChip": "From +180 XP"
+ },
+ "today-none-calm-light-414": {
+  "head": {
+   "x": 33,
+   "y": 237,
+   "w": 348,
+   "h": 91.8,
+   "r": 381,
+   "b": 328.8
+  },
+  "title": {
+   "x": 33,
+   "y": 263,
+   "w": 348,
+   "h": 35.8,
+   "r": 381,
+   "b": 298.8
+  },
+  "titleFs": "32px",
+  "titleLines": 1,
+  "titleFirstFs": "32px",
+  "titleCls": "gv-display gv-hero-title is-fit-32 is-split",
+  "over": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "overFs": "16px",
+  "hex": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "sub": {
+   "x": 33,
+   "y": 310.8,
+   "w": 348,
+   "h": 18,
+   "r": 381,
+   "b": 328.8
+  },
+  "subFs": "15px",
+  "meta": {
+   "x": 0,
+   "y": 0,
+   "w": 0,
+   "h": 0,
+   "r": 0,
+   "b": 0
+  },
+  "metaFs": "16px",
+  "level": {
+   "x": 16,
+   "y": 149,
+   "w": 382,
+   "h": 57,
+   "r": 398,
+   "b": 206
+  },
+  "page": {
+   "x": 0,
+   "y": 135,
+   "w": 414,
+   "h": 761,
+   "r": 414,
+   "b": 896
+  },
+  "kicker": {
+   "x": 33,
+   "y": 237,
+   "w": 348,
+   "h": 16,
+   "r": 381,
+   "b": 253
+  },
+  "hOverflow": false,
+  "titleTextRight": 352.4,
+  "titleHitsBadge": false,
+  "titleClipped": false,
+  "slab": {
+   "x": 33,
+   "y": 344.8,
+   "w": 348,
+   "h": 64,
+   "r": 381,
+   "b": 408.8
+  },
+  "slabPos": "relative",
+  "nav": {
+   "x": 0,
+   "y": 64,
+   "w": 414,
+   "h": 71,
+   "r": 414,
+   "b": 135
+  },
+  "xpChip": "From +180 XP"
+ }
+}

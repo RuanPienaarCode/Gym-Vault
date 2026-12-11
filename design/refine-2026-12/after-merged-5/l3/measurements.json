@@ -1,0 +1,5678 @@
+{
+ "meta": {
+  "harness": "_preview/review-app.html",
+  "dpr": 2,
+  "generated": "2026-12-09T04:37:15.387Z",
+  "note": "Sample data only. Pane height equals viewport height."
+ },
+ "screens": {
+  "reminders-apex-dark-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 13,
+     "count": 9,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 10,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "400": 8,
+    "700": 2,
+    "800": 15,
+    "900": 3
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "normal": 17,
+    "0.96px": 2,
+    "1.02px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "el": "h3.gv-rem-label \"Calendar reminder\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Calendar reminder",
+    "el": "h3.gv-rem-label \"Calendar reminder\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     56,
+     76,
+     364.38,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 783,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 8
+    },
+    {
+     "x": 68,
+     "n": 2
+    },
+    {
+     "x": 54,
+     "n": 1
+    },
+    {
+     "x": 104,
+     "n": 1
+    },
+    {
+     "x": 152,
+     "n": 1
+    },
+    {
+     "x": 155,
+     "n": 1
+    },
+    {
+     "x": 193,
+     "n": 1
+    },
+    {
+     "x": 203,
+     "n": 1
+    },
+    {
+     "x": 238,
+     "n": 1
+    },
+    {
+     "x": 254,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 13,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": 101.94,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "reminders-apex-dark-414.png"
+   ],
+   "scroll": {
+    "sh": 783,
+    "ch": 783
+   }
+  },
+  "reminders-apex-dark-375": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow",
+    "gv-short",
+    "gv-shorter"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 13,
+     "count": 9,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 10,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "400": 8,
+    "700": 2,
+    "800": 15,
+    "900": 3
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "normal": 17,
+    "0.96px": 2,
+    "1.02px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "el": "h3.gv-rem-label \"Calendar reminder\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Calendar reminder",
+    "el": "h3.gv-rem-label \"Calendar reminder\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     56,
+     97,
+     383.22,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 375,
+    "bodyClientW": 375,
+    "docScrollW": 375,
+    "docClientW": 375,
+    "pageScrollW": 375,
+    "pageClientW": 375,
+    "rootScrollW": 375,
+    "rootClientW": 375,
+    "pageScrollH": 745,
+    "pageClientH": 554,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 610,
+    "bottom": 667,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 610,
+    "h": 554
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 8
+    },
+    {
+     "x": 68,
+     "n": 2
+    },
+    {
+     "x": 272,
+     "n": 2
+    },
+    {
+     "x": 51,
+     "n": 1
+    },
+    {
+     "x": 96,
+     "n": 1
+    },
+    {
+     "x": 135,
+     "n": 1
+    },
+    {
+     "x": 138,
+     "n": 1
+    },
+    {
+     "x": 184,
+     "n": 1
+    },
+    {
+     "x": 193,
+     "n": 1
+    },
+    {
+     "x": 199,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 12,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -166.91,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "reminders-apex-dark-375.png",
+    "reminders-apex-dark-375-scroll.png"
+   ],
+   "scroll": {
+    "sh": 745,
+    "ch": 554
+   },
+   "scrollFrameTop": 191,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 610,
+     "bottom": 667,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 24.09
+   }
+  },
+  "reminders-apex-light-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 13,
+     "count": 9,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 10,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "400": 8,
+    "700": 2,
+    "800": 15,
+    "900": 3
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "normal": 17,
+    "0.96px": 2,
+    "1.02px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "el": "h3.gv-rem-label \"Calendar reminder\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Calendar reminder",
+    "el": "h3.gv-rem-label \"Calendar reminder\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     56,
+     76,
+     364.38,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 783,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 8
+    },
+    {
+     "x": 68,
+     "n": 2
+    },
+    {
+     "x": 54,
+     "n": 1
+    },
+    {
+     "x": 104,
+     "n": 1
+    },
+    {
+     "x": 152,
+     "n": 1
+    },
+    {
+     "x": 155,
+     "n": 1
+    },
+    {
+     "x": 193,
+     "n": 1
+    },
+    {
+     "x": 203,
+     "n": 1
+    },
+    {
+     "x": 238,
+     "n": 1
+    },
+    {
+     "x": 254,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 13,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": 101.94,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "reminders-apex-light-414.png"
+   ],
+   "scroll": {
+    "sh": 783,
+    "ch": 783
+   }
+  },
+  "reminders-calm-light-414": {
+   "rootClasses": [
+    "gv-skin-calm",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "4px",
+    "bottom": "32px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 6,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13,
+     "count": 5,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 15,
+     "count": 11,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 1
+   },
+   "fontWeights": {
+    "400": 7,
+    "600": 12,
+    "700": 2,
+    "800": 7
+   },
+   "letterSpacings": {
+    "normal": 28
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 6,
+     "example": "Today",
+     "el": "span.gv-nav-label \"Today\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Today",
+    "el": "span.gv-nav-label \"Today\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     44,
+     76,
+     381.38,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 761,
+    "pageClientH": 761,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 64,
+    "bottom": 135,
+    "h": 71,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 64,
+    "h": 64
+   },
+   "pageBox": {
+    "top": 135,
+    "bottom": 896,
+    "h": 761
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 8
+    },
+    {
+     "x": 52,
+     "n": 1
+    },
+    {
+     "x": 67,
+     "n": 1
+    },
+    {
+     "x": 70,
+     "n": 1
+    },
+    {
+     "x": 103,
+     "n": 1
+    },
+    {
+     "x": 150,
+     "n": 1
+    },
+    {
+     "x": 161,
+     "n": 1
+    },
+    {
+     "x": 190,
+     "n": 1
+    },
+    {
+     "x": 202,
+     "n": 1
+    },
+    {
+     "x": 238,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 14,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 163.2,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": 54.94,
+   "firstBlockTopFromHeadBottom": 91,
+   "errors": [],
+   "files": [
+    "reminders-calm-light-414.png"
+   ],
+   "scroll": {
+    "sh": 761,
+    "ch": 761
+   }
+  },
+  "reminders-days-apex-dark-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 13,
+     "count": 8,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 10,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "400": 7,
+    "700": 2,
+    "800": 15,
+    "900": 3
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "normal": 16,
+    "0.96px": 2,
+    "1.02px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "el": "h3.gv-rem-label \"Calendar reminder\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Calendar reminder",
+    "el": "h3.gv-rem-label \"Calendar reminder\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     56,
+     76,
+     337.53,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 783,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 7
+    },
+    {
+     "x": 68,
+     "n": 2
+    },
+    {
+     "x": 54,
+     "n": 1
+    },
+    {
+     "x": 104,
+     "n": 1
+    },
+    {
+     "x": 152,
+     "n": 1
+    },
+    {
+     "x": 155,
+     "n": 1
+    },
+    {
+     "x": 193,
+     "n": 1
+    },
+    {
+     "x": 203,
+     "n": 1
+    },
+    {
+     "x": 238,
+     "n": 1
+    },
+    {
+     "x": 254,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 13,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": 128.78,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "reminders-days-apex-dark-414.png"
+   ],
+   "scroll": {
+    "sh": 783,
+    "ch": 783
+   }
+  },
+  "reminders-days-apex-dark-375": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow",
+    "gv-short",
+    "gv-shorter"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 13,
+     "count": 8,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 10,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "400": 7,
+    "700": 2,
+    "800": 15,
+    "900": 3
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "normal": 16,
+    "0.96px": 2,
+    "1.02px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "el": "h3.gv-rem-label \"Calendar reminder\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Calendar reminder",
+    "el": "h3.gv-rem-label \"Calendar reminder\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     56,
+     97,
+     356.38,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 375,
+    "bodyClientW": 375,
+    "docScrollW": 375,
+    "docClientW": 375,
+    "pageScrollW": 375,
+    "pageClientW": 375,
+    "rootScrollW": 375,
+    "rootClientW": 375,
+    "pageScrollH": 718,
+    "pageClientH": 554,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 610,
+    "bottom": 667,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 610,
+    "h": 554
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 7
+    },
+    {
+     "x": 68,
+     "n": 2
+    },
+    {
+     "x": 272,
+     "n": 2
+    },
+    {
+     "x": 51,
+     "n": 1
+    },
+    {
+     "x": 96,
+     "n": 1
+    },
+    {
+     "x": 135,
+     "n": 1
+    },
+    {
+     "x": 138,
+     "n": 1
+    },
+    {
+     "x": 184,
+     "n": 1
+    },
+    {
+     "x": 193,
+     "n": 1
+    },
+    {
+     "x": 199,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 12,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -140.06,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "reminders-days-apex-dark-375.png",
+    "reminders-days-apex-dark-375-scroll.png"
+   ],
+   "scroll": {
+    "sh": 718,
+    "ch": 554
+   },
+   "scrollFrameTop": 164,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 610,
+     "bottom": 667,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.94
+   }
+  },
+  "reminders-days-apex-light-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 13,
+     "count": 8,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 10,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "400": 7,
+    "700": 2,
+    "800": 15,
+    "900": 3
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "normal": 16,
+    "0.96px": 2,
+    "1.02px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "el": "h3.gv-rem-label \"Calendar reminder\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Calendar reminder",
+    "el": "h3.gv-rem-label \"Calendar reminder\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     56,
+     76,
+     337.53,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 783,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 7
+    },
+    {
+     "x": 68,
+     "n": 2
+    },
+    {
+     "x": 54,
+     "n": 1
+    },
+    {
+     "x": 104,
+     "n": 1
+    },
+    {
+     "x": 152,
+     "n": 1
+    },
+    {
+     "x": 155,
+     "n": 1
+    },
+    {
+     "x": 193,
+     "n": 1
+    },
+    {
+     "x": 203,
+     "n": 1
+    },
+    {
+     "x": 238,
+     "n": 1
+    },
+    {
+     "x": 254,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 13,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": 128.78,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "reminders-days-apex-light-414.png"
+   ],
+   "scroll": {
+    "sh": 783,
+    "ch": 783
+   }
+  },
+  "reminders-days-calm-light-414": {
+   "rootClasses": [
+    "gv-skin-calm",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "4px",
+    "bottom": "32px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 6,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13,
+     "count": 4,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 15,
+     "count": 11,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 1
+   },
+   "fontWeights": {
+    "400": 6,
+    "600": 12,
+    "700": 2,
+    "800": 7
+   },
+   "letterSpacings": {
+    "normal": 27
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 6,
+     "example": "Today",
+     "el": "span.gv-nav-label \"Today\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Today",
+    "el": "span.gv-nav-label \"Today\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     44,
+     76,
+     354.53,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 761,
+    "pageClientH": 761,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 64,
+    "bottom": 135,
+    "h": 71,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 64,
+    "h": 64
+   },
+   "pageBox": {
+    "top": 135,
+    "bottom": 896,
+    "h": 761
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 7
+    },
+    {
+     "x": 52,
+     "n": 1
+    },
+    {
+     "x": 67,
+     "n": 1
+    },
+    {
+     "x": 70,
+     "n": 1
+    },
+    {
+     "x": 103,
+     "n": 1
+    },
+    {
+     "x": 150,
+     "n": 1
+    },
+    {
+     "x": 161,
+     "n": 1
+    },
+    {
+     "x": 190,
+     "n": 1
+    },
+    {
+     "x": 202,
+     "n": 1
+    },
+    {
+     "x": 238,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 14,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 163.2,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": 81.78,
+   "firstBlockTopFromHeadBottom": 91,
+   "errors": [],
+   "files": [
+    "reminders-days-calm-light-414.png"
+   ],
+   "scroll": {
+    "sh": 761,
+    "ch": 761
+   }
+  },
+  "reminders-added-apex-dark-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 13,
+     "count": 9,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 10,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "400": 8,
+    "700": 2,
+    "800": 15,
+    "900": 3
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "normal": 17,
+    "0.96px": 2,
+    "1.02px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "el": "h3.gv-rem-label \"Calendar reminder\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Calendar reminder",
+    "el": "h3.gv-rem-label \"Calendar reminder\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     56,
+     76,
+     379.22,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 783,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 8
+    },
+    {
+     "x": 68,
+     "n": 2
+    },
+    {
+     "x": 54,
+     "n": 1
+    },
+    {
+     "x": 104,
+     "n": 1
+    },
+    {
+     "x": 152,
+     "n": 1
+    },
+    {
+     "x": 155,
+     "n": 1
+    },
+    {
+     "x": 193,
+     "n": 1
+    },
+    {
+     "x": 203,
+     "n": 1
+    },
+    {
+     "x": 238,
+     "n": 1
+    },
+    {
+     "x": 254,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 13,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": 87.09,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "reminders-added-apex-dark-414.png"
+   ],
+   "scroll": {
+    "sh": 783,
+    "ch": 783
+   }
+  },
+  "reminders-added-apex-dark-375": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow",
+    "gv-short",
+    "gv-shorter"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 13,
+     "count": 9,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 10,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "400": 8,
+    "700": 2,
+    "800": 15,
+    "900": 3
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "normal": 17,
+    "0.96px": 2,
+    "1.02px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "el": "h3.gv-rem-label \"Calendar reminder\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Calendar reminder",
+    "el": "h3.gv-rem-label \"Calendar reminder\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     56,
+     97,
+     379.22,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 375,
+    "bodyClientW": 375,
+    "docScrollW": 375,
+    "docClientW": 375,
+    "pageScrollW": 375,
+    "pageClientW": 375,
+    "rootScrollW": 375,
+    "rootClientW": 375,
+    "pageScrollH": 741,
+    "pageClientH": 554,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 610,
+    "bottom": 667,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 610,
+    "h": 554
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 8
+    },
+    {
+     "x": 68,
+     "n": 2
+    },
+    {
+     "x": 272,
+     "n": 2
+    },
+    {
+     "x": 51,
+     "n": 1
+    },
+    {
+     "x": 96,
+     "n": 1
+    },
+    {
+     "x": 135,
+     "n": 1
+    },
+    {
+     "x": 138,
+     "n": 1
+    },
+    {
+     "x": 184,
+     "n": 1
+    },
+    {
+     "x": 193,
+     "n": 1
+    },
+    {
+     "x": 199,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 12,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -162.91,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "reminders-added-apex-dark-375.png",
+    "reminders-added-apex-dark-375-scroll.png"
+   ],
+   "scroll": {
+    "sh": 741,
+    "ch": 554
+   },
+   "scrollFrameTop": 187,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 610,
+     "bottom": 667,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 24.09
+   }
+  },
+  "reminders-added-apex-light-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 13,
+     "count": 9,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 10,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 6
+   },
+   "fontWeights": {
+    "400": 8,
+    "700": 2,
+    "800": 15,
+    "900": 3
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "normal": 17,
+    "0.96px": 2,
+    "1.02px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 2,
+     "example": "Calendar reminder",
+     "el": "h3.gv-rem-label \"Calendar reminder\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Calendar reminder",
+    "el": "h3.gv-rem-label \"Calendar reminder\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     56,
+     76,
+     379.22,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 783,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 8
+    },
+    {
+     "x": 68,
+     "n": 2
+    },
+    {
+     "x": 54,
+     "n": 1
+    },
+    {
+     "x": 104,
+     "n": 1
+    },
+    {
+     "x": 152,
+     "n": 1
+    },
+    {
+     "x": 155,
+     "n": 1
+    },
+    {
+     "x": 193,
+     "n": 1
+    },
+    {
+     "x": 203,
+     "n": 1
+    },
+    {
+     "x": 238,
+     "n": 1
+    },
+    {
+     "x": 254,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 13,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": 87.09,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "reminders-added-apex-light-414.png"
+   ],
+   "scroll": {
+    "sh": 783,
+    "ch": 783
+   }
+  },
+  "reminders-added-calm-light-414": {
+   "rootClasses": [
+    "gv-skin-calm",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 4,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "4px",
+    "bottom": "32px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar.gv-rem-toolbar \"Reminders\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 6,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13,
+     "count": 5,
+     "example": "Calendar reminder",
+     "exampleEl": "h3.gv-rem-label \"Calendar reminder\""
+    },
+    {
+     "px": 15,
+     "count": 11,
+     "example": "Obsidian cannot notify you while it is c",
+     "exampleEl": "p.gv-rem-note-text \"Obsidian cannot noti"
+    },
+    {
+     "px": 16,
+     "count": 1,
+     "example": "18:00",
+     "exampleEl": "input.gv-rem-time[time] \"Time to train\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Remind me to train at",
+     "exampleEl": "span.gv-rem-timelabel \"Remind me to trai"
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 24,
+     "count": 2,
+     "example": "Reminders",
+     "exampleEl": "h2.gv-toolbar-title.has-back \"Reminders\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 4,
+    "letterSpacings": 1
+   },
+   "fontWeights": {
+    "400": 7,
+    "600": 12,
+    "700": 2,
+    "800": 7
+   },
+   "letterSpacings": {
+    "normal": 28
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 6,
+     "example": "Today",
+     "el": "span.gv-nav-label \"Today\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Today",
+    "el": "span.gv-nav-label \"Today\""
+   },
+   "tapTargets": {
+    "total": 24,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 4,
+    "gaps": [
+     12,
+     12,
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     44,
+     76,
+     396.22,
+     148.69
+    ],
+    "labels": [
+     "div.gv-toolbar.gv-rem-toolbar \"Reminders",
+     "div.gv-card.gv-rem-note \"Obsidian cannot",
+     "div.gv-card.gv-rem-card \"Calendar remind",
+     "div.gv-card.gv-rem-card \"Nudge me on Tod"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 761,
+    "pageClientH": 761,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 64,
+    "bottom": 135,
+    "h": 71,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 64,
+    "h": 64
+   },
+   "pageBox": {
+    "top": 135,
+    "bottom": 896,
+    "h": 761
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 8
+    },
+    {
+     "x": 52,
+     "n": 1
+    },
+    {
+     "x": 67,
+     "n": 1
+    },
+    {
+     "x": 70,
+     "n": 1
+    },
+    {
+     "x": 103,
+     "n": 1
+    },
+    {
+     "x": 150,
+     "n": 1
+    },
+    {
+     "x": 161,
+     "n": 1
+    },
+    {
+     "x": 190,
+     "n": 1
+    },
+    {
+     "x": 202,
+     "n": 1
+    },
+    {
+     "x": 238,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 14,
+   "media": [],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title.has-back \"Remind",
+     "top": 163.2,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": 40.09,
+   "firstBlockTopFromHeadBottom": 91,
+   "errors": [],
+   "files": [
+    "reminders-added-calm-light-414.png"
+   ],
+   "scroll": {
+    "sh": 761,
+    "ch": 761
+   }
+  },
+  "today-nudge-apex-dark-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 1,
+   "rhythmWrapper": "div.gv-today \"1Level 1200 XP to Level 2R",
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-slot-level \"1Level 1200 XP to Level 2Rookie",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 24,
+     "example": "9 Dec · Wednesday ·",
+     "exampleEl": "p.gv-kicker \"9 Dec · Wednesday · Get Ove"
+    },
+    {
+     "px": 13,
+     "count": 12,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 6,
+     "example": "It has been 6 days.",
+     "exampleEl": "p.gv-rem-nudge-line \"It has been 6 days."
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Choose another",
+     "exampleEl": "span \"Choose another\""
+    },
+    {
+     "px": 20,
+     "count": 16,
+     "example": "1",
+     "exampleEl": "b.gv-rw-hex-num \"1\""
+    },
+    {
+     "px": 24,
+     "count": 14,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 6,
+     "example": "6",
+     "exampleEl": "b.gv-badge-num \"6\""
+    },
+    {
+     "px": 44,
+     "count": 6,
+     "example": "Push",
+     "exampleEl": "span.gv-title-first \"Push\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 4,
+    "letterSpacings": 20
+   },
+   "fontWeights": {
+    "400": 4,
+    "700": 7,
+    "800": 38,
+    "900": 39
+   },
+   "letterSpacings": {
+    "0.48px": 2,
+    "0.52px": 6,
+    "normal": 30,
+    "0.4px": 4,
+    "1.04px": 1,
+    "0.9px": 1,
+    "1.68px": 5,
+    "0.96px": 1,
+    "-0.22px": 2,
+    "0.72px": 8,
+    "1.2px": 7,
+    "0.24px": 5,
+    "0.84px": 1,
+    "1.36px": 2,
+    "0.68px": 1,
+    "1.02px": 1,
+    "-0.88px": 3,
+    "1.56px": 3,
+    "1.32px": 4,
+    "2.08px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 24,
+     "example": "9 Dec · Wednesday ·",
+     "el": "p.gv-kicker \"9 Dec · Wednesday · Get Ove"
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "9 Dec · Wednesday ·",
+    "el": "p.gv-kicker \"9 Dec · Wednesday · Get Ove"
+   },
+   "tapTargets": {
+    "total": 19,
+    "under44": 5,
+    "list": [
+     {
+      "el": "button.gv-planswap.clickable-icon \"Active plan: Get Over The Bar. S\"",
+      "w": 162.94,
+      "h": 16
+     },
+     {
+      "el": "div.gv-goal-mini \"45s Dead Hang: 40s of 45s — open\"",
+      "w": 382,
+      "h": 43
+     },
+     {
+      "el": "div.gv-goal-mini \"10 Pull-ups: 7 of 10 — open Goal\"",
+      "w": 382,
+      "h": 43
+     },
+     {
+      "el": "div.gv-goal-mini \"10 Straight-bar Dips: 7 of 10 — \"",
+      "w": 382,
+      "h": 43
+     },
+     {
+      "el": "div.gv-goal-mini \"5 Pistol Squats per Leg: 3 of 5 \"",
+      "w": 382,
+      "h": 43
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 11,
+    "gaps": [
+     24,
+     627,
+     12,
+     12,
+     12,
+     6,
+     26,
+     24,
+     12,
+     24
+    ],
+    "distinctGaps": [
+     6,
+     12,
+     24,
+     26,
+     627
+    ],
+    "heights": [
+     59,
+     70,
+     24,
+     58,
+     113,
+     101.83,
+     40,
+     258.66,
+     29,
+     220,
+     16
+    ],
+    "labels": [
+     "div.gv-slot-level \"1Level 1200 XP to Lev",
+     "div.gv-card.gv-rem-nudge \"Nudge\"",
+     "div.gv-week-head \"This week0 of 3 done\"",
+     "div.gv-week \"This week\"",
+     "div.gv-slot-quest \"Weekly questDo 55 set",
+     "div.gv-week-progress \"This week0/33 to g",
+     "p.gv-streak-risk \"Don't break it · 1 ses",
+     "div.gv-tiles \"0sessions this week 21sess",
+     "div.gv-section-title \"Goals in flight\"",
+     "div.gv-goal-mini-list \"45s Dead Hang40s ",
+     "p.gv-microcopy \"No zero days.\""
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 1894,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [
+    {
+     "el": "div \"Show upNo days offEarn itShow up\"",
+     "left": -34.5,
+     "right": 794.15
+    },
+    {
+     "el": "span \"Show up\"",
+     "left": -34.5,
+     "right": 96.8
+    },
+    {
+     "el": "span \"Show up\"",
+     "left": 379.35,
+     "right": 510.66
+    },
+    {
+     "el": "span \"No days off\"",
+     "left": 509.72,
+     "right": 671.01
+    },
+    {
+     "el": "span \"Earn it\"",
+     "left": 670.07,
+     "right": 794.15
+    }
+   ],
+   "clippedText": [
+    {
+     "el": "div.gv-hero-head \"9 Dec · Wednesday · Get Over The",
+     "scrollW": 477,
+     "clientW": 414,
+     "ellipsis": false
+    },
+    {
+     "el": "div.gv-ticker-band \"Show upNo days offEarn itShow ",
+     "scrollW": 828,
+     "clientW": 414,
+     "ellipsis": false
+    }
+   ],
+   "stickyBars": [
+    {
+     "el": "div.gv-hero-action \"18 sets · est. 30 minLast: 3 D",
+     "position": "sticky",
+     "top": 729,
+     "bottom": 839,
+     "h": 110
+    }
+   ],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [
+    {
+     "el": "button.gv-btn-hero-ghost.gv-hero-another",
+     "coveredBy": "button.gv-btn-go.clickable-icon \"Lock in\"",
+     "y": 790
+    },
+    {
+     "el": "button.gv-btn-hero-ghost.gv-hero-manual ",
+     "coveredBy": "button.gv-btn-go.clickable-icon \"Lock in\"",
+     "y": 790
+    }
+   ],
+   "textLeftEdges": [
+    {
+     "x": 16,
+     "n": 16
+    },
+    {
+     "x": 32,
+     "n": 4
+    },
+    {
+     "x": 34,
+     "n": 4
+    },
+    {
+     "x": 128,
+     "n": 3
+    },
+    {
+     "x": 22,
+     "n": 2
+    },
+    {
+     "x": 36,
+     "n": 2
+    },
+    {
+     "x": 105,
+     "n": 2
+    },
+    {
+     "x": 160,
+     "n": 2
+    },
+    {
+     "x": 226,
+     "n": 2
+    },
+    {
+     "x": 358,
+     "n": 2
+    }
+   ],
+   "distinctTextLeftEdges": 52,
+   "media": [
+    {
+     "el": "svg.gv-ring.gv-week-progress-ring \"0 of ",
+     "w": 76,
+     "h": 76,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-display.gv-hero-title \"B · Pus",
+     "top": 300.05,
+     "h": 36.95,
+     "fontSize": "44px",
+     "lineHeight": "36.96px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -985.48,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "today-nudge-apex-dark-414.png",
+    "today-nudge-apex-dark-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 1894,
+    "ch": 783
+   },
+   "scrollFrameTop": 666,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [
+     {
+      "el": "div.gv-hero-action \"18 sets · est. 30 minLast: 3 D",
+      "position": "sticky",
+      "top": 713.48,
+      "bottom": 823.48,
+      "h": 110
+     }
+    ],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [
+     {
+      "el": "div \"Show upNo days offEarn itShow up\"",
+      "left": -57.11,
+      "right": 771.55
+     },
+     {
+      "el": "span \"Show up\"",
+      "left": -57.11,
+      "right": 74.19
+     },
+     {
+      "el": "span \"Show up\"",
+      "left": 356.75,
+      "right": 488.05
+     },
+     {
+      "el": "span \"No days off\"",
+      "left": 487.11,
+      "right": 648.4
+     },
+     {
+      "el": "span \"Earn it\"",
+      "left": 647.46,
+      "right": 771.55
+     }
+    ],
+    "lastBlockBottomToPageBottom": 125.52
+   }
+  },
+  "today-nudge-apex-dark-375": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow",
+    "gv-short",
+    "gv-shorter"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 1,
+   "rhythmWrapper": "div.gv-today \"1Level 1200 XP to Level 2R",
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-slot-level \"1Level 1200 XP to Level 2Rookie",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 24,
+     "example": "9 Dec · Wednesday ·",
+     "exampleEl": "p.gv-kicker \"9 Dec · Wednesday · Get Ove"
+    },
+    {
+     "px": 13,
+     "count": 12,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 6,
+     "example": "It has been 6 days.",
+     "exampleEl": "p.gv-rem-nudge-line \"It has been 6 days."
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Choose another",
+     "exampleEl": "span \"Choose another\""
+    },
+    {
+     "px": 20,
+     "count": 16,
+     "example": "1",
+     "exampleEl": "b.gv-rw-hex-num \"1\""
+    },
+    {
+     "px": 24,
+     "count": 14,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 6,
+     "example": "6",
+     "exampleEl": "b.gv-badge-num \"6\""
+    },
+    {
+     "px": 44,
+     "count": 6,
+     "example": "Push",
+     "exampleEl": "span.gv-title-first \"Push\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 4,
+    "letterSpacings": 20
+   },
+   "fontWeights": {
+    "400": 4,
+    "700": 7,
+    "800": 38,
+    "900": 39
+   },
+   "letterSpacings": {
+    "0.48px": 2,
+    "0.52px": 6,
+    "normal": 30,
+    "0.4px": 4,
+    "1.04px": 1,
+    "0.9px": 1,
+    "1.68px": 5,
+    "0.96px": 1,
+    "-0.22px": 2,
+    "0.72px": 8,
+    "1.2px": 7,
+    "0.24px": 5,
+    "0.84px": 1,
+    "1.36px": 2,
+    "0.68px": 1,
+    "1.02px": 1,
+    "-0.88px": 3,
+    "1.56px": 3,
+    "1.32px": 4,
+    "2.08px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 24,
+     "example": "9 Dec · Wednesday ·",
+     "el": "p.gv-kicker \"9 Dec · Wednesday · Get Ove"
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "9 Dec · Wednesday ·",
+    "el": "p.gv-kicker \"9 Dec · Wednesday · Get Ove"
+   },
+   "tapTargets": {
+    "total": 19,
+    "under44": 5,
+    "list": [
+     {
+      "el": "button.gv-planswap.clickable-icon \"Active plan: Get Over The Bar. S\"",
+      "w": 162.94,
+      "h": 16
+     },
+     {
+      "el": "div.gv-goal-mini \"45s Dead Hang: 40s of 45s — open\"",
+      "w": 343,
+      "h": 43
+     },
+     {
+      "el": "div.gv-goal-mini \"10 Pull-ups: 7 of 10 — open Goal\"",
+      "w": 343,
+      "h": 43
+     },
+     {
+      "el": "div.gv-goal-mini \"10 Straight-bar Dips: 7 of 10 — \"",
+      "w": 343,
+      "h": 43
+     },
+     {
+      "el": "div.gv-goal-mini \"5 Pistol Squats per Leg: 3 of 5 \"",
+      "w": 343,
+      "h": 43
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 11,
+    "gaps": [
+     24,
+     627,
+     12,
+     12,
+     12,
+     6,
+     26,
+     24,
+     12,
+     24
+    ],
+    "distinctGaps": [
+     6,
+     12,
+     24,
+     26,
+     627
+    ],
+    "heights": [
+     59,
+     86.5,
+     24,
+     58,
+     113,
+     101.83,
+     40,
+     258.66,
+     29,
+     220,
+     16
+    ],
+    "labels": [
+     "div.gv-slot-level \"1Level 1200 XP to Lev",
+     "div.gv-card.gv-rem-nudge \"Nudge\"",
+     "div.gv-week-head \"This week0 of 3 done\"",
+     "div.gv-week \"This week\"",
+     "div.gv-slot-quest \"Weekly questDo 55 set",
+     "div.gv-week-progress \"This week0/33 to g",
+     "p.gv-streak-risk \"Don't break it · 1 ses",
+     "div.gv-tiles \"0sessions this week 21sess",
+     "div.gv-section-title \"Goals in flight\"",
+     "div.gv-goal-mini-list \"45s Dead Hang40s ",
+     "p.gv-microcopy \"No zero days.\""
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 375,
+    "bodyClientW": 375,
+    "docScrollW": 375,
+    "docClientW": 375,
+    "pageScrollW": 375,
+    "pageClientW": 375,
+    "rootScrollW": 375,
+    "rootClientW": 375,
+    "pageScrollH": 1911,
+    "pageClientH": 554,
+    "horizontal": false
+   },
+   "outsideViewport": [
+    {
+     "el": "div \"Show upNo days offEarn itShow up\"",
+     "left": -31.3,
+     "right": 719.39
+    },
+    {
+     "el": "span \"Show up\"",
+     "left": -31.3,
+     "right": 87.01
+    },
+    {
+     "el": "span \"Show up\"",
+     "left": 343.57,
+     "right": 461.88
+    },
+    {
+     "el": "span \"No days off\"",
+     "left": 460.94,
+     "right": 609.24
+    },
+    {
+     "el": "span \"Earn it\"",
+     "left": 608.3,
+     "right": 719.39
+    }
+   ],
+   "clippedText": [
+    {
+     "el": "div.gv-hero-head \"9 Dec · Wednesday · Get Over The",
+     "scrollW": 438,
+     "clientW": 375,
+     "ellipsis": false
+    },
+    {
+     "el": "div.gv-ticker-band \"Show upNo days offEarn itShow ",
+     "scrollW": 750,
+     "clientW": 375,
+     "ellipsis": false
+    }
+   ],
+   "stickyBars": [
+    {
+     "el": "div.gv-hero-action \"18 sets · est. 30 minLast: 3 D",
+     "position": "sticky",
+     "top": 500,
+     "bottom": 610,
+     "h": 110
+    }
+   ],
+   "nav": {
+    "top": 610,
+    "bottom": 667,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 610,
+    "h": 554
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 16,
+     "n": 16
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 34,
+     "n": 4
+    },
+    {
+     "x": 128,
+     "n": 3
+    },
+    {
+     "x": 22,
+     "n": 2
+    },
+    {
+     "x": 36,
+     "n": 2
+    },
+    {
+     "x": 85,
+     "n": 2
+    },
+    {
+     "x": 207,
+     "n": 2
+    },
+    {
+     "x": 236,
+     "n": 2
+    },
+    {
+     "x": 319,
+     "n": 2
+    }
+   ],
+   "distinctTextLeftEdges": 51,
+   "media": [
+    {
+     "el": "svg.gv-ring.gv-week-progress-ring \"0 of ",
+     "w": 76,
+     "h": 76,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-display.gv-hero-title \"B · Pus",
+     "top": 316.55,
+     "h": 36.95,
+     "fontSize": "44px",
+     "lineHeight": "36.96px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -1230.98,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "today-nudge-apex-dark-375.png",
+    "today-nudge-apex-dark-375-scroll.png"
+   ],
+   "scroll": {
+    "sh": 1911,
+    "ch": 554
+   },
+   "scrollFrameTop": 471,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [
+     {
+      "el": "div.gv-hero-action \"18 sets · est. 30 minLast: 3 D",
+      "position": "sticky",
+      "top": 483.98,
+      "bottom": 593.98,
+      "h": 110
+     }
+    ],
+    "nav": {
+     "top": 610,
+     "bottom": 667,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [
+     {
+      "el": "div \"Show upNo days offEarn itShow up\"",
+      "left": -51.43,
+      "right": 699.26
+     },
+     {
+      "el": "span \"Show up\"",
+      "left": -51.43,
+      "right": 66.88
+     },
+     {
+      "el": "span \"Show up\"",
+      "left": 323.44,
+      "right": 441.75
+     },
+     {
+      "el": "span \"No days off\"",
+      "left": 440.81,
+      "right": 589.11
+     },
+     {
+      "el": "span \"Earn it\"",
+      "left": 588.16,
+      "right": 699.26
+     }
+    ],
+    "lastBlockBottomToPageBottom": 126.02
+   }
+  },
+  "today-nudge-apex-light-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 1,
+   "rhythmWrapper": "div.gv-today \"1Level 1200 XP to Level 2R",
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-slot-level \"1Level 1200 XP to Level 2Rookie",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 24,
+     "example": "9 Dec · Wednesday ·",
+     "exampleEl": "p.gv-kicker \"9 Dec · Wednesday · Get Ove"
+    },
+    {
+     "px": 13,
+     "count": 12,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 6,
+     "example": "It has been 6 days.",
+     "exampleEl": "p.gv-rem-nudge-line \"It has been 6 days."
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "Choose another",
+     "exampleEl": "span \"Choose another\""
+    },
+    {
+     "px": 20,
+     "count": 16,
+     "example": "1",
+     "exampleEl": "b.gv-rw-hex-num \"1\""
+    },
+    {
+     "px": 24,
+     "count": 14,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 6,
+     "example": "6",
+     "exampleEl": "b.gv-badge-num \"6\""
+    },
+    {
+     "px": 44,
+     "count": 6,
+     "example": "Push",
+     "exampleEl": "span.gv-title-first \"Push\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 4,
+    "letterSpacings": 20
+   },
+   "fontWeights": {
+    "400": 4,
+    "700": 7,
+    "800": 38,
+    "900": 39
+   },
+   "letterSpacings": {
+    "0.48px": 2,
+    "0.52px": 6,
+    "normal": 30,
+    "0.4px": 4,
+    "1.04px": 1,
+    "0.9px": 1,
+    "1.68px": 5,
+    "0.96px": 1,
+    "-0.22px": 2,
+    "0.72px": 8,
+    "1.2px": 7,
+    "0.24px": 5,
+    "0.84px": 1,
+    "1.36px": 2,
+    "0.68px": 1,
+    "1.02px": 1,
+    "-0.88px": 3,
+    "1.56px": 3,
+    "1.32px": 4,
+    "2.08px": 1
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 24,
+     "example": "9 Dec · Wednesday ·",
+     "el": "p.gv-kicker \"9 Dec · Wednesday · Get Ove"
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "9 Dec · Wednesday ·",
+    "el": "p.gv-kicker \"9 Dec · Wednesday · Get Ove"
+   },
+   "tapTargets": {
+    "total": 19,
+    "under44": 5,
+    "list": [
+     {
+      "el": "button.gv-planswap.clickable-icon \"Active plan: Get Over The Bar. S\"",
+      "w": 162.94,
+      "h": 16
+     },
+     {
+      "el": "div.gv-goal-mini \"45s Dead Hang: 40s of 45s — open\"",
+      "w": 382,
+      "h": 43
+     },
+     {
+      "el": "div.gv-goal-mini \"10 Pull-ups: 7 of 10 — open Goal\"",
+      "w": 382,
+      "h": 43
+     },
+     {
+      "el": "div.gv-goal-mini \"10 Straight-bar Dips: 7 of 10 — \"",
+      "w": 382,
+      "h": 43
+     },
+     {
+      "el": "div.gv-goal-mini \"5 Pistol Squats per Leg: 3 of 5 \"",
+      "w": 382,
+      "h": 43
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 11,
+    "gaps": [
+     24,
+     627,
+     12,
+     12,
+     12,
+     6,
+     26,
+     24,
+     12,
+     24
+    ],
+    "distinctGaps": [
+     6,
+     12,
+     24,
+     26,
+     627
+    ],
+    "heights": [
+     59,
+     70,
+     24,
+     58,
+     113,
+     101.83,
+     40,
+     258.66,
+     29,
+     220,
+     16
+    ],
+    "labels": [
+     "div.gv-slot-level \"1Level 1200 XP to Lev",
+     "div.gv-card.gv-rem-nudge \"Nudge\"",
+     "div.gv-week-head \"This week0 of 3 done\"",
+     "div.gv-week \"This week\"",
+     "div.gv-slot-quest \"Weekly questDo 55 set",
+     "div.gv-week-progress \"This week0/33 to g",
+     "p.gv-streak-risk \"Don't break it · 1 ses",
+     "div.gv-tiles \"0sessions this week 21sess",
+     "div.gv-section-title \"Goals in flight\"",
+     "div.gv-goal-mini-list \"45s Dead Hang40s ",
+     "p.gv-microcopy \"No zero days.\""
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 1894,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [
+    {
+     "el": "div \"Show upNo days offEarn itShow up\"",
+     "left": -34.5,
+     "right": 794.15
+    },
+    {
+     "el": "span \"Show up\"",
+     "left": -34.5,
+     "right": 96.8
+    },
+    {
+     "el": "span \"Show up\"",
+     "left": 379.35,
+     "right": 510.66
+    },
+    {
+     "el": "span \"No days off\"",
+     "left": 509.72,
+     "right": 671.01
+    },
+    {
+     "el": "span \"Earn it\"",
+     "left": 670.07,
+     "right": 794.15
+    }
+   ],
+   "clippedText": [
+    {
+     "el": "div.gv-hero-head \"9 Dec · Wednesday · Get Over The",
+     "scrollW": 477,
+     "clientW": 414,
+     "ellipsis": false
+    },
+    {
+     "el": "div.gv-ticker-band \"Show upNo days offEarn itShow ",
+     "scrollW": 828,
+     "clientW": 414,
+     "ellipsis": false
+    }
+   ],
+   "stickyBars": [
+    {
+     "el": "div.gv-hero-action \"18 sets · est. 30 minLast: 3 D",
+     "position": "sticky",
+     "top": 729,
+     "bottom": 839,
+     "h": 110
+    }
+   ],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [
+    {
+     "el": "button.gv-btn-hero-ghost.gv-hero-another",
+     "coveredBy": "button.gv-btn-go.clickable-icon \"Lock in\"",
+     "y": 790
+    },
+    {
+     "el": "button.gv-btn-hero-ghost.gv-hero-manual ",
+     "coveredBy": "button.gv-btn-go.clickable-icon \"Lock in\"",
+     "y": 790
+    }
+   ],
+   "textLeftEdges": [
+    {
+     "x": 16,
+     "n": 16
+    },
+    {
+     "x": 32,
+     "n": 4
+    },
+    {
+     "x": 34,
+     "n": 4
+    },
+    {
+     "x": 128,
+     "n": 3
+    },
+    {
+     "x": 22,
+     "n": 2
+    },
+    {
+     "x": 36,
+     "n": 2
+    },
+    {
+     "x": 105,
+     "n": 2
+    },
+    {
+     "x": 160,
+     "n": 2
+    },
+    {
+     "x": 226,
+     "n": 2
+    },
+    {
+     "x": 358,
+     "n": 2
+    }
+   ],
+   "distinctTextLeftEdges": 52,
+   "media": [
+    {
+     "el": "svg.gv-ring.gv-week-progress-ring \"0 of ",
+     "w": 76,
+     "h": 76,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-display.gv-hero-title \"B · Pus",
+     "top": 300.05,
+     "h": 36.95,
+     "fontSize": "44px",
+     "lineHeight": "36.96px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -985.48,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "today-nudge-apex-light-414.png",
+    "today-nudge-apex-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 1894,
+    "ch": 783
+   },
+   "scrollFrameTop": 666,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [
+     {
+      "el": "div.gv-hero-action \"18 sets · est. 30 minLast: 3 D",
+      "position": "sticky",
+      "top": 713.48,
+      "bottom": 823.48,
+      "h": 110
+     }
+    ],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [
+     {
+      "el": "div \"Show upNo days offEarn itShow up\"",
+      "left": -57.11,
+      "right": 771.55
+     },
+     {
+      "el": "span \"Show up\"",
+      "left": -57.11,
+      "right": 74.19
+     },
+     {
+      "el": "span \"Show up\"",
+      "left": 356.75,
+      "right": 488.05
+     },
+     {
+      "el": "span \"No days off\"",
+      "left": 487.11,
+      "right": 648.4
+     },
+     {
+      "el": "span \"Earn it\"",
+      "left": 647.46,
+      "right": 771.55
+     }
+    ],
+    "lastBlockBottomToPageBottom": 125.52
+   }
+  },
+  "today-nudge-calm-light-414": {
+   "rootClasses": [
+    "gv-skin-calm",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 1,
+   "rhythmWrapper": "div.gv-today \"1Level 1200 XP to Level 2R",
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "4px",
+    "bottom": "32px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-slot-level \"1Level 1200 XP to Level 2Rookie",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 23,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13,
+     "count": 4,
+     "example": "200 XP to Level 2",
+     "exampleEl": "span.gv-rw-level-to \"200 XP to Level 2\""
+    },
+    {
+     "px": 15,
+     "count": 14,
+     "example": "It has been 6 days.",
+     "exampleEl": "p.gv-rem-nudge-line \"It has been 6 days."
+    },
+    {
+     "px": 17,
+     "count": 9,
+     "example": "1",
+     "exampleEl": "b.gv-rw-hex-num \"1\""
+    },
+    {
+     "px": 20,
+     "count": 2,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 4,
+     "example": "B ·",
+     "exampleEl": "span.gv-title-tag \"B ·\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "6",
+     "exampleEl": "div.gv-streak-num \"6\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 7,
+    "fontWeights": 5,
+    "letterSpacings": 1
+   },
+   "fontWeights": {
+    "400": 3,
+    "500": 3,
+    "600": 30,
+    "700": 3,
+    "800": 18
+   },
+   "letterSpacings": {
+    "normal": 57
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 23,
+     "example": "Today",
+     "el": "span.gv-nav-label \"Today\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Today",
+    "el": "span.gv-nav-label \"Today\""
+   },
+   "tapTargets": {
+    "total": 20,
+    "under44": 5,
+    "list": [
+     {
+      "el": "button.gv-planswap.clickable-icon \"Active plan: Get Over The Bar. S\"",
+      "w": 121.05,
+      "h": 16
+     },
+     {
+      "el": "div.gv-goal-mini \"45s Dead Hang: 40s of 45s — open\"",
+      "w": 382,
+      "h": 35.55
+     },
+     {
+      "el": "div.gv-goal-mini \"10 Pull-ups: 7 of 10 — open Goal\"",
+      "w": 382,
+      "h": 35.55
+     },
+     {
+      "el": "div.gv-goal-mini \"10 Straight-bar Dips: 7 of 10 — \"",
+      "w": 382,
+      "h": 35.55
+     },
+     {
+      "el": "div.gv-goal-mini \"5 Pistol Squats per Leg: 3 of 5 \"",
+      "w": 382,
+      "h": 35.55
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 9,
+    "gaps": [
+     12,
+     12,
+     12,
+     12,
+     12,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     24
+    ],
+    "heights": [
+     57,
+     70,
+     310.83,
+     56.25,
+     107.55,
+     97.8,
+     90,
+     19.55,
+     190.19
+    ],
+    "labels": [
+     "div.gv-slot-level \"1Level 1200 XP to Lev",
+     "div.gv-card.gv-rem-nudge \"Nudge\"",
+     "div.gv-hero.gv-hero-today \"9 Dec · Wedne",
+     "div.gv-week \"This week\"",
+     "div.gv-slot-quest \"Weekly questDo 55 set",
+     "div.gv-week-progress \"This week0/33 to g",
+     "div.gv-streak.gv-streak-dup \"6weeks in a",
+     "div.gv-section-title \"Goals in flight\"",
+     "div.gv-goal-mini-list \"45s Dead Hang40s "
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 1153,
+    "pageClientH": 761,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 64,
+    "bottom": 135,
+    "h": 71,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 64,
+    "h": 64
+   },
+   "pageBox": {
+    "top": 135,
+    "bottom": 896,
+    "h": 761
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 16,
+     "n": 7
+    },
+    {
+     "x": 33,
+     "n": 3
+    },
+    {
+     "x": 94,
+     "n": 3
+    },
+    {
+     "x": 35,
+     "n": 2
+    },
+    {
+     "x": 106,
+     "n": 2
+    },
+    {
+     "x": 202,
+     "n": 2
+    },
+    {
+     "x": 310,
+     "n": 2
+    },
+    {
+     "x": 356,
+     "n": 2
+    },
+    {
+     "x": 31,
+     "n": 1
+    },
+    {
+     "x": 37,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 35,
+   "media": [
+    {
+     "el": "svg.gv-ring.gv-week-progress-ring \"0 of ",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-streak-svg.lit \"\"",
+     "w": 60.11,
+     "h": 85.7,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-display.gv-hero-title \"B · Pus",
+     "top": 345,
+     "h": 35.83,
+     "fontSize": "32px",
+     "lineHeight": "35.84px",
+     "marginTop": "10px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -360.16,
+   "firstBlockTopFromHeadBottom": 85,
+   "errors": [],
+   "files": [
+    "today-nudge-calm-light-414.png",
+    "today-nudge-calm-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 1153,
+    "ch": 761
+   },
+   "scrollFrameTop": 392,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 64,
+     "bottom": 135,
+     "h": 71,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 31.84
+   }
+  },
+  "profile-apex-dark-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 46,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Log a past session",
+     "exampleEl": "span \"Log a past session\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 24,
+     "count": 5,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 7,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    },
+    {
+     "px": 44,
+     "count": 9,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 9,
+    "fontWeights": 4,
+    "letterSpacings": 14
+   },
+   "fontWeights": {
+    "400": 20,
+    "700": 48,
+    "800": 33,
+    "900": 26
+   },
+   "letterSpacings": {
+    "0.48px": 4,
+    "0.52px": 6,
+    "-0.22px": 2,
+    "0.96px": 5,
+    "1.04px": 2,
+    "normal": 85,
+    "1.02px": 3,
+    "0.78px": 2,
+    "1.2px": 1,
+    "1.44px": 3,
+    "0.64px": 1,
+    "-0.88px": 4,
+    "1.56px": 4,
+    "0.9px": 5
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "This week · 7 to 13 Dec",
+    "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+   },
+   "tapTargets": {
+    "total": 34,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     56,
+     204,
+     111.39,
+     397.28,
+     96,
+     316.52,
+     73.84,
+     73.84,
+     243.66,
+     135,
+     112,
+     174,
+     44,
+     77,
+     196,
+     29,
+     92.69,
+     29,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 2986,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 14
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 152,
+     "n": 6
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 48,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 197,
+     "n": 4
+    },
+    {
+     "x": 226,
+     "n": 4
+    },
+    {
+     "x": 270,
+     "n": 4
+    },
+    {
+     "x": 40,
+     "n": 3
+    }
+   ],
+   "distinctTextLeftEdges": 53,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 348,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 56,
+     "h": 56,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1935.53,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2179.34,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "profile-apex-dark-414.png",
+    "profile-apex-dark-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2986,
+    "ch": 783
+   },
+   "scrollFrameTop": 666,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.66
+   }
+  },
+  "profile-apex-dark-375": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow",
+    "gv-short",
+    "gv-shorter"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 46,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Log a past session",
+     "exampleEl": "span \"Log a past session\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 24,
+     "count": 5,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 7,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    },
+    {
+     "px": 44,
+     "count": 9,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 9,
+    "fontWeights": 4,
+    "letterSpacings": 14
+   },
+   "fontWeights": {
+    "400": 20,
+    "700": 48,
+    "800": 33,
+    "900": 26
+   },
+   "letterSpacings": {
+    "0.48px": 4,
+    "0.52px": 6,
+    "-0.22px": 2,
+    "0.96px": 5,
+    "1.04px": 2,
+    "normal": 85,
+    "1.02px": 3,
+    "0.78px": 2,
+    "1.2px": 1,
+    "1.44px": 3,
+    "0.64px": 1,
+    "-0.88px": 4,
+    "1.56px": 4,
+    "0.9px": 5
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "This week · 7 to 13 Dec",
+    "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+   },
+   "tapTargets": {
+    "total": 34,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     56,
+     204,
+     111.39,
+     397.28,
+     96,
+     316.52,
+     73.84,
+     73.84,
+     243.66,
+     135,
+     112,
+     174,
+     44,
+     77,
+     196,
+     29,
+     92.69,
+     29,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 375,
+    "bodyClientW": 375,
+    "docScrollW": 375,
+    "docClientW": 375,
+    "pageScrollW": 375,
+    "pageClientW": 375,
+    "rootScrollW": 375,
+    "rootClientW": 375,
+    "pageScrollH": 2986,
+    "pageClientH": 554,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 610,
+    "bottom": 667,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 610,
+    "h": 554
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 15
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 45,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 134,
+     "n": 4
+    },
+    {
+     "x": 139,
+     "n": 4
+    },
+    {
+     "x": 178,
+     "n": 4
+    },
+    {
+     "x": 207,
+     "n": 4
+    },
+    {
+     "x": 222,
+     "n": 4
+    }
+   ],
+   "distinctTextLeftEdges": 55,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 309,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 56,
+     "h": 56,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1935.53,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2408.34,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "profile-apex-dark-375.png",
+    "profile-apex-dark-375-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2986,
+    "ch": 554
+   },
+   "scrollFrameTop": 471,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 610,
+     "bottom": 667,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.66
+   }
+  },
+  "profile-apex-light-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 46,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Log a past session",
+     "exampleEl": "span \"Log a past session\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 24,
+     "count": 5,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 7,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    },
+    {
+     "px": 44,
+     "count": 9,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 9,
+    "fontWeights": 4,
+    "letterSpacings": 14
+   },
+   "fontWeights": {
+    "400": 20,
+    "700": 48,
+    "800": 33,
+    "900": 26
+   },
+   "letterSpacings": {
+    "0.48px": 4,
+    "0.52px": 6,
+    "-0.22px": 2,
+    "0.96px": 5,
+    "1.04px": 2,
+    "normal": 85,
+    "1.02px": 3,
+    "0.78px": 2,
+    "1.2px": 1,
+    "1.44px": 3,
+    "0.64px": 1,
+    "-0.88px": 4,
+    "1.56px": 4,
+    "0.9px": 5
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "This week · 7 to 13 Dec",
+    "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+   },
+   "tapTargets": {
+    "total": 34,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     56,
+     204,
+     111.39,
+     397.28,
+     96,
+     316.52,
+     73.84,
+     73.84,
+     243.66,
+     135,
+     112,
+     174,
+     44,
+     77,
+     196,
+     29,
+     92.69,
+     29,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 2986,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 14
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 152,
+     "n": 6
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 48,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 197,
+     "n": 4
+    },
+    {
+     "x": 226,
+     "n": 4
+    },
+    {
+     "x": 270,
+     "n": 4
+    },
+    {
+     "x": 40,
+     "n": 3
+    }
+   ],
+   "distinctTextLeftEdges": 53,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 348,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 56,
+     "h": 56,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1935.53,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2179.34,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "profile-apex-light-414.png",
+    "profile-apex-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2986,
+    "ch": 783
+   },
+   "scrollFrameTop": 666,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.66
+   }
+  },
+  "profile-calm-light-414": {
+   "rootClasses": [
+    "gv-skin-calm",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "4px",
+    "bottom": "32px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 26,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13,
+     "count": 34,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 15,
+     "count": 41,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 24,
+     "count": 4,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    },
+    {
+     "px": 32,
+     "count": 13,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 5,
+    "letterSpacings": 1
+   },
+   "fontWeights": {
+    "400": 15,
+    "500": 3,
+    "600": 45,
+    "700": 48,
+    "800": 16
+   },
+   "letterSpacings": {
+    "normal": 127
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 26,
+     "example": "Today",
+     "el": "span.gv-nav-label \"Today\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Today",
+    "el": "span.gv-nav-label \"Today\""
+   },
+   "tapTargets": {
+    "total": 34,
+    "under44": 6,
+    "list": [
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Measurement\"",
+      "w": 139.81,
+      "h": 37
+     },
+     {
+      "el": "button.gv-chip.on \"Standing\"",
+      "w": 77.61,
+      "h": 27
+     },
+     {
+      "el": "button.gv-chip.clickable-icon \"Flexing\"",
+      "w": 67.52,
+      "h": 27
+     },
+     {
+      "el": "button.gv-chip.clickable-icon \"Side on\"",
+      "w": 68.95,
+      "h": 27
+     },
+     {
+      "el": "button.gv-chip.clickable-icon \"Back\"",
+      "w": 53.08,
+      "h": 27
+     },
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"First photo\"",
+      "w": 123.89,
+      "h": 37
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     27.59,
+     204,
+     113.59,
+     397.28,
+     86,
+     289.8,
+     73.84,
+     73.84,
+     229.59,
+     134.25,
+     37,
+     188.17,
+     44,
+     55.55,
+     188,
+     19.55,
+     92.69,
+     19.55,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 2811,
+    "pageClientH": 761,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 64,
+    "bottom": 135,
+    "h": 71,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 64,
+    "h": 64
+   },
+   "pageBox": {
+    "top": 135,
+    "bottom": 896,
+    "h": 761
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 14
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 152,
+     "n": 6
+    },
+    {
+     "x": 29,
+     "n": 4
+    },
+    {
+     "x": 48,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 197,
+     "n": 4
+    },
+    {
+     "x": 219,
+     "n": 4
+    },
+    {
+     "x": 270,
+     "n": 4
+    },
+    {
+     "x": 297,
+     "n": 4
+    }
+   ],
+   "distinctTextLeftEdges": 54,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 348,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 139,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1937.5,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2018.42,
+   "firstBlockTopFromHeadBottom": 75,
+   "errors": [],
+   "files": [
+    "profile-calm-light-414.png",
+    "profile-calm-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2811,
+    "ch": 761
+   },
+   "scrollFrameTop": 647,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 64,
+     "bottom": 135,
+     "h": 71,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 31.58
+   }
+  }
+ },
+ "failed": {}
+}

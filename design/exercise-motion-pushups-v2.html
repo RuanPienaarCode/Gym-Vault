@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Push-up Figures v2</title>
+<style>
+/* ============================================================================
+   GYM VAULT — exercise media v2: human figures, not stick men.
+   Same IK rig as v1 (body pivots on the toes, hands planted, elbow solved
+   from arm lengths) but every segment is now a tapered anatomical profile —
+   calf, quad, glute, chest, delt — smoothed with Catmull-Rom, plus a head
+   with face, hair, ear; clothing; shoes; near and far limbs for depth.
+   Proportions from standard anthropometric ratios (upper arm .186H, etc).
+   Self-contained: no network, no build, no library.
+   ============================================================================ */
+:root {
+  --gv-bg: #f5f7ef; --gv-surface: #ffffff; --gv-line: #e2e8d8; --gv-line-2: #cfd9be;
+  --gv-ink: #141a0e; --gv-ink-dim: #5b6551; --gv-lime: #84cc16; --gv-lime-hi: #a3e635;
+  --gv-lime-deep: #4b790e; --gv-lime-ghost: #f4fbe8; --gv-ember: #ea580c;
+  --gv-display: 'Anton', 'Avenir Next Condensed', Impact, 'Arial Narrow', sans-serif;
+  --gv-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --gv-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --mannequin: #dfe5d6; --mannequin-line: #b9c4a9; --mannequin-far: #cbd3bf;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gv-bg: #10140b; --gv-surface: #171c10; --gv-line: #2a3320; --gv-line-2: #39452a;
+    --gv-ink: #eef3e6; --gv-ink-dim: #9aa48c; --gv-lime-ghost: #1d2712; --gv-lime-deep: #a3e635;
+    --mannequin: #2c3524; --mannequin-line: #4a5838; --mannequin-far: #222a1b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --gv-bg: #10140b; --gv-surface: #171c10; --gv-line: #2a3320; --gv-line-2: #39452a;
+  --gv-ink: #eef3e6; --gv-ink-dim: #9aa48c; --gv-lime-ghost: #1d2712; --gv-lime-deep: #a3e635;
+  --mannequin: #2c3524; --mannequin-line: #4a5838; --mannequin-far: #222a1b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--gv-bg); color: var(--gv-ink); font: 15px/1.5 var(--gv-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 32px 16px 80px; }
+header.top { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 28px; }
+.kicker { font: 700 11px/1 var(--gv-body); letter-spacing: .16em; text-transform: uppercase; color: var(--gv-lime-deep); margin: 0 0 10px; }
+h1 { font: 400 clamp(40px, 7vw, 76px)/.92 var(--gv-display); text-transform: uppercase; margin: 0; }
+h1 em { font-style: normal; color: var(--gv-lime); }
+.lede { max-width: 660px; color: var(--gv-ink-dim); margin: 14px 0 0; }
+.top-ctrls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.sexsw { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--gv-surface); border: 1px solid var(--gv-line-2); }
+.sexsw button { border: 0; background: transparent; color: var(--gv-ink-dim); border-radius: 999px; padding: 7px 16px; font: 700 13px var(--gv-body); cursor: pointer; }
+.sexsw button[aria-pressed="true"] { background: var(--gv-lime); color: #141a0e; }
+.theme-btn { border: 1px solid var(--gv-line-2); background: var(--gv-surface); color: var(--gv-ink); border-radius: 999px; padding: 8px 14px; font: 600 13px var(--gv-body); cursor: pointer; }
+
+.opt { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); background: var(--gv-surface); border: 1px solid var(--gv-line); border-radius: 20px; overflow: hidden; margin-bottom: 28px; }
+@media (max-width: 820px) { .opt { grid-template-columns: 1fr; } }
+.stage { position: relative; display: flex; flex-direction: column; }
+.stage svg.rig { width: 100%; height: auto; display: block; }
+.notes { padding: 24px; border-left: 1px solid var(--gv-line); display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 820px) { .notes { border-left: 0; border-top: 1px solid var(--gv-line); } }
+.notes .num { font: 400 15px var(--gv-display); color: var(--gv-lime-deep); letter-spacing: .06em; }
+.notes h2 { font: 400 34px/1 var(--gv-display); text-transform: uppercase; margin: 0; }
+.notes p { margin: 0; color: var(--gv-ink-dim); font-size: 14px; }
+.notes ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13.5px; }
+.notes li { position: relative; padding-left: 22px; }
+.notes li::before { content: '+'; position: absolute; left: 2px; font-weight: 800; color: var(--gv-lime-deep); }
+.notes li.con::before { content: '–'; color: var(--gv-ember); }
+.tag-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+.tag { font: 700 10.5px/1 var(--gv-mono); padding: 6px 8px; border-radius: 6px; background: var(--gv-lime-ghost); color: var(--gv-lime-deep); border: 1px solid var(--gv-line); }
+.ctrls { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 16px 16px; align-items: center; }
+.chip { border: 1px solid var(--gv-line-2); background: transparent; color: var(--gv-ink); border-radius: 999px; padding: 6px 12px; font: 600 12.5px var(--gv-body); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--gv-ink); color: var(--gv-bg); border-color: var(--gv-ink); }
+
+/* ===== 1 — Athlete (flat illustration) ===== */
+#stage1 { background: linear-gradient(180deg, var(--gv-lime-ghost), var(--gv-surface) 85%); }
+.s1-floor { fill: var(--gv-line); }
+.s1-shadow { fill: var(--gv-ink); opacity: .1; }
+.s1-box { fill: var(--gv-line-2); }
+.s1-box-top { fill: var(--gv-line); }
+.s1-phase { font: 400 26px var(--gv-display); fill: var(--gv-ink); letter-spacing: .03em; }
+.s1-sub { font: 700 10px var(--gv-mono); fill: var(--gv-ink-dim); letter-spacing: .12em; }
+.tempo { display: grid; grid-template-columns: 4fr 1fr 2.4fr 1.6fr; gap: 4px; padding: 0 16px; }
+.tempo div { height: 6px; border-radius: 3px; background: var(--gv-line); position: relative; overflow: hidden; }
+.tempo div i { position: absolute; inset: 0; width: 0; background: var(--gv-lime); }
+.tempo-lbl { display: grid; grid-template-columns: 4fr 1fr 2.4fr 1.6fr; gap: 4px; padding: 6px 16px 0; font: 700 9.5px var(--gv-mono); letter-spacing: .1em; color: var(--gv-ink-dim); text-transform: uppercase; }
+.tempo-lbl span.on { color: var(--gv-lime-deep); }
+.skins { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+.skins button { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--gv-surface); outline: 1px solid var(--gv-line-2); cursor: pointer; padding: 0; }
+.skins button[aria-pressed="true"] { outline: 2px solid var(--gv-ink); }
+
+/* ===== 2 — Muscle Map ===== */
+#stage2 { background: var(--gv-surface);
+  background-image: radial-gradient(var(--gv-line) 1px, transparent 1px); background-size: 16px 16px; }
+.s2-body { fill: var(--mannequin); stroke: var(--mannequin-line); stroke-width: 1.2; stroke-linejoin: round; }
+.s2-far { fill: var(--mannequin-far); stroke: var(--mannequin-line); stroke-width: 1; }
+.s2-floor { stroke: var(--gv-line-2); stroke-width: 2; }
+.s2-lead { stroke: var(--gv-ink-dim); stroke-width: 1; fill: none; }
+.s2-dot { fill: var(--gv-ink); }
+.s2-lbl { font: 700 8.5px var(--gv-mono); fill: var(--gv-ink); letter-spacing: .06em; }
+.s2-lbl-sub { font: 500 7.5px var(--gv-body); fill: var(--gv-ink-dim); font-style: italic; }
+.s2-pct { font: 700 8.5px var(--gv-mono); }
+.load { display: flex; align-items: center; gap: 10px; padding: 4px 16px 0; font: 700 10px var(--gv-mono); letter-spacing: .12em; color: var(--gv-ink-dim); }
+.load .bar { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #fbbf24, #f97316, #dc2626); position: relative; }
+.load .bar i { position: absolute; top: -4px; width: 4px; height: 16px; border-radius: 2px; background: var(--gv-ink); left: 0; }
+.key { display: flex; gap: 16px; padding: 10px 16px 16px; font: 600 12px var(--gv-body); color: var(--gv-ink-dim); flex-wrap: wrap; }
+.key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+
+/* ===== 3 — Studio ===== */
+#stage3 { background: #07090a; color: #e9ede4; }
+#stage3 .ctrls .chip { color: #e9ede4; border-color: #2c3138; }
+#stage3 .ctrls .chip[aria-pressed="true"] { background: #a3e635; color: #07090a; border-color: #a3e635; }
+.s3-hud { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; font: 700 10px var(--gv-mono); letter-spacing: .14em; color: #7d858f; pointer-events: none; }
+.s3-hud b { color: #a3e635; }
+
+/* --- compare --- */
+h3.sec { font: 400 30px var(--gv-display); text-transform: uppercase; margin: 44px 0 14px; }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--gv-line); border-radius: 14px; background: var(--gv-surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 13.5px; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--gv-line); vertical-align: top; }
+th { font: 700 10.5px var(--gv-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gv-ink-dim); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 700; }
+.back { color: var(--gv-ink-dim); font-size: 13.5px; margin-top: 20px; }
+.back a { color: var(--gv-lime-deep); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <p class="kicker">Gym Vault · exercise media · v2</p>
+    <h1>Push-ups, <em>human</em></h1>
+    <p class="lede">The same movement engine as v1, but with a real body. Each limb is shaped from anatomical proportions: calves, quads, glutes, chest and delts, wrists that taper and shoulders that round. There's a male and a female athlete (switch at the top right), each with their own build, face and hair: eyes with whites, iris, lids and lashes; a classic English cut, or a ponytail that swings with the movement. Clothes, shoes, and near and far limbs give depth. It's still pure SVG, a few KB, offline and on-brand.</p>
+  </div>
+  <div class="top-ctrls">
+    <div class="sexsw" id="sexSw" role="group" aria-label="Athlete">
+      <button type="button" data-sex="m" aria-pressed="true">Male</button>
+      <button type="button" data-sex="f" aria-pressed="false">Female</button>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button">Toggle theme</button>
+  </div>
+</header>
+
+<!-- ============================ 1 ============================ -->
+<section class="opt">
+  <div class="stage" id="stage1">
+    <svg class="rig" id="svg1" viewBox="40 52 370 200" role="img" aria-label="An illustrated athlete in a lime t-shirt, shorts and trainers doing push-ups at a two-second-down, one-second-up tempo."></svg>
+    <div class="tempo" aria-hidden="true"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
+    <div class="tempo-lbl" aria-hidden="true"><span>Lower · 2s</span><span>Hold</span><span>Press · 1s</span><span>Reset</span></div>
+    <div class="ctrls">
+      <span id="variants1" role="group" aria-label="Variant" style="display:contents">
+        <button class="chip" data-v="standard" aria-pressed="true">Standard</button>
+        <button class="chip" data-v="knees" aria-pressed="false">Knees</button>
+        <button class="chip" data-v="incline" aria-pressed="false">Incline</button>
+        <button class="chip" data-v="decline" aria-pressed="false">Feet-elevated</button>
+      </span>
+      <span class="skins" id="skins1" role="group" aria-label="Skin tone"></span>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="num">01 / Illustration</span>
+    <h2>Athlete</h2>
+    <p>A flat illustrated athlete in the style of the big training apps. He wears the brand's lime tee and dark shorts; she wears a lime crop top, high-waisted leggings and a lime hair tie. Both have white trainers with a lime sole. The far arm and leg are drawn a shade darker behind the body, which gives depth without 3D. It loops at the plan's tempo.</p>
+    <ul>
+      <li>Reads as a person at a glance, even at thumbnail size</li>
+      <li>Male or female athlete, and four skin tones: both could be one setting</li>
+      <li>Four variants from one body: tap the chips</li>
+      <li>Works in light and dark themes because it sits on the theme surface</li>
+      <li class="con">The figure isn't you. Some people prefer an abstract body over a "character"</li>
+    </ul>
+    <div class="tag-row"><span class="tag">session card</span><span class="tag">~4 KB</span><span class="tag">skin-tone setting</span></div>
+  </div>
+</section>
+
+<!-- ============================ 2 ============================ -->
+<section class="opt">
+  <div class="stage" id="stage2">
+    <svg class="rig" id="svg2" viewBox="66 34 346 218" role="img" aria-label="An anatomy mannequin doing push-ups, with the chest, front shoulder and triceps glowing hotter as they take load, and the core, glutes and quads marked as stabilisers."></svg>
+    <div class="load" aria-hidden="true"><span>LOAD</span><span class="bar"><i id="loadI"></i></span><span id="loadT">0%</span></div>
+    <div class="key">
+      <span><i style="background:linear-gradient(90deg,#fbbf24,#dc2626)"></i>Prime movers: heat follows load</span>
+      <span><i style="background:#84cc16"></i>Stabilisers: holding the plank</span>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="num">02 / Anatomy</span>
+    <h2>Muscle Map</h2>
+    <p>A neutral mannequin with the working muscles drawn on as real shapes, with fibre texture. Chest, front delt and triceps heat from amber to red as the load builds at the bottom. Core, glutes and quads stay lime because they hold the plank, and the labels follow the muscles as they move.</p>
+    <ul>
+      <li>Answers "what is this working?" without reading anything</li>
+      <li>The muscle list can come from the exercise note's <code>muscles:</code> field</li>
+      <li>A mannequin avoids the "who is this person" question altogether</li>
+      <li class="con">Needs a few more muscle shapes per new movement (lats, hamstrings…)</li>
+    </ul>
+    <div class="tag-row"><span class="tag">exercise detail</span><span class="tag">muscles from note</span><span class="tag">theme-aware</span></div>
+  </div>
+</section>
+
+<!-- ============================ 3 ============================ -->
+<section class="opt">
+  <div class="stage" id="stage3">
+    <div class="s3-hud"><span>STUDIO · <b id="fps3">REAL TIME</b></span><span id="rep3">REP 01</span></div>
+    <svg class="rig" id="svg3" viewBox="40 52 370 200" role="img" aria-label="A shaded, spot-lit athlete doing push-ups on a glossy floor, with a lime rim light and a reflection."></svg>
+    <div class="ctrls">
+      <button class="chip" id="slow3" aria-pressed="false">Slow-mo</button>
+      <button class="chip" id="pause3" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+  <div class="notes">
+    <span class="num">03 / Cinematic</span>
+    <h2>Studio</h2>
+    <p>The closest you can get to a 3D render without 3D. Each limb is shaded as a cylinder, lit from above, with a lime rim light along the back. The athlete is under a spotlight on a glossy floor that reflects them. Slow-mo plays the movement at a third of the speed so you can study it.</p>
+    <ul>
+      <li>Premium "hero" feel: great for a plan's cover or the first set of the day</li>
+      <li>The lime rim light ties it back to the brand</li>
+      <li>Slow-mo is a free form-study mode</li>
+      <li class="con">Dark-stage only. Heaviest to render of the three (still tiny)</li>
+    </ul>
+    <div class="tag-row"><span class="tag">hero / plan cover</span><span class="tag">slow-mo</span><span class="tag">dark stage</span></div>
+  </div>
+</section>
+
+<h3 class="sec">v1 vs v2</h3>
+<div class="tbl-wrap">
+<table>
+  <thead><tr><th></th><th>v1 (stick figures)</th><th>v2 · Athlete</th><th>v2 · Muscle Map</th><th>v2 · Studio</th></tr></thead>
+  <tbody>
+    <tr><td>Reads as</td><td>Diagram</td><td>Person</td><td>Anatomy model</td><td>Person, 3D-ish</td></tr>
+    <tr><td>Body shape</td><td>Lines + circle</td><td>Tapered anatomy, clothes</td><td>Anatomy + muscle shapes</td><td>Shaded anatomy, rim light</td></tr>
+    <tr><td>Theme</td><td>Both</td><td>Both</td><td>Both</td><td>Dark stage</td></tr>
+    <tr><td>Best place</td><td>—</td><td>Session card</td><td>Exercise detail</td><td>Plan cover / hero</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="back">Interaction ideas from v1 (form check with a fault toggle, the figure as the rep counter) work on any of these bodies. <a href="exercise-motion-pushups.html">See v1 →</a></p>
+
+</div>
+
+<script>
+'use strict';
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+});
+
+/* =================================================================
+   Geometry
+   ================================================================= */
+const NS = 'http://www.w3.org/2000/svg';
+const UA = 48, FA = 42, FLOOR = 214;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const len = a => Math.hypot(a[0], a[1]);
+const unit = a => mul(a, 1 / len(a));
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const lerpP = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f1 = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+
+/* P = ankle (or knee for the kneeling version); L = P→shoulder. Proportions
+   from a ~263px-tall body: shin .31L, thigh .31L, torso .38L. */
+const VARIANTS = {
+  standard: { P: [352, 203], L: 205, handY: 211, hipF: .62, kneeF: .31, foot: 'toe' },
+  knees:    { P: [300, 207], L: 142, handY: 211, hipF: .44, kneeF: 0, foot: 'shin' },
+  incline:  { P: [356, 203], L: 205, handY: 166, hipF: .62, kneeF: .31, foot: 'toe', box: 'hands' },
+  decline:  { P: [356, 160], L: 205, handY: 211, hipF: .62, kneeF: .31, foot: 'toe', box: 'feet' },
+};
+for (const v of Object.values(VARIANTS)) {
+  v.rTop = UA + FA - 1.5;
+  const dy = v.P[1] - (v.handY - v.rTop);
+  v.H = [v.P[0] - Math.sqrt(v.L * v.L - dy * dy), v.handY];
+  v.rBot = Math.max(38, v.L - len(sub(v.P, v.H)) + 6);
+}
+
+function shoulderAt(P, R, H, r) {
+  const d = sub(H, P), D = len(d);
+  const a = (R * R - r * r + D * D) / (2 * D), h = Math.sqrt(Math.max(0, R * R - a * a));
+  const m = add(P, mul(d, a / D));
+  const p1 = [m[0] + h * d[1] / D, m[1] - h * d[0] / D], p2 = [m[0] - h * d[1] / D, m[1] + h * d[0] / D];
+  return p1[1] < p2[1] ? p1 : p2;
+}
+function elbowAt(S, H, pref) {
+  const D = len(sub(H, S));
+  const al = Math.acos(clamp((UA * UA + D * D - FA * FA) / (2 * UA * D), -1, 1));
+  const base = Math.atan2(H[1] - S[1], H[0] - S[0]);
+  const e1 = [S[0] + UA * Math.cos(base + al), S[1] + UA * Math.sin(base + al)];
+  const e2 = [S[0] + UA * Math.cos(base - al), S[1] + UA * Math.sin(base - al)];
+  return dot(sub(e1, S), pref) > dot(sub(e2, S), pref) ? e1 : e2;
+}
+const perpToward = (u, ref) => { const p = [u[1], -u[0]]; return dot(p, ref) >= 0 ? p : mul(p, -1); };
+
+/* --- anatomical profiles: [s along A→B, half-width on side a (toward ref), half-width on side b] --- */
+const TORSO = [[-.1, 7, 4], [-.02, 13, 8], [.06, 15, 9.5], [.2, 12.5, 10], [.38, 9.5, 10.5], [.6, 11, 12.5], [.8, 12.5, 15], [.93, 12, 13], [1.04, 9, 8], [1.12, 4, 3]];
+const THIGH = [[-.08, 9, 8], [0, 12, 11], [.15, 13, 12], [.5, 11, 10.5], [.85, 8.5, 8.5], [1, 7.5, 7.5], [1.08, 4, 4]];
+const SHIN  = [[-.08, 5, 5], [0, 7.5, 7], [.22, 9.5, 6.8], [.5, 7.5, 5.5], [.85, 4.8, 4.3], [1, 4.2, 4], [1.06, 2, 2]];
+const UPPER = [[-.14, 5, 5], [-.04, 9, 9], [.12, 9.5, 8.5], [.45, 8, 6.5], [.8, 5.8, 5.2], [1, 5.2, 5], [1.08, 3, 3]];
+const FORE  = [[-.06, 4, 4], [0, 5.4, 5.2], [.25, 6.4, 5.8], [.6, 4.8, 4.4], [.95, 3.6, 3.5], [1.04, 2.5, 2.5]];
+const HAND  = [[-.1, 3, 3], [0, 3.8, 3.4], [.35, 4.6, 2.8], [.75, 3.4, 2.2], [1, 2.2, 1.5], [1.06, 1, 1]];
+const NECK  = [[-.1, 3, 3], [0, 6.2, 6.2], [1, 5.6, 5.6], [1.1, 3, 3]];
+/* Female: narrower shoulders and arms, a waist, wider hips and glutes, bust on the front of the chest. */
+const scaleSpec = (spec, k) => spec.map(([q, a, b]) => [q, a * k, b * k]);
+const TORSO_F = [[-.1, 7, 4], [-.02, 14, 8.5], [.07, 16.5, 10.2], [.2, 13.5, 10], [.38, 9, 9.2], [.54, 9.2, 10], [.66, 10, 13.6], [.75, 10.2, 15.6], [.84, 10.2, 12.8], [.95, 10, 10.8], [1.04, 7.8, 7], [1.12, 3.5, 3]];
+const THIGH_F = [[-.08, 10, 9], [0, 13.5, 12], [.15, 13.8, 12.2], [.5, 11, 10], [.85, 8, 7.8], [1, 7, 7], [1.08, 4, 4]];
+const BODY = {
+  m: { TORSO, THIGH, SHIN, UPPER, FORE, HAND, NECK },
+  f: { TORSO: TORSO_F, THIGH: THIGH_F, SHIN: scaleSpec(SHIN, .93), UPPER: scaleSpec(UPPER, .84), FORE: scaleSpec(FORE, .86), HAND: scaleSpec(HAND, .88), NECK: scaleSpec(NECK, .84) },
+};
+let SEX = 'm';
+
+function wAt(spec, s, k) {
+  if (s <= spec[0][0]) return spec[0][k];
+  for (let i = 1; i < spec.length; i++) if (s <= spec[i][0]) {
+    const f = (s - spec[i - 1][0]) / (spec[i][0] - spec[i - 1][0]);
+    return spec[i - 1][k] + (spec[i][k] - spec[i - 1][k]) * f;
+  }
+  return spec[spec.length - 1][k];
+}
+function sSamples(spec, s0, s1) {
+  const raw = [...new Set([s0, s1, ...spec.map(r => r[0])])].filter(s => s >= s0 && s <= s1).sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i < raw.length; i++) {
+    out.push(raw[i]);
+    if (i < raw.length - 1) { const g = raw[i + 1] - raw[i], n = Math.floor(g / .16); for (let j = 1; j <= n; j++) out.push(raw[i] + g * j / (n + 1)); }
+  }
+  return out;
+}
+/* Closed outline of a limb (or a slice of it, for clothing). */
+function limbPts(A, B, spec, ref, s0 = -9, s1 = 9, grow = 0) {
+  const ax = sub(B, A), L = len(ax), u = unit(ax), p = perpToward(u, ref);
+  const ss = sSamples(spec, Math.max(s0, spec[0][0]), Math.min(s1, spec[spec.length - 1][0]));
+  const at = (s, w, sg) => add(add(A, mul(u, s * L)), mul(p, sg * w));
+  return ss.map(s => at(s, wAt(spec, s, 1) + grow, 1)).concat(ss.slice().reverse().map(s => at(s, wAt(spec, s, 2) + grow, -1)));
+}
+/* A muscle: a crescent on one side of a limb, tapered at both ends. */
+function bandPts(A, B, spec, ref, side, s0, s1, inner, outer = 1.02) {
+  const ax = sub(B, A), L = len(ax), u = unit(ax), p = perpToward(u, ref), sg = side === 1 ? 1 : -1;
+  const ss = []; for (let i = 0; i <= 10; i++) ss.push(s0 + (s1 - s0) * i / 10);
+  const at = (s, w) => add(add(A, mul(u, s * L)), mul(p, sg * w));
+  const env = s => Math.pow(Math.sin(Math.PI * (s - s0) / (s1 - s0)), .6);
+  const o = ss.map(s => { const w = wAt(spec, s, side); return at(s, w * (inner + (outer - inner) * env(s))); });
+  const i = ss.slice().reverse().map(s => at(s, wAt(spec, s, side) * inner));
+  return o.concat(i);
+}
+function smooth(P) {
+  const n = P.length; let d = 'M' + f1(P[0]);
+  for (let i = 0; i < n; i++) {
+    const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    d += 'C' + f1(add(p1, mul(sub(p2, p0), 1 / 6))) + ' ' + f1(sub(p2, mul(sub(p3, p1), 1 / 6))) + ' ' + f1(p2);
+  }
+  return d + 'Z';
+}
+const centroid = P => mul(P.reduce((s, p) => add(s, p), [0, 0]), 1 / P.length);
+const offsetPts = (P, o) => P.map(p => add(p, o));
+
+/* Head, drawn as a real profile in a face frame: x = the way the face points,
+   y = toward the crown. In a push-up the face looks at the floor, a little
+   ahead (neutral neck), so x maps to -N tipped 12° toward U, and y to U.
+   Units are px at a ~30px head. Shapes are listed as outlines; a strand is
+   [start, control, end, half-width] along a quadratic curve. */
+const EYE = {
+  sclera: [[7.5, 2.5], [8.7, 3.3], [10.1, 3.25], [11, 2.5], [10, 1.85], [8.4, 1.9]],
+  crease: [[7.6, 3.2], [9, 4], [10.6, 3.9], [10.5, 3.75], [9, 3.8], [7.8, 3.05]],
+  lid: [[7.1, 2.55], [8.6, 3.6], [10.2, 3.62], [11.4, 2.55], [11.05, 2.4], [10.1, 3.2], [8.7, 3.25], [7.45, 2.45]],
+  lowerLid: [[7.8, 2.1], [9.4, 1.7], [10.85, 2.3], [10.7, 2.15], [9.4, 1.55], [7.95, 1.9]],
+};
+const ring = (cx, cy, rx, ry, n = 8) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI; return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+const FACES = {
+  m: {
+    skull: [[0, 14.2], [6.6, 12.8], [10.4, 9.2], [11.9, 5.6], [12.5, 4.1], [11.6, 2.6], [12.4, 1.2], [14.2, -1], [15.6, -2.6],
+      [14.6, -3.6], [13.1, -3.9], [13.4, -5.1], [12.8, -6.1], [13.2, -7], [12.5, -8.1], [11.8, -9.1], [12.3, -10.6], [11.3, -12.4],
+      [8.6, -13.4], [3.8, -12.2], [-.6, -9.6], [-4.6, -7.2], [-9.4, -5], [-12.8, -.4], [-13.6, 4.4], [-11.4, 9.6], [-6, 13.4]],
+    cheek: [[9.8, -2.2], [7.4, .2], [3.6, -.6], [1.6, -4.8], [3.4, -9.2], [7.6, -9.8], [10.4, -6.4]],
+    stubble: [[12.7, -7.2], [12.3, -10.6], [11.3, -12.4], [8.6, -13.4], [3.8, -12.2], [-.6, -9.6], [1.6, -8.2], [5.6, -8.8], [9.4, -8], [11.4, -6.8]],
+    brow: [[6.9, 4.3], [9.3, 5.5], [12.2, 5.4], [12.1, 4.5], [9.4, 4.6], [7.2, 3.8]],
+    nostril: [[12.2, -2.4], [13.3, -2.8], [12.8, -3.4], [11.9, -3.1]],
+    mouth: [[12.9, -5.9], [11.4, -5.6], [9.6, -6.1], [11.4, -6.6], [12.8, -6.5]],
+    /* English cut: short back and sides, side parting, the top left longer
+       and combed smooth, swept back off the forehead with a little lift. */
+    hairM: [[10.9, 9.4], [11.9, 11.2], [11.5, 13.2], [9.8, 14.9], [6.6, 16.1], [2.4, 16.7], [-2, 16.5], [-6.2, 15.3], [-9.8, 13.1],
+      [-12.4, 9.9], [-13.7, 6.6], [-14, 3.6],
+      [-13.4, 2.6], [-10.8, 3.4], [-7.6, 5.2], [-4, 6.8], [-.8, 7.5], [2.4, 7.5], [4.6, 7.3], [6, 8.3], [7.8, 9.1], [9.6, 9.2]],
+    hairHiM: [[9.8, 14.4], [4.6, 16.1], [-2, 16.1], [-7.6, 14.3], [-3, 15.2], [3.4, 15.3], [8.4, 13.8]],
+    strandsM: [[[11.2, 12.8], [6, 15.7], [-2.4, 16], .24], [[10.6, 11.4], [3.6, 13.4], [-8.4, 12.2], .26],
+      [[9.6, 10.2], [1.6, 11.2], [-10.6, 8.6], .26], [[8.2, 9.5], [-.4, 9.2], [-12, 5.6], .24]],
+    partM: [[[10.4, 12.3], [3, 14.3], [-8.4, 12.6], .2]],
+    /* The short back and sides: a faded band from the parting's edge down to
+       ear level, ending in a short sideburn. */
+    fadeM: [[-8.8, -4.6], [-6.6, -4.6], [-5.6, -2], [-5.2, 1.6], [-3.8, 4], [-.9, 4.9], [1.8, 5], [2.3, 3.8], [3.5, 3.6], [4.3, 4.8], [4.8, 7],
+      [2.4, 7.9], [-.8, 7.9], [-4, 7.2], [-7.6, 5.6], [-10.8, 3.6], [-12.3, 2.4], [-12.3, .2], [-11.4, -2.6], [-9.8, -3.8]],
+  },
+  f: {
+    skull: [[0, 13.8], [6.4, 12.4], [10, 9], [11.4, 5.6], [11.8, 4.2], [11.1, 2.8], [11.8, 1.4], [13.3, -.8], [14.4, -2.2], [13.6, -3.2],
+      [12.4, -3.5], [12.9, -4.6], [12.3, -5.4], [12.7, -6.4], [11.9, -7.5], [11.2, -8.4], [11.4, -9.8], [10.2, -11.4], [7.6, -12.3],
+      [3.4, -11.3], [-.4, -9], [-4.4, -6.8], [-9, -4.8], [-12.4, -.4], [-13.2, 4.2], [-11, 9.4], [-5.8, 13]],
+    blush: [[10, -2.6], [8, -.6], [4.6, -1.2], [3.4, -4.6], [5.4, -7.4], [8.6, -7.2], [10.4, -5]],
+    brow: [[7.4, 4.4], [9.2, 5.7], [11.2, 5.8], [12.2, 5], [11.3, 5.2], [9.3, 5.05], [7.6, 4.1]],
+    nostril: [[11.8, -2.1], [12.7, -2.5], [12.3, -3.1], [11.5, -2.8]],
+    lips: [[12.95, -4.5], [12.35, -5.4], [12.75, -6.35], [11.9, -6.9], [11.1, -6], [11.3, -5], [11.9, -4.4]],
+    earring: ring(-1.5, -4.7, .75, .75, 6),
+    /* Pulled back smooth over the crown into a high ponytail. */
+    hairF: [[10.6, 9.6], [9.8, 12], [7.6, 14.2], [3.6, 15.8], [-1.4, 16.3], [-6.2, 15.3], [-10.4, 12.9], [-13.4, 8.9], [-14.6, 4], [-14.2, -.6],
+      [-12.4, -4.2], [-10.6, -5.8], [-8.8, -5.6], [-6.2, -4.8], [-5.2, -1.8], [-4.9, 2], [-3.2, 4.2], [.2, 5.1], [2.8, 5.4], [3.4, 2], [4.2, 1.8], [4.8, 5.2], [6.6, 8.2], [8.8, 9.4]],
+    hairHiF: [[7.6, 13], [3, 15], [-3, 15.3], [-8.4, 13], [-4, 14.3], [1.6, 14.5], [5.6, 13.2]],
+    strandsF: [[[9.4, 10.8], [4, 14.8], [-9, 13.2], .3], [[8.2, 9.4], [2, 12.6], [-10.4, 11.4], .3], [[5.8, 6.8], [-2, 9.8], [-11.6, 10], .28], [[3, 5.4], [-4.4, 7], [-12.2, 8.2], .26]],
+    tie: [[-11.2, 12.8], [-12.6, 11.3], [-13.6, 9.2], 1.25],
+    lashes: [[[10.9, 2.9], [11.6, 3.5], [12.2, 3.4], .24], [[10.4, 3.35], [10.95, 4.15], [11.5, 4.35], .24], [[9.7, 3.55], [10.05, 4.35], [10.45, 4.65], .22]],
+  },
+};
+const EAR = {
+  ear: [[-2.4, 3.6], [-.6, 2.8], [.1, .4], [-.4, -2.6], [-1.6, -4.4], [-3.4, -4.2], [-4.6, -1.8], [-4.8, 1.4], [-4, 3.2]],
+  earIn: [[-2.6, 2.1], [-1.2, 1.4], [-1, -1.4], [-2.2, -2.8], [-1.9, -1.2], [-2, .8]],
+};
+
+/* A tapered strand along a quadratic curve, in world space. */
+function strandPts(p0, c, p1, w0, w1 = 0, bulge = 1) {
+  const A = [], B = [];
+  for (let i = 0; i <= 10; i++) {
+    const s = i / 10;
+    const pt = add(add(mul(p0, (1 - s) * (1 - s)), mul(c, 2 * s * (1 - s))), mul(p1, s * s));
+    const d = unit(add(mul(sub(c, p0), 2 * (1 - s)), mul(sub(p1, c), 2 * s)));
+    const w = (w0 + (w1 - w0) * s) * (1 + (bulge - 1) * Math.sin(Math.PI * s));
+    A.push(add(pt, mul([-d[1], d[0]], w))); B.unshift(sub(pt, mul([-d[1], d[0]], w)));
+  }
+  return A.concat(B);
+}
+
+function headParts(C, U, N, sex, swing) {
+  const a = 12 * Math.PI / 180, k = sex === 'f' ? 1.02 : 1.06;
+  const F = unit(add(mul(N, -Math.cos(a)), mul(U, Math.sin(a))));
+  const Y = unit(add(mul(U, Math.cos(a)), mul(N, Math.sin(a))));
+  const W = ([x, y]) => add(C, add(mul(F, x * k), mul(Y, y * k)));
+  const eyeScale = sex === 'f' ? 1.1 : 1, ec = [9.3, 2.6];
+  const E = ([x, y]) => W([ec[0] + (x - ec[0]) * eyeScale, ec[1] + (y - ec[1]) * eyeScale]);
+  const out = {};
+  const face = FACES[sex];
+  for (const [name, pts] of Object.entries(face)) {
+    if (name.startsWith('strands') || name === 'lashes' || name === 'partM') pts.forEach(([p0, c, p1, w], i) => {
+      const T = name === 'lashes' ? E : W;
+      out[name + i] = strandPts(T(p0), T(c), T(p1), w * k * (name === 'lashes' ? eyeScale : 1), name === 'lashes' ? .02 : .05, name === 'lashes' ? 1 : 1.4);
+    });
+    else if (name === 'tie') out.tie = strandPts(W(pts[0]), W(pts[1]), W(pts[2]), pts[3], pts[3]);
+    else out[name] = pts.map(W);
+  }
+  for (const [name, pts] of Object.entries(EAR)) out[name] = pts.map(W);
+  for (const [name, pts] of Object.entries(EYE)) out[name] = pts.map(E);
+  out.iris = ring(9.95, 2.5, 1.02, .8).map(E);
+  out.catch = ring(10.3, 2.85, .24, .24, 6).map(E);
+  if (sex === 'f') {
+    /* The ponytail leaves the tie heading back and up, then gravity takes it
+       down past the neck; swing is the lag from the body's own motion. */
+    const t0 = W([-13, 10.6]);
+    const c = add(t0, add(mul(U, -15), mul(N, 6)));
+    let p1 = add(add(t0, mul(U, -21)), [swing * 1.2, 21]);
+    p1 = [p1[0], Math.min(p1[1], FLOOR - 3)];
+    out.pony = strandPts(t0, c, p1, 3.3, .5, 1.55);
+    out.ponyHi = strandPts(add(t0, mul(N, 1)), add(c, mul(N, 1.6)), add(p1, [-1, -3]), .9, .1, 1.3);
+    out.ponyS0 = strandPts(add(t0, mul(N, -.8)), add(c, mul(N, -1.4)), add(p1, [1.2, -2]), .32, .03, 1.2);
+  }
+  return out;
+}
+
+/* Trainer in a frame along ankle→toe (a) and its sole side (b). */
+function shoePts(ankle, toe, b) {
+  const a = unit(sub(toe, ankle)), k = len(sub(toe, ankle)) / 18;
+  const at = (x, y) => add(ankle, add(mul(a, x * k), mul(b, y * k)));
+  const body = [at(-3, -5.5), at(6, -5.5), at(13, -4), at(18, -.5), at(17.5, 2.8), at(8, 5.4), at(-3, 7.6), at(-7.5, 4.2), at(-6.5, -1.5)];
+  const sole = [at(18.6, 1), at(17.8, 3.6), at(8, 6.4), at(-3.4, 8.6), at(-8.2, 4.6), at(-6.5, 3.2), at(-3, 5.4), at(8, 3.6), at(16.5, 1.6)];
+  return { body, sole };
+}
+
+/* Everything the three styles draw, for a variant at t (0 top, 1 bottom).
+   Parts that don't apply to this body (a ponytail on the male figure, a tee
+   on the female one) are simply absent; the styles hide what isn't there. */
+function build(v, t, sex = SEX, swing = 0) {
+  const { TORSO, THIGH, SHIN, UPPER, FORE, HAND, NECK } = BODY[sex];
+  const r = v.rTop + (v.rBot - v.rTop) * t;
+  const S = shoulderAt(v.P, v.L, v.H, r);
+  const u = unit(sub(S, v.P)), nc = [-u[1], u[0]], n = nc[1] < 0 ? nc : mul(nc, -1); // n: the up (back) side of the body
+  const hip = add(v.P, mul(u, v.L * v.hipF));
+  const knee = v.kneeF ? add(v.P, mul(u, v.L * v.kneeF)) : v.P;
+  let ankle, toe;
+  if (v.foot === 'toe') { ankle = v.P; toe = [v.P[0] - 10, v.P[1] + 10.4]; }
+  else { ankle = add(v.P, mul(unit([.86, -.5]), 60)); toe = add(ankle, mul(unit([.97, -.25]), 17)); }
+  const back = mul(u, -1);
+  const E = elbowAt(S, v.H, back);
+  const fS = add(S, sex === 'f' ? [-2, 0] : [-2, -3]), fH = add(v.H, [-8, 0]), fE = elbowAt(fS, fH, back);
+  const surf = v.handY + 3;
+  const tip = [v.H[0] - 17, surf - 1.3], fTip = add(tip, [-8, 0]);
+  const soleDir = (a) => { const c1 = [a[1], -a[0]], c2 = [-a[1], a[0]]; return (c1[0] - c1[1]) > (c2[0] - c2[1]) ? c1 : c2; };
+  const sb = soleDir(unit(sub(toe, ankle)));
+  const fo = [-3, -1.5];
+  const neckA = add(S, mul(u, 6)), neckB = add(S, mul(u, 19));
+  const C = add(S, add(mul(u, sex === 'f' ? 28 : 29), mul(n, 3)));
+  const fHip = add(hip, fo), fKnee = add(knee, fo), fAnkle = add(ankle, fo);
+
+  const L = limbPts;
+  const axes = {
+    farUpper: [fS, fE, UPPER, back], farFore: [fE, fH, FORE, back],
+    farThigh: [fHip, fKnee, THIGH, n], farShin: [fKnee, fAnkle, SHIN, n],
+    neck: [neckA, neckB, NECK, n], torso: [hip, S, TORSO, n],
+    thigh: [hip, knee, THIGH, n], shin: [knee, ankle, SHIN, n],
+    upper: [S, E, UPPER, back], fore: [E, v.H, FORE, back],
+  };
+  const parts = {
+    farUpper: L(fS, fE, UPPER, back), farFore: L(fE, fH, FORE, back), farHand: L(fH, fTip, HAND, [0, -1]),
+    farThigh: L(fHip, fKnee, THIGH, n), farShin: L(fKnee, fAnkle, SHIN, n),
+    neck: L(neckA, neckB, NECK, n), torso: L(hip, S, TORSO, n),
+    thigh: L(hip, knee, THIGH, n), shin: L(knee, ankle, SHIN, n),
+    upper: L(S, E, UPPER, back), fore: L(E, v.H, FORE, back), hand: L(v.H, tip, HAND, [0, -1]),
+    /* muscles */
+    mPec: bandPts(hip, S, TORSO, n, 2, .58, .98, .2, 1.05),
+    mCore: bandPts(hip, S, TORSO, n, 2, .14, .54, .35, 1.04),
+    mGlute: bandPts(hip, S, TORSO, n, 1, -.08, .24, .1, 1.05),
+    mQuad: bandPts(hip, knee, THIGH, n, 2, .08, .9, .05, 1.05),
+    mTri: bandPts(S, E, UPPER, back, 1, .12, .88, .05, 1.06),
+    mDelt: bandPts(S, E, UPPER, back, 2, -.12, .42, -.5, 1.06),
+  };
+  /* clothing: [part, axis it shades along, A, B, spec, ref, s0, s1, grow] */
+  const cloth = sex === 'm' ? [
+    ['farSleeve', 'farUpper', -.14, .36, 1.1], ['farShorts', 'farThigh', -.08, .48, 1.1],
+    ['shortsTop', 'torso', -.1, .22, 1], ['tee', 'torso', .16, 1.07, 1],
+    ['shorts', 'thigh', -.08, .48, 1.2], ['sleeve', 'upper', -.14, .36, 1.2],
+  ] : [
+    ['farLeggings', 'farThigh', -.08, 1.08, 1], ['farLeggingsShin', 'farShin', -.08, .8, .8],
+    ['leggingsTop', 'torso', -.1, .34, 1], ['bra', 'torso', .52, 1.07, 1],
+    ['leggings', 'thigh', -.08, 1.08, 1.1], ['leggingsShin', 'shin', -.08, .8, .9],
+  ];
+  for (const [name, ax, s0, s1, g] of cloth) {
+    const [A, B, spec, ref] = axes[ax];
+    parts[name] = L(A, B, spec, ref, s0, s1, g); axes[name] = axes[ax];
+  }
+  const sh = shoePts(ankle, toe, sb), fsh = shoePts(fAnkle, add(toe, [-4, 0]), sb);
+  parts.shoe = sh.body; parts.sole = sh.sole; parts.farShoe = fsh.body; parts.farSole = fsh.sole;
+  Object.assign(parts, headParts(C, u, n, sex, swing));
+  return { parts, axes, S, E, hip, knee, ankle, H: v.H, C, u, n, t, body: BODY[sex] };
+}
+
+/* Each style keeps its own ponytail lag: velocity of t, eased. */
+function swinger() {
+  let lastT = 0, sw = 0;
+  return t => { const vel = t - lastT; lastT = t; sw += (clamp(vel * 60 * 10, -8, 8) - sw) * .08; return sw; };
+}
+/* Set a path from a part, hiding it when this body doesn't have one. */
+function setPart(el, pts) {
+  if (!pts) { el.style.display = 'none'; return false; }
+  el.style.display = ''; el.setAttribute('d', smooth(pts)); return true;
+}
+
+/* =================================================================
+   Rendering helpers
+   ================================================================= */
+function mk(parent, tag, attrs) {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, val] of Object.entries(attrs || {})) el.setAttribute(k, val);
+  parent.appendChild(el); return el;
+}
+const ease = x => .5 - Math.cos(Math.PI * x) / 2;
+function cycle(time, phases) {
+  const total = phases.reduce((s, p) => s + p[1], 0);
+  let x = ((time % total) + total) % total, i = 0;
+  while (x > phases[i][1]) { x -= phases[i][1]; i++; }
+  const f = x / phases[i][1], k = phases[i][0];
+  const t = k === 'down' ? ease(f) : k === 'hold' ? 1 : k === 'up' ? 1 - ease(f) : 0;
+  return { t, i, f, rep: Math.floor(time / total) };
+}
+const TEMPO = [['down', 2], ['hold', .5], ['up', 1.2], ['top', .8]];
+
+/* A layer list: [partName, attrs]. Returns update(parts). */
+function layers(g, list) {
+  const els = list.map(([name, attrs]) => [name, mk(g, 'path', attrs)]);
+  return parts => { for (const [name, el] of els) setPart(el, parts[name]); };
+}
+
+/* =================================================================
+   1 — Athlete
+   ================================================================= */
+(() => {
+  const svg = document.getElementById('svg1');
+  const SKINS = [['#f1c6a5', '#d9a581', '#a8735a'], ['#d9a27a', '#bd8460', '#86563c'], ['#b07850', '#935f3c', '#5f3b24'], ['#7c4f33', '#623c25', '#3b2316']];
+  const defs = mk(svg, 'defs');
+  let v = VARIANTS.standard;
+  mk(svg, 'rect', { class: 's1-floor', x: 0, y: FLOOR, width: 420, height: 36 });
+  const box = mk(svg, 'rect', { class: 's1-box', rx: 5 });
+  const boxTop = mk(svg, 'rect', { class: 's1-box-top', rx: 3, height: 6 });
+  const shadow = mk(svg, 'ellipse', { class: 's1-shadow', ry: 4.5 });
+  const phaseT = mk(svg, 'text', { class: 's1-phase', x: 56, y: 86 });
+  const phaseS = mk(svg, 'text', { class: 's1-sub', x: 57, y: 101 });
+  const g = mk(svg, 'g', { 'stroke-linejoin': 'round' });
+
+  const all = [];
+  const L = (name, attrs, cls) => { all.push([name, attrs, cls]); };
+  const HM = '#2b1d14', HMhi = '#4f3727', HMs = '#170f09', HF = '#3d2416', HFhi = '#7c4c31', HFs = '#22140b';
+  const strands = (pre, col, nmax, op = .5) => { for (let i = 0; i < nmax; i++) L(pre + i, { fill: col, opacity: op }); };
+  /* far side */
+  L('farUpper', {}, 'skinFar'); L('farFore', {}, 'skinFar'); L('farHand', {}, 'skinFar'); L('farSleeve', { fill: '#5f9310' });
+  L('farShin', {}, 'skinFar'); L('farThigh', {}, 'skinFar'); L('farShorts', { fill: '#11161d' });
+  L('farLeggings', { fill: '#11161d' }); L('farLeggingsShin', { fill: '#11161d' });
+  L('farShoe', { fill: '#c9cec2' }); L('farSole', { fill: '#5f9310' });
+  /* body */
+  L('neck', {}, 'skinNear');
+  L('torso', {}, 'skinNear'); L('shortsTop', { fill: '#1d2430' }); L('leggingsTop', { fill: '#1d2430' });
+  L('tee', { fill: '#84cc16' }); L('bra', { fill: '#84cc16' });
+  L('pony', { fill: HF }); L('ponyHi', { fill: HFhi, opacity: .8 }); L('ponyS0', { fill: HFs, opacity: .7 });
+  L('shin', {}, 'skinNear'); L('thigh', {}, 'skinNear'); L('shorts', { fill: '#1d2430' });
+  L('leggings', { fill: '#1d2430' }); L('leggingsShin', { fill: '#1d2430' });
+  L('shoe', { fill: '#f6f7f2', stroke: '#d6dbcd', 'stroke-width': .8 }); L('sole', { fill: '#84cc16' });
+  /* head */
+  L('skull', {}, 'skinNear'); L('cheek', { opacity: .08 }, 'skinShade'); L('blush', { fill: '#e0786a', opacity: .2 });
+  L('stubble', { fill: '#2b1d14', opacity: .1 });
+  L('fadeM', { fill: HM, opacity: .42 }); L('hairM', { fill: HM }); L('hairHiM', { fill: HMhi }); strands('strandsM', HMs, 4, .45); L('partM0', { opacity: .85 }, 'skinFar');
+  L('hairF', { fill: HF }); L('hairHiF', { fill: HFhi, opacity: .85 }); strands('strandsF', HFs, 4, .32); L('tie', { fill: '#84cc16' });
+  L('ear', {}, 'skinFar'); L('earIn', { opacity: .6 }, 'skinShade'); L('earring', { fill: '#facc15' });
+  L('brow', { fill: '#2b1d14' }); L('crease', { opacity: .45 }, 'skinShade');
+  L('sclera', { fill: '#f7f2ec' }); L('iris', { fill: '#3b2416' }); L('catch', { fill: '#ffffff' });
+  L('lid', { fill: '#1c120b' }); L('lowerLid', { opacity: .5 }, 'skinShade'); strands('lashes', '#1c120b', 3, 1);
+  L('nostril', { opacity: .55 }, 'skinShade'); L('mouth', { opacity: .75 }, 'skinShade'); L('lips', { fill: '#b35a55', opacity: .75 });
+  /* near arm */
+  L('upper', {}, 'skinNear'); L('sleeve', { fill: '#84cc16' }); L('fore', {}, 'skinNear'); L('hand', {}, 'skinNear');
+  const els = all.map(([name, attrs, cls]) => { const el = mk(g, 'path', attrs); if (cls) el.dataset.skin = cls; return [name, el]; });
+  /* A lighter stroke along the back of the top: the one bit of shading this style allows. */
+  const teeHi = mk(g, 'path', { fill: 'none', stroke: '#a3e635', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: .9 });
+  g.insertBefore(teeHi, els.find(([n]) => n === 'pony')[1]);
+  const swing = swinger();
+
+  function setSkin(i) {
+    const [near, far, shade] = SKINS[i];
+    for (const [, el] of els) if (el.dataset.skin) el.setAttribute('fill', el.dataset.skin === 'skinNear' ? near : el.dataset.skin === 'skinFar' ? far : shade);
+    [...document.getElementById('skins1').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+  }
+  const skinRow = document.getElementById('skins1');
+  SKINS.forEach((s, i) => { const b = document.createElement('button'); b.style.background = s[0]; b.setAttribute('aria-label', 'Skin tone ' + (i + 1)); b.addEventListener('click', () => { setSkin(i); if (REDUCED) frame(0); }); skinRow.appendChild(b); });
+  setSkin(1);
+
+  function setBox() {
+    box.style.display = boxTop.style.display = v.box ? '' : 'none';
+    if (v.box === 'hands') { box.setAttribute('x', v.H[0] - 40); box.setAttribute('y', v.handY + 3); box.setAttribute('width', 64); box.setAttribute('height', FLOOR - v.handY - 3); }
+    if (v.box === 'feet') { box.setAttribute('x', v.P[0] - 34); box.setAttribute('y', v.P[1] + 11); box.setAttribute('width', 64); box.setAttribute('height', FLOOR - v.P[1] - 11); }
+    if (v.box) { boxTop.setAttribute('x', +box.getAttribute('x')); boxTop.setAttribute('y', +box.getAttribute('y')); boxTop.setAttribute('width', 64); }
+  }
+  setBox();
+  document.getElementById('variants1').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    v = VARIANTS[b.dataset.v]; setBox();
+    for (const c of e.currentTarget.querySelectorAll('[data-v]')) c.setAttribute('aria-pressed', String(c === b));
+    if (REDUCED) frame(0);
+  });
+
+  const bars = [...document.querySelectorAll('#stage1 .tempo i')], lbls = [...document.querySelectorAll('#stage1 .tempo-lbl span')];
+  const NAMES = [['LOWER', 'SLOW · CONTROL'], ['HOLD', 'CHEST NEAR THE FLOOR'], ['PRESS', 'DRIVE THE FLOOR AWAY'], ['RESET', 'BRACE · BREATHE']];
+  let lastI = -1;
+  function frame(time) {
+    const c = REDUCED ? { t: .75, i: 0, f: .75 } : cycle(time, TEMPO);
+    const b = build(v, c.t, SEX, swing(c.t));
+    for (const [name, el] of els) setPart(el, b.parts[name]);
+    const ax = b.axes.torso; const A = ax[0], B = ax[1], u = unit(sub(B, A)), p = perpToward(u, ax[3]), Lg = len(sub(B, A));
+    const hp = []; for (let s = SEX === 'm' ? .24 : .58; s <= 1.0; s += .06) hp.push(add(add(A, mul(u, s * Lg)), mul(p, wAt(b.body.TORSO, s, 1) - 1.2)));
+    teeHi.setAttribute('d', 'M' + hp.map(f1).join('L'));
+    const mx = (b.S[0] + v.P[0]) / 2;
+    shadow.setAttribute('cx', mx); shadow.setAttribute('cy', FLOOR + 2); shadow.setAttribute('rx', Math.abs(v.P[0] - b.S[0]) / 2 + 24);
+    if (c.i !== lastI) { phaseT.textContent = NAMES[c.i][0]; phaseS.textContent = NAMES[c.i][1]; lbls.forEach((l, k) => l.classList.toggle('on', k === c.i)); lastI = c.i; }
+    bars.forEach((bar, k) => { bar.style.width = (k < c.i ? 100 : k === c.i ? c.f * 100 : 0) + '%'; });
+  }
+  register(document.getElementById('stage1'), frame);
+})();
+
+/* =================================================================
+   2 — Muscle Map
+   ================================================================= */
+(() => {
+  const svg = document.getElementById('svg2');
+  const v = VARIANTS.standard;
+  const defs = mk(svg, 'defs');
+  const pat = mk(defs, 'pattern', { id: 'fibre', width: 4, height: 4, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(-28)' });
+  mk(pat, 'rect', { width: 4, height: 1.1, fill: 'rgba(0,0,0,.22)' });
+  mk(svg, 'line', { class: 's2-floor', x1: 10, x2: 410, y1: FLOOR + 1, y2: FLOOR + 1 });
+  const g = mk(svg, 'g');
+  const far = layers(g, [['farUpper', { class: 's2-far' }], ['farFore', { class: 's2-far' }], ['farHand', { class: 's2-far' }],
+    ['farShin', { class: 's2-far' }], ['farThigh', { class: 's2-far' }], ['farShoe', { class: 's2-far' }]]);
+  const body = layers(g, [['neck', { class: 's2-body' }], ['torso', { class: 's2-body' }], ['shin', { class: 's2-body' }], ['thigh', { class: 's2-body' }],
+    ['shoe', { class: 's2-body' }], ['skull', { class: 's2-body' }], ['ear', { class: 's2-body' }]]);
+  const MUS = [
+    { k: 'mGlute', stab: true }, { k: 'mQuad', stab: true }, { k: 'mCore', stab: true }, { k: 'mPec' },
+  ];
+  const ARM_MUS = [{ k: 'mTri' }, { k: 'mDelt' }];
+  const mEls = {};
+  for (const m of MUS) { mEls[m.k] = [mk(g, 'path', { stroke: 'rgba(0,0,0,.25)', 'stroke-width': .8 }), mk(g, 'path', { fill: 'url(#fibre)' })]; }
+  const arm = layers(g, [['upper', { class: 's2-body' }], ['fore', { class: 's2-body' }], ['hand', { class: 's2-body' }]]);
+  for (const m of ARM_MUS) { mEls[m.k] = [mk(g, 'path', { stroke: 'rgba(0,0,0,.25)', 'stroke-width': .8 }), mk(g, 'path', { fill: 'url(#fibre)' })]; }
+
+  const LABELS = [
+    { k: 'mPec', name: 'CHEST', sub: 'pectoralis major', x: 82, y: 234, prime: true },
+    { k: 'mDelt', name: 'FRONT DELT', sub: 'anterior deltoid', x: 82, y: 58, prime: true },
+    { k: 'mTri', name: 'TRICEPS', sub: 'triceps brachii', x: 186, y: 50, prime: true },
+    { k: 'mCore', name: 'CORE', sub: 'rectus abdominis', x: 208, y: 234, stab: true },
+    { k: 'mGlute', name: 'GLUTES', sub: 'gluteus maximus', x: 296, y: 66, stab: true },
+    { k: 'mQuad', name: 'QUADS', sub: 'quadriceps', x: 330, y: 234, stab: true },
+  ];
+  const lg = mk(svg, 'g');
+  for (const l of LABELS) {
+    l.lead = mk(lg, 'path', { class: 's2-lead' });
+    l.dot = mk(lg, 'circle', { class: 's2-dot', r: 2.2 });
+    l.t1 = mk(lg, 'text', { class: 's2-lbl', x: l.x, y: l.y }); l.t1.textContent = l.name;
+    l.pct = mk(lg, 'text', { class: 's2-pct', x: l.x + l.name.length * 5.75 + 5, y: l.y });
+    l.t2 = mk(lg, 'text', { class: 's2-lbl-sub', x: l.x, y: l.y + 12 }); l.t2.textContent = l.sub;
+  }
+  const heat = t => { // amber → orange → red
+    const stops = [[251, 191, 36], [249, 115, 22], [220, 38, 38]];
+    const x = clamp(t, 0, 1) * 2, i = Math.min(1, Math.floor(x)), f = x - i;
+    const c = stops[i].map((v0, k) => Math.round(v0 + (stops[i + 1][k] - v0) * f));
+    return `rgb(${c.join(',')})`;
+  };
+  const loadI = document.getElementById('loadI'), loadT = document.getElementById('loadT');
+
+  function frame(time) {
+    const c = REDUCED ? { t: 1 } : cycle(time, TEMPO);
+    const b = build(v, c.t);
+    far(b.parts); body(b.parts); arm(b.parts);
+    const load = .35 + .65 * c.t;
+    for (const [k, [fillEl, fibEl]] of Object.entries(mEls)) {
+      const d = smooth(b.parts[k]);
+      fillEl.setAttribute('d', d); fibEl.setAttribute('d', d);
+      const stab = MUS.find(m => m.k === k && m.stab);
+      fillEl.setAttribute('fill', stab ? '#84cc16' : heat(c.t));
+      fillEl.setAttribute('fill-opacity', stab ? .7 : .55 + .45 * load);
+      fibEl.style.opacity = stab ? .5 : .8;
+    }
+    for (const l of LABELS) {
+      const ctr = centroid(b.parts[l.k]);
+      const top = l.y < ctr[1];
+      const ax = l.x + 14, ay = top ? l.y + 14 : l.y - 10;
+      l.lead.setAttribute('d', `M${ax} ${ay} L${ax} ${(ay + ctr[1]) / 2} L${f1(ctr)}`);
+      l.dot.setAttribute('cx', ctr[0]); l.dot.setAttribute('cy', ctr[1]);
+      l.pct.textContent = l.stab ? 'HOLD' : Math.round(load * 100) + '%';
+      l.pct.setAttribute('fill', l.stab ? '#65a30d' : heat(c.t));
+    }
+    loadI.style.left = `calc(${c.t * 100}% - 2px)`; loadT.textContent = Math.round(load * 100) + '%';
+  }
+  register(document.getElementById('stage2'), frame);
+})();
+
+/* =================================================================
+   3 — Studio
+   ================================================================= */
+(() => {
+  const svg = document.getElementById('svg3');
+  const v = VARIANTS.standard;
+  const defs = mk(svg, 'defs');
+  const spot = mk(defs, 'radialGradient', { id: 'spot3', cx: '50%', cy: '0%', r: '85%' });
+  mk(spot, 'stop', { offset: 0, 'stop-color': '#2b3238' }); mk(spot, 'stop', { offset: .55, 'stop-color': '#111417' }); mk(spot, 'stop', { offset: 1, 'stop-color': '#07090a' });
+  const fl = mk(defs, 'linearGradient', { id: 'floor3', x1: 0, y1: 0, x2: 0, y2: 1 });
+  mk(fl, 'stop', { offset: 0, 'stop-color': '#1a1e22' }); mk(fl, 'stop', { offset: 1, 'stop-color': '#07090a' });
+  const fade = mk(defs, 'linearGradient', { id: 'fade3', x1: 0, y1: 0, x2: 0, y2: 1 });
+  mk(fade, 'stop', { offset: 0, 'stop-color': '#fff', 'stop-opacity': .5 }); mk(fade, 'stop', { offset: .35, 'stop-color': '#fff', 'stop-opacity': 0 });
+  const mask = mk(defs, 'mask', { id: 'reflMask', maskUnits: 'userSpaceOnUse', x: 0, y: FLOOR, width: 420, height: 60 });
+  mk(mask, 'rect', { x: 0, y: FLOOR, width: 420, height: 60, fill: 'url(#fade3)' });
+  const blur = mk(defs, 'filter', { id: 'blur3', x: '-20%', y: '-200%', width: '140%', height: '500%' });
+  mk(blur, 'feGaussianBlur', { stdDeviation: 5 });
+  const headG = mk(defs, 'radialGradient', { id: 'head3', cx: '45%', cy: '20%', r: '80%' });
+  mk(headG, 'stop', { offset: 0, 'stop-color': '#d9a072' }); mk(headG, 'stop', { offset: .6, 'stop-color': '#9c623c' }); mk(headG, 'stop', { offset: 1, 'stop-color': '#5a341f' });
+  const shoeG = mk(defs, 'linearGradient', { id: 'shoe3', x1: 0, y1: 0, x2: 0, y2: 1 });
+  mk(shoeG, 'stop', { offset: 0, 'stop-color': '#ffffff' }); mk(shoeG, 'stop', { offset: 1, 'stop-color': '#9aa0a6' });
+
+  mk(svg, 'rect', { width: 420, height: FLOOR, fill: 'url(#spot3)' });
+  mk(svg, 'rect', { y: FLOOR, width: 420, height: 40, fill: 'url(#floor3)' });
+  mk(svg, 'line', { x1: 0, x2: 420, y1: FLOOR, y2: FLOOR, stroke: '#2c3138', 'stroke-width': 1 });
+  const contact = mk(svg, 'ellipse', { fill: '#000', opacity: .7, ry: 4, filter: 'url(#blur3)' });
+
+  /* Materials: [shadow, base, light, rim] across each limb, lit from above, lime rim on the back edge. */
+  const MAT = {
+    skin: ['#4a2a18', '#94582f', '#cf9061', '#f6d0a8'], skinFar: ['#2a170c', '#5f3820', '#80502f', '#9a6a45'],
+    tee: ['#0c0e10', '#22272d', '#3a414a', '#a3e635'], teeFar: ['#08090a', '#15181c', '#22272d', '#4d7c0f'],
+    shorts: ['#030405', '#0d1013', '#1c2126', '#a3e635'], shortsFar: ['#020303', '#07090a', '#101316', '#3f6212'],
+  };
+  const fig = mk(svg, 'g', { id: 'fig3' });
+  const shaded = [];
+  function S3(name, mat, extra) {
+    const grad = mk(defs, 'linearGradient', { id: 'g3' + name, gradientUnits: 'userSpaceOnUse' });
+    const m = MAT[mat];
+    [[0, m[0]], [.42, m[1]], [.78, m[2]], [.93, m[2]], [1, m[3]]].forEach(([o, c]) => mk(grad, 'stop', { offset: o, 'stop-color': c }));
+    const el = mk(fig, 'path', Object.assign({ fill: `url(#g3${name})` }, extra || {}));
+    shaded.push([name, el, grad]);
+  }
+  function P3(name, attrs) { const el = mk(fig, 'path', attrs); shaded.push([name, el, null]); }
+  const H3 = { m: '#120c08', mHi: '#3a2618', f: '#1e110a', fHi: '#5a3520', s: '#060403' };
+  const strands3 = (pre, col, nmax, op = .55) => { for (let i = 0; i < nmax; i++) P3(pre + i, { fill: col, opacity: op }); };
+  S3('farUpper', 'skinFar'); S3('farFore', 'skinFar'); P3('farHand', { fill: '#5f3820' }); S3('farSleeve', 'teeFar');
+  S3('farShin', 'skinFar'); S3('farThigh', 'skinFar'); S3('farShorts', 'shortsFar');
+  S3('farLeggings', 'shortsFar'); S3('farLeggingsShin', 'shortsFar');
+  P3('farShoe', { fill: '#6b7177' }); P3('farSole', { fill: '#2a2f35' });
+  S3('neck', 'skin');
+  S3('torso', 'skin'); S3('shortsTop', 'shorts'); S3('leggingsTop', 'shorts'); S3('tee', 'tee'); S3('bra', 'tee');
+  P3('pony', { fill: H3.f }); P3('ponyHi', { fill: H3.fHi, opacity: .8 }); P3('ponyS0', { fill: H3.s, opacity: .7 });
+  S3('shin', 'skin'); S3('thigh', 'skin'); S3('shorts', 'shorts'); S3('leggings', 'shorts'); S3('leggingsShin', 'shorts');
+  P3('shoe', { fill: 'url(#shoe3)' }); P3('sole', { fill: '#a3e635' });
+  P3('skull', { fill: 'url(#head3)' }); P3('cheek', { fill: '#3d2010', opacity: .22 }); P3('blush', { fill: '#c0504a', opacity: .18 });
+  P3('stubble', { fill: '#120c08', opacity: .16 });
+  P3('fadeM', { fill: H3.m, opacity: .5 }); P3('hairM', { fill: H3.m }); P3('hairHiM', { fill: H3.mHi }); strands3('strandsM', H3.s, 4, .5); P3('partM0', { fill: '#7a4628', opacity: .8 });
+  P3('hairF', { fill: H3.f }); P3('hairHiF', { fill: H3.fHi, opacity: .85 }); strands3('strandsF', H3.s, 4); P3('tie', { fill: '#a3e635' });
+  P3('ear', { fill: '#8a5230' }); P3('earIn', { fill: '#3d2010', opacity: .6 }); P3('earring', { fill: '#facc15' });
+  P3('brow', { fill: '#120c08' }); P3('crease', { fill: '#3d2010', opacity: .5 });
+  P3('sclera', { fill: '#ece5dc' }); P3('iris', { fill: '#24150c' }); P3('catch', { fill: '#ffffff' });
+  P3('lid', { fill: '#0b0806' }); P3('lowerLid', { fill: '#3d2010', opacity: .5 }); strands3('lashes', '#0b0806', 3, 1);
+  P3('nostril', { fill: '#3d2010', opacity: .6 }); P3('mouth', { fill: '#4a2614', opacity: .8 }); P3('lips', { fill: '#8e3f3a', opacity: .85 });
+  S3('upper', 'skin'); S3('sleeve', 'tee'); S3('fore', 'skin'); P3('hand', { fill: '#a8673d' });
+  const swing = swinger();
+
+  const refl = mk(svg, 'g', { mask: 'url(#reflMask)', opacity: .55 });
+  mk(refl, 'use', { href: '#fig3', transform: `translate(0 ${2 * FLOOR}) scale(1 -1)` });
+  svg.insertBefore(refl, fig);
+
+  let speed = 1, paused = false, clock = 0, last = null;
+  const slowB = document.getElementById('slow3'), pauseB = document.getElementById('pause3');
+  slowB.addEventListener('click', () => { speed = speed === 1 ? .33 : 1; slowB.setAttribute('aria-pressed', String(speed !== 1)); document.getElementById('fps3').textContent = speed === 1 ? 'REAL TIME' : '⅓ SPEED · SLOW-MO'; });
+  pauseB.addEventListener('click', () => { paused = !paused; pauseB.setAttribute('aria-pressed', String(paused)); });
+  const repEl = document.getElementById('rep3');
+
+  function frame(time) {
+    if (last === null) last = time;
+    if (!paused) clock += (time - last) * speed;
+    last = time;
+    const c = REDUCED ? { t: .7, rep: 0 } : cycle(clock, TEMPO);
+    const b = build(v, c.t, SEX, swing(c.t));
+    for (const [name, el, grad] of shaded) {
+      if (!setPart(el, b.parts[name])) continue;
+      if (grad) {
+        const [A, B, spec, ref] = b.axes[name];
+        const u = unit(sub(B, A)), p = perpToward(u, ref), mid = lerpP(A, B, .45);
+        const wa = wAt(spec, .45, 1) + 1.5, wb = wAt(spec, .45, 2) + 1.5;
+        const g0 = sub(mid, mul(p, wb)), g1 = add(mid, mul(p, wa));
+        grad.setAttribute('x1', g0[0]); grad.setAttribute('y1', g0[1]); grad.setAttribute('x2', g1[0]); grad.setAttribute('y2', g1[1]);
+      }
+    }
+    contact.setAttribute('cx', (b.S[0] + v.P[0]) / 2); contact.setAttribute('cy', FLOOR + 1); contact.setAttribute('rx', Math.abs(v.P[0] - b.S[0]) / 2 + 10);
+    repEl.textContent = 'REP ' + String((c.rep % 99) + 1).padStart(2, '0');
+  }
+  register(document.getElementById('stage3'), frame);
+})();
+
+document.getElementById('sexSw').addEventListener('click', e => {
+  const b = e.target.closest('[data-sex]'); if (!b) return;
+  SEX = b.dataset.sex;
+  for (const c of e.currentTarget.children) c.setAttribute('aria-pressed', String(c === b));
+  if (REDUCED) register.list.forEach(st => st.frame(0));
+});
+
+/* ---------- one rAF loop, only for stages on screen ---------- */
+function register(stage, frame) {
+  const s = { frame, visible: false };
+  (register.list = register.list || []).push(s);
+  new IntersectionObserver(es => { s.visible = es[0].isIntersecting; }).observe(stage);
+  frame(0);
+}
+(function loop() {
+  const now = performance.now() / 1000;
+  if (!REDUCED) for (const s of register.list) if (s.visible) s.frame(now);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

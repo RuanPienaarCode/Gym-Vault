@@ -1,0 +1,358 @@
+{
+ "tm-setup-rest-apex-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s · rest 30s every 6 lines=2"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-setup-rest-apex-dark-375": {
+  "vw": 375,
+  "scrollW": 375,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s · rest 30s every 6 lines=2"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-sheet-transoff-apex-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 458,
+   "h": 438,
+   "w": 414,
+   "bottom": 896,
+   "vh": 896,
+   "scrollH": 437,
+   "clientH": 437
+  },
+  "errs": []
+ },
+ "tm-setup-apex-dark-320": {
+  "vw": 320,
+  "scrollW": 320,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s lines=2"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-setup-rest-apex-dark-320": {
+  "vw": 320,
+  "scrollW": 320,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s · rest 30s every 6 lines=4"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-setup-rounds-apex-dark-320": {
+  "vw": 320,
+  "scrollW": 320,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s lines=2"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-sheet-preset-apex-dark-320": {
+  "vw": 320,
+  "scrollW": 320,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 85,
+   "h": 483,
+   "w": 320,
+   "bottom": 568,
+   "vh": 568,
+   "scrollH": 609,
+   "clientH": 482
+  },
+  "errs": []
+ },
+ "tm-player-sheet-breaks-apex-dark-320": {
+  "vw": 320,
+  "scrollW": 320,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 85,
+   "h": 483,
+   "w": 320,
+   "bottom": 568,
+   "vh": 568,
+   "scrollH": 698,
+   "clientH": 482
+  },
+  "errs": []
+ },
+ "tm-player-rest-apex-dark-320": {
+  "vw": 320,
+  "scrollW": 320,
+  "small": [],
+  "wrapped": [],
+  "modal": null,
+  "errs": []
+ },
+ "tm-setup-calm-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s lines=2"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-sheet-preset-calm-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 322,
+   "h": 574,
+   "w": 414,
+   "bottom": 896,
+   "vh": 896,
+   "scrollH": 573,
+   "clientH": 573
+  },
+  "errs": []
+ },
+ "tm-player-sheet-breaks-calm-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 233,
+   "h": 663,
+   "w": 414,
+   "bottom": 896,
+   "vh": 896,
+   "scrollH": 662,
+   "clientH": 662
+  },
+  "errs": []
+ },
+ "tm-player-rest-calm-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": null,
+  "errs": []
+ },
+ "tm-setup-lockin-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s lines=2"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-sheet-preset-lockin-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 323,
+   "h": 573,
+   "w": 414,
+   "bottom": 896,
+   "vh": 896,
+   "scrollH": 572,
+   "clientH": 572
+  },
+  "errs": []
+ },
+ "tm-player-sheet-breaks-lockin-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 234,
+   "h": 662,
+   "w": 414,
+   "bottom": 896,
+   "vh": 896,
+   "scrollH": 661,
+   "clientH": 661
+  },
+  "errs": []
+ },
+ "tm-player-rest-lockin-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": null,
+  "errs": []
+ },
+ "tm-setup-floor-light-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s lines=2"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-sheet-preset-floor-light-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 323,
+   "h": 573,
+   "w": 414,
+   "bottom": 896,
+   "vh": 896,
+   "scrollH": 572,
+   "clientH": 572
+  },
+  "errs": []
+ },
+ "tm-player-sheet-breaks-floor-light-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 234,
+   "h": 662,
+   "w": 414,
+   "bottom": 896,
+   "vh": 896,
+   "scrollH": 661,
+   "clientH": 661
+  },
+  "errs": []
+ },
+ "tm-player-rest-floor-light-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": null,
+  "errs": []
+ },
+ "tm-setup-editorial-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s lines=2"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-sheet-preset-editorial-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 323,
+   "h": 573,
+   "w": 414,
+   "bottom": 896,
+   "vh": 896,
+   "scrollH": 572,
+   "clientH": 572
+  },
+  "errs": []
+ },
+ "tm-player-sheet-breaks-editorial-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 234,
+   "h": 662,
+   "w": 414,
+   "bottom": 896,
+   "vh": 896,
+   "scrollH": 661,
+   "clientH": 661
+  },
+  "errs": []
+ },
+ "tm-player-rest-editorial-dark-414": {
+  "vw": 414,
+  "scrollW": 414,
+  "small": [],
+  "wrapped": [],
+  "modal": null,
+  "errs": []
+ },
+ "tm-setup-calm-light-375": {
+  "vw": 375,
+  "scrollW": 375,
+  "small": [],
+  "wrapped": [
+   "Timing45s · 10s lines=2"
+  ],
+  "modal": null,
+  "errs": []
+ },
+ "tm-sheet-preset-calm-light-375": {
+  "vw": 375,
+  "scrollW": 375,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 100,
+   "h": 567,
+   "w": 375,
+   "bottom": 667,
+   "vh": 667,
+   "scrollH": 573,
+   "clientH": 566
+  },
+  "errs": []
+ },
+ "tm-player-sheet-breaks-calm-light-375": {
+  "vw": 375,
+  "scrollW": 375,
+  "small": [],
+  "wrapped": [],
+  "modal": {
+   "top": 100,
+   "h": 567,
+   "w": 375,
+   "bottom": 667,
+   "vh": 667,
+   "scrollH": 662,
+   "clientH": 566
+  },
+  "errs": []
+ },
+ "tm-player-rest-calm-light-375": {
+  "vw": 375,
+  "scrollW": 375,
+  "small": [],
+  "wrapped": [],
+  "modal": null,
+  "errs": []
+ }
+}

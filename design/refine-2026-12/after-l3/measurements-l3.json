@@ -1,0 +1,280 @@
+{
+ "apex-dark-414": {
+  "top": {
+   "firstRowY": 248,
+   "firstRowH": 73,
+   "rowsFullyVisible": 7,
+   "rowsPartlyVisible": 8,
+   "pageBottom": 839,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [],
+   "rows": 68,
+   "errs": []
+  },
+  "sheet": {
+   "apply": "Show 1 exercise",
+   "title": "1 of 68 exercises",
+   "kicker": "Filters · 2 on",
+   "sheetTop": 156,
+   "sheetH": 740,
+   "bodyScrolls": false,
+   "chipH": [
+    44,
+    88
+   ]
+  },
+  "filtered": {
+   "firstRowY": 248,
+   "firstRowH": 73,
+   "rowsFullyVisible": 1,
+   "rowsPartlyVisible": 1,
+   "pageBottom": 839,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [
+    "gv-exl-clear clickable-icon:36"
+   ],
+   "rows": 1,
+   "errs": []
+  },
+  "noMatch": "No exercises matchClear filters",
+  "preview": {
+   "imgs": 2,
+   "btn": [
+    "Open exercise"
+   ],
+   "sheetH": 327
+  },
+  "search": "7 of 68 exercises"
+ },
+ "apex-light-414": {
+  "top": {
+   "firstRowY": 248,
+   "firstRowH": 73,
+   "rowsFullyVisible": 7,
+   "rowsPartlyVisible": 8,
+   "pageBottom": 839,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [],
+   "rows": 68,
+   "errs": []
+  },
+  "sheet": {
+   "apply": "Show 1 exercise",
+   "title": "1 of 68 exercises",
+   "kicker": "Filters · 2 on",
+   "sheetTop": 156,
+   "sheetH": 740,
+   "bodyScrolls": false,
+   "chipH": [
+    44,
+    88
+   ]
+  },
+  "filtered": {
+   "firstRowY": 248,
+   "firstRowH": 73,
+   "rowsFullyVisible": 1,
+   "rowsPartlyVisible": 1,
+   "pageBottom": 839,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [
+    "gv-exl-clear clickable-icon:36"
+   ],
+   "rows": 1,
+   "errs": []
+  },
+  "noMatch": "No exercises matchClear filters",
+  "preview": {
+   "imgs": 2,
+   "btn": [
+    "Open exercise"
+   ],
+   "sheetH": 327
+  },
+  "search": "7 of 68 exercises"
+ },
+ "calm-light-414": {
+  "top": {
+   "firstRowY": 326,
+   "firstRowH": 73,
+   "rowsFullyVisible": 7,
+   "rowsPartlyVisible": 8,
+   "pageBottom": 896,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [
+    "gv-btn clickable-icon:37"
+   ],
+   "rows": 68,
+   "errs": []
+  },
+  "sheet": {
+   "apply": "Show 1 exercise",
+   "title": "1 of 68 exercises",
+   "kicker": "Filters · 2 on",
+   "sheetTop": 152,
+   "sheetH": 744,
+   "bodyScrolls": false,
+   "chipH": [
+    44,
+    88
+   ]
+  },
+  "filtered": {
+   "firstRowY": 326,
+   "firstRowH": 73,
+   "rowsFullyVisible": 1,
+   "rowsPartlyVisible": 1,
+   "pageBottom": 896,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [
+    "gv-btn clickable-icon:37",
+    "gv-exl-clear clickable-icon:36"
+   ],
+   "rows": 1,
+   "errs": []
+  },
+  "noMatch": "No exercises matchClear filters",
+  "preview": {
+   "imgs": 2,
+   "btn": [
+    "Open exercise"
+   ],
+   "sheetH": 327
+  },
+  "search": "7 of 68 exercises"
+ },
+ "apex-dark-375": {
+  "top": {
+   "firstRowY": 248,
+   "firstRowH": 73,
+   "rowsFullyVisible": 4,
+   "rowsPartlyVisible": 5,
+   "pageBottom": 610,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [],
+   "rows": 68,
+   "errs": []
+  },
+  "sheet": {
+   "apply": "Show 1 exercise",
+   "title": "1 of 68 exercises",
+   "kicker": "Filters · 2 on",
+   "sheetTop": 23,
+   "sheetH": 644,
+   "bodyScrolls": true,
+   "chipH": [
+    44,
+    88
+   ]
+  },
+  "filtered": {
+   "firstRowY": 248,
+   "firstRowH": 73,
+   "rowsFullyVisible": 1,
+   "rowsPartlyVisible": 1,
+   "pageBottom": 610,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [
+    "gv-exl-clear clickable-icon:36"
+   ],
+   "rows": 1,
+   "errs": []
+  },
+  "noMatch": "No exercises matchClear filters",
+  "preview": {
+   "imgs": 2,
+   "btn": [
+    "Open exercise"
+   ],
+   "sheetH": 314
+  },
+  "search": "7 of 68 exercises"
+ },
+ "apex-dark-320": {
+  "top": {
+   "firstRowY": 304,
+   "firstRowH": 73,
+   "rowsFullyVisible": 2,
+   "rowsPartlyVisible": 3,
+   "pageBottom": 511,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [],
+   "rows": 68,
+   "errs": []
+  },
+  "sheet": {
+   "apply": "Show 1 exercise",
+   "title": "1 of 68 exercises",
+   "kicker": "Filters · 2 on",
+   "sheetTop": 23,
+   "sheetH": 545,
+   "bodyScrolls": true,
+   "chipH": [
+    44,
+    88
+   ]
+  },
+  "filtered": {
+   "firstRowY": 304,
+   "firstRowH": 73,
+   "rowsFullyVisible": 1,
+   "rowsPartlyVisible": 1,
+   "pageBottom": 511,
+   "pic": [
+    56,
+    56
+   ],
+   "hscroll": false,
+   "under44": [
+    "gv-exl-clear clickable-icon:36"
+   ],
+   "rows": 1,
+   "errs": []
+  },
+  "noMatch": "No exercises matchClear filters",
+  "preview": {
+   "imgs": 2,
+   "btn": [
+    "Open exercise"
+   ],
+   "sheetH": 296
+  },
+  "search": "7 of 68 exercises"
+ }
+}

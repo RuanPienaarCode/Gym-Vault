@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<!-- MOCKUP ONLY. Design exploration for the Gym Vault workout flow, lane 2 of 4. No network requests, no build step.
+     Do not ship this as plugin code. All figures are sample data. Generated from a scratch script; edit the output only for small fixes. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gym Vault · workout flow · design exploration</title>
+<link rel="stylesheet" href="../../src/font.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{background:#e6e9ed;color:#14181c;padding:32px 32px 64px;font-size:15px;line-height:1.5}
+.doc{max-width:1380px;margin:0 auto}
+.doc h1{font-size:32px;line-height:1.15;margin-bottom:8px}
+.doc h2{font-size:24px;line-height:1.2;margin:48px 0 8px}
+.doc h3{font-size:17px;margin:24px 0 8px}
+.doc p{max-width:860px;margin-bottom:12px}
+.doc ul{margin:0 0 16px 20px;max-width:860px}
+.doc li{margin-bottom:4px}
+.doc a{color:#1d4ed8}
+.toolbar{display:flex;gap:8px;align-items:center;margin:16px 0 8px;flex-wrap:wrap}
+.toolbar button{min-height:44px;padding:0 16px;border:2px solid #14181c;background:#fff;color:#14181c;font:inherit;font-weight:700;cursor:pointer;border-radius:8px}
+.toolbar button[aria-pressed=true]{background:#14181c;color:#fff}
+.toolbar button:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+.note{background:#fff;border:1px solid #c5cbd2;border-radius:8px;padding:16px;margin:16px 0;max-width:900px}
+.note p:last-child,.note ul:last-child{margin-bottom:0}
+.new{display:inline-block;background:#f2b53c;color:#14181c;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:0 8px;border-radius:4px;line-height:20px;white-space:nowrap;vertical-align:middle}
+.have{display:inline-block;background:#cfe8c0;color:#14181c;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:0 8px;border-radius:4px;line-height:20px;white-space:nowrap;vertical-align:middle}
+table.data{border-collapse:collapse;background:#fff;margin:8px 0 16px;max-width:1100px;width:100%}
+table.data th,table.data td{border:1px solid #c5cbd2;padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}
+table.data th{background:#f1f3f5;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f1f3f5;padding:0 4px;border-radius:3px}
+pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#14181c;color:#e8ebe3;padding:16px;border-radius:8px;margin:8px 0 16px;max-width:520px;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;margin:16px 0 32px}
+.fr{margin:0}
+.fr figcaption{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;min-height:64px}
+.fr figcaption strong{font-size:17px}
+.fr figcaption span{font-size:15px;color:#2f3740}
+img.before{display:block;height:auto;outline:2px solid #14181c;border-radius:20px}
+.sample{font-size:13px;color:#2f3740}
+
+/* ---------- phone: tokens (Apex dark by default) ---------- */
+.phone{
+  --bg:#0a0b0d;--surface:#16191d;--line:#262b31;--line2:#3b424a;--ink:#f2f4f5;--dim:#aeb5bd;--chip:#20252b;--track:#1e2227;
+  --accent:#c3f04a;--accent-text:#c3f04a;--accent-line:#c3f04a;--on-accent:#141a0e;--ghost:#1f2b10;--ghost-ink:#c3f04a;
+  --skew:-12deg;--r:0px;--r2:4px;--r-sw:0px;--dim-overlay:rgba(0,0,0,.62);
+  --disp:'Barlow Condensed','Avenir Next Condensed',Impact,'Arial Narrow',sans-serif;--disp-style:italic;--disp-weight:900;--disp-weight-s:800;--disp-tt:uppercase;--ls:.08em;
+  --kick-tt:uppercase;--kick-ls:.08em;--kick-size:12px;--num-weight:900;
+  position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);
+  outline:2px solid #14181c;border-radius:20px;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.35;
+}
+body[data-skin=light] .phone{
+  --bg:#ffffff;--surface:#ffffff;--line:#e6e2d8;--line2:#8e887a;--ink:#17150f;--dim:#57524a;--chip:#f1efe9;--track:#e3dfd4;
+  --accent-text:#3a6309;--accent-line:#4b7d0e;--ghost:#eaf4cf;--ghost-ink:#3a6309;--dim-overlay:rgba(23,21,15,.5);
+}
+body[data-skin=calm] .phone{
+  --bg:#e0e8d4;--surface:#ecf1e4;--line:#d2dbc4;--line2:#bcc7ab;--ink:#243020;--dim:#4b5741;--chip:#ecf1e4;--track:#cbd6bb;
+  --accent:#426b0b;--accent-text:#35560a;--accent-line:#426b0b;--on-accent:#ffffff;--ghost:#d5e4b8;--ghost-ink:#35560a;
+  --skew:0deg;--r:12px;--r2:10px;--r-sw:999px;--dim-overlay:rgba(36,48,32,.5);
+  --disp:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;--disp-style:normal;--disp-weight:700;--disp-weight-s:700;--disp-tt:none;--ls:0;
+  --kick-tt:none;--kick-ls:0;--kick-size:13px;--num-weight:600;
+}
+.phone button{font:inherit;color:inherit}
+.d{font-family:var(--disp);font-style:var(--disp-style);font-weight:var(--disp-weight);text-transform:var(--disp-tt);line-height:1;letter-spacing:0}
+.phone .ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.phone .dimic{color:var(--dim)}
+.phone .fig{width:40px;height:40px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.t15{font-size:15px;line-height:1.3}.t17{font-size:17px;line-height:1.25}.t20{font-size:20px;line-height:1.15}.t32{font-size:32px;line-height:1}
+.b{font-weight:700}.dim{color:var(--dim)}.dim15{color:var(--dim);font-size:15px}.ink{color:var(--ink)}.acc{color:var(--accent-text)}
+.caps{text-transform:var(--kick-tt);letter-spacing:var(--kick-ls)}
+.kick{font-size:var(--kick-size);font-weight:800;letter-spacing:var(--kick-ls);text-transform:var(--kick-tt);color:var(--dim);line-height:1.2}
+
+/* slabs: the Apex parallelogram; Calm sets --skew:0 and a radius */
+.slab{position:relative;isolation:isolate;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:var(--ink);
+  font-family:var(--disp);font-style:var(--disp-style);font-weight:var(--disp-weight-s);text-transform:var(--disp-tt);letter-spacing:var(--ls);font-size:17px;line-height:1}
+.slab::before{content:'';position:absolute;inset:var(--pull,0) 0;z-index:-1;background:var(--slab,var(--chip));transform:skewX(var(--skew));border-radius:var(--r)}
+.slab.chip{--slab:var(--chip)}
+body[data-skin=light] .slab.chip::before{box-shadow:inset 0 0 0 1px var(--line)}
+body[data-skin=calm] .slab.chip::before{box-shadow:inset 0 0 0 1px var(--line2)}
+.slab.go{--slab:var(--accent);color:var(--on-accent);font-weight:var(--disp-weight)}
+.slab:focus-visible{outline:2px solid var(--accent-line);outline-offset:3px}
+.icbtn{width:44px;height:44px;flex:none}
+.primary{width:100%;height:52px;font-size:24px;gap:12px}
+.primary .d{font-size:24px;letter-spacing:var(--ls)}
+.primary .ic{width:24px;height:24px}
+
+/* top bars */
+.scr{flex:1;min-height:0;overflow:hidden;padding:0 16px;display:flex;flex-direction:column}
+.fbar{display:flex;align-items:center;gap:12px;height:64px;flex:none}
+.fbar .spacer{flex:1}
+.fbar-title{flex:1;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:var(--ls)}
+.ptitle{font-weight:var(--disp-weight);line-height:.95;margin-top:4px}
+.psub{color:var(--dim);font-size:15px;margin:8px 0 16px}
+.facts{display:grid;grid-template-columns:1fr 1fr 1.4fr;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2)}
+.facts>div{padding:12px 16px}
+.facts>div+div{border-left:1px solid var(--line)}
+.fv{font-size:20px;font-weight:700;margin-top:4px;line-height:1.15;white-space:nowrap}
+body[data-skin=light] .facts{box-shadow:0 1px 0 var(--line),0 10px 24px -12px rgba(23,21,15,.22)}
+.kit{display:flex;gap:16px;margin:16px 0 8px}
+.kitem{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;font-size:13px;color:var(--dim);text-align:center;line-height:1.2}
+.kicon{width:44px;height:44px;color:var(--ink)}
+.kicon.sm{width:40px;height:40px;flex:none}
+.listkick{margin:16px 0 4px}
+
+/* exercise rows */
+.exrow{display:flex;align-items:center;gap:12px;height:72px;padding:8px 0;border-bottom:1px solid var(--line)}
+.exrow:last-child{border-bottom:0}
+.pic{width:56px;height:56px;flex:none;background:var(--chip);border:1px solid var(--line);border-radius:var(--r2);display:grid;place-items:center;color:var(--dim);position:relative}
+.exmain{flex:1;min-width:0}
+.exname{font-size:17px;font-weight:700;line-height:1.2}
+.exsub{font-size:13px;color:var(--dim);margin-top:2px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dose{text-transform:none;--slab:var(--ghost);--skew:-16deg;padding:6px 12px;min-height:32px;color:var(--ghost-ink);font-size:17px;white-space:nowrap;flex:none}
+body[data-skin=calm] .dose{--skew:0deg;--r:999px;font-weight:700}
+
+/* A2 route */
+.route{position:relative;margin-top:8px}
+.route::before{content:'';position:absolute;left:15px;width:2px;top:32px;bottom:32px;background:var(--line2)}
+.step{position:relative;display:flex;align-items:center;gap:12px;height:64px;padding-left:40px}
+.step .node{position:absolute;left:8px;top:25px}
+.node{width:16px;height:16px;border-radius:50%;background:var(--bg);border:2px solid var(--line2);flex:none}
+.node.open{position:absolute;left:8px;top:16px}
+.blk{position:relative;margin-left:0}
+.blkhead{position:relative;display:flex;align-items:center;gap:12px;height:48px;padding-left:40px}
+.blk .exrow{margin-left:40px}
+.bk{position:absolute;left:15px;top:84px;bottom:36px;width:2px;background:var(--accent-line)}
+.bk b{position:absolute;left:0;height:2px;width:18px;background:var(--accent-line)}
+.bk::after{content:'';position:absolute;left:-5px;bottom:18px;border-bottom:8px solid var(--accent-line);border-left:6px solid transparent;border-right:6px solid transparent}
+.bk .s1{top:0}.bk .s2{bottom:0}
+.bk .s1::after{content:'';position:absolute;right:-1px;top:-5px;border-left:8px solid var(--accent-line);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.badge{position:absolute;left:-19px;top:48%;width:40px;height:40px;display:grid;place-items:center;border-radius:var(--r-sw,50%);border-radius:50%;background:var(--accent);color:var(--on-accent);font-family:var(--disp);font-style:var(--disp-style);font-weight:var(--disp-weight);font-size:20px;text-decoration:none;line-height:1}
+.badge{transform:none}
+.blk .exname{white-space:normal}
+
+/* B */
+.seg{display:flex;gap:8px;flex:none}
+.segbtn{flex:1;min-height:44px;padding:0 12px;--pull:2px;font-size:20px;white-space:nowrap}
+.segbtn.on{--slab:var(--accent);color:var(--on-accent);font-weight:var(--disp-weight)}
+.dialblock{margin-top:16px;flex:none}
+.dialrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.slab.chip.stp{width:56px;height:56px;flex:none}
+.slab.chip.stp.sm{width:44px;height:44px}
+.readout{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.num{font-family:var(--disp);font-style:var(--disp-style);font-weight:var(--num-weight);text-transform:var(--disp-tt);font-size:88px;line-height:.9;font-variant-numeric:tabular-nums;letter-spacing:0}
+.num.word{font-size:44px;line-height:1;margin:18px 0 17px}
+.unit{font-size:17px;color:var(--dim);font-weight:600}
+.unit-seg{width:100%;max-width:224px}
+.unit-seg .segbtn{padding:0 8px}
+.range{position:relative;height:44px;margin:8px 0 0}
+.range::before{content:'';position:absolute;left:0;right:0;top:18px;height:8px;background:var(--track);border-radius:var(--r2)}
+.range i{position:absolute;left:0;top:18px;height:8px;background:var(--accent-line);border-radius:var(--r2) 0 0 var(--r2)}
+.range b{position:absolute;top:8px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--ink);border:3px solid var(--bg);outline:1px solid var(--line2)}
+.hint{color:var(--dim);font-size:15px;text-align:center;margin-top:8px}
+.setlist{margin-top:16px;border-top:1px solid var(--line)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
+.setrow.nb{border-bottom:0}
+.setright{display:flex;align-items:center;gap:12px}
+.sw{position:relative;width:56px;height:32px;flex:none;display:inline-block}
+.sw::before{content:'';position:absolute;inset:0;background:var(--track);border:2px solid var(--line2);transform:skewX(var(--skew));border-radius:var(--r-sw)}
+.sw::after{content:'';position:absolute;left:6px;top:6px;width:20px;height:20px;background:var(--dim);border-radius:var(--r-sw)}
+.sw.on::before{background:var(--accent);border-color:var(--accent)}
+.sw.on::after{left:30px;background:var(--on-accent)}
+.sticky{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.estrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.est{font-size:17px;font-weight:700;white-space:nowrap}
+.c375 .timing{padding:0 12px;gap:6px}
+.c375 .est{font-size:17px}
+.timing{min-height:44px;padding:0 16px;font-size:15px;--pull:2px}
+.timing .ic{width:20px;height:20px}
+.timing span{white-space:nowrap;text-transform:none}
+.c375 .num{font-size:72px}
+.c375 .dialblock{margin-top:12px}
+.c375 .readout{gap:4px}
+.c375 .slab.chip.stp{width:52px;height:52px}
+.c375 .fbar{height:56px}
+
+/* C sheet */
+.phone>.scrim{position:absolute;inset:0;background:var(--dim-overlay)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line2);border-radius:20px 20px 0 0;padding:8px 16px 16px;display:flex;flex-direction:column}
+.grab{width:44px;height:4px;background:var(--line2);border-radius:2px;margin:0 auto 4px}
+.sheethead{display:flex;align-items:center;justify-content:space-between;height:56px}
+.sheettitle{font-size:24px}
+.sheetnote{font-size:15px;color:var(--dim);margin:-4px 0 8px}
+.presets{display:flex;gap:8px;margin:8px 0 8px}
+.presets .segbtn{min-height:48px;padding:0 8px;font-size:17px;text-transform:none}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;border-bottom:1px solid var(--line)}
+.tlabel{min-width:0;flex:1}
+.tlabel .exsub{white-space:normal}
+.tstep{display:flex;align-items:center;gap:4px;flex:none}
+.tval{min-width:56px;text-align:center;font-size:24px;text-transform:none}
+.sheetfoot{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.btnrow{display:flex;gap:8px}
+.foot{height:52px;padding:0 24px;font-size:20px}
+.foot.grow{flex:1}
+.keep{border-bottom:1px solid var(--line);border-top:0}
+
+/* D live */
+.livebar{display:flex;align-items:center;gap:8px;height:64px;flex:none}
+.livecenter{flex:1;display:flex;align-items:baseline;justify-content:center;gap:8px;min-width:0;white-space:nowrap}
+.clock{font-size:32px;font-variant-numeric:tabular-nums;letter-spacing:0}
+.bar8{height:8px;background:var(--track);flex:none;transform:skewX(var(--skew));border-radius:var(--r2)}
+.bar8 i{display:block;height:100%;background:var(--accent-line);border-radius:var(--r2)}
+.bar8.thin{margin-top:8px}
+.lhead{display:flex;gap:16px;align-items:flex-start;margin-top:16px;flex:none}
+.lhead-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pic.lg{width:72px;height:72px}
+.pic.lg .fig{width:48px;height:48px}
+.expand{position:absolute;right:0;bottom:0;width:24px;height:24px;display:grid;place-items:center;background:var(--ink);color:var(--bg);border-radius:var(--r2) 0 var(--r2) 0}
+.expand .ic{width:16px;height:16px}
+.setpips{display:flex;align-items:center;gap:8px;margin-top:12px;flex:none}
+.setpips i{width:36px;height:10px;background:var(--track);transform:skewX(var(--skew));display:block;border-radius:var(--r2)}
+.setpips i.on{background:var(--accent)}
+.setpips span{margin-left:8px}
+.pbcard{--slab:var(--surface);display:block;margin-top:12px;padding:12px 16px;flex:none;text-align:left;--skew:-4deg}
+.pbcard::before{box-shadow:inset 4px 0 0 var(--accent-line),inset 0 0 0 1px var(--line)}
+.pbrow{display:flex;justify-content:space-between;align-items:flex-end}
+.counter{flex:1;min-height:150px;margin-top:12px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:var(--r2);
+  background-image:repeating-linear-gradient(100deg,transparent 0 44px,rgba(195,240,74,.07) 44px 46px)}
+body[data-skin=light] .counter{background-image:repeating-linear-gradient(100deg,transparent 0 44px,rgba(75,125,14,.08) 44px 46px)}
+body[data-skin=calm] .counter{background-image:none}
+.num.rep{font-size:96px;line-height:.95}
+.c375 .num.rep{font-size:80px}
+.reststrip{display:flex;align-items:center;gap:16px;margin-top:12px;position:relative;flex:none}
+.rring{width:64px;height:64px;flex:none;transform:rotate(-90deg)}
+.rt{fill:none;stroke:var(--track);stroke-width:7}
+.rf{fill:none;stroke:var(--accent-line);stroke-width:7;stroke-linecap:butt}
+.rring .rf{stroke-dasharray:176 176}
+.rtext{position:absolute;left:0;width:64px;text-align:center;top:22px}
+.restcopy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.actions{display:flex;gap:8px;margin-top:12px;flex:none}
+.act{flex:1;min-height:48px;padding:0 4px;--pull:2px;font-size:20px;white-space:nowrap}
+.act .ic{width:20px;height:20px}
+.tick{margin:12px 0 16px;flex:none;height:56px}
+.c375 .lhead{margin-top:8px}.c375 .setpips{margin-top:8px}.c375 .pbcard{margin-top:8px;padding:8px 16px}
+.c375 .reststrip,.c375 .actions{margin-top:8px}.c375 .tick{margin:8px 0 12px;height:52px}
+.c375 .livebar{height:56px}
+.c375 .lhead-main{gap:3px}
+.c375 .pic.lg{width:64px;height:64px}
+.c375 .rring{width:56px;height:56px}.c375 .rtext{width:56px;top:19px}
+.c375 .counter{min-height:120px}
+.c375 .act{padding:0 4px;font-size:17px}
+
+.timedhead{margin-top:16px;display:flex;flex-direction:column;gap:6px;flex:none}
+.ivline{color:var(--ink)}
+.pic.wide{width:100%;height:176px;margin-top:12px;flex:none}
+.pic.wide .fig{width:128px;height:128px;stroke-width:2}
+.ringwrap{position:relative;flex:1;min-height:0;margin-top:8px;display:flex;align-items:center;justify-content:center}
+.bigring{height:100%;max-height:300px;aspect-ratio:1}
+.bigring .rt{stroke-width:14}
+.bigring .rf{stroke-width:14;stroke-dasharray:855 855;stroke-dashoffset:140}
+.ringnum{position:absolute;font-size:112px;line-height:1}
+.repsrow{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;flex:none}
+.repsbox{width:96px;height:48px;border:2px solid var(--line2);display:grid;place-items:center;border-radius:var(--r2)}
+.ctrls{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0 16px;flex:none}
+.cbtn{width:88px;height:56px}
+.cbtn.big{width:120px;height:68px}
+.cbtn .ic{width:28px;height:28px}
+</style>
+</head>
+<body data-skin="dark">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" style="stroke-width:3.5"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8zM19 5v14"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 4L9 12l10 8zM5 5v14"/></symbol>
+<symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM18 5v14"/></symbol>
+<symbol id="i-skip2" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7M12 5l7 7-7 7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 14v6h6M20 10V4h-6M4 20l7-7M20 4l-7 7"/></symbol>
+<symbol id="i-bar" viewBox="0 0 24 24"><path d="M3 5h18M5 5v15M19 5v15"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></symbol>
+<symbol id="i-kettle" viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="6"/><path d="M8.5 10a4.5 4.5 0 017 0"/></symbol>
+<symbol id="i-floor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 8v6M12 10l-4 3M12 10l4 3M12 14l-3 6M12 14l3 6"/></symbol>
+<symbol id="f-hang" viewBox="0 0 48 48"><path d="M8 7h32M24 19v16M24 22l-8-15M24 22l8-15M24 35l-3 9M24 35l3 9"/><circle cx="24" cy="15" r="3.2"/></symbol>
+<symbol id="f-low" viewBox="0 0 48 48"><path d="M4 41h40M14 29l24 8M15 30v11M9 18h10"/><circle cx="10" cy="26" r="3.2"/></symbol>
+<symbol id="f-dip" viewBox="0 0 48 48"><path d="M6 27h12M30 27h12M24 17v14M24 20l-12 7M24 20l12 7M24 31l-4 11M24 31l4 11"/><circle cx="24" cy="12" r="3.2"/></symbol>
+<symbol id="f-jump" viewBox="0 0 48 48"><path d="M27 33h14v10H27zM16 17v13M16 20l-8 6M16 20l9 4M16 30l-6 8M16 30l8 5"/><circle cx="16" cy="12" r="3.2"/></symbol>
+</defs></svg>
+<main class="doc">
+<header class="intro">
+<h1>Workout flow: from opening a day to the last interval</h1>
+<p>Lane 2 of 4. Four screens, each shown beside the real screen as it is today (Apex dark, 2x captures from the plugin's own build). Layout ideas come from the reference app; colour, type, slanted buttons and wording are Gym Vault's. All names and figures are sample data. Exercise pictures are neutral placeholder blocks with a drawn figure; the real screens would show the exercise's two frames or the Muscle Map.</p>
+<div class="toolbar" role="group" aria-label="Skin for the proposals">
+  <span><strong>Skin for the proposals:</strong></span>
+  <button type="button" data-skin="dark" aria-pressed="true">Apex dark</button>
+  <button type="button" data-skin="light" aria-pressed="false">Apex light (white)</button>
+  <button type="button" data-skin="calm" aria-pressed="false">Calm</button>
+  <span class="sample">The "before" pictures stay as captured.</span>
+</div>
+<div class="note">
+<p><strong>What every flow screen shares.</strong> A flow screen (day detail, pre-start, the two live screens) drops the app header and the six-tab bar and uses one slim bar at the top: Back on the left, actions on the right. The session screens already work this way. It frees about 120 px on a 667 px phone and lets the Start button sit where the tab bar was. Back returns to the tabs. See question 2.</p>
+<p><strong>Dose "pills".</strong> Drawn as the plugin's own tag shape (leaning slab in Apex, rounded in Calm), not a rounded pill.</p>
+
+<table class="data" aria-label="Type and spacing used in every proposal">
+<tr><th>Role</th><th>Size</th><th>Used for</th></tr>
+<tr><td>Label</td><td>12 px</td><td>kickers on facts and lists (read at rest, never mid-set)</td></tr>
+<tr><td>Secondary</td><td>13 px</td><td>row second lines, kit labels (read at rest)</td></tr>
+<tr><td>Body</td><td>15 px</td><td>everything read mid-set, hints, dim lines</td></tr>
+<tr><td>Row title</td><td>17 px</td><td>exercise names, switch labels, buttons, estimate line</td></tr>
+<tr><td>Sub-heading</td><td>20 / 24 px</td><td>facts values, sheet title, primary button</td></tr>
+<tr><td>Name / clock</td><td>32 px</td><td>exercise name on the live screens, elapsed clock</td></tr>
+<tr><td>Page title</td><td>37 px at 414, 34 px at 375</td><td><code>clamp(32px, 9vw, 40px)</code></td></tr>
+<tr><td>Numeral</td><td>72 to 112 px</td><td>dial number, rep counter, countdown. Outside the text scale: it is a figure, not text. See question 1.</td></tr>
+</table>
+<p class="sample">Spacing 4 / 8 / 12 / 16 / 24 / 32. Page gutter 16. Row 72 px tall with a 56 px picture slot. Tap targets 44 px or more, primary button 52 px (56 px for Tick set). Letter-spacing 0 except 0.08em on uppercase labels and buttons.</p>
+</div>
+</header>
+
+<!-- ============ A ============ -->
+<section class="screen" id="A">
+<h2>A. Workout (plan day) detail</h2>
+<p>Today a day is a card inside the plan page: text rows with no picture, the dose as plain accent text, <em>Start</em> and <em>Log manually</em> side by side in the card header, and Start is not sticky (the card scrolls away). Nothing says when you last did the day or what kit it needs until you open the pre-start screen. The proposal makes the day its own screen: a picture slot per row, the dose as a tag, kit as icons with labels, the last-done date, and one Start button that stays on screen. Log manually, Edit and Open note move into the ⋯ menu.</p>
+<div class="row">
+
+<figure class="fr" data-id="1" style="width:414px">
+  <figcaption><strong>Before · plan page, day card</strong><span>Apex dark, 414. Start is in the card header and scrolls away.</span></figcaption>
+  <img class="before" src="current/plan-apex-dark-414-scroll.png" width="414" alt="Before: plan-apex-dark-414-scroll">
+</figure>
+
+<figure class="fr" data-id="2" style="width:414px">
+  <figcaption><strong>A1 · Flat list</strong><span>Same data as today, one job: see the day, press Start. Gives up: no sense of the circuit.</span></figcaption>
+  <div class="phone" style="width:414px;height:896px;">
+  <div class="scr">
+    
+<div class="fbar">
+  <button class="slab chip icbtn" aria-label="Back"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg></button>
+  <div class="spacer"></div>
+  <button class="slab chip icbtn" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-more"/></svg></button>
+</div>
+    
+<h1 class="ptitle d" style="font-size:37px">A · Pull priority</h1>
+<p class="psub">Get Over The Bar · Monday</p>
+    
+<div class="facts">
+  <div><div class="kick">Last done</div><div class="fv">7 Dec</div></div>
+  <div><div class="kick">About</div><div class="fv">30 min</div></div>
+  <div><div class="kick">Exercises</div><div class="fv">6 · 21 sets</div></div>
+</div>
+    
+<div class="kit">
+  <div class="kitem"><span class="slab chip kicon"><svg class="ic " aria-hidden="true"><use href="#i-bar"/></svg></span><span>Pull-up bar</span></div>
+  <div class="kitem"><span class="slab chip kicon"><svg class="ic " aria-hidden="true"><use href="#i-box"/></svg></span><span>Box or step</span></div>
+</div>
+    <div class="kick listkick">6 exercises</div>
+    <div class="exlist">
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg></div>
+  <div class="exmain"><div class="exname">Pull-ups</div><div class="exsub">Back · Biceps</div></div>
+  <span class="slab dose">5 × submax</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg></div>
+  <div class="exmain"><div class="exname">Explosive High Pull-ups</div><div class="exsub">Back · Shoulders</div></div>
+  <span class="slab dose">4 × 3</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-low"/></svg></div>
+  <div class="exmain"><div class="exname">Inverted Rows</div><div class="exsub">Back · Biceps</div></div>
+  <span class="slab dose">3 × 8-12</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-dip"/></svg></div>
+  <div class="exmain"><div class="exname">Straight-bar Dips</div><div class="exsub">Chest · Triceps</div></div>
+  <span class="slab dose">3 × 5-8</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-jump"/></svg></div>
+  <div class="exmain"><div class="exname">Box Jumps</div><div class="exsub">Quads · Glutes</div></div>
+  <span class="slab dose">4 × 8-10</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg></div>
+  <div class="exmain"><div class="exname">Dead Hang</div><div class="exsub">Forearms · Back</div></div>
+  <span class="slab dose">2 × 30-45s</span>
+</div></div>
+  </div>
+  <div class="sticky"><button class="slab go primary"><svg class="ic " aria-hidden="true"><use href="#i-play"/></svg><span class="d">Start</span></button></div>
+  </div>
+</figure>
+
+<figure class="fr" data-id="3" style="width:414px">
+  <figcaption><strong>A2 · Circuit as a block</strong><span>Draws the day the way the timed session plays it. Gives up: only right when the timed mode is chosen.</span></figcaption>
+  <div class="phone" style="width:414px;height:auto;min-height:896px;">
+  <div class="scr">
+    
+<div class="fbar">
+  <button class="slab chip icbtn" aria-label="Back"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg></button>
+  <div class="spacer"></div>
+  <button class="slab chip icbtn" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-more"/></svg></button>
+</div>
+    
+<h1 class="ptitle d" style="font-size:37px">A · Pull priority</h1>
+<p class="psub">Get Over The Bar · Monday</p>
+    
+<div class="facts">
+  <div><div class="kick">Last done</div><div class="fv">7 Dec</div></div>
+  <div><div class="kick">About</div><div class="fv">30 min</div></div>
+  <div><div class="kick">Exercises</div><div class="fv">6 · 21 sets</div></div>
+</div>
+    
+<div class="kit">
+  <div class="kitem"><span class="slab chip kicon"><svg class="ic " aria-hidden="true"><use href="#i-bar"/></svg></span><span>Pull-up bar</span></div>
+  <div class="kitem"><span class="slab chip kicon"><svg class="ic " aria-hidden="true"><use href="#i-box"/></svg></span><span>Box or step</span></div>
+</div>
+    <div class="route">
+      <div class="step">
+        <span class="node"></span>
+        <span class="slab chip kicon sm"><svg class="ic " aria-hidden="true"><use href="#i-flame"/></svg></span>
+        <div class="exmain"><div class="exname">Warm-up</div><div class="exsub">Cat-Cow, Shoulder Circles, Calf Stretch…</div></div>
+        <span class="slab dose">3 min</span>
+      </div>
+      <div class="blk">
+        <div class="blkhead">
+          <span class="node open"></span>
+          <div class="exmain"><div class="exname">Circuit</div><div class="exsub">Every exercise, in order</div></div>
+          <span class="slab dose">about 6 rounds</span>
+        </div>
+        <i class="bk"><b class="s1"></b><b class="s2"></b><u class="badge">×6</u></i>
+        
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg></div>
+  <div class="exmain"><div class="exname">Pull-ups</div><div class="exsub">Aim: submax</div></div>
+  <span class="slab dose">45s</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg></div>
+  <div class="exmain"><div class="exname">Explosive High Pull-ups</div><div class="exsub">Aim: 3 reps</div></div>
+  <span class="slab dose">45s</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-low"/></svg></div>
+  <div class="exmain"><div class="exname">Inverted Rows</div><div class="exsub">Aim: 8-12 reps</div></div>
+  <span class="slab dose">45s</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-dip"/></svg></div>
+  <div class="exmain"><div class="exname">Straight-bar Dips</div><div class="exsub">Aim: 5-8 reps</div></div>
+  <span class="slab dose">45s</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-jump"/></svg></div>
+  <div class="exmain"><div class="exname">Box Jumps</div><div class="exsub">Aim: 8-10 reps</div></div>
+  <span class="slab dose">45s</span>
+</div>
+<div class="exrow">
+  <div class="pic"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg></div>
+  <div class="exmain"><div class="exname">Dead Hang</div><div class="exsub">Hold 30-45 s</div></div>
+  <span class="slab dose">30s</span>
+</div>
+      </div>
+      <div class="step">
+        <span class="node"></span>
+        <span class="slab chip kicon sm"><svg class="ic " aria-hidden="true"><use href="#i-snow"/></svg></span>
+        <div class="exmain"><div class="exname">Cool-down</div><div class="exsub">IT Band and Glute Stretch, Kneeling Hip…</div></div>
+        <span class="slab dose">2 min</span>
+      </div>
+    </div>
+  </div>
+  <div class="sticky"><button class="slab go primary"><svg class="ic " aria-hidden="true"><use href="#i-play"/></svg><span class="d">Start</span></button></div>
+  </div>
+</figure>
+</div>
+<div class="note">
+<h3>What each variant reads</h3>
+<table class="data">
+<tr><th>Element</th><th>Reads</th><th>Status</th></tr>
+<tr><td>Picture slot (56 px)</td><td>the exercise's <code>image</code> (first of two frames); the Muscle Map where the plugin draws one; a neutral block with a type glyph otherwise</td><td><span class="have">exists</span></td></tr>
+<tr><td>Second line, A1</td><td><code>muscles</code> of the exercise</td><td><span class="have">exists</span></td></tr>
+<tr><td>Dose tag, A1</td><td>the plan line as written: sets × target (<code>5 × submax</code>)</td><td><span class="have">exists</span></td></tr>
+<tr><td>Dose tag, A2</td><td>the interval length for this exercise: the time the plan writes (<code>30-45s</code>), else the work-seconds value. The rep target moves to the second line ("Aim: submax").</td><td><span class="have">exists</span> (45 s is hard-coded today; screen C makes it editable)</td></tr>
+<tr><td>Kit row</td><td>the day's equipment list (labels already computed for the pre-start screen). Icons need a small lookup from the six known keys (bar, bodyweight, dumbbells, kettlebell, box, band); free text gets a generic icon.</td><td><span class="have">labels exist</span> <span class="new">icon map is new</span></td></tr>
+<tr><td>Last done</td><td>date of the last logged session for this plan day. The live screen already shows last results per exercise, so history can be searched; a lookup by plan day was not found in <code>src/</code>.</td><td><span class="new">new lookup</span>, no new note fields if session notes keep the plan and day name (not checked)</td></tr>
+<tr><td>About 30 min, 6 · 21 sets</td><td>saved minutes dial; exercise and set counts from the day</td><td><span class="have">exists</span></td></tr>
+<tr><td>Warm-up / cool-down steps</td><td>the same mobility pool and switches the pre-start screen uses (guidance only, timed mode only), 180 s and 120 s from the defaults</td><td><span class="have">exists</span></td></tr>
+<tr><td>Bracket around the whole day, "about 6 rounds"</td><td>No new data. A timed session already repeats every item of the day once per round, in order (or shuffled). Rounds come from the saved minutes through the existing schedule builder. One exception to draw: a one-set run (<code>Easy Run | 1 x 5 min</code>) plays in round 1 only, so it would sit above the bracket as a step.</td><td><span class="have">exists</span></td></tr>
+<tr><td>Bracket around part of the day, e.g. four rounds of two moves, then a finisher</td><td>The plan grammar has no block. A backward-compatible proposal is two plain lines inside the day (not bullets, so older versions keep them as prose, which the parser's header says it writes back in place; position relative to items not verified):</td><td><span class="new">needs new plan syntax</span> plus parser, builder and schedule changes</td></tr>
+</table>
+<pre>## B · Push + Volume (wed)
+
+- Easy Run | 1 x 5 min easy
+Circuit x4
+- Push-ups | 1 x 30s
+- Squats | 1 x 30s
+End circuit
+- Plank | 3 x 60s</pre>
+<p>If the plan does not name rounds, the block takes the count from the pre-start dial (as today). If it does (<code>x4</code>), the dial would show "4 rounds, set by the plan" and the minutes would follow. That is a rule for Ruan to set (question 4).</p>
+</div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="screen" id="B">
+<h2>B. Pre-start screen</h2>
+<p>Today the order is: Guide cards, dial, Start, then the switches below the button. At 375×667 the sticky Start bar sits over the Sets − / + buttons (guided) and over the length slider (timed). The proposal puts the dial first, the four switches directly under it, one estimate line, and Start pinned in a bar that the content stops above (the scroll area has bottom padding equal to the bar, so nothing is covered at any height). The Guide choice shrinks from two tall cards to a two-way switch. The timing sheet (screen C) opens from a button in the bar, next to the estimate it changes.</p>
+<div class="row">
+
+<figure class="fr" data-id="4" style="width:414px">
+  <figcaption><strong>Before · timed</strong><span>Apex dark, 414. Start above the switches.</span></figcaption>
+  <img class="before" src="current/setup-timed-apex-dark-414.png" width="414" alt="Before: setup-timed-apex-dark-414">
+</figure>
+
+<figure class="fr" data-id="5" style="width:414px">
+  <figcaption><strong>Before · timed, scrolled</strong><span>The switches sit under the button; Transitions has no length.</span></figcaption>
+  <img class="before" src="current/setup-timed-apex-dark-414-scroll.png" width="414" alt="Before: setup-timed-apex-dark-414-scroll">
+</figure>
+
+<figure class="fr" data-id="6" style="width:414px">
+  <figcaption><strong>Before · reps (guided)</strong><span>Sets is its own block lower down, with a slider.</span></figcaption>
+  <img class="before" src="current/setup-guided-apex-dark-414.png" width="414" alt="Before: setup-guided-apex-dark-414">
+</figure>
+</div>
+<div class="row">
+
+<figure class="fr" data-id="7" style="width:414px">
+  <figcaption><strong>B1 · Minutes dial</strong><span>As today: one dial in minutes. Rounds are a result, shown in the estimate. Simplest; the last round can be cut short.</span></figcaption>
+  <div class="phone" style="width:414px;height:896px;">
+  <div class="scr">
+    
+<div class="fbar">
+  <button class="slab chip icbtn" aria-label="Back"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg></button>
+  <div class="fbar-title d">A · Pull priority</div>
+  
+</div>
+    
+<div class="seg" role="radiogroup" aria-label="How to be guided">
+  <button class="slab segbtn on" role="radio" aria-checked="true">Timed circuit</button>
+  <button class="slab segbtn" role="radio" aria-checked="false">Reps</button>
+</div>
+    
+    <div class="dialblock">
+      <div class="dialrow"><button class="slab chip stp " aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="readout"><div class="num">30</div><div class="unit">minutes</div></div><button class="slab chip stp " aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <div class="range" aria-hidden="true"><i style="width:29%"></i><b style="left:29%"></b></div>
+    </div>
+    <div class="setlist">
+    
+<div class="setrow">
+  <div class="exname">Warm-up</div>
+  <div class="setright"><span class="dim15">3 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Cool-down</div>
+  <div class="setright"><span class="dim15">2 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Shuffle</div>
+  <div class="setright"><span class="sw" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow nb">
+  <div class="exname">Transitions</div>
+  <div class="setright"><span class="dim15">10s</span><span class="sw on" aria-hidden="true"></span></div>
+</div></div>
+  </div>
+  <div class="sticky"><div class="estrow"><div class="est">6 rounds · about 30 min</div><button class="slab chip timing" aria-label="Timing, 45 seconds work, 10 seconds between"><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg><span>45s · 10s</span></button></div><button class="slab go primary"><span class="d">Start · 30 min</span></button></div>
+  </div>
+</figure>
+
+<figure class="fr" data-id="8" style="width:414px">
+  <figcaption><strong>B2 · Minutes | Rounds switch</strong><span>You can ask for whole rounds. Gives up: one more control above the numeral.</span></figcaption>
+  <div class="phone" style="width:414px;height:896px;">
+  <div class="scr">
+    
+<div class="fbar">
+  <button class="slab chip icbtn" aria-label="Back"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg></button>
+  <div class="fbar-title d">A · Pull priority</div>
+  
+</div>
+    
+<div class="seg" role="radiogroup" aria-label="How to be guided">
+  <button class="slab segbtn on" role="radio" aria-checked="true">Timed circuit</button>
+  <button class="slab segbtn" role="radio" aria-checked="false">Reps</button>
+</div>
+    
+    <div class="dialblock">
+      <div class="dialrow"><button class="slab chip stp " aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="readout"><div class="num">6</div>
+          <div class="seg unit-seg" role="radiogroup" aria-label="Set the dial by"><button class="slab segbtn" role="radio" aria-checked="false">Minutes</button><button class="slab segbtn on" role="radio" aria-checked="true">Rounds</button></div></div><button class="slab chip stp " aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <div class="range" aria-hidden="true"><i style="width:45%"></i><b style="left:45%"></b></div>
+    </div>
+    <div class="setlist">
+    
+<div class="setrow">
+  <div class="exname">Warm-up</div>
+  <div class="setright"><span class="dim15">3 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Cool-down</div>
+  <div class="setright"><span class="dim15">2 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Shuffle</div>
+  <div class="setright"><span class="sw" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow nb">
+  <div class="exname">Transitions</div>
+  <div class="setright"><span class="dim15">10s</span><span class="sw on" aria-hidden="true"></span></div>
+</div></div>
+  </div>
+  <div class="sticky"><div class="estrow"><div class="est">6 rounds · about 30 min</div><button class="slab chip timing" aria-label="Timing, 45 seconds work, 10 seconds between"><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg><span>45s · 10s</span></button></div><button class="slab go primary"><span class="d">Start · 30 min</span></button></div>
+  </div>
+</figure>
+
+<figure class="fr" data-id="9" style="width:414px">
+  <figcaption><strong>B · Reps mode</strong><span>The "Sets" dial keeps its place as the first thing under the Guide switch. Rest between sets gets a row here (today it is a gear on the live screen).</span></figcaption>
+  <div class="phone" style="width:414px;height:896px;">
+  <div class="scr">
+    
+<div class="fbar">
+  <button class="slab chip icbtn" aria-label="Back"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg></button>
+  <div class="fbar-title d">A · Pull priority</div>
+  
+</div>
+    
+<div class="seg" role="radiogroup" aria-label="How to be guided">
+  <button class="slab segbtn" role="radio" aria-checked="false">Timed circuit</button>
+  <button class="slab segbtn on" role="radio" aria-checked="true">Reps</button>
+</div>
+    
+    <div class="dialblock">
+      <div class="dialrow"><button class="slab chip stp " aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="readout"><div class="num word">Mixed</div><div class="unit">sets of every exercise</div></div><button class="slab chip stp " aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <p class="hint">The plan varies. Press − or + to give every exercise the same number.</p>
+    </div>
+    <div class="setlist">
+    <div class="setrow nb tap"><div><div class="exname">Rest between sets</div></div><div class="setright"><span class="dim15">90 s</span><svg class="ic dimic" aria-hidden="true"><use href="#i-chev"/></svg></div></div></div>
+  </div>
+  <div class="sticky"><div class="estrow"><div class="est">6 exercises · 21 sets</div></div><button class="slab go primary"><span class="d">Start session</span></button></div>
+  </div>
+</figure>
+</div>
+<h3>The key screen again at 375×667 (his mother's phone)</h3>
+<div class="row">
+
+<figure class="fr" data-id="10" style="width:375px">
+  <figcaption><strong>Before · guided, 375×667</strong><span>The Start bar covers the Sets − / + buttons.</span></figcaption>
+  <img class="before" src="current/setup-guided-apex-dark-375.png" width="375" alt="Before: setup-guided-apex-dark-375">
+</figure>
+
+<figure class="fr" data-id="11" style="width:375px">
+  <figcaption><strong>B1 · 375×667</strong><span>Nothing under the bar.</span></figcaption>
+  <div class="phone c375" style="width:375px;height:667px;">
+  <div class="scr">
+    
+<div class="fbar">
+  <button class="slab chip icbtn" aria-label="Back"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg></button>
+  <div class="fbar-title d">A · Pull priority</div>
+  
+</div>
+    
+<div class="seg" role="radiogroup" aria-label="How to be guided">
+  <button class="slab segbtn on" role="radio" aria-checked="true">Timed circuit</button>
+  <button class="slab segbtn" role="radio" aria-checked="false">Reps</button>
+</div>
+    
+    <div class="dialblock">
+      <div class="dialrow"><button class="slab chip stp " aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="readout"><div class="num">30</div><div class="unit">minutes</div></div><button class="slab chip stp " aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <div class="range" aria-hidden="true"><i style="width:29%"></i><b style="left:29%"></b></div>
+    </div>
+    <div class="setlist">
+    
+<div class="setrow">
+  <div class="exname">Warm-up</div>
+  <div class="setright"><span class="dim15">3 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Cool-down</div>
+  <div class="setright"><span class="dim15">2 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Shuffle</div>
+  <div class="setright"><span class="sw" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow nb">
+  <div class="exname">Transitions</div>
+  <div class="setright"><span class="dim15">10s</span><span class="sw on" aria-hidden="true"></span></div>
+</div></div>
+  </div>
+  <div class="sticky"><div class="estrow"><div class="est">6 rounds · about 30 min</div><button class="slab chip timing" aria-label="Timing, 45 seconds work, 10 seconds between"><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg><span>45s · 10s</span></button></div><button class="slab go primary"><span class="d">Start · 30 min</span></button></div>
+  </div>
+</figure>
+
+<figure class="fr" data-id="12" style="width:375px">
+  <figcaption><strong>B2 · 375×667</strong><span>Same, with the unit switch.</span></figcaption>
+  <div class="phone c375" style="width:375px;height:667px;">
+  <div class="scr">
+    
+<div class="fbar">
+  <button class="slab chip icbtn" aria-label="Back"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg></button>
+  <div class="fbar-title d">A · Pull priority</div>
+  
+</div>
+    
+<div class="seg" role="radiogroup" aria-label="How to be guided">
+  <button class="slab segbtn on" role="radio" aria-checked="true">Timed circuit</button>
+  <button class="slab segbtn" role="radio" aria-checked="false">Reps</button>
+</div>
+    
+    <div class="dialblock">
+      <div class="dialrow"><button class="slab chip stp " aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="readout"><div class="num">6</div>
+          <div class="seg unit-seg" role="radiogroup" aria-label="Set the dial by"><button class="slab segbtn" role="radio" aria-checked="false">Minutes</button><button class="slab segbtn on" role="radio" aria-checked="true">Rounds</button></div></div><button class="slab chip stp " aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <div class="range" aria-hidden="true"><i style="width:45%"></i><b style="left:45%"></b></div>
+    </div>
+    <div class="setlist">
+    
+<div class="setrow">
+  <div class="exname">Warm-up</div>
+  <div class="setright"><span class="dim15">3 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Cool-down</div>
+  <div class="setright"><span class="dim15">2 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Shuffle</div>
+  <div class="setright"><span class="sw" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow nb">
+  <div class="exname">Transitions</div>
+  <div class="setright"><span class="dim15">10s</span><span class="sw on" aria-hidden="true"></span></div>
+</div></div>
+  </div>
+  <div class="sticky"><div class="estrow"><div class="est">6 rounds · about 30 min</div><button class="slab chip timing" aria-label="Timing, 45 seconds work, 10 seconds between"><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg><span>45s · 10s</span></button></div><button class="slab go primary"><span class="d">Start · 30 min</span></button></div>
+  </div>
+</figure>
+</div>
+<div class="note">
+<h3>What each variant reads and saves</h3>
+<table class="data">
+<tr><th>Control</th><th>Data</th><th>Status</th></tr>
+<tr><td>Timed circuit | Reps</td><td>saved <code>guideMode</code></td><td><span class="have">exists</span></td></tr>
+<tr><td>Minutes dial (B1, B2)</td><td>saved <code>guideMinutes</code>, 5 to 90 by 5</td><td><span class="have">exists</span></td></tr>
+<tr><td>Rounds dial (B2)</td><td>the schedule is built from minutes today. A rounds dial needs "minutes for N whole rounds": N × (work + transition seconds for the day) plus lead-in, warm-up and cool-down. Arithmetic on values the schedule builder already has; no note data. Saved choice: a new setting for the unit and one for the round count.</td><td><span class="new">new settings</span> and a small function in the schedule builder</td></tr>
+<tr><td>Warm-up, Cool-down, Shuffle, Transitions</td><td>saved <code>guideWarmup</code>, <code>guideCooldown</code>, <code>guideShuffle</code>, <code>guideTransitions</code>. The right-hand "3 min", "2 min", "10 s" are the durations those switches add.</td><td><span class="have">exists</span></td></tr>
+<tr><td>Estimate line</td><td>rounds and total minutes from the schedule that Start would build (today's "n rounds · n intervals · n min scheduled", shortened). I drew the dial minutes as the total, warm-up and cool-down inside it; not verified against the schedule builder.</td><td><span class="have">exists</span></td></tr>
+<tr><td>Timing button "45s · 10s"</td><td>shows the two values from screen C</td><td><span class="new">new settings</span> (see C)</td></tr>
+<tr><td>Reps: Sets dial, Rest between sets</td><td>per-day override of sets (session only, as today); saved <code>guideRestSeconds</code>, 0 to 300 by 15</td><td><span class="have">exists</span></td></tr>
+</table>
+<p><strong>Calm.</strong> Same layout; the switch becomes rounded, the title and labels go to sentence case, no leaning shapes. Use the skin buttons at the top to check. The only Calm shortening needed is the Timing button, which can show just the icon and "Timing".</p>
+</div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="screen" id="C">
+<h2>C. Timing sheet (new)</h2>
+<p>Today the work length (45 s) and the transition length (10 s) are fixed in code, and there is no way to change either, to add a rest break, or to try a different rhythm. The sheet opens over the pre-start screen from the "45s · 10s" button, and over the player from the sliders icon in its header. Same content in both places; only the footer differs.</p>
+<div class="row">
+
+<figure class="fr" data-id="13" style="width:414px">
+  <figcaption><strong>C1 · From the pre-start screen</strong><span>Done saves the values as the new defaults. Dimmed screen behind is B2.</span></figcaption>
+  <div class="phone" style="width:414px;height:896px;">
+  <div class="scr">
+    
+<div class="fbar">
+  <button class="slab chip icbtn" aria-label="Back"><svg class="ic " aria-hidden="true"><use href="#i-back"/></svg></button>
+  <div class="fbar-title d">A · Pull priority</div>
+  
+</div>
+    
+<div class="seg" role="radiogroup" aria-label="How to be guided">
+  <button class="slab segbtn on" role="radio" aria-checked="true">Timed circuit</button>
+  <button class="slab segbtn" role="radio" aria-checked="false">Reps</button>
+</div>
+    
+    <div class="dialblock">
+      <div class="dialrow"><button class="slab chip stp " aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="readout"><div class="num">6</div>
+          <div class="seg unit-seg" role="radiogroup" aria-label="Set the dial by"><button class="slab segbtn" role="radio" aria-checked="false">Minutes</button><button class="slab segbtn on" role="radio" aria-checked="true">Rounds</button></div></div><button class="slab chip stp " aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+      <div class="range" aria-hidden="true"><i style="width:45%"></i><b style="left:45%"></b></div>
+    </div>
+    <div class="setlist">
+    
+<div class="setrow">
+  <div class="exname">Warm-up</div>
+  <div class="setright"><span class="dim15">3 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Cool-down</div>
+  <div class="setright"><span class="dim15">2 min</span><span class="sw on" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow">
+  <div class="exname">Shuffle</div>
+  <div class="setright"><span class="sw" aria-hidden="true"></span></div>
+</div>
+    
+<div class="setrow nb">
+  <div class="exname">Transitions</div>
+  <div class="setright"><span class="dim15">10s</span><span class="sw on" aria-hidden="true"></span></div>
+</div></div>
+  </div>
+  <div class="sticky"><div class="estrow"><div class="est">6 rounds · about 30 min</div><button class="slab chip timing" aria-label="Timing, 45 seconds work, 10 seconds between"><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg><span>45s · 10s</span></button></div><button class="slab go primary"><span class="d">Start · 30 min</span></button></div>
+  
+  <div class="scrim"></div>
+  <div class="sheet" role="dialog" aria-label="Timing">
+    <div class="grab"></div>
+    <div class="sheethead"><div class="d sheettitle" role="heading" aria-level="2">Timing</div><button class="slab chip icbtn" aria-label="Close"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    
+    <div class="kick">Quick set-ups</div>
+    <div class="presets">
+      <button class="slab segbtn">30s on · 15s off</button>
+      <button class="slab segbtn">20s on · 10s off</button>
+    </div>
+    
+<div class="trow">
+  <div class="tlabel"><div class="exname">Work</div><div class="exsub">Each exercise, unless the plan writes a time</div></div>
+  <div class="tstep"><button class="slab chip stp sm" aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="tval d">45s</div><button class="slab chip stp sm" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+</div>
+    
+<div class="trow">
+  <div class="tlabel"><div class="exname">Between exercises</div><div class="exsub">The breather that names the next one</div></div>
+  <div class="tstep"><button class="slab chip stp sm" aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="tval d">10s</div><button class="slab chip stp sm" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+</div>
+    <div class="trow"><div class="tlabel"><div class="exname">Rest breaks</div><div class="exsub">A longer pause now and then</div></div><span class="sw on" aria-hidden="true"></span></div>
+    
+<div class="trow">
+  <div class="tlabel"><div class="exname">Rest after every</div><div class="exsub">exercises</div></div>
+  <div class="tstep"><button class="slab chip stp sm" aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="tval d">6</div><button class="slab chip stp sm" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+</div>
+    
+<div class="trow">
+  <div class="tlabel"><div class="exname">Rest length</div><div class="exsub">seconds</div></div>
+  <div class="tstep"><button class="slab chip stp sm" aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="tval d">30s</div><button class="slab chip stp sm" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+</div>
+    <div class="sheetfoot">
+      
+      <div class="btnrow"><button class="slab chip foot">Reset</button><button class="slab go foot grow">Done</button></div>
+    </div>
+  </div></div>
+</figure>
+
+<figure class="fr" data-id="14" style="width:414px">
+  <figcaption><strong>C2 · From the player header</strong><span>Opening it pauses the clock. Apply changes the rest of this workout only, unless "Keep for next time" is on.</span></figcaption>
+  <div class="phone" style="width:414px;height:896px;">
+  <div class="scr live">
+    
+<div class="livebar">
+  <button class="slab chip icbtn" aria-label="End session"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="livecenter"><span class="clock d">12:34</span><span class="t15 dim">of 30:00</span></div>
+  <button class="slab chip icbtn" aria-label="Sound"><svg class="ic " aria-hidden="true"><use href="#i-sound"/></svg></button>
+  <button class="slab chip icbtn" aria-label="Timing"><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg></button>
+</div>
+    <div class="bar8"><i style="width:41%"></i></div>
+    <div class="timedhead">
+      <h1 class="d t32">Pull-ups</h1>
+      <div class="t17 b ivline">Interval 3 of 34 · Round 1 of 6</div>
+    </div>
+    <div class="pic wide" aria-label="Show the picture"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg><span class="expand"><svg class="ic " aria-hidden="true"><use href="#i-expand"/></svg></span></div>
+    <div class="ringwrap">
+      <svg class="bigring" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="136" class="rt"/><circle cx="150" cy="150" r="136" class="rf" transform="rotate(-90 150 150)"/></svg>
+      <div class="num ringnum">45</div>
+    </div>
+    <div class="repsrow"><span class="repsbox"><span class="d t17 dim">reps</span></span><span class="t17 b">× Target submax</span></div>
+    <div class="ctrls">
+      <button class="slab chip cbtn" aria-label="Previous interval"><svg class="ic " aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="slab go cbtn big" aria-label="Pause"><svg class="ic " aria-hidden="true"><use href="#i-pause"/></svg></button>
+      <button class="slab chip cbtn" aria-label="Next interval"><svg class="ic " aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </div>
+  
+  <div class="scrim"></div>
+  <div class="sheet" role="dialog" aria-label="Timing">
+    <div class="grab"></div>
+    <div class="sheethead"><div class="d sheettitle" role="heading" aria-level="2">Timing</div><button class="slab chip icbtn" aria-label="Close"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <p class="sheetnote">The workout is paused while this is open.</p>
+    <div class="kick">Quick set-ups</div>
+    <div class="presets">
+      <button class="slab segbtn">30s on · 15s off</button>
+      <button class="slab segbtn">20s on · 10s off</button>
+    </div>
+    
+<div class="trow">
+  <div class="tlabel"><div class="exname">Work</div><div class="exsub">Each exercise, unless the plan writes a time</div></div>
+  <div class="tstep"><button class="slab chip stp sm" aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="tval d">45s</div><button class="slab chip stp sm" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+</div>
+    
+<div class="trow">
+  <div class="tlabel"><div class="exname">Between exercises</div><div class="exsub">The breather that names the next one</div></div>
+  <div class="tstep"><button class="slab chip stp sm" aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="tval d">10s</div><button class="slab chip stp sm" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+</div>
+    <div class="trow"><div class="tlabel"><div class="exname">Rest breaks</div><div class="exsub">A longer pause now and then</div></div><span class="sw on" aria-hidden="true"></span></div>
+    
+<div class="trow">
+  <div class="tlabel"><div class="exname">Rest after every</div><div class="exsub">exercises</div></div>
+  <div class="tstep"><button class="slab chip stp sm" aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="tval d">6</div><button class="slab chip stp sm" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+</div>
+    
+<div class="trow">
+  <div class="tlabel"><div class="exname">Rest length</div><div class="exsub">seconds</div></div>
+  <div class="tstep"><button class="slab chip stp sm" aria-label="Less"><svg class="ic " aria-hidden="true"><use href="#i-minus"/></svg></button><div class="tval d">30s</div><button class="slab chip stp sm" aria-label="More"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+</div>
+    <div class="sheetfoot">
+      <div class="setrow nb keep"><div><div class="exname">Keep for next time</div><div class="exsub">Off: only the rest of this workout</div></div><span class="sw" aria-hidden="true"></span></div>
+      <div class="btnrow"><button class="slab chip foot">Reset</button><button class="slab go foot grow">Apply</button></div>
+    </div>
+  </div></div>
+</figure>
+</div>
+<div class="note">
+<h3>Fields, ranges and what is saved</h3>
+<table class="data">
+<tr><th>Field</th><th>Range (proposed)</th><th>Today</th><th>Saved as a setting, or one session</th></tr>
+<tr><td>Work</td><td>10 to 180 s, step 5</td><td>45 s, hard-coded; applies only to exercises whose plan line has no time</td><td>Setting (new). From the player: this workout only unless "Keep for next time".</td></tr>
+<tr><td>Between exercises</td><td>0 to 30 s, step 5 (greyed when the Transitions switch is off)</td><td>10 s, hard-coded</td><td>Setting (new), same rule</td></tr>
+<tr><td>Rest breaks on or off, after every N exercises, rest length</td><td>N 2 to 30; length 10 to 120 s</td><td>does not exist; the schedule builder has no rest interval</td><td>Setting (new), same rule. Needs a new interval kind in the schedule builder and the player.</td></tr>
+<tr><td>Quick set-ups</td><td>30 s on · 15 s off sets Work 30, Between 15. 20 s on · 10 s off sets 20 and 10.</td><td>none</td><td>They only fill the fields above; nothing extra is stored. A set-up shows as selected while the values match it.</td></tr>
+<tr><td>Reset</td><td>45 s, 10 s, rest breaks off</td><td>n/a</td><td>Resets the fields on screen; saved on Done or Apply as usual</td></tr>
+<tr><td>Minutes or rounds dial, Shuffle, Warm-up, Cool-down</td><td>stay on the pre-start screen</td><td>saved as today</td><td>unchanged</td></tr>
+</table>
+<p><strong>Reps mode.</strong> The same sheet opens with one row only, "Rest between sets" (existing <code>guideRestSeconds</code>), from its row on the pre-start screen and from the gear on the set-by-set screen.</p>
+<p><strong>Mid-workout changes.</strong> The schedule is a list built at Start. Applying new values rebuilds only the intervals after the current one; the elapsed clock and the log are untouched. That is new behaviour in the player.</p>
+</div>
+</section>
+
+<!-- ============ D ============ -->
+<section class="screen" id="D">
+<h2>D. The two live screens</h2>
+<p>The set-by-set screen uses 16 different font sizes, with "Skip" at 9.5 px, "Last · 7 Dec" at 10.5 px, the rest line at 11.5 px and "9 to go" at 12.5 px, and the four actions (Later, Skip, Set, Exercise) share one cramped row where "Skip" is a label, not a button. The timed screen's only status line, "Interval 1/34 · Round 1", is 10.5 px, and there is no elapsed time anywhere. The proposals keep the rep counter, the PB target and the rest ring, and use four text sizes (15, 17, 20, 32) plus the numerals.</p>
+<div class="row">
+
+<figure class="fr" data-id="15" style="width:414px">
+  <figcaption><strong>Before · set by set</strong><span>Apex dark, 414.</span></figcaption>
+  <img class="before" src="current/live-set-apex-dark-414.png" width="414" alt="Before: live-set-apex-dark-414">
+</figure>
+
+<figure class="fr" data-id="16" style="width:414px">
+  <figcaption><strong>D1 · Set by set</strong><span>One order top to bottom: what, how many, target, count, rest, then actions, then the primary. Everything read mid-set is 15 px or more.</span></figcaption>
+  <div class="phone liveph" style="width:414px;height:896px;">
+  <div class="scr live">
+    
+<div class="livebar">
+  <button class="slab chip icbtn" aria-label="End session"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="livecenter"><span class="d t20">Move 1 of 6</span></div>
+  <button class="slab chip icbtn" aria-label="Sound"><svg class="ic " aria-hidden="true"><use href="#i-sound"/></svg></button>
+  <button class="slab chip icbtn" aria-label="Timing"><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg></button>
+</div>
+    <div class="bar8"><i style="width:4%"></i></div>
+    <div class="lhead">
+      <div class="lhead-main">
+        <h1 class="d t32">Pull-ups</h1>
+        <div class="t17 b">5 × submax</div>
+        <div class="t15 dim">Last time 7 Dec · <span class="ink">8 · 8 · 8 · 7 · 7</span></div>
+      </div>
+      <div class="pic lg" aria-label="Show the picture"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg><span class="expand"><svg class="ic " aria-hidden="true"><use href="#i-expand"/></svg></span></div>
+    </div>
+    <div class="setpips"><i class="on"></i><i></i><i></i><i></i><i></i><span class="d t20">Set 1 of 5</span></div>
+    <div class="pbcard slab"><div class="pbrow"><div><div class="t15 acc caps">PB target</div><div class="d t32 acc">Beat 8</div></div><div class="t17 b">9 to go</div></div><div class="bar8 thin"><i style="width:0%"></i></div></div>
+    <div class="counter">
+      <div class="num rep">0</div>
+      <div class="t17 dim b">reps</div>
+      <div class="t15 dim">Tap anywhere to count</div>
+    </div>
+    <div class="reststrip">
+      <svg class="rring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="rt"/><circle cx="32" cy="32" r="28" class="rf"/></svg><span class="rtext d t20">1:00</span>
+      <div class="restcopy">
+        <div class="t15 dim caps">Up next</div>
+        <div class="d t20">Pull-ups · set 2 of 5</div>
+        <div class="t15 dim">Rest starts when you tick</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="slab chip act"><span class="d">Later</span></button>
+      <button class="slab chip act"><span class="d">Skip set</span></button>
+      <button class="slab chip act"><span class="d">Skip exercise</span></button>
+    </div>
+    <button class="slab go primary tick"><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span class="d">Tick set</span></button>
+  </div>
+  </div>
+</figure>
+
+<figure class="fr" data-id="17" style="width:375px">
+  <figcaption><strong>D1 · 375×667</strong><span>The counter takes whatever height is left; the three secondary buttons drop to 17 px.</span></figcaption>
+  <div class="phone c375 liveph" style="width:375px;height:667px;">
+  <div class="scr live">
+    
+<div class="livebar">
+  <button class="slab chip icbtn" aria-label="End session"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="livecenter"><span class="d t20">Move 1 of 6</span></div>
+  <button class="slab chip icbtn" aria-label="Sound"><svg class="ic " aria-hidden="true"><use href="#i-sound"/></svg></button>
+  <button class="slab chip icbtn" aria-label="Timing"><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg></button>
+</div>
+    <div class="bar8"><i style="width:4%"></i></div>
+    <div class="lhead">
+      <div class="lhead-main">
+        <h1 class="d t32">Pull-ups</h1>
+        <div class="t17 b">5 × submax</div>
+        <div class="t15 dim">Last time 7 Dec · <span class="ink">8 · 8 · 8 · 7 · 7</span></div>
+      </div>
+      <div class="pic lg" aria-label="Show the picture"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg><span class="expand"><svg class="ic " aria-hidden="true"><use href="#i-expand"/></svg></span></div>
+    </div>
+    <div class="setpips"><i class="on"></i><i></i><i></i><i></i><i></i><span class="d t20">Set 1 of 5</span></div>
+    <div class="pbcard slab"><div class="pbrow"><div><div class="t15 acc caps">PB target</div><div class="d t32 acc">Beat 8</div></div><div class="t17 b">9 to go</div></div><div class="bar8 thin"><i style="width:0%"></i></div></div>
+    <div class="counter">
+      <div class="num rep">0</div>
+      <div class="t17 dim b">reps</div>
+      <div class="t15 dim">Tap anywhere to count</div>
+    </div>
+    <div class="reststrip">
+      <svg class="rring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="rt"/><circle cx="32" cy="32" r="28" class="rf"/></svg><span class="rtext d t20">1:00</span>
+      <div class="restcopy">
+        <div class="t15 dim caps">Up next</div>
+        <div class="d t20">Pull-ups · set 2 of 5</div>
+        <div class="t15 dim">Rest starts when you tick</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="slab chip act"><span class="d">Later</span></button>
+      <button class="slab chip act"><span class="d">Skip set</span></button>
+      <button class="slab chip act"><span class="d">Skip exercise</span></button>
+    </div>
+    <button class="slab go primary tick"><svg class="ic " aria-hidden="true"><use href="#i-check"/></svg><span class="d">Tick set</span></button>
+  </div>
+  </div>
+</figure>
+</div>
+<div class="row">
+
+<figure class="fr" data-id="18" style="width:414px">
+  <figcaption><strong>Before · timed player</strong><span>Apex dark, 414.</span></figcaption>
+  <img class="before" src="current/timed-screen-apex-dark-414.png" width="414" alt="Before: timed-screen-apex-dark-414">
+</figure>
+
+<figure class="fr" data-id="19" style="width:414px">
+  <figcaption><strong>D2 · Timed player</strong><span>Elapsed clock in the header, a readable status line under the name. Ring, picture and prev / pause / next stay.</span></figcaption>
+  <div class="phone" style="width:414px;height:896px;">
+  <div class="scr live">
+    
+<div class="livebar">
+  <button class="slab chip icbtn" aria-label="End session"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button>
+  <div class="livecenter"><span class="clock d">12:34</span><span class="t15 dim">of 30:00</span></div>
+  <button class="slab chip icbtn" aria-label="Sound"><svg class="ic " aria-hidden="true"><use href="#i-sound"/></svg></button>
+  <button class="slab chip icbtn" aria-label="Timing"><svg class="ic " aria-hidden="true"><use href="#i-sliders"/></svg></button>
+</div>
+    <div class="bar8"><i style="width:41%"></i></div>
+    <div class="timedhead">
+      <h1 class="d t32">Pull-ups</h1>
+      <div class="t17 b ivline">Interval 3 of 34 · Round 1 of 6</div>
+    </div>
+    <div class="pic wide" aria-label="Show the picture"><svg class="fig" viewBox="0 0 48 48" aria-hidden="true"><use href="#f-hang"/></svg><span class="expand"><svg class="ic " aria-hidden="true"><use href="#i-expand"/></svg></span></div>
+    <div class="ringwrap">
+      <svg class="bigring" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="136" class="rt"/><circle cx="150" cy="150" r="136" class="rf" transform="rotate(-90 150 150)"/></svg>
+      <div class="num ringnum">45</div>
+    </div>
+    <div class="repsrow"><span class="repsbox"><span class="d t17 dim">reps</span></span><span class="t17 b">× Target submax</span></div>
+    <div class="ctrls">
+      <button class="slab chip cbtn" aria-label="Previous interval"><svg class="ic " aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="slab go cbtn big" aria-label="Pause"><svg class="ic " aria-hidden="true"><use href="#i-pause"/></svg></button>
+      <button class="slab chip cbtn" aria-label="Next interval"><svg class="ic " aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </div>
+  </div>
+</figure>
+</div>
+<div class="note">
+<h3>What changed and why</h3>
+<table class="data">
+<tr><th>Screen</th><th>Change</th><th>Data</th></tr>
+<tr><td>D1</td><td>Actions in order of weight: Tick set is the only filled button, at the bottom under the thumb. Above it, Later, Skip set and Skip exercise are three equal buttons with words ("Skip" as a bare label is gone). Sound and the rest-length gear move to the header (the gear opens the one-row timing sheet).</td><td><span class="have">exists</span></td></tr>
+<tr><td>D1</td><td>"Last time" and the five previous reps become one line at 15 px. The set pips and "Set 1 of 5" stay on one row. "Rest starts when you tick" is plain 15 px text. The picture is a 72 px thumbnail that opens full size.</td><td><span class="have">exists</span></td></tr>
+<tr><td>D2</td><td>Elapsed time and total scheduled time in the header (<code>12:34 of 30:00</code>); "Interval 3 of 34 · Round 1 of 6" at 17 px under the name. The counts are the ones the header already computes; the round total and the elapsed time come from the schedule's own totals.</td><td><span class="have">exists</span> (a small addition to the header, no new data)</td></tr>
+<tr><td>D2</td><td>The sliders icon opens screen C2. Sound keeps its place.</td><td><span class="new">needs screen C</span></td></tr>
+</table>
+<p><strong>Calm.</strong> Same structure; the display type becomes the ordinary bold sans and nothing is uppercase. D1 is the screen to check on the shared vault.</p>
+</div>
+</section>
+
+<footer class="intro">
+<h2>Decisions that are Ruan's</h2>
+<ol style="margin-left:20px;max-width:860px">
+<li>The scale has no size for big figures. I drew dial numbers and the rep counter at 72 to 112 px outside the text scale. Keep that, or add one named numeral size?</li>
+<li>Flow screens without the app header and tab bar: yes or no? If the tab bar stays, B at 375×667 still fits only if the Start bar loses the estimate line.</li>
+<li>Day detail (A) as a new screen before the pre-start screen, or fold its list into the pre-start screen under the switches?</li>
+<li>If a plan ever names its rounds, does the plan win over the dial?</li>
+<li>Is a block inside a day (A2, partial bracket) worth a new plan syntax, or is the whole-day bracket enough?</li>
+<li>Rounds dial: ship with B1 first, or add the Minutes | Rounds switch at the same time?</li>
+</ol>
+</footer>
+</main>
+<script>
+(function(){
+  var q={};location.hash.replace('#','').split('&').forEach(function(p){var kv=p.split('=');if(kv[0])q[kv[0]]=kv[1];});
+  function skin(s){document.body.setAttribute('data-skin',s);var b=document.querySelectorAll('.toolbar button');for(var i=0;i<b.length;i++){b[i].setAttribute('aria-pressed',b[i].getAttribute('data-skin')===s?'true':'false');}}
+  var bs=document.querySelectorAll('.toolbar button');
+  for(var i=0;i<bs.length;i++){bs[i].addEventListener('click',function(e){skin(e.currentTarget.getAttribute('data-skin'));});}
+  skin(q.skin||'dark');
+  if(q.fig){var fs=document.querySelectorAll('.fr');for(var m=0;m<fs.length;m++){if(fs[m].getAttribute('data-id')!==q.fig){fs[m].hidden=true;}}var ns=document.querySelectorAll('.note,section.screen>p,section.screen>h2,section.screen>h3,.intro');for(var n=0;n<ns.length;n++){ns[n].hidden=true;}}
+  if(q.only){var s=document.querySelectorAll('section.screen');for(var j=0;j<s.length;j++){if(s[j].id!==q.only){s[j].hidden=true;}}var t=document.querySelectorAll('.intro');for(var k=0;k<t.length;k++){t[k].hidden=true;}}
+})();</script>
+</body>
+</html>

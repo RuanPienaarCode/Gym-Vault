@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>White light mode</title>
+<link rel="stylesheet" href="gym.css">
+<style>
+  body{margin:0;padding:20px;background:#d8d8d4;font-family:system-ui,sans-serif}
+  h1{font:700 18px/1.3 system-ui;margin:0 0 4px;color:#111}
+  .intro{font:13px/1.5 system-ui;color:#333;margin:0 0 16px;max-width:900px}
+  .bar{display:flex;gap:8px;margin:0 0 16px}
+  .bar button{font:600 13px system-ui;padding:6px 14px;border:1px solid #888;background:#fff;border-radius:6px;cursor:pointer}
+  .bar button.on{background:#111;color:#fff;border-color:#111}
+  .row{display:flex;flex-wrap:wrap;gap:24px 18px;align-items:flex-start;padding-bottom:12px}
+  .col{display:flex;flex-direction:column;flex:0 0 auto}
+  .name{font:800 15px/1.2 system-ui;color:#111;margin:0}
+  .why{font:12px/1.4 system-ui;color:#444;margin:2px 0 6px;width:390px;min-height:34px}
+  .sw{display:flex;gap:4px;margin:0 0 8px}
+  .sw span{width:30px;height:20px;border:1px solid rgba(0,0,0,.2);border-radius:3px}
+  .frame{border:1px solid #999;overflow:hidden;width:390px;background:#fff}
+  .frame .gv-app{display:flex;flex-direction:column;height:760px}
+  .frame .gv-page{overflow:auto;padding:12px}
+  .cur{display:inline-block;font:700 10px system-ui;background:#111;color:#fff;padding:2px 6px;border-radius:3px;margin-left:6px;vertical-align:middle}
+</style>
+<style id="variants">
+.pal-white.theme-light .gv-app.gv-skin-apex.gv-accent-lime { --gv-bg:#ffffff; --gv-surface:#f6f4ee; --gv-line:#e4e0d5; --gv-poster-chip:#eeebe3; --gv-poster-cell:#f3f1ea; --gv-poster-track:#e0dbcf; --gv-poster-lift:none; background-image:none; }
+.pal-lifted.theme-light .gv-app.gv-skin-apex.gv-accent-lime { --gv-bg:#ffffff; --gv-surface:#ffffff; --gv-line:#e6e2d8; --gv-poster-chip:#f1efe9; --gv-poster-cell:#f4f2ec; --gv-poster-track:#e3dfd4; --gv-poster-lift:0 1px 0 #e6e2d8, 0 10px 24px -12px rgba(23,21,15,.22); background-image:none; }
+.pal-paper.theme-light .gv-app.gv-skin-apex.gv-accent-lime { --gv-bg:#fdfcf9; --gv-surface:#ffffff; --gv-line:#e7e3d9; --gv-poster-chip:#efece5; --gv-poster-cell:#f3f1eb; --gv-poster-track:#e2ddd2; --gv-poster-lift:0 8px 20px -12px rgba(23,21,15,.2); background-image:radial-gradient(90% 220px at 50% -40px,#f3f1ea,var(--gv-bg) 70%); }
+</style>
+</head>
+<body>
+<h1>Gym Vault · white light mode, Chalk style</h1>
+<p class="intro">Apex skin, Lime accent, light mode, iPhone width. Each keeps Chalk’s charcoal top card, warm ink and lime; only the page and cards change. Dark mode is untouched.</p>
+<div class="bar"><button data-p="dashboard" class="on">Today</button><button data-p="records">Records</button></div>
+<div class="row" id="row"></div>
+<script src="bundle.js"></script>
+<script>
+  const SHOTS = [
+    { key: 'chalk', name: 'Chalk (now)', why: 'Limestone page, warm white cards. What 0.18.0 ships.' },
+    { key: 'white', name: 'A · White + chalk cards', why: 'Pure white page; cards and chips take the chalk tint so they still stand off it. Flat, no shadows.' },
+    { key: 'lifted', name: 'B · White + lifted cards', why: 'Pure white page and white cards, held apart by a hairline and a soft shadow.' },
+    { key: 'paper', name: 'C · Paper white', why: 'A barely warm white page with white cards and a faint chalk wash at the top.' },
+  ];
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const now = new Date();
+  const monday = addD(now, -((now.getDay() + 6) % 7));
+  const WK = ['mon','tue','wed','thu','fri','sat','sun'];
+  const todayKey = WK[(now.getDay() + 6) % 7];
+  const row = (exercise, o) => Object.assign({ exercise, set: 1, reps: '', weight_kg: '', seconds: '', distance_km: '' }, o);
+  const w = (d, rows) => ({ name: iso(d), fm: { date: iso(d) }, rows });
+  const exercises = [
+    { name: 'Dips', fm: { unit: 'reps', muscles: ['chest'] }, file: null },
+    { name: 'Bench Press', fm: { unit: 'kg', muscles: ['chest'] }, file: null },
+    { name: 'Plank', fm: { unit: 'seconds', muscles: ['core'] }, file: null },
+  ];
+  const workouts = [
+    w(addD(monday, -20), [row('Dips', { reps: '9' }), row('Bench Press', { weight_kg: '70' })]),
+    w(addD(monday, -13), [row('Dips', { reps: '10' }), row('Plank', { seconds: '120' })]),
+    w(addD(monday, -6), [row('Dips', { reps: '12' }), row('Bench Press', { weight_kg: '77.5' })]),
+    w(monday, [row('Plank', { seconds: '150' })]),
+  ];
+  const lift = { name: 'A · Push Priority', weekday: todayKey, notes: [], items: [
+    { exercise: 'Dips', sets: 3, target: 'AMRAP' }, { exercise: 'Bench Press', sets: 4, target: '8-12' }, { exercise: 'Plank', sets: 3, target: '45s' }] };
+  const rest = { name: 'Rest & recovery', weekday: 'wed', notes: [], items: [] };
+  const plan = { name: 'Get Over The Bar', fm: { active: 'true' }, model: { days: [lift], intro: [] } };
+  const sched = new Set([todayKey, WK[(WK.indexOf(todayKey) + 2) % 7], WK[(WK.indexOf(todayKey) + 3) % 7], WK[(WK.indexOf(todayKey) + 5) % 7]]);
+  const base = () => ({
+    app: {}, data: { workouts, exercises, goals: [], body: [] }, settings: { weekStart: 'mon', soundMode: 'silent', rewards: true },
+    state: { logDraft: null, recordsUi: { q: '', muscle: '' } }, io: {}, nav() {}, notice() {}, reload() {}, rerender() {}, backTo: f => f,
+    activePlan: () => plan, activePlanIsImplicit: () => false, mainPlans: () => [plan], parallelPlans: () => [], fallbackPlans: () => [],
+    daysOn: wk => (sched.has(wk) ? [{ plan, day: lift }] : [{ plan, day: rest }]),
+    startGuided() {}, startLog() {},
+  });
+
+  function draw(pageKey) {
+    const host = document.getElementById('row'); host.textContent = '';
+    for (const p of SHOTS) {
+      const col = document.createElement('div'); col.className = 'col';
+      const name = document.createElement('p'); name.className = 'name'; name.textContent = p.name;
+      const why = document.createElement('p'); why.className = 'why'; why.textContent = p.why;
+      const f = document.createElement('div'); f.className = `frame theme-light pal-${p.key}`;
+      const app = document.createElement('div'); app.className = 'gv-app gv-skin-apex gv-skin-poster gv-accent-lime gv-narrow';
+      const page = document.createElement('main'); page.className = 'gv-page';
+      app.append(page); f.append(app);
+      col.append(name, why, f); host.append(col);
+      const ctx = base();
+      if (pageKey === 'records') ctx.data = Object.assign({}, ctx.data, { workouts: workouts.concat([w(now, [row('Dips', { reps: '14' })])]) });
+      window.__pages[pageKey].render(ctx, page);
+    }
+  }
+  document.querySelectorAll('.bar button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.bar button').forEach(x => x.classList.toggle('on', x === b));
+    draw(b.dataset.p);
+  }));
+  draw('dashboard');
+</script>
+</body></html>

@@ -1,0 +1,4408 @@
+{
+ "meta": {
+  "harness": "_preview/review-app.html",
+  "dpr": 2,
+  "generated": "2026-12-09T04:35:46.205Z",
+  "note": "Sample data only. Pane height equals viewport height."
+ },
+ "screens": {
+  "profile-apex-dark-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 46,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Log a past session",
+     "exampleEl": "span \"Log a past session\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 24,
+     "count": 5,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 7,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    },
+    {
+     "px": 44,
+     "count": 9,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 9,
+    "fontWeights": 4,
+    "letterSpacings": 14
+   },
+   "fontWeights": {
+    "400": 20,
+    "700": 48,
+    "800": 33,
+    "900": 26
+   },
+   "letterSpacings": {
+    "0.48px": 4,
+    "0.52px": 6,
+    "-0.22px": 2,
+    "0.96px": 5,
+    "1.04px": 2,
+    "normal": 85,
+    "1.02px": 3,
+    "0.78px": 2,
+    "1.2px": 1,
+    "1.44px": 3,
+    "0.64px": 1,
+    "-0.88px": 4,
+    "1.56px": 4,
+    "0.9px": 5
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "This week · 7 to 13 Dec",
+    "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+   },
+   "tapTargets": {
+    "total": 34,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     56,
+     204,
+     111.39,
+     397.28,
+     96,
+     316.52,
+     73.84,
+     73.84,
+     243.66,
+     135,
+     112,
+     174,
+     44,
+     77,
+     196,
+     29,
+     92.69,
+     29,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 2986,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 14
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 152,
+     "n": 6
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 48,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 197,
+     "n": 4
+    },
+    {
+     "x": 226,
+     "n": 4
+    },
+    {
+     "x": 270,
+     "n": 4
+    },
+    {
+     "x": 40,
+     "n": 3
+    }
+   ],
+   "distinctTextLeftEdges": 53,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 348,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 56,
+     "h": 56,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1935.53,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2179.34,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "profile-apex-dark-414.png",
+    "profile-apex-dark-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2986,
+    "ch": 783
+   },
+   "scrollFrameTop": 666,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.66
+   }
+  },
+  "profile-apex-dark-375": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow",
+    "gv-short",
+    "gv-shorter"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 46,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Log a past session",
+     "exampleEl": "span \"Log a past session\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 24,
+     "count": 5,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 7,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    },
+    {
+     "px": 44,
+     "count": 9,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 9,
+    "fontWeights": 4,
+    "letterSpacings": 14
+   },
+   "fontWeights": {
+    "400": 20,
+    "700": 48,
+    "800": 33,
+    "900": 26
+   },
+   "letterSpacings": {
+    "0.48px": 4,
+    "0.52px": 6,
+    "-0.22px": 2,
+    "0.96px": 5,
+    "1.04px": 2,
+    "normal": 85,
+    "1.02px": 3,
+    "0.78px": 2,
+    "1.2px": 1,
+    "1.44px": 3,
+    "0.64px": 1,
+    "-0.88px": 4,
+    "1.56px": 4,
+    "0.9px": 5
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "This week · 7 to 13 Dec",
+    "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+   },
+   "tapTargets": {
+    "total": 34,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     56,
+     204,
+     111.39,
+     397.28,
+     96,
+     316.52,
+     73.84,
+     73.84,
+     243.66,
+     135,
+     112,
+     174,
+     44,
+     77,
+     196,
+     29,
+     92.69,
+     29,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 375,
+    "bodyClientW": 375,
+    "docScrollW": 375,
+    "docClientW": 375,
+    "pageScrollW": 375,
+    "pageClientW": 375,
+    "rootScrollW": 375,
+    "rootClientW": 375,
+    "pageScrollH": 2986,
+    "pageClientH": 554,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 610,
+    "bottom": 667,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 610,
+    "h": 554
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 15
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 45,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 134,
+     "n": 4
+    },
+    {
+     "x": 139,
+     "n": 4
+    },
+    {
+     "x": 178,
+     "n": 4
+    },
+    {
+     "x": 207,
+     "n": 4
+    },
+    {
+     "x": 222,
+     "n": 4
+    }
+   ],
+   "distinctTextLeftEdges": 55,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 309,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 56,
+     "h": 56,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1935.53,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2408.34,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "profile-apex-dark-375.png",
+    "profile-apex-dark-375-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2986,
+    "ch": 554
+   },
+   "scrollFrameTop": 471,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 610,
+     "bottom": 667,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.66
+   }
+  },
+  "profile-apex-light-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 46,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Log a past session",
+     "exampleEl": "span \"Log a past session\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 24,
+     "count": 5,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 7,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    },
+    {
+     "px": 44,
+     "count": 9,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 9,
+    "fontWeights": 4,
+    "letterSpacings": 14
+   },
+   "fontWeights": {
+    "400": 20,
+    "700": 48,
+    "800": 33,
+    "900": 26
+   },
+   "letterSpacings": {
+    "0.48px": 4,
+    "0.52px": 6,
+    "-0.22px": 2,
+    "0.96px": 5,
+    "1.04px": 2,
+    "normal": 85,
+    "1.02px": 3,
+    "0.78px": 2,
+    "1.2px": 1,
+    "1.44px": 3,
+    "0.64px": 1,
+    "-0.88px": 4,
+    "1.56px": 4,
+    "0.9px": 5
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "This week · 7 to 13 Dec",
+    "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+   },
+   "tapTargets": {
+    "total": 34,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     56,
+     204,
+     111.39,
+     397.28,
+     96,
+     316.52,
+     73.84,
+     73.84,
+     243.66,
+     135,
+     112,
+     174,
+     44,
+     77,
+     196,
+     29,
+     92.69,
+     29,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 2986,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 14
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 152,
+     "n": 6
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 48,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 197,
+     "n": 4
+    },
+    {
+     "x": 226,
+     "n": 4
+    },
+    {
+     "x": 270,
+     "n": 4
+    },
+    {
+     "x": 40,
+     "n": 3
+    }
+   ],
+   "distinctTextLeftEdges": 53,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 348,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 56,
+     "h": 56,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1935.53,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2179.34,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "profile-apex-light-414.png",
+    "profile-apex-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2986,
+    "ch": 783
+   },
+   "scrollFrameTop": 666,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.66
+   }
+  },
+  "profile-calm-light-414": {
+   "rootClasses": [
+    "gv-skin-calm",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "4px",
+    "bottom": "32px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 26,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13,
+     "count": 34,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 15,
+     "count": 41,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 24,
+     "count": 4,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    },
+    {
+     "px": 32,
+     "count": 13,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 5,
+    "letterSpacings": 1
+   },
+   "fontWeights": {
+    "400": 15,
+    "500": 3,
+    "600": 45,
+    "700": 48,
+    "800": 16
+   },
+   "letterSpacings": {
+    "normal": 127
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 26,
+     "example": "Today",
+     "el": "span.gv-nav-label \"Today\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Today",
+    "el": "span.gv-nav-label \"Today\""
+   },
+   "tapTargets": {
+    "total": 34,
+    "under44": 6,
+    "list": [
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Measurement\"",
+      "w": 139.81,
+      "h": 37
+     },
+     {
+      "el": "button.gv-chip.on \"Standing\"",
+      "w": 77.61,
+      "h": 27
+     },
+     {
+      "el": "button.gv-chip.clickable-icon \"Flexing\"",
+      "w": 67.52,
+      "h": 27
+     },
+     {
+      "el": "button.gv-chip.clickable-icon \"Side on\"",
+      "w": 68.95,
+      "h": 27
+     },
+     {
+      "el": "button.gv-chip.clickable-icon \"Back\"",
+      "w": 53.08,
+      "h": 27
+     },
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"First photo\"",
+      "w": 123.89,
+      "h": 37
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     27.59,
+     204,
+     113.59,
+     397.28,
+     86,
+     289.8,
+     73.84,
+     73.84,
+     229.59,
+     134.25,
+     37,
+     188.17,
+     44,
+     55.55,
+     188,
+     19.55,
+     92.69,
+     19.55,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 2811,
+    "pageClientH": 761,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 64,
+    "bottom": 135,
+    "h": 71,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 64,
+    "h": 64
+   },
+   "pageBox": {
+    "top": 135,
+    "bottom": 896,
+    "h": 761
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 14
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 152,
+     "n": 6
+    },
+    {
+     "x": 29,
+     "n": 4
+    },
+    {
+     "x": 48,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 197,
+     "n": 4
+    },
+    {
+     "x": 219,
+     "n": 4
+    },
+    {
+     "x": 270,
+     "n": 4
+    },
+    {
+     "x": 297,
+     "n": 4
+    }
+   ],
+   "distinctTextLeftEdges": 54,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 348,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 139,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1937.5,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2018.42,
+   "firstBlockTopFromHeadBottom": 75,
+   "errors": [],
+   "files": [
+    "profile-calm-light-414.png",
+    "profile-calm-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2811,
+    "ch": 761
+   },
+   "scrollFrameTop": 647,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 64,
+     "bottom": 135,
+     "h": 71,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 31.58
+   }
+  },
+  "profile-mg-apex-dark-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 46,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Log a past session",
+     "exampleEl": "span \"Log a past session\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 24,
+     "count": 5,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 8,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    },
+    {
+     "px": 44,
+     "count": 8,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 9,
+    "fontWeights": 4,
+    "letterSpacings": 14
+   },
+   "fontWeights": {
+    "400": 21,
+    "700": 48,
+    "800": 32,
+    "900": 26
+   },
+   "letterSpacings": {
+    "0.48px": 4,
+    "0.52px": 6,
+    "-0.22px": 2,
+    "0.96px": 5,
+    "1.04px": 1,
+    "normal": 86,
+    "1.02px": 3,
+    "0.78px": 2,
+    "1.2px": 1,
+    "1.44px": 3,
+    "0.64px": 1,
+    "-0.88px": 4,
+    "1.56px": 4,
+    "0.9px": 5
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "This week · 7 to 13 Dec",
+    "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+   },
+   "tapTargets": {
+    "total": 33,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     56,
+     200.89,
+     111.39,
+     397.28,
+     96,
+     316.52,
+     73.84,
+     73.84,
+     243.66,
+     135,
+     112,
+     174,
+     44,
+     77,
+     196,
+     29,
+     92.69,
+     29,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 2983,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 14
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 152,
+     "n": 6
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 48,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 197,
+     "n": 4
+    },
+    {
+     "x": 226,
+     "n": 4
+    },
+    {
+     "x": 270,
+     "n": 4
+    },
+    {
+     "x": 40,
+     "n": 3
+    }
+   ],
+   "distinctTextLeftEdges": 54,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-pg-ring \"68 of 90 minutes this we",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 348,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 56,
+     "h": 56,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1932.42,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2176.23,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "profile-mg-apex-dark-414.png",
+    "profile-mg-apex-dark-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2983,
+    "ch": 783
+   },
+   "scrollFrameTop": 666,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.77
+   }
+  },
+  "profile-mg-apex-dark-375": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow",
+    "gv-short",
+    "gv-shorter"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 46,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Log a past session",
+     "exampleEl": "span \"Log a past session\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 24,
+     "count": 5,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 8,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    },
+    {
+     "px": 44,
+     "count": 8,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 9,
+    "fontWeights": 4,
+    "letterSpacings": 14
+   },
+   "fontWeights": {
+    "400": 21,
+    "700": 48,
+    "800": 32,
+    "900": 26
+   },
+   "letterSpacings": {
+    "0.48px": 4,
+    "0.52px": 6,
+    "-0.22px": 2,
+    "0.96px": 5,
+    "1.04px": 1,
+    "normal": 86,
+    "1.02px": 3,
+    "0.78px": 2,
+    "1.2px": 1,
+    "1.44px": 3,
+    "0.64px": 1,
+    "-0.88px": 4,
+    "1.56px": 4,
+    "0.9px": 5
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "This week · 7 to 13 Dec",
+    "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+   },
+   "tapTargets": {
+    "total": 33,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     56,
+     200.89,
+     111.39,
+     397.28,
+     96,
+     316.52,
+     73.84,
+     73.84,
+     243.66,
+     135,
+     112,
+     174,
+     44,
+     77,
+     196,
+     29,
+     92.69,
+     29,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 375,
+    "bodyClientW": 375,
+    "docScrollW": 375,
+    "docClientW": 375,
+    "pageScrollW": 375,
+    "pageClientW": 375,
+    "rootScrollW": 375,
+    "rootClientW": 375,
+    "pageScrollH": 2983,
+    "pageClientH": 554,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 610,
+    "bottom": 667,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 610,
+    "h": 554
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 15
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 222,
+     "n": 5
+    },
+    {
+     "x": 45,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 134,
+     "n": 4
+    },
+    {
+     "x": 139,
+     "n": 4
+    },
+    {
+     "x": 178,
+     "n": 4
+    },
+    {
+     "x": 207,
+     "n": 4
+    }
+   ],
+   "distinctTextLeftEdges": 54,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-pg-ring \"68 of 90 minutes this we",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 309,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 56,
+     "h": 56,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1932.42,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2405.23,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "profile-mg-apex-dark-375.png",
+    "profile-mg-apex-dark-375-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2983,
+    "ch": 554
+   },
+   "scrollFrameTop": 471,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 610,
+     "bottom": 667,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.77
+   }
+  },
+  "profile-mg-apex-light-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 15,
+     "count": 46,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 3,
+     "example": "Log a past session",
+     "exampleEl": "span \"Log a past session\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 24,
+     "count": 5,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 32,
+     "count": 8,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    },
+    {
+     "px": 44,
+     "count": 8,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 9,
+    "fontWeights": 4,
+    "letterSpacings": 14
+   },
+   "fontWeights": {
+    "400": 21,
+    "700": 48,
+    "800": 32,
+    "900": 26
+   },
+   "letterSpacings": {
+    "0.48px": 4,
+    "0.52px": 6,
+    "-0.22px": 2,
+    "0.96px": 5,
+    "1.04px": 1,
+    "normal": 86,
+    "1.02px": 3,
+    "0.78px": 2,
+    "1.2px": 1,
+    "1.44px": 3,
+    "0.64px": 1,
+    "-0.88px": 4,
+    "1.56px": 4,
+    "0.9px": 5
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 25,
+     "example": "This week · 7 to 13 Dec",
+     "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "This week · 7 to 13 Dec",
+    "el": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+   },
+   "tapTargets": {
+    "total": 33,
+    "under44": 0,
+    "list": []
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     56,
+     200.89,
+     111.39,
+     397.28,
+     96,
+     316.52,
+     73.84,
+     73.84,
+     243.66,
+     135,
+     112,
+     174,
+     44,
+     77,
+     196,
+     29,
+     92.69,
+     29,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 2983,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 14
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 152,
+     "n": 6
+    },
+    {
+     "x": 32,
+     "n": 5
+    },
+    {
+     "x": 48,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 197,
+     "n": 4
+    },
+    {
+     "x": 226,
+     "n": 4
+    },
+    {
+     "x": 270,
+     "n": 4
+    },
+    {
+     "x": 40,
+     "n": 3
+    }
+   ],
+   "distinctTextLeftEdges": 54,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-pg-ring \"68 of 90 minutes this we",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 348,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 56,
+     "h": 56,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1932.42,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2176.23,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [],
+   "files": [
+    "profile-mg-apex-light-414.png",
+    "profile-mg-apex-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2983,
+    "ch": 783
+   },
+   "scrollFrameTop": 666,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 23.77
+   }
+  },
+  "profile-mg-calm-light-414": {
+   "rootClasses": [
+    "gv-skin-calm",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 19,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "4px",
+    "bottom": "32px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "h2.gv-toolbar-title \"Profile\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 26,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13,
+     "count": 34,
+     "example": "This week · 7 to 13 Dec",
+     "exampleEl": "h3.gv-pg-label \"This week · 7 to 13 Dec\""
+    },
+    {
+     "px": 15,
+     "count": 41,
+     "example": "Workouts",
+     "exampleEl": "div.gv-pg-name \"Workouts\""
+    },
+    {
+     "px": 16,
+     "count": 4,
+     "example": "of 9",
+     "exampleEl": "small \"of 9\""
+    },
+    {
+     "px": 17,
+     "count": 4,
+     "example": "December 2026",
+     "exampleEl": "h3.gv-pg-caltitle \"December 2026\""
+    },
+    {
+     "px": 20,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 24,
+     "count": 4,
+     "example": "Profile",
+     "exampleEl": "h2.gv-toolbar-title \"Profile\""
+    },
+    {
+     "px": 32,
+     "count": 13,
+     "example": "2",
+     "exampleEl": "span.gv-pg-num \"2\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 5,
+    "letterSpacings": 1
+   },
+   "fontWeights": {
+    "400": 16,
+    "500": 3,
+    "600": 44,
+    "700": 48,
+    "800": 16
+   },
+   "letterSpacings": {
+    "normal": 127
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 26,
+     "example": "Today",
+     "el": "span.gv-nav-label \"Today\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Today",
+    "el": "span.gv-nav-label \"Today\""
+   },
+   "tapTargets": {
+    "total": 33,
+    "under44": 6,
+    "list": [
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Measurement\"",
+      "w": 139.81,
+      "h": 37
+     },
+     {
+      "el": "button.gv-chip.on \"Standing\"",
+      "w": 77.61,
+      "h": 27
+     },
+     {
+      "el": "button.gv-chip.clickable-icon \"Flexing\"",
+      "w": 67.52,
+      "h": 27
+     },
+     {
+      "el": "button.gv-chip.clickable-icon \"Side on\"",
+      "w": 68.95,
+      "h": 27
+     },
+     {
+      "el": "button.gv-chip.clickable-icon \"Back\"",
+      "w": 53.08,
+      "h": 27
+     },
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"First photo\"",
+      "w": 123.89,
+      "h": 37
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 19,
+    "gaps": [
+     12,
+     16,
+     16,
+     24,
+     16,
+     12,
+     12,
+     16,
+     16,
+     24,
+     12,
+     12,
+     24,
+     12,
+     24,
+     12,
+     24,
+     12
+    ],
+    "distinctGaps": [
+     12,
+     16,
+     24
+    ],
+    "heights": [
+     27.59,
+     200.89,
+     113.59,
+     397.28,
+     86,
+     289.8,
+     73.84,
+     73.84,
+     229.59,
+     134.25,
+     37,
+     188.17,
+     44,
+     55.55,
+     188,
+     19.55,
+     92.69,
+     19.55,
+     205.13
+    ],
+    "labels": [
+     "h2.gv-toolbar-title \"Profile\"",
+     "section.gv-card.gv-pg-card \"This week\"",
+     "section.gv-card.gv-pg-card \"December so ",
+     "section.gv-card.gv-pg-card \"Month calend",
+     "div.gv-card.gv-profile-card \"Sample Athl",
+     "div.gv-rw-profile-slot \"1Level 1Rank · R",
+     "div.gv-card.gv-optrow \"Records, 12 perso",
+     "div.gv-card.gv-optrow \"Reminders, Off. O",
+     "div.gv-tiles \"82.4 kgweight25.4BMI —rest",
+     "div.gv-card.gv-trend-card \"Weight trend-",
+     "div.gv-toolbar.gv-toolbar-section \"Body ",
+     "div.gv-card-list \"6 Decweight 82.4 · wai",
+     "div.gv-session-foot \"Open Body Log note\"",
+     "div.gv-toolbar.gv-toolbar-section \"Progr",
+     "div.gv-photos-section \"StandingFlexingSi",
+     "div.gv-section-title \"Your voice\"",
+     "div.gv-card.gv-optrow \"Open the voice re",
+     "div.gv-section-title \"Training notes\"",
+     "div.gv-card.gv-profile-notes \"Training c"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 2808,
+    "pageClientH": 761,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 64,
+    "bottom": 135,
+    "h": 71,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 64,
+    "h": 64
+   },
+   "pageBox": {
+    "top": 135,
+    "bottom": 896,
+    "h": 761
+   },
+   "covered": [],
+   "textLeftEdges": [
+    {
+     "x": 33,
+     "n": 14
+    },
+    {
+     "x": 31,
+     "n": 6
+    },
+    {
+     "x": 152,
+     "n": 6
+    },
+    {
+     "x": 29,
+     "n": 4
+    },
+    {
+     "x": 48,
+     "n": 4
+    },
+    {
+     "x": 77,
+     "n": 4
+    },
+    {
+     "x": 197,
+     "n": 4
+    },
+    {
+     "x": 219,
+     "n": 4
+    },
+    {
+     "x": 270,
+     "n": 4
+    },
+    {
+     "x": 297,
+     "n": 4
+    }
+   ],
+   "distinctTextLeftEdges": 54,
+   "media": [
+    {
+     "el": "svg.gv-pg-ring \"2 of 3 workouts this wee",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-pg-ring \"68 of 90 minutes this we",
+     "w": 88,
+     "h": 88,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-spark \"Body weight trend\"",
+     "w": 348,
+     "h": 72,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Profile\"",
+     "top": 139,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "12px"
+    },
+    {
+     "el": "div.gv-toolbar-title \"Body log\"",
+     "top": 1934.39,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -2015.31,
+   "firstBlockTopFromHeadBottom": 75,
+   "errors": [],
+   "files": [
+    "profile-mg-calm-light-414.png",
+    "profile-mg-calm-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 2808,
+    "ch": 761
+   },
+   "scrollFrameTop": 647,
+   "atBottom": {
+    "covered": [],
+    "stickyBars": [],
+    "nav": {
+     "top": 64,
+     "bottom": 135,
+     "h": 71,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 31.69
+   }
+  },
+  "goals-form-apex-dark-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 2,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar \"GoalsChallenge Goal\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 7,
+     "example": "45s Dead Hang",
+     "exampleEl": "div.gv-goal-name \"45s Dead Hang\""
+    },
+    {
+     "px": 13,
+     "count": 25,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13.3333,
+     "count": 87,
+     "example": "Best reps in a set",
+     "exampleEl": "option \"Best reps in a set\""
+    },
+    {
+     "px": 15,
+     "count": 22,
+     "example": "93%",
+     "exampleEl": "text.gv-ring-text \"93%\""
+    },
+    {
+     "px": 17,
+     "count": 2,
+     "example": "Challenge",
+     "exampleEl": "span \"Challenge\""
+    },
+    {
+     "px": 20,
+     "count": 7,
+     "example": "42s",
+     "exampleEl": "b \"42s\""
+    },
+    {
+     "px": 24,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Goals",
+     "exampleEl": "h2.gv-toolbar-title \"Goals\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 3,
+    "letterSpacings": 7
+   },
+   "fontWeights": {
+    "400": 122,
+    "800": 13,
+    "900": 10
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "1.02px": 2,
+    "normal": 122,
+    "1.2px": 7,
+    "0.9px": 6
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 7,
+     "example": "45s Dead Hang",
+     "el": "div.gv-goal-name \"45s Dead Hang\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "45s Dead Hang",
+    "el": "div.gv-goal-name \"45s Dead Hang\""
+   },
+   "tapTargets": {
+    "total": 47,
+    "under44": 6,
+    "list": [
+     {
+      "el": "input.gv-input[text] \"e.g. 10 Pull-ups\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[number] \"\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[number] \"\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[date] \"\"",
+      "w": 131.33,
+      "h": 21.33
+     },
+     {
+      "el": "input[checkbox] \"on\"",
+      "w": 13,
+      "h": 13
+     },
+     {
+      "el": "button \"Add\"",
+      "w": 39.72,
+      "h": 21
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 2,
+    "gaps": [
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     112,
+     956
+    ],
+    "labels": [
+     "div.gv-toolbar \"GoalsChallenge Goal\"",
+     "div.gv-goal-grid \"93%45s Dead HangBest h"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 1104,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Challenge\"",
+     "coveredBy": "option \"Body weight (kg)\"",
+     "y": 142
+    },
+    {
+     "el": "button.gv-btn.clickable-icon \"Goal\"",
+     "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+     "y": 142
+    },
+    {
+     "el": "div.gv-card.gv-goal-card \"Open Dead Hang",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 244
+    },
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Open note: 4",
+     "coveredBy": "div.setting-item-name \"Exercise\"",
+     "y": 219
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 269
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Delet",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 269
+    },
+    {
+     "el": "div.gv-card.gv-goal-card \"Open Pull-ups:",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 381
+    },
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Open note: 1",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 356
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+     "coveredBy": "div.setting-item-name \"Target\"",
+     "y": 406
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Delet",
+     "coveredBy": "div.setting-item-name \"Target\"",
+     "y": 406
+    }
+   ],
+   "textLeftEdges": [
+    {
+     "x": 111,
+     "n": 21
+    },
+    {
+     "x": 299,
+     "n": 6
+    },
+    {
+     "x": 53,
+     "n": 5
+    },
+    {
+     "x": 120,
+     "n": 4
+    },
+    {
+     "x": 56,
+     "n": 2
+    },
+    {
+     "x": 16,
+     "n": 1
+    },
+    {
+     "x": 54,
+     "n": 1
+    },
+    {
+     "x": 123,
+     "n": 1
+    },
+    {
+     "x": 138,
+     "n": 1
+    },
+    {
+     "x": 140,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 12,
+   "media": [
+    {
+     "el": "svg.gv-ring \"45s Dead Hang progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"10 Pull-ups progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"10 Straight-bar Dips progre",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"3 Workouts a Week progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"5 Pistol Squats per Leg pro",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"6-minute Plank progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"50 Box Jumps progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Goals\"",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -297,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [
+    "MODALINFO {\"cls\":\"modal gv-modal\",\"rect\":{\"x\":0,\"y\":-52.328125,\"width\":414,\"height\":948.328125,\"top\":-52.328125,\"right\":414,\"bottom\":896,\"left\":0},\"cs\":[\"block\",\"static\",\"1\",\"none\",\"visible\"],\"html\":\"New goalNameMeasured byBest reps in a setBest hold (seconds)Heaviest weight (kg)Longest single run (km)Body weight (kg)W\"}"
+   ],
+   "files": [
+    "goals-form-apex-dark-414.png",
+    "goals-form-apex-dark-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 1104,
+    "ch": 783
+   },
+   "scrollFrameTop": 321,
+   "atBottom": {
+    "covered": [
+     {
+      "el": "div.gv-card.gv-goal-card \"Open Pull-ups:",
+      "coveredBy": "div.setting-item \"Measured byBest reps in a setBes",
+      "y": 60
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+      "y": 85
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+      "y": 85
+     },
+     {
+      "el": "div.gv-card.gv-goal-card \"Open Straight-",
+      "coveredBy": "div.setting-item \"ExerciseFor the exercise metrics",
+      "y": 197.5
+     },
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Open note: 1",
+      "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+      "y": 172.5
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item-description \"For the exercise met",
+      "y": 222.5
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item-description \"For the exercise met",
+      "y": 222.5
+     },
+     {
+      "el": "div.gv-card.gv-goal-card \"Open goal note",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 320
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 320
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 320
+     }
+    ],
+    "stickyBars": [],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 24
+   }
+  },
+  "goals-form-apex-dark-375": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow",
+    "gv-short",
+    "gv-shorter"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-dark",
+   "pageChildCount": 2,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar \"GoalsChallenge Goal\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 7,
+     "example": "45s Dead Hang",
+     "exampleEl": "div.gv-goal-name \"45s Dead Hang\""
+    },
+    {
+     "px": 13,
+     "count": 25,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13.3333,
+     "count": 87,
+     "example": "Best reps in a set",
+     "exampleEl": "option \"Best reps in a set\""
+    },
+    {
+     "px": 15,
+     "count": 22,
+     "example": "93%",
+     "exampleEl": "text.gv-ring-text \"93%\""
+    },
+    {
+     "px": 17,
+     "count": 2,
+     "example": "Challenge",
+     "exampleEl": "span \"Challenge\""
+    },
+    {
+     "px": 20,
+     "count": 7,
+     "example": "42s",
+     "exampleEl": "b \"42s\""
+    },
+    {
+     "px": 24,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Goals",
+     "exampleEl": "h2.gv-toolbar-title \"Goals\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 3,
+    "letterSpacings": 7
+   },
+   "fontWeights": {
+    "400": 122,
+    "800": 13,
+    "900": 10
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "1.02px": 2,
+    "normal": 122,
+    "1.2px": 7,
+    "0.9px": 6
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 7,
+     "example": "45s Dead Hang",
+     "el": "div.gv-goal-name \"45s Dead Hang\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "45s Dead Hang",
+    "el": "div.gv-goal-name \"45s Dead Hang\""
+   },
+   "tapTargets": {
+    "total": 47,
+    "under44": 6,
+    "list": [
+     {
+      "el": "input.gv-input[text] \"e.g. 10 Pull-ups\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[number] \"\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[number] \"\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[date] \"\"",
+      "w": 131.33,
+      "h": 21.33
+     },
+     {
+      "el": "input[checkbox] \"on\"",
+      "w": 13,
+      "h": 13
+     },
+     {
+      "el": "button \"Add\"",
+      "w": 39.72,
+      "h": 21
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 2,
+    "gaps": [
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     112,
+     1097
+    ],
+    "labels": [
+     "div.gv-toolbar \"GoalsChallenge Goal\"",
+     "div.gv-goal-grid \"93%45s Dead HangBest h"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 375,
+    "bodyClientW": 375,
+    "docScrollW": 375,
+    "docClientW": 375,
+    "pageScrollW": 375,
+    "pageClientW": 375,
+    "rootScrollW": 375,
+    "rootClientW": 375,
+    "pageScrollH": 1245,
+    "pageClientH": 554,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 610,
+    "bottom": 667,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 610,
+    "h": 554
+   },
+   "covered": [
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Challenge\"",
+     "coveredBy": "option \"Bulgarian Split Squat\"",
+     "y": 142
+    },
+    {
+     "el": "button.gv-btn.clickable-icon \"Goal\"",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 142
+    },
+    {
+     "el": "div.gv-card.gv-goal-card \"Open Dead Hang",
+     "coveredBy": "div.setting-item \"Starting from (optional)\"",
+     "y": 252.5
+    },
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Open note: 4",
+     "coveredBy": "div.setting-item-control \"\"",
+     "y": 227.5
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+     "coveredBy": "div.setting-item-control \"\"",
+     "y": 277.5
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Delet",
+     "coveredBy": "div.setting-item-control \"\"",
+     "y": 277.5
+    },
+    {
+     "el": "div.gv-card.gv-goal-card \"Open Pull-ups:",
+     "coveredBy": "div.setting-item-control \"AutomaticIncreaseDecreas",
+     "y": 398.5
+    },
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Open note: 1",
+     "coveredBy": "div.setting-item-control \"AutomaticIncreaseDecreas",
+     "y": 373.5
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+     "coveredBy": "div.setting-item-control \"AutomaticIncreaseDecreas",
+     "y": 423.5
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Delet",
+     "coveredBy": "div.setting-item-control \"AutomaticIncreaseDecreas",
+     "y": 423.5
+    }
+   ],
+   "textLeftEdges": [
+    {
+     "x": 111,
+     "n": 21
+    },
+    {
+     "x": 260,
+     "n": 6
+    },
+    {
+     "x": 53,
+     "n": 5
+    },
+    {
+     "x": 120,
+     "n": 4
+    },
+    {
+     "x": 56,
+     "n": 2
+    },
+    {
+     "x": 16,
+     "n": 1
+    },
+    {
+     "x": 54,
+     "n": 1
+    },
+    {
+     "x": 123,
+     "n": 1
+    },
+    {
+     "x": 138,
+     "n": 1
+    },
+    {
+     "x": 140,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 12,
+   "media": [
+    {
+     "el": "svg.gv-ring \"45s Dead Hang progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"10 Pull-ups progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"10 Straight-bar Dips progre",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"3 Workouts a Week progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"5 Pistol Squats per Leg pro",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"6-minute Plank progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"50 Box Jumps progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Goals\"",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -667,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [
+    "MODALINFO {\"cls\":\"modal gv-modal\",\"rect\":{\"x\":0,\"y\":-281.328125,\"width\":375,\"height\":948.328125,\"top\":-281.328125,\"right\":375,\"bottom\":667,\"left\":0},\"cs\":[\"block\",\"static\",\"1\",\"none\",\"visible\"],\"html\":\"New goalNameMeasured byBest reps in a setBest hold (seconds)Heaviest weight (kg)Longest single run (km)Body weight (kg)W\"}"
+   ],
+   "files": [
+    "goals-form-apex-dark-375.png",
+    "goals-form-apex-dark-375-scroll.png"
+   ],
+   "scroll": {
+    "sh": 1245,
+    "ch": 554
+   },
+   "scrollFrameTop": 471,
+   "atBottom": {
+    "covered": [
+     {
+      "el": "div.gv-card.gv-goal-card \"Open Pistol Sq",
+      "coveredBy": "div.setting-item-name \"Target\"",
+      "y": 175
+     },
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Open note: 5",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 150
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item-description \"Reps, kg, seconds or",
+      "y": 200
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item-description \"Reps, kg, seconds or",
+      "y": 200
+     },
+     {
+      "el": "div.gv-card.gv-goal-card \"Open Plank: 6-",
+      "coveredBy": "div.setting-item-description \"Automatic: a body-we",
+      "y": 344.5
+     },
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Open note: 6",
+      "coveredBy": "div.setting-item-name \"Direction\"",
+      "y": 319.5
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item \"DirectionAutomatic: a body-weigh",
+      "y": 369.5
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item \"DirectionAutomatic: a body-weigh",
+      "y": 369.5
+     },
+     {
+      "el": "div.gv-card.gv-goal-card \"Open Box Jumps",
+      "coveredBy": "div.setting-item \"Weekly challengeBeat your best u",
+      "y": 506.5
+     },
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Open note: 5",
+      "coveredBy": "div.setting-item-control \"\"",
+      "y": 481.5
+     }
+    ],
+    "stickyBars": [],
+    "nav": {
+     "top": 610,
+     "bottom": 667,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 24
+   }
+  },
+  "goals-form-apex-light-414": {
+   "rootClasses": [
+    "gv-skin-apex",
+    "gv-skin-poster",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 2,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "0px",
+    "bottom": "24px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar \"GoalsChallenge Goal\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 7,
+     "example": "45s Dead Hang",
+     "exampleEl": "div.gv-goal-name \"45s Dead Hang\""
+    },
+    {
+     "px": 13,
+     "count": 25,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13.3333,
+     "count": 87,
+     "example": "Best reps in a set",
+     "exampleEl": "option \"Best reps in a set\""
+    },
+    {
+     "px": 15,
+     "count": 22,
+     "example": "93%",
+     "exampleEl": "text.gv-ring-text \"93%\""
+    },
+    {
+     "px": 17,
+     "count": 2,
+     "example": "Challenge",
+     "exampleEl": "span \"Challenge\""
+    },
+    {
+     "px": 20,
+     "count": 7,
+     "example": "42s",
+     "exampleEl": "b \"42s\""
+    },
+    {
+     "px": 24,
+     "count": 1,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 44,
+     "count": 1,
+     "example": "Goals",
+     "exampleEl": "h2.gv-toolbar-title \"Goals\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 8,
+    "fontWeights": 3,
+    "letterSpacings": 7
+   },
+   "fontWeights": {
+    "400": 122,
+    "800": 13,
+    "900": 10
+   },
+   "letterSpacings": {
+    "0.48px": 1,
+    "0.52px": 6,
+    "-0.22px": 1,
+    "1.02px": 2,
+    "normal": 122,
+    "1.2px": 7,
+    "0.9px": 6
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 7,
+     "example": "45s Dead Hang",
+     "el": "div.gv-goal-name \"45s Dead Hang\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "45s Dead Hang",
+    "el": "div.gv-goal-name \"45s Dead Hang\""
+   },
+   "tapTargets": {
+    "total": 47,
+    "under44": 6,
+    "list": [
+     {
+      "el": "input.gv-input[text] \"e.g. 10 Pull-ups\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[number] \"\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[number] \"\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[date] \"\"",
+      "w": 131.33,
+      "h": 21.33
+     },
+     {
+      "el": "input[checkbox] \"on\"",
+      "w": 13,
+      "h": 13
+     },
+     {
+      "el": "button \"Add\"",
+      "w": 39.72,
+      "h": 21
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 2,
+    "gaps": [
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     112,
+     956
+    ],
+    "labels": [
+     "div.gv-toolbar \"GoalsChallenge Goal\"",
+     "div.gv-goal-grid \"93%45s Dead HangBest h"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 1104,
+    "pageClientH": 783,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 839,
+    "bottom": 896,
+    "h": 57,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 56,
+    "h": 56
+   },
+   "pageBox": {
+    "top": 56,
+    "bottom": 839,
+    "h": 783
+   },
+   "covered": [
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Challenge\"",
+     "coveredBy": "option \"Body weight (kg)\"",
+     "y": 142
+    },
+    {
+     "el": "button.gv-btn.clickable-icon \"Goal\"",
+     "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+     "y": 142
+    },
+    {
+     "el": "div.gv-card.gv-goal-card \"Open Dead Hang",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 244
+    },
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Open note: 4",
+     "coveredBy": "div.setting-item-name \"Exercise\"",
+     "y": 219
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 269
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Delet",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 269
+    },
+    {
+     "el": "div.gv-card.gv-goal-card \"Open Pull-ups:",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 381
+    },
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Open note: 1",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 356
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+     "coveredBy": "div.setting-item-name \"Target\"",
+     "y": 406
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Delet",
+     "coveredBy": "div.setting-item-name \"Target\"",
+     "y": 406
+    }
+   ],
+   "textLeftEdges": [
+    {
+     "x": 111,
+     "n": 21
+    },
+    {
+     "x": 299,
+     "n": 6
+    },
+    {
+     "x": 53,
+     "n": 5
+    },
+    {
+     "x": 120,
+     "n": 4
+    },
+    {
+     "x": 56,
+     "n": 2
+    },
+    {
+     "x": 16,
+     "n": 1
+    },
+    {
+     "x": 54,
+     "n": 1
+    },
+    {
+     "x": 123,
+     "n": 1
+    },
+    {
+     "x": 138,
+     "n": 1
+    },
+    {
+     "x": 140,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 12,
+   "media": [
+    {
+     "el": "svg.gv-ring \"45s Dead Hang progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"10 Pull-ups progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"10 Straight-bar Dips progre",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"3 Workouts a Week progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"5 Pistol Squats per Leg pro",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"6-minute Plank progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"50 Box Jumps progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Goals\"",
+     "top": 64,
+     "h": 44,
+     "fontSize": "44px",
+     "lineHeight": "44px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -297,
+   "firstBlockTopFromHeadBottom": 0,
+   "errors": [
+    "MODALINFO {\"cls\":\"modal gv-modal\",\"rect\":{\"x\":0,\"y\":-52.328125,\"width\":414,\"height\":948.328125,\"top\":-52.328125,\"right\":414,\"bottom\":896,\"left\":0},\"cs\":[\"block\",\"static\",\"1\",\"none\",\"visible\"],\"html\":\"New goalNameMeasured byBest reps in a setBest hold (seconds)Heaviest weight (kg)Longest single run (km)Body weight (kg)W\"}"
+   ],
+   "files": [
+    "goals-form-apex-light-414.png",
+    "goals-form-apex-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 1104,
+    "ch": 783
+   },
+   "scrollFrameTop": 321,
+   "atBottom": {
+    "covered": [
+     {
+      "el": "div.gv-card.gv-goal-card \"Open Pull-ups:",
+      "coveredBy": "div.setting-item \"Measured byBest reps in a setBes",
+      "y": 60
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+      "y": 85
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+      "y": 85
+     },
+     {
+      "el": "div.gv-card.gv-goal-card \"Open Straight-",
+      "coveredBy": "div.setting-item \"ExerciseFor the exercise metrics",
+      "y": 197.5
+     },
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Open note: 1",
+      "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+      "y": 172.5
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item-description \"For the exercise met",
+      "y": 222.5
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item-description \"For the exercise met",
+      "y": 222.5
+     },
+     {
+      "el": "div.gv-card.gv-goal-card \"Open goal note",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 320
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 320
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 320
+     }
+    ],
+    "stickyBars": [],
+    "nav": {
+     "top": 839,
+     "bottom": 896,
+     "h": 57,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 24
+   }
+  },
+  "goals-form-calm-light-414": {
+   "rootClasses": [
+    "gv-skin-calm",
+    "gv-accent-lime",
+    "gv-narrow"
+   ],
+   "bodyClasses": "is-mobile is-phone theme-light",
+   "pageChildCount": 2,
+   "pagePadding": {
+    "left": "16px",
+    "right": "16px",
+    "top": "4px",
+    "bottom": "32px"
+   },
+   "gutter": {
+    "firstBlockLeft": 16,
+    "firstBlockRight": 16,
+    "firstBlock": "div.gv-toolbar \"GoalsChallenge Goal\"",
+    "distinctLefts": [
+     16
+    ],
+    "distinctRights": [
+     16
+    ]
+   },
+   "fontSizes": [
+    {
+     "px": 12,
+     "count": 13,
+     "example": "Today",
+     "exampleEl": "span.gv-nav-label \"Today\""
+    },
+    {
+     "px": 13,
+     "count": 27,
+     "example": "Challenge",
+     "exampleEl": "span \"Challenge\""
+    },
+    {
+     "px": 13.3333,
+     "count": 87,
+     "example": "Best reps in a set",
+     "exampleEl": "option \"Best reps in a set\""
+    },
+    {
+     "px": 15,
+     "count": 16,
+     "example": "93%",
+     "exampleEl": "text.gv-ring-text \"93%\""
+    },
+    {
+     "px": 20,
+     "count": 8,
+     "example": "Gym Vault",
+     "exampleEl": "span.gv-logo-text \"Gym Vault\""
+    },
+    {
+     "px": 24,
+     "count": 1,
+     "example": "Goals",
+     "exampleEl": "h2.gv-toolbar-title \"Goals\""
+    }
+   ],
+   "distinct": {
+    "fontSizes": 6,
+    "fontWeights": 3,
+    "letterSpacings": 1
+   },
+   "fontWeights": {
+    "400": 115,
+    "600": 23,
+    "800": 7
+   },
+   "letterSpacings": {
+    "normal": 145
+   },
+   "under13": [
+    {
+     "px": 12,
+     "count": 13,
+     "example": "Today",
+     "el": "span.gv-nav-label \"Today\""
+    }
+   ],
+   "smallest": {
+    "px": 12,
+    "example": "Today",
+    "el": "span.gv-nav-label \"Today\""
+   },
+   "tapTargets": {
+    "total": 47,
+    "under44": 8,
+    "list": [
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Challenge\"",
+      "w": 118.13,
+      "h": 37
+     },
+     {
+      "el": "button.gv-btn.clickable-icon \"Goal\"",
+      "w": 84.91,
+      "h": 37
+     },
+     {
+      "el": "input.gv-input[text] \"e.g. 10 Pull-ups\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[number] \"\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[number] \"\"",
+      "w": 153,
+      "h": 21
+     },
+     {
+      "el": "input.gv-input[date] \"\"",
+      "w": 131.33,
+      "h": 21.33
+     },
+     {
+      "el": "input[checkbox] \"on\"",
+      "w": 13,
+      "h": 13
+     },
+     {
+      "el": "button \"Add\"",
+      "w": 39.72,
+      "h": 21
+     }
+    ]
+   },
+   "rhythm": {
+    "blocks": 2,
+    "gaps": [
+     12
+    ],
+    "distinctGaps": [
+     12
+    ],
+    "heights": [
+     37,
+     937
+    ],
+    "labels": [
+     "div.gv-toolbar \"GoalsChallenge Goal\"",
+     "div.gv-goal-grid \"93%45s Dead HangBest h"
+    ]
+   },
+   "rows": {},
+   "overflow": {
+    "bodyScrollW": 414,
+    "bodyClientW": 414,
+    "docScrollW": 414,
+    "docClientW": 414,
+    "pageScrollW": 414,
+    "pageClientW": 414,
+    "rootScrollW": 414,
+    "rootClientW": 414,
+    "pageScrollH": 1038,
+    "pageClientH": 761,
+    "horizontal": false
+   },
+   "outsideViewport": [],
+   "clippedText": [],
+   "stickyBars": [],
+   "nav": {
+    "top": 64,
+    "bottom": 135,
+    "h": 71,
+    "position": "static"
+   },
+   "head": {
+    "top": 0,
+    "bottom": 64,
+    "h": 64
+   },
+   "pageBox": {
+    "top": 135,
+    "bottom": 896,
+    "h": 761
+   },
+   "covered": [
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Challenge\"",
+     "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+     "y": 173.5
+    },
+    {
+     "el": "button.gv-btn.clickable-icon \"Goal\"",
+     "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+     "y": 173.5
+    },
+    {
+     "el": "div.gv-card.gv-goal-card \"Open Dead Hang",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 268
+    },
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Open note: 4",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 243
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 293
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Delet",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 293
+    },
+    {
+     "el": "div.gv-card.gv-goal-card \"Open Pull-ups:",
+     "coveredBy": "div.setting-item-name \"Target\"",
+     "y": 405
+    },
+    {
+     "el": "button.gv-btn.gv-btn-ghost \"Open note: 1",
+     "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+     "y": 380
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+     "coveredBy": "div.setting-item-description \"Reps, kg, seconds or",
+     "y": 430
+    },
+    {
+     "el": "button.gv-icon-btn.clickable-icon \"Delet",
+     "coveredBy": "div.setting-item-description \"Reps, kg, seconds or",
+     "y": 430
+    }
+   ],
+   "textLeftEdges": [
+    {
+     "x": 111,
+     "n": 21
+    },
+    {
+     "x": 305,
+     "n": 6
+    },
+    {
+     "x": 48,
+     "n": 5
+    },
+    {
+     "x": 123,
+     "n": 3
+    },
+    {
+     "x": 16,
+     "n": 1
+    },
+    {
+     "x": 49,
+     "n": 1
+    },
+    {
+     "x": 53,
+     "n": 1
+    },
+    {
+     "x": 122,
+     "n": 1
+    },
+    {
+     "x": 128,
+     "n": 1
+    },
+    {
+     "x": 144,
+     "n": 1
+    }
+   ],
+   "distinctTextLeftEdges": 14,
+   "media": [
+    {
+     "el": "svg.gv-ring \"45s Dead Hang progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"10 Pull-ups progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"10 Straight-bar Dips progre",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"3 Workouts a Week progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"5 Pistol Squats per Leg pro",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"6-minute Plank progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    },
+    {
+     "el": "svg.gv-ring \"50 Box Jumps progress\"",
+     "w": 64,
+     "h": 64,
+     "inPage": true
+    }
+   ],
+   "headings": [
+    {
+     "el": "h2.gv-toolbar-title \"Goals\"",
+     "top": 159.7,
+     "h": 27.59,
+     "fontSize": "24px",
+     "lineHeight": "27.6px",
+     "marginTop": "0px",
+     "marginBottom": "0px"
+    }
+   ],
+   "lastBlockBottomToPageBottom": -245,
+   "firstBlockTopFromHeadBottom": 91,
+   "errors": [
+    "MODALINFO {\"cls\":\"modal gv-modal\",\"rect\":{\"x\":0,\"y\":-52.328125,\"width\":414,\"height\":948.328125,\"top\":-52.328125,\"right\":414,\"bottom\":896,\"left\":0},\"cs\":[\"block\",\"static\",\"1\",\"none\",\"visible\"],\"html\":\"New goalNameMeasured byBest reps in a setBest hold (seconds)Heaviest weight (kg)Longest single run (km)Body weight (kg)W\"}"
+   ],
+   "files": [
+    "goals-form-calm-light-414.png",
+    "goals-form-calm-light-414-scroll.png"
+   ],
+   "scroll": {
+    "sh": 1038,
+    "ch": 761
+   },
+   "scrollFrameTop": 277,
+   "atBottom": {
+    "covered": [
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+      "y": 153
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item-control \"Best reps in a setBest h",
+      "y": 153
+     },
+     {
+      "el": "div.gv-card.gv-goal-card \"Open Straight-",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 265
+     },
+     {
+      "el": "button.gv-btn.gv-btn-ghost \"Open note: 1",
+      "coveredBy": "div.setting-item \"ExerciseFor the exercise metrics",
+      "y": 240
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 290
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item-control \"—Archer Pull-upsBand Fac",
+      "y": 290
+     },
+     {
+      "el": "div.gv-card.gv-goal-card \"Open goal note",
+      "coveredBy": "div.setting-item \"ExerciseFor the exercise metrics",
+      "y": 387
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Edit\"",
+      "coveredBy": "div.setting-item \"ExerciseFor the exercise metrics",
+      "y": 387
+     },
+     {
+      "el": "button.gv-icon-btn.clickable-icon \"Delet",
+      "coveredBy": "div.setting-item \"ExerciseFor the exercise metrics",
+      "y": 387
+     },
+     {
+      "el": "div.gv-card.gv-goal-card \"Open Pistol Sq",
+      "coveredBy": "div.setting-item-control \"\"",
+      "y": 509.5
+     }
+    ],
+    "stickyBars": [],
+    "nav": {
+     "top": 64,
+     "bottom": 135,
+     "h": 71,
+     "position": "static"
+    },
+    "outsideViewport": [],
+    "lastBlockBottomToPageBottom": 32
+   }
+  }
+ },
+ "failed": {}
+}
