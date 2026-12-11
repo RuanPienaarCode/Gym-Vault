@@ -63,6 +63,7 @@ function recordingVault(opts) {
       disk.set(p, t); files.set(p, { path: p, name: p.split('/').pop(), extension: 'ics' });
     },
     async modify(f, t) { log.push(['modify', f.path]); disk.set(f.path, t); },
+    async process(f, fn) { log.push(['process', f.path]); disk.set(f.path, fn(disk.get(f.path))); },
     createFolder: async p => { log.push(['createFolder', p]); },
     adapter: { exists: async p => disk.has(p), write: async (p, t) => { log.push(['adapter-write', p]); disk.set(p, t); } },
   };
@@ -259,7 +260,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await H.flush(); };
     assert.strictEqual(b.stored().added.how, 'saved');
   });
 
-  await check('P4 a second tap overwrites that one file (modify), never a second file; a double tap writes once', async () => {
+  await check('P4 a second tap overwrites that one file (process), never a second file; a double tap writes once', async () => {
     const b = await open();
     const pg = await goReminders(b);
     H.click(dayBtn(pg, 'mon'));
@@ -269,7 +270,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await H.flush(); };
     H.click(dayBtn(pg, 'tue'));
     H.click(addBtn(pg));
     await settle();
-    assert.deepStrictEqual(b.vault.log, [['create', PATH], ['modify', PATH]]);
+    assert.deepStrictEqual(b.vault.log, [['create', PATH], ['process', PATH]]);
   });
 
   await check('P5 a failed write shows a plain error, stores no "added", and writes nothing else', async () => {
