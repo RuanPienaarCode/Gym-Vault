@@ -11,6 +11,7 @@
 const { el, ico, clickableCard, toggleRow } = require('./dom');
 const { todayISO } = require('./dates');
 const { buildSummary, buildCsv, buildJson } = require('./export');
+const { weightUnit } = require('./units');
 
 const FORMATS = [
   ['summary', 'Summary', 'Readable markdown — the one to send a coach or paste into a chat.', 'md'],
@@ -40,7 +41,7 @@ function render(ctx, root) {
   root.append(el('p', { class: 'gv-hero-sub gv-export-lede' },
     'Build a snapshot of your training to share. Nothing leaves the vault until you copy or save it.'));
 
-  const opts = () => ({ days: ui.days || null, includeBody: ui.includeBody, includeHealth: ui.includeHealth, today, weekStart: ctx.settings.weekStart });
+  const opts = () => ({ days: ui.days || null, includeBody: ui.includeBody, includeHealth: ui.includeHealth, today, weekStart: ctx.settings.weekStart, unit: weightUnit(ctx.settings) });
   const build = () => {
     try {
       if (ui.format === 'csv') return buildCsv(ctx.data, opts());

@@ -46,6 +46,10 @@ const timing = require('./timing');
 const { openTimingSheet, saveTimingDefaults } = require('./timing-sheet');
 const timerState = require('./timer-state');
 const { classifyKind, liveBest, pbTarget, pbDelta, marginText, pctText } = require('./progress');
+const { weightUnit, unitLabel, unitWord, weightStep, aimText } = require('./units');
+/* The lifter's weight unit (issue #29): what the weight box, its stepper and
+   every weight on these screens are labelled in. Never a conversion. */
+const liftUnit = ctx => weightUnit(ctx && ctx.settings);
 const chrome = require('./live-chrome');
 const lines = require('./session-lines');
 
@@ -57,8 +61,8 @@ const HOLD_CHECKPOINT_S = 15;
    frames is unchanged, because slice() takes what is there. Beyond four the
    cycle outlasts a working set and starts reading as a slideshow. */
 const MEDIA_MAX_FRAMES = 4;
-/* The poster skins' weight stepper moves in the smallest plate that exists. */
-const WEIGHT_STEP_KG = 2.5;
+/* The poster skins' weight stepper moves in the smallest plate that exists:
+   units.weightStep, 2.5 kg or 5 lb. */
 
 /* WHAT A LIVE SET HAS OBSERVED. The tap counter watches reps and the hold's
    stopwatch watches seconds — see applyCompletion for what the list means and
@@ -802,11 +806,11 @@ function exerciseBlock(ctx, sess, entry, opts) {
   const head = el('div', { class: 'gv-session-exhead' },
     el('h2', { class: 'gv-display gv-session-exname' }, (opts && opts.title) || entry.exercise),
     opts && opts.pos ? el('p', { class: 'gv-timed-pos' }, opts.pos) : '',
-    showTarget ? el('div', { class: 'gv-session-target' }, entry.target) : '',
+    showTarget ? el('div', { class: 'gv-session-target' }, aimText(entry.target, liftUnit(ctx))) : '',
     /* Last time and your bests (issue #28), the same lines the log card shows;
        history from before this session (sess.workoutsAtStart). */
     timed
-      ? recapEl(sess.workoutsAtStart, entry, 'gv-session-recap gv-timed-recap', { last: false })
+      ? recapEl(sess.workoutsAtStart, entry, 'gv-session-recap gv-timed-recap', { last: false, unit: liftUnit(ctx) })
       : liveRecap(ctx, sess, entry, 'gv-session-recap'));
   /* Guided view only ever animates a start->finish pair — cap BEFORE error
      handling wires up, so a dropped frame 1 never promotes a frame 3 that
@@ -826,7 +830,7 @@ function exerciseBlock(ctx, sess, entry, opts) {
    with the observed kind repsBody / durationBody pass), so the line goes only
    where the target is actually on screen. recap.js is unchanged. */
 function liveRecap(ctx, sess, entry, cls) {
-  const node = recapEl(sess.workoutsAtStart, entry, cls);
+  const node = recapEl(sess.workoutsAtStart, entry, cls, { unit: liftUnit(ctx) });
   if (!node || entry.distance) return node;
   const best = liveTarget(ctx, sess, entry, entry.duration ? OBSERVED_SECONDS.observed : OBSERVED_REPS.observed);
   if (best === null || best === undefined) return node;
@@ -929,7 +933,7 @@ function posterTop(ctx, draft, entryIndex, tools) {
 function posterHead(ctx, sess, entry, entryIndex, setIndex) {
   const ex = findExercise(ctx, entry.exercise);
   const img = ex ? exerciseMedia(ctx, sess, ex) : null;
-  const sub = chrome.subLine(entry, setIndex, fmtSeconds);
+  const sub = chrome.subLine(entry, setIndex, fmtSeconds, liftUnit(ctx));
   const label = chrome.railLabel(setIndex, entry.sets.length);
   return el('div', { class: 'gv-session-exblock gv-live-head' + (img ? ' has-media' : '') },
     el('div', { class: 'gv-live-headtext' },
@@ -1664,19 +1668,20 @@ function prefillWeight(ctx, entry, set) {
 
 function weightedBody(ctx, draft, sess, entry, set, live) {
   prefillWeight(ctx, entry, set);
+  const u = liftUnit(ctx), plate = weightStep(u);
   /* 2.5 kg plates exist, and type="number" refused the decimal. */
   const weightInput = numericInput({
-    class: 'gv-set-input gv-session-weight', placeholder: 'kg', value: set.weight_kg ?? '',
-    'aria-label': `Weight in kilograms — ${entry.exercise}`,
+    class: 'gv-set-input gv-session-weight', placeholder: unitLabel(u), value: set.weight_kg ?? '',
+    'aria-label': `Weight in ${unitWord(u)} — ${entry.exercise}`,
   }, v => { set.weight_kg = v; noteWeightWrite(sess, set); keepDraft(ctx); });
-  const weightRow = el('div', { class: 'gv-session-weightrow' }, weightInput, el('span', { class: 'gv-set-unit' }, 'kg'));
+  const weightRow = el('div', { class: 'gv-session-weightrow' }, weightInput, el('span', { class: 'gv-set-unit' }, unitLabel(u)));
   if (posterSkin(ctx)) {
     /* POSTER: the weight as a stepper, minus and plus either side of the same
        field (design 07 / 10). The buttons write exactly what typing does, so
        the figure is the user's and the set counts as touched. */
     const step = dir => {
       const cur = parseFloat(weightInput.value);
-      const next = Math.max(0, Math.round(((Number.isFinite(cur) ? cur : 0) + dir * WEIGHT_STEP_KG) * 100) / 100);
+      const next = Math.max(0, Math.round(((Number.isFinite(cur) ? cur : 0) + dir * plate) * 100) / 100);
       weightInput.value = String(next);
       set.weight_kg = String(next);
       noteWeightWrite(sess, set);
@@ -1688,9 +1693,9 @@ function weightedBody(ctx, draft, sess, entry, set, live) {
       return b;
     };
     const stepper = el('div', { class: 'gv-live-weight' },
-      stepBtn(-1, 'minus', `Weight minus ${WEIGHT_STEP_KG} kilograms`),
-      el('div', { class: 'gv-live-weightval' }, weightInput, el('span', { class: 'gv-set-unit' }, 'kg')),
-      stepBtn(1, 'plus', `Weight plus ${WEIGHT_STEP_KG} kilograms`));
+      stepBtn(-1, 'minus', `Weight minus ${plate} ${unitWord(u)}`),
+      el('div', { class: 'gv-live-weightval' }, weightInput, el('span', { class: 'gv-set-unit' }, unitLabel(u))),
+      stepBtn(1, 'plus', `Weight plus ${plate} ${unitWord(u)}`));
     return repsBody(ctx, draft, sess, entry, set, stepper, live);
   }
   return repsBody(ctx, draft, sess, entry, set, weightRow, live);
@@ -2047,9 +2052,9 @@ function valueForKind(set, kind) {
   return null;
 }
 
-function describeRecord(kind, val, prev) {
+function describeRecord(kind, val, prev, unit) {
   if (kind === 'reps') return `${val} reps (was ${prev})`;
-  if (kind === 'weight') return `${val} kg (was ${prev} kg)`;
+  if (kind === 'weight') return `${val} ${unitLabel(unit)} (was ${prev} ${unitLabel(unit)})`;
   if (kind === 'seconds') return `${fmtSeconds(val)} hold (was ${fmtSeconds(prev)})`;
   return '';
 }
@@ -2058,9 +2063,9 @@ function describeRecord(kind, val, prev) {
    reps" only means something next to "was 14". The arithmetic and the wording
    are progress.pbDelta / progress.marginText, shared with the PB moment's chips
    and the Records page, so the same margin cannot read two ways. */
-function describeMargin(kind, val, prev) {
+function describeMargin(kind, val, prev, unit) {
   const d = pbDelta(prev, val);
-  return d ? marginText(kind, d.abs) : '';
+  return d ? marginText(kind, d.abs, unit) : '';
 }
 
 /* THE FIGURE A SET HAS TO BEAT RIGHT NOW (audit R2-09) — ONE RULE, used by the
@@ -2230,7 +2235,7 @@ function applyCompletion(ctx, draft, sess, set, entry, values, opts) {
         } else {
           sess.records.push({ key, exercise: entry.exercise, kind, val, prev });
         }
-        callouts.push(`NEW BEST · ${describeRecord(kind, val, prev)}`);
+        callouts.push(`NEW BEST · ${describeRecord(kind, val, prev, liftUnit(ctx))}`);
         celebrate(ctx, sess, 'record', 'new record');
       }
     }
@@ -2760,7 +2765,7 @@ function renderTimedInterval(ctx, root, draft, sess, iv) {
   if (isWork && set) {
     body.append(timedFigures(ctx, entry, set, iv));
   } else if (iv.target) {
-    body.append(el('div', { class: 'gv-timed-target' }, iv.target));
+    body.append(el('div', { class: 'gv-timed-target' }, aimText(iv.target, liftUnit(ctx))));
   }
 
   const backBtn = el('button', { class: 'gv-icon-btn', type: 'button', 'aria-label': 'Previous interval' }, ico('skip-back'));
@@ -2902,9 +2907,10 @@ function timedFigures(ctx, entry, set, iv) {
     row.append(field('seconds', 'sec', 's', 'Seconds held'));
   } else {
     row.append(field('reps', 'reps', '×', 'Reps'));
-    if (entry.weighted) row.append(field('weight_kg', 'kg', 'kg', 'Weight in kilograms'));
+    const u = liftUnit(ctx);
+    if (entry.weighted) row.append(field('weight_kg', unitLabel(u), unitLabel(u), `Weight in ${unitWord(u)}`));
   }
-  if (iv.target) row.append(el('div', { class: 'gv-timed-target' }, `target ${iv.target}`));
+  if (iv.target) row.append(el('div', { class: 'gv-timed-target' }, `target ${aimText(iv.target, liftUnit(ctx))}`));
   return row;
 }
 
@@ -2922,11 +2928,12 @@ const rewardsUi = require('./rewards-ui');
    old figure, no arrow, and neither chip (a "+14 reps" from nothing, or a
    percentage of zero, would be a made-up number). The chips come from
    progress.pbDelta, the margin rule the record row below uses too. */
-const PB_UNIT = { reps: 'reps', weight: 'kg', seconds: 's' };
+const PB_UNIT = { reps: 'reps', seconds: 's' };
 function pbFigure(v) { const n = parseFloat(v); return Number.isFinite(n) ? String(n) : String(v); }
 
-function pbMoment(r) {
-  const unit = PB_UNIT[r.kind] || '';
+/* `lift` is the lifter's weight unit (issue #29): a weight best reads in it. */
+function pbMoment(r, lift) {
+  const unit = r.kind === 'weight' ? unitLabel(lift) : PB_UNIT[r.kind] || '';
   const hasOld = r.prev !== null && r.prev !== undefined && Number.isFinite(parseFloat(r.prev));
   const delta = pbDelta(r.prev, r.val);
   const swap = el('div', { class: 'gv-pb-moment-swap' });
@@ -2934,7 +2941,7 @@ function pbMoment(r) {
   swap.append(el('b', { class: 'gv-pb-new' }, pbFigure(r.val)), el('small', { class: 'gv-pb-unit' }, unit));
   const chips = el('div', { class: 'gv-pb-moment-chips' });
   if (delta) {
-    chips.append(el('span', { class: 'gv-pb-delta' }, marginText(r.kind, delta.abs)));
+    chips.append(el('span', { class: 'gv-pb-delta' }, marginText(r.kind, delta.abs, lift)));
     if (delta.pct !== null) chips.append(el('span', { class: 'gv-pb-delta' }, pctText(delta.pct)));
   }
   return el('div', {
@@ -3008,8 +3015,8 @@ function renderComplete(ctx, root, draft, sess) {
         ...broken.map(r => el('div', { class: 'gv-card gv-recrow' },
           el('div', { class: 'gv-recrow-main' },
             el('div', { class: 'gv-recrow-name' }, r.exercise),
-            el('div', { class: 'gv-recrow-was' }, describeRecord(r.kind, r.val, r.prev))),
-          el('div', { class: 'gv-recrow-margin' }, describeMargin(r.kind, r.val, r.prev)))))
+            el('div', { class: 'gv-recrow-was' }, describeRecord(r.kind, r.val, r.prev, liftUnit(ctx)))),
+          el('div', { class: 'gv-recrow-margin' }, describeMargin(r.kind, r.val, r.prev, liftUnit(ctx))))))
     : '';
 
   /* Celebration stays scarce on purpose (editorial register) — an ordinary
@@ -3036,7 +3043,7 @@ function renderComplete(ctx, root, draft, sess) {
     el('div', { class: 'gv-session-complete-ico' }, ico('trophy')),
     el('h2', { class: 'gv-display gv-session-complete-title' }, 'Session done'),
     wins.length ? el('div', { class: 'gv-session-wins' }, wins.join(' · ')) : '',
-    ...broken.map(pbMoment),
+    ...broken.map(r => pbMoment(r, liftUnit(ctx))),
     recordList,
     rewardsSlot || '',
     el('div', { class: 'gv-tiles gv-session-complete-tiles' },

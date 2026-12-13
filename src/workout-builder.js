@@ -29,6 +29,7 @@ const { Modal } = require('obsidian');
 const { el, ico, clear, focusOpener, restoreFocus, segmented } = require('./dom');
 const { wearApp, ConfirmModal } = require('./modals');
 const { WEEKDAY_LABELS } = require('./constants');
+const { weightUnit } = require('./units');
 const { parsePlanBody } = require('./plan-parse');
 const { parseFrontmatter } = require('./markdown');
 const { markOwnWrite } = require('./data');
@@ -509,7 +510,7 @@ class WorkoutBuilderModal extends Modal {
     };
     const repsPair = pair('Reps', 'reps', e => e.reps, L.stepReps);
     const secsPair = pair('Seconds', 'secs', e => e.secs, L.stepSecs);
-    const free = el('input', { class: 'gv-wb-free', type: 'text', placeholder: '10 @ 16kg, submax, 8/leg', autocomplete: 'off', 'aria-label': `Target for ${name}`, enterkeyhint: 'done' });
+    const free = el('input', { class: 'gv-wb-free', type: 'text', placeholder: weightUnit(this.ctx && this.ctx.settings) === 'lb' ? '10 @ 35lb, submax, 8/leg' : '10 @ 16kg, submax, 8/leg', autocomplete: 'off', 'aria-label': `Target for ${name}`, enterkeyhint: 'done' });
     free.addEventListener('input', e => change(en => L.setFree(en, e.target.value)));
     free.addEventListener('focus', () => { if (typeof free.scrollIntoView === 'function') setTimeout(() => free.scrollIntoView({ block: 'center' }), 250); });
     const freeProblem = el('p', { class: 'gv-wb-problem', role: 'status', 'aria-live': 'polite' });

@@ -51,6 +51,7 @@
 const R = require('./rewards');
 const { todayISO } = require('./dates');
 const stats = require('./stats');
+const { weightUnit } = require('./units');
 
 const enabled = ctx => R.rewardsEnabled(ctx && ctx.settings);
 
@@ -101,7 +102,7 @@ function questFor(ctx, ledger) {
   });
 }
 function medalsFor(ctx, workouts) {
-  return R.medals({ workouts: workouts || ctx.data.workouts, exercises: ctx.data.exercises, weekStart: weekStartOf(ctx) });
+  return R.medals({ workouts: workouts || ctx.data.workouts, exercises: ctx.data.exercises, weekStart: weekStartOf(ctx), unit: weightUnit(ctx.settings) });
 }
 
 /* ---- the inputs a finished session was earned from ---- */

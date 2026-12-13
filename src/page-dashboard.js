@@ -5,6 +5,7 @@
 
 const { el, ico, fmt, fmtSeconds, clickableCard, statTile, emptyLine } = require('./dom');
 const { WEEKDAYS, WEEKDAY_LABELS, startModes } = require('./constants');
+const { weightUnit } = require('./units');
 const { todayISO, weekdayKey, fmtShort, ISO_DATE } = require('./dates');
 const { workoutDates, sessionDates, workoutDate, weekStreak, sessionCount, sessionsInWeek, goalCurrent, goalProgress, sessionSets, countLabel, countNoun } = require('./stats');
 const { streakFlame } = require('./streak-flame');
@@ -405,12 +406,12 @@ function render(ctx, root) {
        and why: the first item whose session kind has a prior best). The line
        sits inside the name span, under the name, and the row gets a hook of its
        own so the skin can light the whole row. */
-    const reach = pbInReach(day.items, data.workouts, data.exercises);
+    const reach = pbInReach(day.items, data.workouts, data.exercises, weightUnit(settings));
     const rx = el('ul', { class: 'gv-rx' });
     day.items.forEach((it, i) => {
       const hit = reach && reach.index === i ? reach : null;
       rx.append(el('li', { class: hit ? 'gv-rx-reach' : '' },
-        el('span', {}, it.exercise, hit ? el('span', { class: 'gv-pb-reach' }, reachText(hit)) : ''),
+        el('span', {}, it.exercise, hit ? el('span', { class: 'gv-pb-reach' }, reachText(hit, weightUnit(settings))) : ''),
         el('b', {}, rxLabel(it))));
     });
     const kit = kitChips(ctx, day);

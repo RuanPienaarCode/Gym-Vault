@@ -1,5 +1,6 @@
 'use strict';
 const { accentFor } = require('./constants');
+const { weightUnit, weightText, unitLabel } = require('./units');
 /* Exercise detail — the library page for one exercise: media (image or
    video), how-to (the note body, rendered as real markdown so embeds and
    lists work), your bests, and recent sets.
@@ -38,9 +39,9 @@ const KIND_TITLE = { reps: 'Best reps', weight: 'Best weight', seconds: 'Longest
 
 /* One record figure in its own unit. Same shape page-records.js uses, and
    fmtSeconds either way, so a hold reads identically on both screens. */
-function kindFigure(kind, value) {
+function kindFigure(kind, value, unit) {
   if (kind === 'seconds') return fmtSeconds(value);
-  if (kind === 'weight') return `${value} kg`;
+  if (kind === 'weight') return weightText(value, unit);
   return String(value);
 }
 /* A URL the <video> tag can play directly (vs. a page link like YouTube). */
@@ -133,10 +134,10 @@ function render(ctx, root) {
         statTile(ico('history'), lastRun ? fmtShort(lastRun) : '—', 'last run'))
     : el('div', { class: 'gv-tiles' },
         statTile(ico('trophy'), fmt(bests.reps), 'best reps'),
-        statTile(ico('dumbbell'), fmt(bests.weight, ' kg'), 'best weight'),
+        statTile(ico('dumbbell'), fmt(bests.weight, ` ${unitLabel(weightUnit(ctx.settings))}`), 'best weight'),
         statTile(ico('timer'), bests.seconds !== null ? fmtSeconds(bests.seconds) : '—', 'best hold'),
         orm !== null
-          ? statTile(ico('chart-line'), `${orm} kg`, 'est. 1RM')
+          ? statTile(ico('chart-line'), weightText(orm, weightUnit(ctx.settings)), 'est. 1RM')
           : statTile(ico('history'), bests.lastDate ? fmtShort(bests.lastDate) : '—', 'last done')));
 
   /* THE PROGRESSION — every time a best moved, oldest first.
@@ -168,9 +169,9 @@ function render(ctx, root) {
         for (const step of history) {
           wrap.append(el('div', { class: 'gv-set-row gv-progress-row' },
             el('span', { class: 'gv-progress-when' }, step.date ? fmtShort(step.date) : '—'),
-            el('span', { class: 'gv-progress-val' }, kindFigure(kind, step.value)),
+            el('span', { class: 'gv-progress-val' }, kindFigure(kind, step.value, weightUnit(ctx.settings))),
             el('span', { class: 'gv-progress-prev' },
-              step.prev === null ? 'first logged' : `was ${kindFigure(kind, step.prev)}`)));
+              step.prev === null ? 'first logged' : `was ${kindFigure(kind, step.prev, weightUnit(ctx.settings))}`)));
         }
       }
       root.append(wrap);
@@ -192,7 +193,7 @@ function render(ctx, root) {
   root.append(howto);
 
   /* Recent sets */
-  const recent = recentSessions(ctx.data.workouts, ex.name, 5);
+  const recent = recentSessions(ctx.data.workouts, ex.name, 5, weightUnit(ctx.settings));
   if (recent.length) {
     root.append(el('div', { class: 'gv-section-title' }, ico('history'), el('span', {}, 'Recent')));
     const listEl = el('div', { class: 'gv-card gv-set-table gv-detail-recent' });
@@ -364,7 +365,7 @@ function watchBtn(url) {
   return btn;
 }
 
-function recentSessions(workouts, exercise, n) {
+function recentSessions(workouts, exercise, n, unit) {
   const out = [];
   for (let i = workouts.length - 1; i >= 0 && out.length < n; i--) {
     const w = workouts[i];
@@ -372,7 +373,7 @@ function recentSessions(workouts, exercise, n) {
     if (!sets.length) continue;
     /* recap.rowSummary: the one "what was this set" formatter (reps before the
        circuit clock). An empty set stays a "?" so the set count is still visible. */
-    const summary = sets.map(r => rowSummary(r) || '?').join('  ·  ');
+    const summary = sets.map(r => rowSummary(r, unit) || '?').join('  ·  ');
     out.push({ date: w.fm.date || '', day: w.fm.day || '', summary });
   }
   return out;

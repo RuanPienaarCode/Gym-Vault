@@ -9,6 +9,7 @@ const { WEEKDAYS, WEEKDAY_LABELS, startModes } = require('./constants');
 const { addItem, removeItemAt, moveItem, updateItem, isRestDay, parsePrescription, isPaused, isFavourite, planRole, rxLabel, roleOf, startDayFor, ROLE_RANK } = require('./plan-parse');
 const { equipmentFor, equipmentKeys, equipmentTokens, planExerciseNames, labelFor } = require('./equipment');
 const { MUSCLE_GROUPS } = require('./constants');
+const { weightUnit } = require('./units');
 const { FormModal, ConfirmModal } = require('./modals');
 const { todayISO, weekdayKey, fmtShort } = require('./dates');
 const { sameName, num } = require('./stats');
@@ -1060,7 +1061,7 @@ function editableItem(ctx, plan, day, it, idx) {
 
   const targetInput = el('input', {
     class: 'gv-set-input gv-edititem-target', type: 'text',
-    value: it.target || '', placeholder: 'reps, 45s, 5 @ 60kg',
+    value: it.target || '', placeholder: weightUnit(ctx.settings) === 'lb' ? 'reps, 45s, 5 @ 135lb' : 'reps, 45s, 5 @ 60kg',
     'aria-label': `Prescription for ${it.exercise}`,
   });
   targetInput.addEventListener('change', () => {
@@ -1225,7 +1226,7 @@ function openAddItem(ctx, plan, day) {
         ? { key: 'exercise', label: 'Exercise', kind: 'dropdown', options, value: options[0][0] }
         : { key: 'exercise', label: 'Exercise', kind: 'text', placeholder: 'e.g. Pull-ups' },
       { key: 'sets', label: 'Sets', kind: 'number', value: '3' },
-      { key: 'target', label: 'Target', kind: 'text', placeholder: '8-12, submax, 30-45s, 8 @ 20kg', desc: 'Free text — reps, a range, seconds, or "@ weight"' },
+      { key: 'target', label: 'Target', kind: 'text', placeholder: weightUnit(ctx.settings) === 'lb' ? '8-12, submax, 30-45s, 8 @ 45lb' : '8-12, submax, 30-45s, 8 @ 20kg', desc: 'Free text — reps, a range, seconds, or "@ weight"' },
     ],
     submitLabel: 'Add',
     validate: v => (!String(v.exercise).trim() ? 'Pick an exercise.' : null),

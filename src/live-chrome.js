@@ -19,8 +19,10 @@
      moveLabel(i, n)          "Move 1 of 4"
      railLabel(i, n)          "Set 2 of 3"
      railPips(sets, i)        one of 'done' | 'cur' | 'todo' per set
-     subLine(entry, i, fmt)   the plan's target, then what the set before
-                              this one logged: "12 · set 1 was 9 reps"
+     subLine(entry, i, fmt, unit)  the plan's target, then what the set before
+                              this one logged: "12 · set 1 was 9 reps". A
+                              target in the other weight unit shows its
+                              converted figure too (units.aimText).
      nextUp(draft, pos)       what Tick set leads to, from the SAME flow the
                               rest screen uses (advance), or null at the end
 
@@ -33,6 +35,7 @@ const flow = require('./session-flow');
    list (page-dashboard.js reads it through here for Today's "Lock in" slab).
    An unset skin counts as Apex, the default. */
 const { POSTER_SKINS: LOCK_IN_SKINS } = require('./constants');
+const { aimText } = require('./units');
 const isLockInSkin = skin => LOCK_IN_SKINS.indexOf(skin || 'apex') !== -1;
 
 function tickCopy(skin) {
@@ -64,8 +67,8 @@ function lastSetNote(entry, setIndex, fmtSeconds) {
   return '';
 }
 
-function subLine(entry, setIndex, fmtSeconds) {
-  const target = String((entry && entry.target) || '').trim();
+function subLine(entry, setIndex, fmtSeconds, unit) {
+  const target = aimText(String((entry && entry.target) || '').trim(), unit);
   /* A bare "12" or "8-12 @ 60kg" under a name reads as nothing; "Aim" says what it is. */
   const aim = /^\d/.test(target) ? `Aim ${target}` : target;
   return [aim, lastSetNote(entry, setIndex, fmtSeconds)].filter(Boolean).join(' · ');

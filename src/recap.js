@@ -19,6 +19,7 @@
 const { forEachExerciseRow, num, workoutDate, setWeight, claimableKinds } = require('./stats');
 const { fmtShort } = require('./dates');
 const { fmtSeconds, el } = require('./dom');
+const { weightText } = require('./units');
 
 /* Sets shown on the Last line before "+n": a card must not grow a paragraph. */
 const LAST_MAX = 6;
@@ -52,14 +53,15 @@ function exerciseRecap(workouts, exercise) {
   return { last: lastKey ? { date: lastKey, sets } : null, best, mostReps, longest };
 }
 
-/* One set as the log writes it: reps × weight kg, bare reps, or a time. */
-function setText(reps, weight, seconds) {
-  if (reps !== null && reps !== undefined) return weight ? `${reps} × ${weight} kg` : String(reps);
+/* One set as the log writes it: reps × weight, bare reps, or a time. The weight
+   is in the lifter's unit (`unit`, units.js; none is kg), as logged. */
+function setText(reps, weight, seconds, unit) {
+  if (reps !== null && reps !== undefined) return weight ? `${reps} × ${weightText(weight, unit)}` : String(reps);
   if (seconds !== null && seconds !== undefined) return fmtSeconds(seconds);
-  return weight ? `${weight} kg` : '';
+  return weight ? weightText(weight, unit) : '';
 }
 
-const rowText = r => setText(num(r.reps), setWeight(r), num(r.reps) === null ? num(r.seconds) : null);
+const rowText = (r, unit) => setText(num(r.reps), setWeight(r), num(r.reps) === null ? num(r.seconds) : null, unit);
 
 /* THE ONE READING OF "WHAT WAS THIS SET", for every list that prints a logged
    row: the log card's Last line (through rowText) and the exercise page's Recent
@@ -68,13 +70,13 @@ const rowText = r => setText(num(r.reps), setWeight(r), num(r.reps) === null ? n
    seconds 45 is "15", never "45s" (audit 25 Nov 2026, #47). Seconds are the
    answer only when no reps were typed (a hold). A run row reads its distance and,
    when it has one, its time. */
-function rowSummary(r) {
+function rowSummary(r, unit) {
   const km = num(r.distance_km);
   if (km !== null && km > 0) {
     const sc = num(r.seconds);
     return `${km} km${sc !== null && sc > 0 ? ' · ' + fmtSeconds(sc) : ''}`;
   }
-  return rowText(r);
+  return rowText(r, unit);
 }
 
 /* → [{ label, text }]. `kind` is what the exercise IS on the card being drawn
@@ -92,14 +94,16 @@ function rowSummary(r) {
    `opts.last === false` drops the Last line and keeps only the bests: the timed
    circuit's interval screen, where you are mid-set with the clock running and
    last session's sets are reading you have no time for — "Most reps 15" is the
-   one figure worth a glance there (Ruan, 25 Nov 2026). */
+   one figure worth a glance there (Ruan, 25 Nov 2026).
+   `opts.unit` is the lifter's weight unit (units.js); none is kg. */
 function recapLines(recap, kind, opts) {
+  const unit = opts && opts.unit;
   if (!recap || kind === 'distance') return [];
   const lines = [];
   const sets = recap.last ? recap.last.sets.filter(r => num(r.distance_km) === null) : [];
   if (!kind && recap.last && !sets.length && recap.last.sets.length) return []; // a run
   if (sets.length && !(opts && opts.last === false)) {
-    const shown = sets.slice(0, LAST_MAX).map(rowText).filter(Boolean);
+    const shown = sets.slice(0, LAST_MAX).map(r => rowText(r, unit)).filter(Boolean);
     const more = sets.length > LAST_MAX ? [`+${sets.length - LAST_MAX}`] : [];
     lines.push({ label: `Last · ${fmtShort(recap.last.date)}`, text: [...shown, ...more].join(' · ') });
   }
@@ -107,8 +111,8 @@ function recapLines(recap, kind, opts) {
     if (recap.longest !== null) lines.push({ label: 'Longest', text: fmtSeconds(recap.longest) });
     return lines;
   }
-  if (recap.best) lines.push({ label: 'Best', text: setText(recap.best.reps, recap.best.weight, null) });
-  if (recap.mostReps) lines.push({ label: 'Most reps', text: setText(recap.mostReps.reps, recap.mostReps.weight, null) });
+  if (recap.best) lines.push({ label: 'Best', text: setText(recap.best.reps, recap.best.weight, null, unit) });
+  if (recap.mostReps) lines.push({ label: 'Most reps', text: setText(recap.mostReps.reps, recap.mostReps.weight, null, unit) });
   const holdOk = kind === undefined && !(opts && opts.exercise && !claimableKinds(opts.exercise).includes('seconds'));
   if (holdOk && !recap.best && !recap.mostReps && recap.longest !== null) lines.push({ label: 'Longest', text: fmtSeconds(recap.longest) });
   return lines;

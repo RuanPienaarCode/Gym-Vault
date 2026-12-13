@@ -19,6 +19,7 @@
 const { Setting } = require('obsidian');
 const { el, ico, fmtSeconds, emptyLine, clear } = require('./dom');
 const { EXERCISE_TYPES } = require('./constants');
+const { weightUnit, unitLabel } = require('./units');
 const { exerciseBests } = require('./stats');
 const { FormModal, ConfirmModal } = require('./modals');
 const photo = require('./exercise-photo');
@@ -137,7 +138,7 @@ function render(ctx, root) {
     let row = rowCache.get(k);
     if (!row) {
       row = exerciseRow(ctx, ex, { lazy, calm, best: () => {
-        if (!bestCache.has(ex.name)) bestCache.set(ex.name, bestFigure(ctx.data.workouts, ex));
+        if (!bestCache.has(ex.name)) bestCache.set(ex.name, bestFigure(ctx.data.workouts, ex, weightUnit(ctx.settings)));
         return bestCache.get(ex.name);
       } });
       rowCache.set(k, row);
@@ -181,12 +182,14 @@ function render(ctx, root) {
   refresh();
 }
 
-/* The best figure the code already knows for an exercise, in the exercise's own unit; null when there is none. */
-function bestFigure(workouts, ex) {
+/* The best figure the code already knows for an exercise, in the exercise's own unit; null when there is none. A
+   weight is labelled in the lifter's unit (`lift`, units.js; none is kg) - the `unit: kg` key means "tracked by
+   weight", not a promise about kilograms. */
+function bestFigure(workouts, ex, lift) {
   const bests = exerciseBests(workouts, ex.name);
   const unit = ex.fm.unit || 'reps';
   return unit === 'seconds' ? (bests.seconds !== null ? fmtSeconds(bests.seconds) : null)
-    : unit === 'kg' ? (bests.weight !== null ? `${bests.weight}kg` : null)
+    : unit === 'kg' ? (bests.weight !== null ? `${bests.weight}${unitLabel(lift)}` : null)
     : unit === 'km' ? (bests.distance !== null ? `${bests.distance}km` : null)
     : (bests.reps !== null ? String(bests.reps) : null);
 }
@@ -269,13 +272,13 @@ function photoAdder(ctx, fallbackName) {
   };
 }
 
-function exerciseFields(fm, name, onPhoto) {
+function exerciseFields(fm, name, onPhoto, lift) {
   return [
     { key: 'name', label: 'Name', kind: 'text', value: name || '', placeholder: 'e.g. Pull-ups' },
     { key: 'type', label: 'Type', kind: 'dropdown', options: EXERCISE_TYPES.map(t => [t, t]), value: (fm && fm.type) || 'strength' },
     { key: 'muscles', label: 'Muscles', kind: 'text', value: listOf(fm && fm.muscles).join(', '), placeholder: 'back, biceps', desc: 'Comma-separated' },
     { key: 'equipment', label: 'Equipment', kind: 'text', value: listOf(fm && fm.equipment).join(', '), placeholder: 'bar, dumbbells, bodyweight', desc: 'Comma-separated' },
-    { key: 'unit', label: 'Tracked as', kind: 'dropdown', options: [['reps', 'reps'], ['kg', 'weight (kg)'], ['seconds', 'seconds'], ['km', 'distance (km)']], value: (fm && fm.unit) || 'reps' },
+    { key: 'unit', label: 'Tracked as', kind: 'dropdown', options: [['reps', 'reps'], ['kg', `weight (${unitLabel(lift)})`], ['seconds', 'seconds'], ['km', 'distance (km)']], value: (fm && fm.unit) || 'reps' },
     { key: 'image', label: 'Images', kind: 'images', onPhoto, value: listOf(fm && fm.image).join(', '), placeholder: 'https:// link, or Add photo',
       desc: 'Add photo takes or picks a picture. Two pictures (start, finish) show the movement.' },
     { key: 'video', label: 'Video', kind: 'text', value: (fm && fm.video) || '', placeholder: 'vault path or https URL' },
@@ -331,7 +334,7 @@ const parseImages = s => {
 function openAdd(ctx) {
   new FormModal(ctx.app, {
     title: 'New exercise',
-    fields: exerciseFields(null, '', photoAdder(ctx, '')),
+    fields: exerciseFields(null, '', photoAdder(ctx, ''), weightUnit(ctx.settings)),
     submitLabel: 'Add',
     validate: v => (!v.name.trim() ? 'Give it a name.' : null),
     onSubmit: async v => {
@@ -364,7 +367,7 @@ function openEdit(ctx, ex) {
     /* No Name field: plans, goals and every logged row reference an exercise
        BY NAME, so renaming the note (the only way to rename one) detaches all
        of them — the missing-exercise warning above says so when it happens. */
-    fields: exerciseFields(ex.fm, ex.name, photoAdder(ctx, ex.name)).filter(f => f.key !== 'name'),
+    fields: exerciseFields(ex.fm, ex.name, photoAdder(ctx, ex.name), weightUnit(ctx.settings)).filter(f => f.key !== 'name'),
     onSubmit: async v => {
       ex.fm = {
         ...ex.fm, type: v.type, muscles: parseMuscles(v.muscles), equipment: parseEquipment(v.equipment), unit: v.unit,

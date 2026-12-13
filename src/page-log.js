@@ -12,6 +12,7 @@ const { recapEl } = require('./recap');
 const { todayISO, fmtShort, fromISO, toISO } = require('./dates');
 const { setCounts, sameName, workoutDate } = require('./stats');
 const { targetFirstNumber, targetWeight, targetIsDuration, targetDurationSeconds, itemSets } = require('./plan-parse');
+const { weightUnit, unitLabel, unitWord, targetWeightIn, aimText } = require('./units');
 
 const { FormModal, ConfirmModal, EndSessionModal } = require('./modals');
 const { RepCounterModal } = require('./rep-counter-modal');
@@ -352,7 +353,11 @@ function makeEntry(ctx, exercise, sets, target) {
   /* Seconds, honouring a written "min" — the prefill for `30 min easy` used
      to be 30, so a manually logged run banked half a minute. */
   const prefSecs = duration ? (targetDurationSeconds(target || '') ?? (open ? '' : targetFirstNumber(target || '')) ?? '') : '';
-  const prefW = targetWeight(target || '') ?? '';
+  /* A target in the other unit ("@ 20kg" for a pounds lifter) is converted for
+     the box (Ruan, 13 Dec 2026), rounded to that unit's plate step; in the
+     lifter's own unit it is the number as written. units.js is the one place
+     that converts, and the aim text beside the box shows both figures. */
+  const prefW = targetWeightIn(target || '', weightUnit(ctx.settings)) ?? '';
   return {
     exercise, target: target || '', duration, weighted, distance,
     /* touched: false marks these as PREFILLS — they don't count until the
@@ -511,18 +516,24 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
      label and the note that lands can never disagree. */
   const logged = entry.sets.some(setCounts);
   const card = el('div', { class: `gv-card gv-log-card${logged ? '' : ' unlogged'}` });
+  /* A target in the other weight unit carries its converted figure (issue #29):
+     "target 8 @ 20kg ≈ 45 lb". That is too long to share the one nowrap line
+     with "not logged yet" at 375px, so it gets a line of its own; any other
+     target is the one line it always was. */
+  const aim = entry.target ? aimText(entry.target, weightUnit(ctx.settings)) : '';
+  const targetLines = aim !== entry.target
+    ? [`target ${aim}`, logged ? '' : 'not logged yet']
+    : [[entry.target ? `target ${entry.target}` : '', logged ? '' : 'not logged yet'].filter(Boolean).join(' · ')];
   card.append(el('div', { class: 'gv-log-ex-head' },
     el('div', {},
       el('div', { class: 'gv-log-ex-name' }, entry.exercise),
-      el('div', { class: 'gv-log-ex-target' },
-        [entry.target ? `target ${entry.target}` : '', logged ? '' : 'not logged yet']
-          .filter(Boolean).join(' · '))),
+      ...targetLines.filter((t, i) => t || i === 0).map(t => el('div', { class: 'gv-log-ex-target' }, t))),
     removeBtn(ctx, draft, ei)));
   /* Last time, best set, most reps (issue #28): what you need sitting down
      at the machine, without leaving the log. */
   /* An edit's own note is not "last time" for itself. */
   const history = draft.editing ? ctx.data.workouts.filter(w => !(w.file && w.file.path === draft.editing)) : ctx.data.workouts;
-  const recap = recapEl(history, entry, 'gv-log-recap');
+  const recap = recapEl(history, entry, 'gv-log-recap', { unit: weightUnit(ctx.settings) });
   if (recap) card.append(recap);
 
   const rows = el('div', { class: 'gv-log-sets' });
@@ -549,9 +560,11 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
    information a sighted user gets from the placeholder PLUS which exercise
    and which set it belongs to, since a session has many of these in a row. */
 const INPUT_LABELS = {
-  reps: 'Reps', weight_kg: 'Weight in kilograms', seconds: 'Seconds',
+  reps: 'Reps', seconds: 'Seconds',
   distance_km: 'Distance in kilometres', minutes: 'Minutes',
 };
+/* The weight's name says the lifter's unit (issue #29): "Weight in pounds". */
+const inputLabel = (key, unit) => (key === 'weight_kg' ? `Weight in ${unitWord(unit)}` : INPUT_LABELS[key]);
 
 function setRow(ctx, entry, set, si, onFigure) {
   /* A PREFILL IS THE PLAN TALKING, NOT YOU. These boxes are seeded from the
@@ -577,7 +590,7 @@ function setRow(ctx, entry, set, si, onFigure) {
     placeholder, value: set[key] ?? '',
     /* A screen reader gets told it is a suggestion too — dimming it says
        nothing to anyone not looking at the colour. */
-    'aria-label': `${INPUT_LABELS[key] || placeholder} — ${entry.exercise}, set ${si + 1}`
+    'aria-label': `${inputLabel(key, weightUnit(ctx.settings)) || placeholder} — ${entry.exercise}, set ${si + 1}`
       + (isPrefill && String(set[key] ?? '').trim() ? ', from the plan, not yet logged' : ''),
   }, v => { set[key] = v; set.touched = true; markTyped(set, key); keepDraft(ctx); if (onFigure) onFigure(); });
 
@@ -593,7 +606,8 @@ function setRow(ctx, entry, set, si, onFigure) {
        narrow-input rule as the distance branch, or they overflow 390px. */
     const repsCls = entry.weighted ? 'gv-set-input-narrow' : '';
     row.append(numInput('reps', 'reps', repsCls), el('span', { class: 'gv-set-unit' }, '×'));
-    if (entry.weighted) row.append(numInput('weight_kg', 'kg', 'gv-set-input-narrow'), el('span', { class: 'gv-set-unit' }, 'kg'));
+    const u = unitLabel(weightUnit(ctx.settings));
+    if (entry.weighted) row.append(numInput('weight_kg', u, 'gv-set-input-narrow'), el('span', { class: 'gv-set-unit' }, u));
     row.append(counterBtn(ctx, entry, set));
   }
 
