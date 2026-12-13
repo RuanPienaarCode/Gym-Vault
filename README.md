@@ -257,6 +257,17 @@ pairs with the Olive accent, are also there).
   keep the unit they were written in, even when you edit them. A plan target
   written in the other unit is converted for the weight box (see *Plan
   format*). Body weight, the Body Log and BMI stay metric.
+
+  Pick one unit and stay on it. Switching part-way converts nothing, so
+  sets you logged in kg and sets you log later in lb end up under one label
+  in History, Records, charts and totals, and the figures stop adding up. If
+  you must switch, start fresh or fix the old numbers in your notes by hand.
+
+  Exports follow the setting too. In pounds the CSV's weight column is called
+  `weight_lb` instead of `weight_kg`, the JSON export carries
+  `"weight_unit": "lb"` at the top (its set rows still use the `weight_kg`
+  key, with the numbers as you logged them), and the Markdown summary shows
+  `lb` after each lifted weight. Body weight is exported in kg either way.
 - **Rest between sets** — how long the guided rest screen runs before it moves
   on to the next set by itself. *No rest* goes straight there; **Next** is
   always available either way.
