@@ -525,7 +525,7 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
     ? [`target ${aim}`, logged ? '' : 'not logged yet']
     : [[entry.target ? `target ${entry.target}` : '', logged ? '' : 'not logged yet'].filter(Boolean).join(' · ')];
   card.append(el('div', { class: 'gv-log-ex-head' },
-    el('div', {},
+    el('div', { class: 'gv-log-ex-text' },
       el('div', { class: 'gv-log-ex-name' }, entry.exercise),
       ...targetLines.filter((t, i) => t || i === 0).map(t => el('div', { class: 'gv-log-ex-target' }, t))),
     removeBtn(ctx, draft, ei)));
