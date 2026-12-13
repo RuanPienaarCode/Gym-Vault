@@ -62,7 +62,9 @@
          subject the one exercise name, else the one day name when only one training day is planned, else null
          paid    true when `ledger` (parseLedger result or entries) already holds the key
 
-   medals({workouts, exercises, weekStart}) -> [medal x 9], in this order:
+   medals({workouts, exercises, weekStart, unit}) -> [medal x 9], in this order:
+       (`unit` is the lifter's weight unit, units.js: the 10K Club is labelled in it.
+        Its thresholds stay 10,000 / 50,000 / 100,000 either way - Ruan, 13 Dec 2026.)
        first-pb, iron-week, week-streak, 10k-club, century, rep-machine, distance-club, consistency, pb-hunter
      medal = {key, name, desc, unit, tier: 'locked'|'bronze'|'silver'|'gold', tierIndex: -1..2,
               progress: {value, next, pct}, earned: {bronze, silver, gold}, earnedOn, complete, tiers: [{tier, at}]}
@@ -111,6 +113,7 @@ const stats = require('./stats');
 const records = require('./records');
 const { itemSets, targetFirstNumber, targetIsDuration, isRestDay } = require('./plan-parse');
 const ledger = require('./rewards-ledger');
+const { weightUnit, unitLabel } = require('./units');
 
 const XP = { session: 100, set: 5, pb: 50, streak: 20, quest: 120 };
 const LEVEL = { base: 150, step: 50 };
@@ -318,7 +321,10 @@ function questFor(o) {
 
 /* ---- awards ---- */
 
-const KIND_UNIT = { reps: ' reps', weight: ' kg', seconds: 's' };
+/* The weight's unit is the lifter's (issue #29): a ledger line written while set
+   to pounds says lb. Lines already in the ledger are never rewritten. */
+const KIND_UNIT = { reps: ' reps', seconds: 's' };
+const kindUnit = (kind, settings) => (kind === 'weight' ? ` ${unitLabel(weightUnit(settings))}` : KIND_UNIT[kind] || '');
 
 /* The key suffix a session finishing at `workoutKey` pays under. The ledger is keyed by the
    saved note's path, and a path is reused once its note is deleted, so a NEW session at a path
@@ -365,7 +371,7 @@ function awardsForSession(o) {
   for (const rec of o.records || []) {
     if (!rec) continue;
     const id = rec.key || `${rec.exercise}/${rec.kind}`;
-    add(`pb:${wkey}${sfx}#${id}`, 'pb', XP.pb, `New best: ${rec.exercise} ${rec.val}${KIND_UNIT[rec.kind] || ''}`);
+    add(`pb:${wkey}${sfx}#${id}`, 'pb', XP.pb, `New best: ${rec.exercise} ${rec.val}${kindUnit(rec.kind, o.settings)}`);
   }
 
   const wk = weekKey(date, o.weekStart);
@@ -545,6 +551,7 @@ function medals(o) {
   const ctx = { workouts: (o.workouts || []).filter(Boolean), exercises: o.exercises || [], weekStart: o.weekStart };
   const steps = walkOrder(ctx.workouts);
   const sessionSteps = steps.filter(({ w }) => !stats.isChallengeRun(w));
+  const lifted = unitLabel(o.unit);
   return MEDALS.map(def => {
     const events = def.series(def.sessions ? sessionSteps : steps, ctx);
     const value = events.length ? events[events.length - 1].value : 0;
@@ -560,7 +567,11 @@ function medals(o) {
     const next = tierIndex + 1 < tiers.length ? tiers[tierIndex + 1].at : null;
     const tier = tierIndex >= 0 ? tiers[tierIndex].tier : 'locked';
     return {
-      key: def.key, name: def.name, desc: def.desc, unit: def.unit, tier, tierIndex,
+      /* The one medal counted in a weight is labelled in the lifter's unit; its
+         figure is the logged numbers' sum, never converted. */
+      key: def.key, name: def.name,
+      desc: def.unit === 'kg' ? def.desc.replace(/\bkg\b/, lifted) : def.desc,
+      unit: def.unit === 'kg' ? lifted : def.unit, tier, tierIndex,
       progress: { value, next, pct: next === null ? 100 : Math.min(99, Math.floor((value / next) * 100)) },
       earned, earnedOn: tierIndex >= 0 ? earned[tier] : null,
       complete: next === null && tierIndex >= 0, tiers,

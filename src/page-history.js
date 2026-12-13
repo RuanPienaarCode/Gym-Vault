@@ -2,6 +2,7 @@
 /* History — activity heatmap plus every logged session, newest first. */
 
 const { el, ico, fmtSeconds, clickableCard, emptyLine } = require('./dom');
+const { weightUnit, unitLabel } = require('./units');
 const { todayISO, addDays, startOfWeek, fmtShort, monthLabel, weekdayKey } = require('./dates');
 const { workoutDates, workoutDate, weekStreak, sessionCount, sessionVolume, sessionSets, countLabel, isChallengeRun, sameName } = require('./stats');
 const { streakFlame } = require('./streak-flame');
@@ -97,7 +98,7 @@ function sessionCard(ctx, w, open, activeName) {
   const meta = [
     d ? null : w.name,
     countLabel(sessionSets(w.rows), 'set'),
-    vol ? `${vol}kg volume` : null,
+    vol ? `${vol}${unitLabel(weightUnit(ctx.settings))} volume` : null,
     w.fm.duration_min ? `${w.fm.duration_min} min` : null,
   ].filter(Boolean).join(' · ');
   /* The row's name is the day; the plan's name rides along only when it is NOT the active plan (every row of the active
@@ -145,7 +146,7 @@ function sessionCard(ctx, w, open, activeName) {
         const bits = [];
         if (r.distance_km) bits.push(`${r.distance_km} km`);
         if (r.reps) bits.push(`${r.reps} reps`);
-        if (r.weight_kg) bits.push(`${r.weight_kg}kg`);
+        if (r.weight_kg) bits.push(`${r.weight_kg}${unitLabel(weightUnit(ctx.settings))}`);
         if (r.seconds) bits.push(fmtSeconds(r.seconds));
         table.append(el('div', { class: 'gv-set-row' },
           el('span', { class: 'gv-set-num' }, `set ${r.set || '?'}`),

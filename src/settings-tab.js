@@ -10,6 +10,7 @@ const { visualPrefs } = require('./motion-library');
 const { rewardsEnabled } = require('./rewards');
 const { autoPlayMedia } = require('./media-cycle');
 const { quietMotionOn } = require('./quiet-motion');
+const { WEIGHT_UNITS, weightUnit } = require('./units');
 
 /* A TEXT BOX IS NOT COMMITTED UNTIL YOU STOP TYPING.
 
@@ -231,6 +232,22 @@ class GymSettingTab extends PluginSettingTab {
           .setValue(this.plugin.settings.weekStart)
           .onChange(async v => {
             this.plugin.settings.weekStart = v;
+            await this.plugin.saveSettings();
+            this.plugin.refreshViews();
+          });
+      });
+
+    /* Issue #29. Relabels, never converts what was logged: the description has
+       to say so, or switching reads as a promise to convert the history. */
+    new Setting(c)
+      .setName('Weight unit')
+      .setDesc('The unit you enter and see lifted weights in. Numbers you log are never converted, so a set logged as 100 stays 100. Plan targets written in the other unit are converted for the weight box. Body measurements stay metric.')
+      .addDropdown(d => {
+        for (const [key, label] of WEIGHT_UNITS) d.addOption(key, label);
+        return d
+          .setValue(weightUnit(this.plugin.settings))
+          .onChange(async v => {
+            this.plugin.settings.weightUnit = v;
             await this.plugin.saveSettings();
             this.plugin.refreshViews();
           });

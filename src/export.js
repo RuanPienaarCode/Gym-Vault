@@ -11,6 +11,7 @@
 const { BODY_COLUMNS, WORKOUT_COLUMNS, WEEKDAY_LABELS, WEEKDAYS } = require('./constants');
 const { todayISO, fmtShort, addDays, fromISO } = require('./dates');
 const { escMd } = require('./markdown');
+const { unitLabel, weightText } = require('./units');
 const { isPaused, isFavourite, planRole, alongsideKind, activePlanOf, rxLabel } = require('./plan-parse');
 const {
   num, claimedBests, goalCurrent, goalProgress, distanceInWeek, ladderWeek, sessionSets, countLabel, sessionCount, workoutDate,
@@ -167,7 +168,7 @@ function buildSummary(data, options) {
     if (b.reps === null && b.weight === null && b.seconds === null && b.distance === null) continue;
     const cells = [];
     if (b.reps !== null) cells.push(`${b.reps} reps`);
-    if (b.weight !== null) cells.push(`${b.weight} kg`);
+    if (b.weight !== null) cells.push(weightText(b.weight, o.unit));
     if (b.seconds !== null) cells.push(`${b.seconds} s`);
     if (b.distance !== null) cells.push(`${b.distance} km`);
     bestRows.push(`| ${escMd(ex.name)} | ${cells.join(' · ')} | ${b.lastDate ? fmtShort(b.lastDate) : '—'} |`);
@@ -215,7 +216,7 @@ function buildSummary(data, options) {
           /* Every figure the set has: a timed circuit saves reps (and weight)
              AND seconds, and the seconds alone used to hide the rest. */
           const bits = [];
-          if (r.reps || r.weight_kg) bits.push(r.weight_kg ? `${r.reps || '?'}×${r.weight_kg}kg` : `${r.reps}`);
+          if (r.reps || r.weight_kg) bits.push(r.weight_kg ? `${r.reps || '?'}×${r.weight_kg}${unitLabel(o.unit)}` : `${r.reps}`);
           if (r.seconds) bits.push(`${r.seconds}s`);
           return bits.length ? bits.join(' · ') : '?';
         });
@@ -256,7 +257,11 @@ const csvCell = v => {
 function buildCsv(data, options) {
   const o = { ...DEFAULTS, today: todayISO(), ...options };
   const cols = ['date', 'plan', 'day', ...WORKOUT_COLUMNS.map(c => c.key)];
-  const lines = [cols.join(',')];
+  /* The header names the weight column in the lifter's unit (issue #29): the
+     numbers are as logged, so a pounds export says weight_lb. The row key is
+     still weight_kg - a name inside the app, not a unit. */
+  const head = cols.map(k => (k === 'weight_kg' ? `weight_${unitLabel(o.unit)}` : k));
+  const lines = [head.join(',')];
   for (const w of pickWorkouts(data, o)) {
     for (const r of w.rows || []) {
       lines.push(cols.map(k => csvCell(
@@ -276,6 +281,9 @@ function buildJson(data, options) {
   const out = {
     exported: o.today,
     range: o.days ? `last ${o.days} days` : 'all',
+    /* Rows keep their weight_kg key; a pounds export says so once, here. A kg
+       export is exactly what it always was. */
+    ...(unitLabel(o.unit) === 'lb' ? { weight_unit: 'lb' } : {}),
     profile: pickProfile(data.profile.fm || {}, o),
     plans: data.plans.map(p => ({
       name: p.name,

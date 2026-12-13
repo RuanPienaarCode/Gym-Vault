@@ -15,6 +15,7 @@
 
 const { el, ico, fmtSeconds, clickableCard, backButton, emptyLine } = require('./dom');
 const { MUSCLE_GROUPS } = require('./constants');
+const { weightUnit, weightText } = require('./units');
 const { allRecords, latestRecord, inDateOrder, COLUMN } = require('./records');
 const { workoutDate, sameName, num } = require('./stats');
 const { pbDelta, marginText } = require('./progress');
@@ -26,9 +27,9 @@ const KIND_LABEL = { reps: 'reps', weight: 'weight', seconds: 'hold' };
 
 /* One figure, in the unit its kind is measured in. Reuses fmtSeconds so a
    hold reads the same here as it does everywhere else in the app. */
-function figure(kind, value) {
+function figure(kind, value, unit) {
   if (kind === 'seconds') return fmtSeconds(value);
-  if (kind === 'weight') return `${value} kg`;
+  if (kind === 'weight') return weightText(value, unit);
   return String(value);
 }
 
@@ -163,9 +164,9 @@ function render(ctx, root) {
             `${KIND_LABEL[r.kind]} · ${r.times === 1 ? 'first logged' : `beaten ${r.times - 1}×`}`,
             dateBit(ctx, r),
             /* What the newest record beat, and by how much. */
-            ...(isNew ? [' · ', el('s', { class: 'gv-rec-prev' }, figure(r.kind, latest.prev)),
-              ' ', latestDelta ? el('span', { class: 'gv-rec-delta' }, marginText(r.kind, latestDelta.abs)) : ''] : []))),
-        el('div', { class: 'gv-recrow-margin' }, figure(r.kind, r.value))));
+            ...(isNew ? [' · ', el('s', { class: 'gv-rec-prev' }, figure(r.kind, latest.prev, weightUnit(ctx.settings))),
+              ' ', latestDelta ? el('span', { class: 'gv-rec-delta' }, marginText(r.kind, latestDelta.abs, weightUnit(ctx.settings))) : ''] : []))),
+        el('div', { class: 'gv-recrow-margin' }, figure(r.kind, r.value, weightUnit(ctx.settings)))));
     }
   };
   draw();

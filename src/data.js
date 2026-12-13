@@ -15,6 +15,7 @@ const { normalizePath, TFile, TFolder, requestUrl, Notice } = require('obsidian'
 const { parseFrontmatter, serializeFrontmatter, tableToObjects, parseMdTable, unescMd, ROW_EXTRA, buildMdTable, replaceFirstTable, tableHeaderLabels } = require('./markdown');
 const { parsePlanBody, serializePlanBody, isPaused, withRole, mainPlansOf } = require('./plan-parse');
 const { BODY_COLUMNS, WORKOUT_COLUMNS } = require('./constants');
+const { weightUnit, weightHeader, workoutColumns, tableWeightUnit } = require('./units');
 const { SEED_EXERCISES, SEED_PLAN, SEED_RUN_PLAN, SEED_REST_PLAN, SEED_GOALS, SEED_PROFILE, isSeedMediaUrl } = require('./seed');
 const { photosRoot, poseFolder, photoPath, parsePhotoPath, IMAGE_EXT } = require('./progress-photos');
 const { clipFileName, keyFromFileName } = require('./voice-pack');
@@ -53,15 +54,21 @@ const safeName = s => {
    WRITES are untouched: appendBodyRow still reads positionally and refuses a
    table whose columns are not ours. */
 const normHeader = h => String(h === null || h === undefined ? '' : h).trim().toLowerCase();
+/* A column's header names: its label, plus, for the WORKOUT table's weight
+   column only, the other unit's (issue #29: a session note written in pounds
+   says "Weight (lb)" and is the same column). The Body Log's weight is kg and
+   nothing else, so its column is matched by its own label alone. */
+const WORKOUT_WEIGHT = WORKOUT_COLUMNS.find(c => c.key === 'weight_kg');
+const headerNames = c => (c === WORKOUT_WEIGHT ? [c.label, weightHeader('lb')] : [c.label]).map(normHeader);
 /* The rule above, once: null when the table reads POSITIONALLY, else which
    header cell each column reads from (`slot`, -1 = none) and the set of cells
    so claimed (`used`). Shared by tableByHeader and extraHeaderLabels, so the
    columns a rewrite keeps are exactly the extra cells the load carried. */
 function headerSlots(rawHeader, columns) {
   const header = rawHeader.map(normHeader);
-  if (columns.every((c, i) => i >= header.length || header[i] === normHeader(c.label))) return null;
+  if (columns.every((c, i) => i >= header.length || headerNames(c).includes(header[i]))) return null;
   const at = columns.map(c => {
-    const i = header.indexOf(normHeader(c.label));
+    const i = header.findIndex(h => headerNames(c).includes(h));
     return i >= 0 ? i : header.indexOf(c.key);
   });
   if (at.every(i => i < 0)) return null;
@@ -946,8 +953,10 @@ function makeIo(plugin) {
        and so does a same-name note another phone synced in that the index
        has not listed yet (it used to fail every retry with "File already
        exists."). */
+    /* The weight header says the unit the sets were typed in (issue #29): a kg
+       note is exactly what it always was, a pounds note says "Weight (lb)". */
     return createNumbered(`${paths.workouts()}/${base}`, 'md',
-      serializeFrontmatter(fm) + '\n' + buildMdTable(WORKOUT_COLUMNS, session.rows) + '\n');
+      serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(weightUnit(plugin.settings)), session.rows) + '\n');
   }
 
   /* EDIT A SAVED WORKOUT IN PLACE (the in-app edit, lane L6 calls it as
@@ -1009,7 +1018,11 @@ function makeIo(plugin) {
         if (session.duration_min !== undefined && session.duration_min !== null) next.duration_min = session.duration_min;
         const block = serializeFrontmatter(next);
         const rows = Array.isArray(session.rows) ? session.rows : [];
-        const table = buildMdTable(WORKOUT_COLUMNS, rows, extraHeaderLabels(body, WORKOUT_COLUMNS));
+        /* The note keeps its OWN weight header (issue #29): an old kg note
+           edited while the setting says pounds stays a kg note, and the other
+           way round. Only a note with no weight header yet takes the setting. */
+        const unit = tableWeightUnit(tableHeaderLabels(body)) || weightUnit(plugin.settings);
+        const table = buildMdTable(workoutColumns(unit), rows, extraHeaderLabels(body, WORKOUT_COLUMNS));
         const spliced = replaceFirstTable(body, table);
         const nextBody = spliced !== null ? spliced : (body.trim() === '' ? '' : body.replace(/\n*$/, '\n\n')) + table + '\n';
         /* serializeFrontmatter ends `---\n`; the kept gap already holds the

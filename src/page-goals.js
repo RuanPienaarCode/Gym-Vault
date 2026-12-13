@@ -3,6 +3,7 @@
 
 const { el, ico, fmt, fmtSeconds, ring, clickableCard, emptyLine } = require('./dom');
 const { GOAL_METRICS } = require('./constants');
+const { weightUnit, unitLabel } = require('./units');
 const { goalCurrent, goalIssue, goalProgress, newGoalDefaults, countLabel, sameName } = require('./stats');
 const { todayISO, daysBetween, fmtShort } = require('./dates');
 const { FormModal, ConfirmModal } = require('./modals');
@@ -18,6 +19,9 @@ const METRIC_LABELS = {
   'workouts-per-week': 'Workouts per week',
   'minutes-per-week': 'Minutes per week',
 };
+/* The lifted-weight metric reads in the lifter's unit (issue #29). Body weight
+   stays kg: the Body Log is kilograms whatever this setting says. */
+const metricLabels = settings => ({ ...METRIC_LABELS, 'exercise-weight': `Heaviest weight (${unitLabel(weightUnit(settings))})` });
 
 function render(ctx, root) {
   const { data, settings } = ctx;
@@ -76,7 +80,7 @@ function render(ctx, root) {
       el('div', { class: 'gv-goal-main' },
         el('div', { class: 'gv-goal-name' }, g.name),
         el('div', { class: 'gv-goal-metric' },
-          `${METRIC_LABELS[g.fm.metric] || g.fm.metric || 'No metric set'}${g.fm.exercise ? ` · ${g.fm.exercise}` : ''}`),
+          `${metricLabels(settings)[g.fm.metric] || g.fm.metric || 'No metric set'}${g.fm.exercise ? ` · ${g.fm.exercise}` : ''}`),
         el('div', { class: 'gv-goal-nums' },
           el('b', {}, cur), ` of ${tgt}`,
           p === null ? el('span', { class: 'gv-dim' }, issue ? ` — ${issue}` : ' — log a workout to start tracking') : ''),
@@ -137,11 +141,11 @@ function goalFields(ctx, g) {
   const exOptions = ctx.data.exercises.map(e => [e.name, e.name]);
   return [
     ...(g ? [] : [{ key: 'name', label: 'Name', kind: 'text', placeholder: 'e.g. 10 Pull-ups' }]),
-    { key: 'metric', label: 'Measured by', kind: 'dropdown', options: GOAL_METRICS.map(m => [m, METRIC_LABELS[m]]), value: fm.metric || 'exercise-reps' },
+    { key: 'metric', label: 'Measured by', kind: 'dropdown', options: GOAL_METRICS.map(m => [m, metricLabels(ctx.settings)[m]]), value: fm.metric || 'exercise-reps' },
     exOptions.length
       ? { key: 'exercise', label: 'Exercise', kind: 'dropdown', options: [['', '—'], ...exOptions], value: fm.exercise || '', desc: 'For the exercise metrics' }
       : { key: 'exercise', label: 'Exercise', kind: 'text', value: fm.exercise || '' },
-    { key: 'target', label: 'Target', kind: 'number', value: fm.target ?? '', desc: 'Reps, kg, seconds or minutes — whatever the metric measures' },
+    { key: 'target', label: 'Target', kind: 'number', value: fm.target ?? '', desc: weightUnit(ctx.settings) === 'lb' ? 'Reps, lb, kg, seconds or minutes — whatever the metric measures' : 'Reps, kg, seconds or minutes — whatever the metric measures' },
     { key: 'start_value', label: 'Starting from (optional)', kind: 'number', value: fm.start_value ?? '' },
     /* A NEW goal opens on "Automatic": nobody has chosen yet, and goalFm then reads
        the direction off the target against the current weight (a body-weight goal

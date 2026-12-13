@@ -75,16 +75,30 @@ const ITEM_LINE = /^(-|[*+]|\d+[.)]) /;
 const THEMATIC_BREAK = /^([*_-])(?:\s*\1){2,}\s*$/;
 const KEPT_MARKER = /^(?:[*+]|\d+[.)]) $/;
 
-/* Optional `@ 60kg` (or `@ 60 kg`) inside a target string. */
+/* Optional `@ 60kg` (or `@ 60 kg`, `@ 135lb`, `@ 135 lbs`, any case) inside a
+   target string (issue #29). A number with no unit after the @ is not a weight,
+   as it never was. `lbs?` before `kg` is irrelevant (they share no letter), and
+   there is no lookbehind: iOS 15 cannot parse one. */
+const TARGET_WEIGHT = /@\s*([\d.]+)\s*(kg|lbs?)/i;
+
+/* → { value, unit: 'kg' | 'lb' } as WRITTEN, or null. units.js turns it into
+   the lifter's unit; nothing here converts. */
+function targetWeightOf(target) {
+  const m = String(target || '').match(TARGET_WEIGHT);
+  if (!m || !Number.isFinite(+m[1])) return null;
+  return { value: +m[1], unit: m[2].toLowerCase() === 'kg' ? 'kg' : 'lb' };
+}
+
+/* The weight's number as written, whatever its unit (does this target name a load?). */
 function targetWeight(target) {
-  const m = (target || '').match(/@\s*([\d.]+)\s*kg/i);
-  return m ? +m[1] : null;
+  const w = targetWeightOf(target);
+  return w ? w.value : null;
 }
 
 /* First plain number in the target — the reps the log screen prefills.
    "8-12" → 8, "30-45s" → 30, "submax" → null. */
 function targetFirstNumber(target) {
-  const m = (target || '').replace(/@\s*[\d.]+\s*kg/i, '').match(/(\d+(?:\.\d+)?)/);
+  const m = (target || '').replace(TARGET_WEIGHT, '').match(/(\d+(?:\.\d+)?)/);
   return m ? +m[1] : null;
 }
 
@@ -541,5 +555,5 @@ module.exports = {
   ROLE_RANK, roleOf, withRole,
   isPaused, isFavourite, mainPlansOf, activePlanOf, alongsideKind, planRole, rxLabel,
   parsePlanBody, serializePlanBody, parsePrescription, addItem, removeItemAt, moveItem, updateItem, itemSets, isRestDay,
-  targetWeight, targetFirstNumber, targetIsDuration, targetDurationSeconds, startDayFor,
+  targetWeight, targetWeightOf, TARGET_WEIGHT, targetFirstNumber, targetIsDuration, targetDurationSeconds, startDayFor,
 };

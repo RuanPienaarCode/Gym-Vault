@@ -24,6 +24,7 @@ const { targetIsDuration, targetWeight } = require('./plan-parse');
 const { weekSchedule } = require('./rewards');
 const { WEEKDAY_LABELS } = require('./constants');
 const { fmtSeconds } = require('./dom');
+const { weightStep, weightText } = require('./units');
 
 const round1 = x => Math.round(x * 10) / 10;
 
@@ -120,11 +121,12 @@ function pbDelta(oldBest, newBest) {
   return { abs, pct: o > 0 ? round1(((n - o) / o) * 100) : null };
 }
 
-/* "+2 reps" / "+2.5 kg" / "+5s". Rounded to one decimal by pbDelta: a 2.5 kg
-   jump is real, 2.4999999999 is a float artefact. */
-function marginText(kind, abs) {
+/* "+2 reps" / "+2.5 kg" / "+5 lb" / "+5s". Rounded to one decimal by pbDelta: a
+   2.5 kg jump is real, 2.4999999999 is a float artefact. `unit` is the lifter's
+   weight unit (units.js); none is kg. */
+function marginText(kind, abs, unit) {
   if (kind === 'reps') return `+${abs} rep${abs === 1 ? '' : 's'}`;
-  if (kind === 'weight') return `+${abs} kg`;
+  if (kind === 'weight') return `+${weightText(abs, unit)}`;
   if (kind === 'seconds') return `+${fmtSeconds(abs)}`;
   return '';
 }
@@ -136,7 +138,8 @@ function pctText(pct) { return `+${pct}%`; }
 /* How far above the best the nudge asks for. Reps and seconds move in the
    steps the live screen counts in (one rep; five seconds is a hold worth
    naming - one second is noise); weight moves by the smallest plate that
-   exists, 2.5 kg. */
+   exists, 2.5 kg - or 5 lb for a pounds lifter (units.weightStep, the
+   stepper's own jump). */
 const REACH_STEP = { reps: 1, seconds: 5, weight: 2.5 };
 
 /* THE ONE EXERCISE TODAY NUDGES. Walk today's plan day in order and take the
@@ -148,7 +151,7 @@ const REACH_STEP = { reps: 1, seconds: 5, weight: 2.5 };
    of that kind. `index` is the item's position, so the caller marks that ROW
    (a plan may list one exercise twice). null when nothing on the day has a
    figure to chase. */
-function pbInReach(items, workouts, exercises) {
+function pbInReach(items, workouts, exercises, unit) {
   const list = items || [];
   for (let index = 0; index < list.length; index++) {
     const it = list[index];
@@ -156,19 +159,20 @@ function pbInReach(items, workouts, exercises) {
     const kind = classifyKind(entryShape(exercise, it.target));
     const best = claimableBest(workouts, exercise, it.exercise, kind);
     if (best === null) continue;
-    return { index, exercise: it.exercise, kind, best, target: round1(best + REACH_STEP[kind]) };
+    const step = kind === 'weight' ? weightStep(unit) : REACH_STEP[kind];
+    return { index, exercise: it.exercise, kind, best, target: round1(best + step) };
   }
   return null;
 }
 
-function figureText(kind, v) {
+function figureText(kind, v, unit) {
   if (kind === 'seconds') return fmtSeconds(v);
-  if (kind === 'weight') return `${v} kg`;
+  if (kind === 'weight') return weightText(v, unit);
   return String(v);
 }
 
-function reachText(r) {
-  return `PB in reach · best ${figureText(r.kind, r.best)}, hit ${figureText(r.kind, r.target)}`;
+function reachText(r, unit) {
+  return `PB in reach · best ${figureText(r.kind, r.best, unit)}, hit ${figureText(r.kind, r.target, unit)}`;
 }
 
 /* ---------- Today: this week ---------- */

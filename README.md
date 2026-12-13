@@ -250,6 +250,13 @@ pairs with the Olive accent, are also there).
 
 - **Week starts on** — Monday, Saturday or Sunday. The week strip, the week
   streak, the weekly goal and the weekly challenge all follow it.
+- **Weight unit** — kilograms (the default) or pounds: the unit you enter and
+  see lifted weights in. Numbers you log are never converted, so a set logged
+  as 100 stays 100 and switching only changes the label. New session notes
+  say `Weight (lb)` or `Weight (kg)` in their table; notes you already have
+  keep the unit they were written in, even when you edit them. A plan target
+  written in the other unit is converted for the weight box (see *Plan
+  format*). Body weight, the Body Log and BMI stay metric.
 - **Rest between sets** — how long the guided rest screen runs before it moves
   on to the next set by itself. *No rest* goes straight there; **Next** is
   always available either way.
@@ -307,7 +314,13 @@ Keep the elbows tucked on this one.
   has its `| prescription` (`1. Rows | 3 x 10`); without one, a starred or
   numbered line is read as a note, so a coach's numbered list stays prose.
   Hand-written shapes such as `3X8` and `4 sets of 10` are understood too.
-- **Weight** is `@ 20kg` anywhere in the target (kilograms).
+- **Weight** is `@ 20kg`, `@ 45lb` or `@ 45 lbs` anywhere in the target
+  (any case, with or without a space). The plan keeps it exactly as written.
+  When it is in your *Weight unit* it fills the weight box as written. When it
+  is in the other unit it fills the box converted and rounded to the nearest
+  plate step (5 lb or 2.5 kg, and never below 0.5), and the target beside the
+  box shows both, for example `8 @ 20kg ≈ 45 lb`. A number after `@` with no
+  unit is not read as a weight.
 - **Time**: a target such as `30-45s`, `60 sec` or `2 min` makes a timed set.
   For a range the first number is used, and the unit is read (`2 min` is 120
   seconds).

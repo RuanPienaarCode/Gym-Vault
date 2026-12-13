@@ -75,6 +75,10 @@ const DEFAULT_SETTINGS = {
      unexpected (a hand-edited value, a missing key) back to these. */
   exerciseVisual: 'basic',  // 'basic' | 'detailed'
   exerciseBody: 'male',     // 'male' | 'female'
+  /* The unit LIFTED weights are entered and shown in (issue #29; units.js owns
+     it): 'kg' | 'lb'. Relabels only — a logged number is never converted. Body
+     weight stays in kg. Anything else reads as kg (units.weightUnit). */
+  weightUnit: 'kg',
 };
 
 /* How a guided session is played — [key, name, description]. Keys are what
