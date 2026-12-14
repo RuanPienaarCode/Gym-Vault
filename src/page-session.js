@@ -759,8 +759,11 @@ function renderActive(ctx, root, draft, sess) {
     tools: el('div', { class: 'gv-session-tools' }),
   };
 
+  /* Two halves with a breakable space between them, so a 320px phone breaks the line as
+     "Exercise 1/1 ·" over "Set 10/12" instead of cutting the set count off (styles.css, .gv-session-ord). */
   const ord = el('div', { class: 'gv-session-ord' },
-    `Exercise ${entryIndex + 1}/${draft.entries.length} · Set ${setIndex + 1}/${entry.sets.length}`);
+    el('span', {}, `Exercise ${entryIndex + 1}/${draft.entries.length} ·`), ' ',
+    el('span', {}, `Set ${setIndex + 1}/${entry.sets.length}`));
   const extra = el('div', { class: 'gv-session-top-extra' }, ord);
 
   /* THE POSTER CHROME (Apex + Lock In; live-chrome.js). A different arrangement

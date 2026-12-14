@@ -597,7 +597,8 @@ function setRow(ctx, entry, set, si, onFigure) {
   if (entry.distance) {
     /* Two inputs in one row — narrower so km + min + the 48px tick still
        fit a 390px phone without wrapping. */
-    row.append(numInput('distance_km', 'km', 'gv-set-input-narrow'), el('span', { class: 'gv-set-unit' }, 'km'));
+    /* gv-set-input-distance: the km box that must hold six characters ("100.25") in Editorial's 24px type (styles.css, fix/log-320-leftovers). */
+    row.append(numInput('distance_km', 'km', 'gv-set-input-narrow gv-set-input-distance'), el('span', { class: 'gv-set-unit' }, 'km'));
     row.append(numInput('minutes', 'min', 'gv-set-input-narrow'), el('span', { class: 'gv-set-unit' }, 'min'));
   } else if (entry.duration) {
     row.append(numInput('seconds', 'sec'), el('span', { class: 'gv-set-unit' }, 's'));
