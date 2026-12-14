@@ -1814,8 +1814,12 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
    (5.13ch in Anton) is 60.9px of type in 58px of room. The km box keeps room for six characters plus its 4px
    padding a side (Editorial draws no side border). It grows from 66px to 73px; the row has 16px to spare at
    320px and 41px at 375px, so nothing else in it moves. The other styles set 17-20px type there and already show
-   "100.25" whole. tests/log-320-leftovers.test.cjs. */
-body .gv-app.gv-skin-editorial .gv-log-set input.gv-set-input-distance { min-width: calc(5.5ch + 8px); }
+   "100.25" whole. tests/log-320-leftovers.test.cjs.
+   ONE rule for the km class, wherever it is drawn: the guided screen's km field (page-session.js distanceBody)
+   carries the class too, so the two renderers cannot drift apart again (it was left at 66px and cut "100.25";
+   fix/editorial-guided-km). The guided row has the room: 73px + 8px gap + unit, then the minutes field.
+   tests/guided-km-fit.test.cjs. */
+body .gv-app.gv-skin-editorial input.gv-set-input-distance { min-width: calc(5.5ch + 8px); }
 .gv-set-unit { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-log-set.done .gv-set-unit { color: #b8c4a8; }
 /* The done row is the ink block, near-white in dark mode, where that pale sage

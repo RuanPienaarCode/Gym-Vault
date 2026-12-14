@@ -58,6 +58,17 @@ const SIZED = ['gv-set-input', 'gv-set-input-narrow', 'gv-session-weight', 'gv-s
   'gv-wb-nameinput', 'gv-wb-free'];
 /* A text input that takes its width from flex, not from a width rule. */
 const UNSIZED_TEXT = ['gv-edititem-target'];
+/* A modifier on a box another class here already sizes: it may set min-width, never width
+   (checked below). gv-set-input-distance: the km box, log and guided (fix/editorial-guided-km). */
+const MODIFIER = ['gv-set-input-distance'];
+{
+  const widthOnModifier = rules.filter(r => r.decls.some(d => d.prop === 'width')).filter(r => {
+    const sel = cx.parseSelector(r.selector);
+    const last = sel.compounds[sel.compounds.length - 1];
+    return MODIFIER.some(c => last.classes.includes(c));
+  }).map(r => `src/styles.css:${r.line}  ${r.selector}`);
+  assert.deepStrictEqual(widthOnModifier, [], 'a modifier class sets width; give it its own place in SIZED instead');
+}
 
 /* ---- 1. static: every width rule on those classes out-ranks the host ---- */
 {
@@ -89,7 +100,7 @@ const UNSIZED_TEXT = ['gv-edititem-target'];
   const dir = path.join(__dirname, '..', 'src');
   /* Classes on inputs that are NOT text, or that size themselves elsewhere. */
   const NOT_TEXT = ['gv-search', 'gv-rc-typein', 'gv-photo-scrub', 'gv-dial-range', 'gv-sr-only', 'gv-rc-targetinput', 'gv-edititem-sets'];
-  const known = new Set(SIZED.concat(UNSIZED_TEXT, NOT_TEXT));
+  const known = new Set(SIZED.concat(UNSIZED_TEXT, NOT_TEXT, MODIFIER));
   const callText = (src, at) => {
     const open = src.indexOf('(', at);
     let depth = 0;
