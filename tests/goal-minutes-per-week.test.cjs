@@ -14,6 +14,20 @@
         target is a whole number of 1 or more (as workouts-per-week), with its own message; goalFm writes no exercise.
      Every other reader of `workouts-per-week` is looked at in the lane report; the plan page's goal circles and Today's
      week ring keep reading only `workouts-per-week`. */
+/* THE CLOCK IS PINNED (fix/test-date-pins). The fixture week below is
+   written for TODAY = 2026-12-08, and the pure checks pass that date in. M10
+   renders the Goals page, which reads the real clock: on 14 Dec 2026 the
+   fixture's "next week" session (2026-12-14, 99 min) fell inside the current
+   week and the card read "99 of 90" instead of "56 of 90". The page now sees
+   the day the fixture was written for.
+   Tuesday 8 Dec 2026, 10:00 local, frozen before any src module loads, the same
+   way tests/profile-fixture.js pins the Profile guards. */
+const RealDate = Date;
+const FIXED_NOW = new RealDate(2026, 11, 8, 10, 0, 0).getTime();
+global.Date = class extends RealDate {
+  constructor(...a) { if (a.length === 0) super(FIXED_NOW); else super(...a); }
+  static now() { return FIXED_NOW; }
+};
 const assert = require('node:assert');
 const T = require('./f3-stub');
 const { GOAL_METRICS } = require('../src/constants');
