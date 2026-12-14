@@ -1854,6 +1854,13 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
   .gv-app .gv-log-set { gap: 4px; }
   .gv-app .gv-log-set .gv-set-input-weight { min-width: calc(4.6ch + 12px); }
 }
+/* EDITORIAL CUT A SIX-CHARACTER DISTANCE SHORT, at every width: Editorial's own .gv-set-input size, 24px (0,3,0),
+   out-ranks the narrow boxes' 17px (0,2,0), so its km box holds 24px type in the 66px narrow box, and "100.25"
+   (5.13ch in Anton) is 60.9px of type in 58px of room. The km box keeps room for six characters plus its 4px
+   padding a side (Editorial draws no side border). It grows from 66px to 73px; the row has 16px to spare at
+   320px and 41px at 375px, so nothing else in it moves. The other styles set 17-20px type there and already show
+   "100.25" whole. tests/log-320-leftovers.test.cjs. */
+body .gv-app.gv-skin-editorial .gv-log-set input.gv-set-input-distance { min-width: calc(5.5ch + 8px); }
 .gv-set-unit { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-log-set.done .gv-set-unit { color: #b8c4a8; }
 /* The done row is the ink block, near-white in dark mode, where that pale sage
@@ -3021,6 +3028,14 @@ body.is-phone .gv-app .gv-session-top { margin: 8px calc(-1 * var(--gv-page-gutt
   font-size: var(--gv-fs-15); font-weight: 700; letter-spacing: 0; text-transform: none;
   color: var(--gv-ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* A 320PX PHONE CUT THE SET COUNT OFF: "Exercise 1/1 · Set 10/12" is 145-165px and its slot beside the close button
+   and the two tools is 144px, so it ended "Exercise 1/1 · Set ..." in Floor, Editorial and Calm, the only place
+   those styles show the set count. page-session.js builds the line as two halves, "Exercise 1/1 ·" and
+   "Set 10/12": the line may break between them, never inside one, and two lines of 15px type (39px at the host's
+   1.3) fit the 44px the row's buttons already take, so the row keeps its height. Where it fits (375px and wider,
+   every case measured) it is one line as before. tests/log-320-leftovers.test.cjs. */
+.gv-app .gv-session-ord { white-space: normal; }
+.gv-app .gv-session-ord > span { white-space: nowrap; }
 /* Written words on the buttons themselves ("Later", "Skip set", "Skip exercise"), read mid-set at the
    15 token (refinement L2). Their row is .gv-session-actions, in the REFINE 2026-12 · L2 block at the end. */
 .gv-app .gv-session-skip { padding: 4px 8px; font-size: var(--gv-fs-15); gap: 4px; }
@@ -10005,3 +10020,17 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-app.gv-skin-calm .gv-wb-nameinput,
 .gv-app.gv-skin-calm .gv-wb-free,
 .gv-app.gv-skin-calm .gv-wb-select { border-width: 1px; border-radius: var(--gv-calm-radius); }
+
+/* ---------- fix/log-320-leftovers: the narrow tab bar at 320px ----------
+   "Exercises" ended "Exerci..." in Floor, Editorial and Calm at 320px. Six equal tabs share 320px less the bar's
+   4px side padding and five 2px gaps, 50.3px a tab; the label at the 12px floor is 50.2px in Anton inside a tab
+   that keeps 2px padding a side, and 56.3px in Calm's sans face. Under 360px these styles take the poster bar's
+   arrangement (no gaps between tabs, no side padding in a tab: 52px a tab), and a tab may not go under its own
+   label (min-width back to auto), which only Calm's "Exercises" needs: it takes 56.3px and the other five keep
+   51.1px. Every tab is wider than the 50.3px it had and the labels and their size are unchanged. At 360px and up
+   nothing changes. Named by what it is not: Apex and Lock In draw their own bar, which fits.
+   tests/log-320-leftovers.test.cjs. */
+@media (max-width: 359px) {
+  .gv-app.gv-narrow:not(.gv-skin-apex):not(.gv-skin-lockin) .gv-nav { gap: 0; }
+  .gv-app.gv-narrow:not(.gv-skin-apex):not(.gv-skin-lockin) .gv-nav .gv-nav-btn { min-width: auto; padding-left: 0; padding-right: 0; }
+}
