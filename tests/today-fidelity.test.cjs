@@ -17,6 +17,21 @@
 
    GV_STYLES_CSS points the CSS half at a deliberately broken copy (mutation
    testing); the markup half is mutated by editing a copy of src/. */
+/* THE CLOCK IS PINNED (fix/test-date-pins). The markup half below builds its
+   streak from the real today (one session on the Monday that starts each of
+   the last weeks) and expects Today to show the plan's figures, not a logged
+   day. On a Monday that session IS today, and the figures line read "Logged
+   for today · 7 sets · ~15 min" (first seen 14 Dec 2026). The fixture was
+   written for a day that is not the week's first day; the pin makes that
+   true every day the suite runs.
+   Tuesday 8 Dec 2026, 10:00 local, frozen before any src module loads, the same
+   way tests/profile-fixture.js pins the Profile guards. */
+const RealDate = Date;
+const FIXED_NOW = new RealDate(2026, 11, 8, 10, 0, 0).getTime();
+global.Date = class extends RealDate {
+  constructor(...a) { if (a.length === 0) super(FIXED_NOW); else super(...a); }
+  static now() { return FIXED_NOW; }
+};
 const assert = require('node:assert');
 const Module = require('node:module');
 const fs = require('node:fs');
