@@ -607,7 +607,8 @@ function setRow(ctx, entry, set, si, onFigure) {
     const repsCls = entry.weighted ? 'gv-set-input-narrow' : '';
     row.append(numInput('reps', 'reps', repsCls), el('span', { class: 'gv-set-unit' }, '×'));
     const u = unitLabel(weightUnit(ctx.settings));
-    if (entry.weighted) row.append(numInput('weight_kg', u, 'gv-set-input-narrow'), el('span', { class: 'gv-set-unit' }, u));
+    /* gv-set-input-weight: the box that must hold five characters ("102.5") on a 320px phone (styles.css, fix/log-320). */
+    if (entry.weighted) row.append(numInput('weight_kg', u, 'gv-set-input-narrow gv-set-input-weight'), el('span', { class: 'gv-set-unit' }, u));
     row.append(counterBtn(ctx, entry, set));
   }
 

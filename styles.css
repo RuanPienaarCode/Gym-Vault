@@ -1837,6 +1837,23 @@ body .gv-app input.gv-rc-targetinput { width: 118px; }
    phones the fullest rows need the inputs to give up a few px gracefully
    instead of hard-overflowing the row. */
 .gv-app .gv-log-set .gv-set-input { min-width: 0; }
+/* A 320PX PHONE CUT A FIVE-CHARACTER WEIGHT SHORT: "102.5" showed as "102." or
+   "10:" in every style (0.21.0 to 0.22.1). The row is the set number, two boxes,
+   two unit marks, the 40px tap-count button and the 48px tick, with six 10px
+   gaps; at 320px that left about 30px a box, and the two boxes gave up space
+   equally (same 66px basis, same shrink), so the weight box, which needs five
+   characters, got the same share as the reps box, which needs two. Under 360px
+   the gaps close to 4px and the weight box keeps room for five characters
+   ("225.5" is 4.56ch in Apex's Barlow Condensed, the widest of the faces, plus
+   4px padding and up to 2px border a side); the reps box takes the rest, which
+   is still at least what it had (6px gaps were not enough for that in Calm,
+   whose sans face makes 4.6ch wider than its weights need). At 360px and up
+   nothing changes: each box has 58px or more at 375px and the weight fits.
+   tests/log-320-fit.test.cjs. */
+@media (max-width: 359px) {
+  .gv-app .gv-log-set { gap: 4px; }
+  .gv-app .gv-log-set .gv-set-input-weight { min-width: calc(4.6ch + 12px); }
+}
 .gv-set-unit { font-size: var(--gv-fs-12); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gv-ink-dim); }
 .gv-log-set.done .gv-set-unit { color: #b8c4a8; }
 /* The done row is the ink block, near-white in dark mode, where that pale sage
@@ -4729,6 +4746,14 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 /* ---------- head + nav ---------- */
 
 .gv-app.gv-skin-poster .gv-logo-text { font-size: var(--gv-fs-24); font-weight: 900; letter-spacing: 0.02em; }
+/* The poster header is a fixed 56px box (below). On a 320px phone "GYM VAULT" has
+   no room for one line beside the three 44px header buttons and wraps to two; at the
+   host's line height (1.3) two 24px lines are 62px, so the brand spilled 3px out of
+   the bar on each side and its second line sat over the top of the page, running
+   into the log screen's day name as it scrolled under the bar. At 1.1 two lines are
+   53px and stay inside the bar; one line is still centred in it.
+   tests/log-320-fit.test.cjs (B1). */
+.gv-app.gv-skin-poster .gv-logo-text { line-height: 1.1; }
 .gv-app.gv-skin-poster .gv-logo .gv-ico { --gv-slab: var(--gv-lime); padding: 6px; color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-poster .gv-head-btn { --gv-slab: transparent; flex: 0 0 auto; color: var(--gv-ink-dim); }
 @media (hover: hover) {
