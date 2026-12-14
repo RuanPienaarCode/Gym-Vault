@@ -2006,9 +2006,11 @@ function distanceBody(ctx, draft, sess, entry, set, live) {
     const last = lastRunForExercise(ctx, entry.exercise);
     if (last) { set.distance_km = last.distance_km; set.minutes = last.minutes; }
   }
-  /* THE REPORTED ONE: a 4.3 km run could not be logged here. */
+  /* THE REPORTED ONE: a 4.3 km run could not be logged here.
+     gv-set-input-distance: the same km class as page-log.js's km box, so Editorial gives both room for
+     six characters ("100.25") from one rule (styles.css, fix/editorial-guided-km). Not on the minutes box. */
   const kmInput = numericInput({
-    class: 'gv-set-input gv-session-distance', placeholder: 'km', value: set.distance_km ?? '',
+    class: 'gv-set-input gv-session-distance gv-set-input-distance', placeholder: 'km', value: set.distance_km ?? '',
     'aria-label': `Distance in kilometres — ${entry.exercise}`,
   }, v => { set.distance_km = v; set.touched = true; keepDraft(ctx); paintLog(); });
   const minInput = numericInput({
