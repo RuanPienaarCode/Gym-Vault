@@ -12,6 +12,7 @@ const { openChallenge, openNewChallenge, statusFor } = require('./challenge-flow
 
 const METRIC_LABELS = {
   'exercise-reps': 'Best reps in a set',
+  'exercise-reps-session': 'Total reps in a session',
   'exercise-duration': 'Best hold (seconds)',
   'exercise-weight': 'Heaviest weight (kg)',
   'exercise-distance': 'Longest single run (km)',

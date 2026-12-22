@@ -31,9 +31,10 @@ desktop and mobile.
   `- Exercise | 4 x 8-12 @ 20kg`); one plan is *active* and drives the
   dashboard. Star the ones you like and they move up the Plans list. The full
   format is under *Plan format* below.
-- **Goals** — targets measured from real logged data (best reps, best hold,
-  heaviest weight, body weight, workouts per week). A rep or hold goal can
-  also be a *weekly challenge*, below.
+- **Goals** — targets measured from real logged data (best reps in a
+  set, total reps in a session, best hold, heaviest weight, body weight,
+  workouts per week). A best-set or best-hold goal can also be a *weekly
+  challenge*, below.
 - **History** — activity heatmap and every logged session, plus a Records
   page of every personal best. **Edit** reopens a saved session in the log
   and **Save changes** rewrites that note (no extra XP). **Log a past

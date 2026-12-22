@@ -37,7 +37,12 @@ check('L2-16 every prescription line that parsed before parses identically', () 
 
 check('L2-16 the seed plans parse exactly as before (frozen digest)', () => {
   const dump = p => JSON.stringify(parsePlanBody(p.body).days.map(d => [d.name, d.weekday, d.items.map(i => [i.exercise, i.sets, i.target])]));
-  const all = dump(SEED_PLAN) + dump(SEED_RUN_PLAN) + dump(SEED_REST_PLAN);
+  /* The digest was frozen while the leg day still prescribed L-sit & Dragon Flag (taken out by the 22 Dec 2026 audit,
+     #17). With that one line put back it must still match: same parser, and nothing else in the plans changed. */
+  const last = '- Toes-to-bar Ladder | 4 x 6-10\n';
+  assert.strictEqual(SEED_PLAN.body.split(last).length, 2, 'fixture: the line the removed one followed');
+  const before = { body: SEED_PLAN.body.replace(last, `${last}- L-sit & Dragon Flag | 3 x holds\n`) };
+  const all = dump(before) + dump(SEED_RUN_PLAN) + dump(SEED_REST_PLAN);
   let h = 5381; for (let i = 0; i < all.length; i++) h = ((h * 33) ^ all.charCodeAt(i)) >>> 0;
   assert.strictEqual(h, SEED_DIGEST, `digest ${h}`);
 });
