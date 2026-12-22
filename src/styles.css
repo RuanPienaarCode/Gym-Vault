@@ -3872,6 +3872,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   color: var(--gv-lime-deep);
 }
 .theme-dark .gv-app .gv-pb-reach { color: var(--gv-lime); }
+.gv-app .gv-rx-back { display: block; margin-top: 3px; font-family: var(--gv-body); font-size: var(--gv-fs-12); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gv-ink-dim); }
 .gv-rx li.gv-rx-reach {
   padding-left: 10px;
   background-color: var(--gv-lime-ghost);

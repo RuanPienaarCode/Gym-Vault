@@ -89,7 +89,7 @@ const run = (sess, reps) => applyCompletion(newCtx(), { entries: [] }, sess, { r
   await check('F2-6d. LIVE: after a 14 the next set\'s target reads "Beat 14", and .is-beaten agrees with the announcement', async () => {
     const H = require('./live-session-harness.js');
     H.killProcess();
-    const b = await H.boot({ planBody: '## D (any)\n\n- Push-ups | 3 x 10\n', settings: { soundMode: 'silent', guideRestSeconds: 0 } });   // history best 12
+    const b = await H.boot({ planBody: '## D (any)\n\n- Push-ups | 3 x 10-20\n', settings: { soundMode: 'silent', guideRestSeconds: 0 } });   // history best 12
     const plan = b.ctx.activePlan(); b.ctx.startGuided(plan, plan.model.days[0]);
     H.click(H.page(b.ctx).querySelectorAll('button').find(x => /Start/.test(x.textContent)));
     const text = sel => H.page(b.ctx).querySelector(sel).textContent;

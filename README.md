@@ -351,6 +351,9 @@ Keep the elbows tucked on this one.
   flagged. `parallel: true` makes it run alongside, `fallback: true` makes it
   fill gaps, and `paused: true` takes either of those off Today without
   deleting it; on a main plan `paused` means nothing.
+  `records: true` lets an add-on or a backup plan ask for personal bests (off
+  for those unless you add it); `records: false`, on a plan or on an exercise
+  note, turns the prompts off. A mobility exercise never gets one.
   `favourite: true` is the star on the Plans list; it only moves the plan up
   the list.
 

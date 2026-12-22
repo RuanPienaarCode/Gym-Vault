@@ -24,8 +24,10 @@ const check = async (name, fn) => {
   catch (e) { results.push([name, e]); }
 };
 
-const HISTORY = [H.workout('2026-01-01', [
-  { exercise: 'Push-ups', set: 1, reps: '12', weight_kg: '', seconds: '', note: '', distance_km: '' },
+const { addDays, todayISO } = require('../src/dates');
+/* Recent, and every planned set done: what a "Beat n" target needs (progress.recordPrompt). */
+const HISTORY = [H.workout(addDays(todayISO(), -8), [
+  ...[1, 2].map(set => ({ exercise: 'Push-ups', set, reps: '12', weight_kg: '', seconds: '', note: '', distance_km: '' })),
   { exercise: 'Plank', set: 1, reps: '', weight_kg: '', seconds: '40', note: '', distance_km: '' },
   { exercise: 'Goblet Squat', set: 1, reps: '8', weight_kg: '20', seconds: '', note: '', distance_km: '' },
 ])];
@@ -44,7 +46,7 @@ const exName = b => pg(b).querySelector('.gv-session-exname').textContent;
 const recapLabels = b => pg(b).querySelectorAll('.gv-recap-line').map(l => l.querySelector('dt').textContent);
 const openSheet = b => { H.click(H.byLabel(pg(b), 'End session')); return H.modals.at(-1); };
 
-const REPS_PLAN = '## D (any)\n\n- Push-ups | 2 x 15\n- Goblet Squat | 1 x 8\n';
+const REPS_PLAN = '## D (any)\n\n- Push-ups | 2 x 10-15\n- Goblet Squat | 1 x 8\n';
 
 (async () => {
   /* ---------------------------------------------------------------- #5 */

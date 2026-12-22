@@ -14,7 +14,7 @@ const { equipmentFor } = require('./equipment');
 const { LOCK_IN_SKINS } = require('./live-chrome');
 const { PlanPickerModal } = require('./modals');
 const { pickerRows, WorkoutPickerModal } = require('./workout-picker');
-const { pbInReach, reachText, weekPlan, weekProgress, weekWords, streakRisk, streakRiskText } = require('./progress');
+const { pbInReach, breakNote, reachText, weekPlan, weekProgress, weekWords, streakRisk, streakRiskText } = require('./progress');
 const { runWeekOn, weekText } = require('./run-ladder');
 const rewardsUi = require('./rewards-ui');
 const { nudgeCard } = require('./page-reminders');
@@ -409,19 +409,22 @@ function render(ctx, root) {
 
     if (!simple) afterHead.push(ticker());
 
-    /* ONE exercise carries the PB-in-reach line (progress.pbInReach owns which,
-       and why: the first item whose session kind has a prior best). The line
+    /* ONE exercise carries the PB-in-reach line (progress.recordPrompt owns when,
+       and why). The line
        sits inside the name span, under the name, and the row gets a hook of its
        own so the skin can light the whole row. */
-    const reach = pbInReach(day.items, data.workouts, data.exercises, weightUnit(settings));
+    const history = { plan: dayPlan, workouts: data.workouts, exercises: data.exercises, unit: weightUnit(settings), today };
+    const reach = pbInReach(day.items, history);
     /* A long run prints the ladder's distance, not "per the ladder". */
     const ladder = ladderToday(ctx, todays[0]);
     const longIdx = ladder ? day.items.findIndex(it => (data.exercises || []).some(e => sameName(e.name, it.exercise) && e.fm.unit === 'km')) : -1;
     const rx = el('ul', { class: 'gv-rx' });
     day.items.forEach((it, i) => {
       const hit = reach && reach.index === i ? reach : null;
+      const back = breakNote(it, history);
       rx.append(el('li', { class: hit ? 'gv-rx-reach' : '' },
-        el('span', {}, it.exercise, hit ? el('span', { class: 'gv-pb-reach' }, reachText(hit, weightUnit(settings))) : ''),
+        el('span', {}, it.exercise, hit ? el('span', { class: 'gv-pb-reach' }, reachText(hit, weightUnit(settings))) : '',
+          back ? el('span', { class: 'gv-rx-back' }, back) : ''),
         el('b', {}, i === longIdx ? weekText(ladder) : rxLabel(it))));
     });
     const kit = kitChips(ctx, day);

@@ -45,7 +45,7 @@ const timedPlan = require('./timed-plan');
 const timing = require('./timing');
 const { openTimingSheet, saveTimingDefaults } = require('./timing-sheet');
 const timerState = require('./timer-state');
-const { classifyKind, liveBest, pbTarget, pbDelta, marginText, pctText } = require('./progress');
+const { classifyKind, liveBest, recordPrompt, fitsCeiling, pbTarget, pbDelta, marginText, pctText } = require('./progress');
 const { weightUnit, unitLabel, unitWord, weightStep, aimText, lastWeight } = require('./units');
 /* The lifter's weight unit (issue #29): what the weight box, its stepper and
    every weight on these screens are labelled in. Never a conversion. */
@@ -2100,11 +2100,32 @@ function figureToBeat(sess, historyBest, entry, kind) {
   return Number.isFinite(mine) && mine > historyBest ? mine : historyBest;
 }
 
-/* The live screen's target: progress.liveBest (which already applies the
-   observed-kind and claimableKinds gates), raised to this session's own best. */
+/* The plan line an entry was built from, so the live target is judged on the
+   sets the PLAN asks for, as Today's is, not on a count changed for today. */
+function planLine(plan, draft, entry) {
+  const days = (plan && plan.model && plan.model.days) || [];
+  const ordered = days.filter(d => d.name === draft.day).concat(days.filter(d => d.name !== draft.day));
+  for (const d of ordered) {
+    const it = (d.items || []).find(i => sameName(i.exercise, entry.exercise) && (i.target || '') === (entry.target || ''));
+    if (it) return it;
+  }
+  return { exercise: entry.exercise, target: entry.target, sets: entry.sets.length };
+}
+
+/* The live screen's target: progress.liveBest (the observed-kind and
+   claimableKinds gates), only when Today would prompt for it too
+   (progress.recordPrompt, on history before this session), raised to this
+   session's own best while a step above that still fits the plan. */
 function liveTarget(ctx, sess, entry, observed) {
   const base = liveBest(sess.workoutsAtStart, findExercise(ctx, entry.exercise), entry, observed);
-  return base === null || base === undefined ? base : figureToBeat(sess, base, entry, classifyKind(entry));
+  if (base === null || base === undefined) return null;
+  const draft = ctx.state.logDraft || {};
+  const plan = (ctx.data.plans || []).find(p => p.name === draft.plan) || null;
+  const unit = liftUnit(ctx);
+  const ask = recordPrompt(planLine(plan, draft, entry), { plan, workouts: sess.workoutsAtStart, exercises: ctx.data.exercises, unit, today: draft.date });
+  if (!ask) return null;
+  const beat = figureToBeat(sess, base, entry, ask.kind);
+  return fitsCeiling(ask.kind, beat, ask.ceiling, unit) ? beat : null;
 }
 
 /* Newly-met goals since the session started: compares the goal's progress
