@@ -3277,6 +3277,10 @@ body.is-mobile .gv-app .gv-icon-btn-small,
 body.is-mobile .gv-app .gv-icon-btn-small .gv-ico svg,
 .gv-app.gv-narrow .gv-icon-btn-small .gv-ico svg { width: 17px; height: 17px; }
 
+/* The log card's remove button sits beside the sets being logged: a full 44px of its own. */
+body.is-mobile .gv-app .gv-log-ex-head > .gv-icon-btn-small.gv-log-remove,
+.gv-app.gv-narrow .gv-log-ex-head > .gv-icon-btn-small.gv-log-remove { width: 44px; height: 44px; }
+
 /* Decorative tile icons: legibility only, nothing to press. */
 body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
 .gv-app.gv-narrow .gv-tile-ico .gv-ico svg { width: 18px; height: 18px; }

@@ -10,7 +10,7 @@ const { accentFor } = require('./constants');
 const { el, ico, fmtSeconds, numericInput } = require('./dom');
 const { recapEl } = require('./recap');
 const { todayISO, fmtShort, fromISO, toISO } = require('./dates');
-const { setCounts, sameName, workoutDate } = require('./stats');
+const { setCounts, sameName, workoutDate, countLabel } = require('./stats');
 const { targetFirstNumber, targetWeight, targetIsDuration, targetDurationSeconds, itemSets } = require('./plan-parse');
 const { weightUnit, unitLabel, unitWord, targetWeightIn, aimText } = require('./units');
 
@@ -677,19 +677,35 @@ function counterBtn(ctx, entry, set) {
    interval still named "Push-ups" writes its reps into Squats, while the
    last interval indexes past the end and is silently dropped. Re-keying the
    schedule to match belongs to the lane that owns timed-plan.js; this side
-   only has to refuse the removal while a timed draft is live. */
+   only has to refuse the removal while a timed draft is live.
+
+   A STRAY TAP MUST NOT LOSE LOGGED SETS (audit 22 Dec 2026): an exercise holding a
+   set that would be saved (setWorthSaving, the rule the tally and the note use), or
+   a count put aside, asks first, the way Discard does. With none it is one tap. */
 function removeBtn(ctx, draft, ei) {
   const locked = !!draft.timed;
   const b = el('button', {
-    class: 'gv-icon-btn gv-icon-btn-small', type: 'button',
+    class: 'gv-icon-btn gv-icon-btn-small gv-log-remove', type: 'button',
     'aria-label': locked ? 'Remove exercise — finish or discard the timed session first' : 'Remove exercise',
   }, ico('x'));
   if (locked) b.disabled = true;
   b.addEventListener('click', () => {
     if (locked) { ctx.notice('Finish or discard the timed session first — removing an exercise mid-clock would log the rest against the wrong one.'); return; }
-    draft.entries.splice(ei, 1);
-    markActive(ctx);
-    ctx.rerender();
+    const entry = draft.entries[ei];
+    /* By identity: the list may have changed while the question was open. */
+    const remove = () => {
+      const at = draft.entries.indexOf(entry);
+      if (at < 0) return;
+      draft.entries.splice(at, 1);
+      markActive(ctx);
+      ctx.rerender();
+    };
+    const logged = entry.sets.filter(s => s.parked || setWorthSaving(entry, s)).length;
+    if (!logged) { remove(); return; }
+    new ConfirmModal(ctx.app, {
+      title: `Remove ${entry.exercise}?`, message: `Its ${countLabel(logged, 'logged set')} will be removed too.`, confirmLabel: 'Remove',
+      onConfirm: remove,
+    }).open();
   });
   return b;
 }
