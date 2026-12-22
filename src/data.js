@@ -780,7 +780,8 @@ function makeIo(plugin) {
   async function createExercise(ex) {
     await ensureFolder(paths.exercises());
     const path = `${paths.exercises()}/${safeName(ex.name)}.md`;
-    const fm = { type: ex.type, muscles: ex.muscles, equipment: ex.equipment, unit: ex.unit, motion_sensitivity: ex.motion_sensitivity, image: ex.image, video: ex.video };
+    const fm = { type: ex.type, muscles: ex.muscles, equipment: ex.equipment, unit: ex.unit, motion_sensitivity: ex.motion_sensitivity, image: ex.image, video: ex.video,
+      pattern: ex.pattern, difficulty: ex.difficulty, explosive: ex.explosive };
     return writeIfAbsent(path, serializeFrontmatter(fm) + '\n' + (ex.note ? ex.note + '\n' : ''));
   }
 
@@ -1430,7 +1431,9 @@ function makeIo(plugin) {
     await ensureFolder(paths.plans());
     await ensureFolder(paths.workouts());
     await ensureFolder(paths.goals());
-    for (const ex of SEED_EXERCISES) await createExercise(ex);
+    /* What a swap goes by is looked up in the built-in list (swap.js), so a later correction
+       reaches every vault: it is not copied into the note. */
+    for (const { pattern, difficulty, explosive, ...ex } of SEED_EXERCISES) await createExercise(ex);
     /* The starter plan arrives ACTIVE only when nothing else could drive
        Today. Re-running setup used to re-create a deleted starter flagged
        active beside the user's own plan, and Today switched to it. (An

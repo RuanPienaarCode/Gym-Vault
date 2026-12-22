@@ -80,6 +80,9 @@ const DEFAULT_SETTINGS = {
      it): 'kg' | 'lb'. A saved note is never rewritten, only read in it. Body
      weight stays in kg. Anything else reads as kg (units.weightUnit). */
   weightUnit: 'kg',
+  /* The kit there is, as the exercises name it (swap.js kitChoices). Empty is "not filled
+     in": swaps then go by bodyweight plus what that day's session uses. */
+  equipmentHave: [],
 };
 
 /* How a guided session is played — [key, name, description]. Keys are what
