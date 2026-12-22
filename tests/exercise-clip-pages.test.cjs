@@ -219,6 +219,31 @@ check('L1 library preview: an icon while it loads, the clip, and "No pictures ye
   assert.strictEqual(previewClip(b.ctx, b.ctx.data.exercises[1], host()), null);
 });
 
+check('G10 full screen holds one large sheet, and closing lets it go: while it plays, downloads or decodes', async () => {
+  const lift = C.clipNamed('Kettlebell Deadlift'); assert.ok(C.LARGE.deadlift, 'with the real list');
+  const held = () => imgs.live.map(i => (/-large\./.test(i.src) ? 'large' : 'usual'));
+  const make = H.document.createElement; let decoding = null;
+  const open = plugin => { openMediaViewer(plugin.app, { name: lift.name, frames: [], skin: 'apex', settings: plugin.settings, clip: { plugin, clip: lift } }); return H.modals[H.modals.length - 1]; };
+  const fresh = () => ({ settings: { gymFolder: 'Gym', animateMedia: true }, app: { vault: X.vault() } });
+  try {
+    let plugin = fresh(), m = open(plugin); await settle();
+    assert.deepStrictEqual(held(), ['large'], 'the usual one went when the large one came');
+    m.close(); await settle(); assert.deepStrictEqual(held(), []);
+
+    plugin = fresh(); net.mode = 'wait'; m = open(plugin); await settle(); net.waiting.shift()(); await settle();
+    assert.deepStrictEqual(held(), ['usual']); assert.strictEqual(net.waiting.length, 1, 'the large one is on its way');
+    m.close(); await settle(); assert.deepStrictEqual(held(), []);
+    net.waiting.shift()(); await settle(); assert.deepStrictEqual(held(), [], 'it came after closing');
+
+    net.mode = 'ok'; const n = drawn.length;
+    H.document.createElement = t => { const x = make(t); if (t === 'img') x.decode = () => (/-large\./.test(x.src) ? new Promise(ok => { decoding = ok; }) : Promise.resolve()); return x; };
+    m = open(plugin); await settle(); assert.ok(decoding, 'the large one is decoding');
+    m.close(); await settle(); decoding(); await settle();
+    assert.deepStrictEqual(held(), []); assert.ok(!drawn.slice(n).some(d => /-large\./.test(d[3])), 'and it was never drawn');
+    assert.strictEqual(H.timers.size, 0);
+  } finally { H.document.createElement = make; }
+});
+
 check('G8 a large sheet is fetched only by the movement in full screen, never by a page or the photos', async () => {
   X.madeUpLarge(C.clipNamed('Dead Bug'));
   const large = () => net.asked.filter(u => /-large\./.test(u));

@@ -463,8 +463,8 @@ You see it on the live set, on the exercise page and full screen, where a
   `Gym/Attachments/Exercise clips/`. Until it arrives, or with no connection,
   the exercise shows its usual pictures. No note is changed. You can delete the
   folder at any time; a clip is downloaded again when next needed.
-- Some of the standing exercises also have a larger, sharper clip (a few hundred
-  KB) for full screen only. It is downloaded and kept the first time you open that
+- Some of the standing exercises also have a larger, sharper clip (about
+  200 to 290 KB) for full screen only. It is downloaded and kept the first time you open that
   exercise full screen. The usual clip plays until it arrives, and carries on with
   no connection.
 

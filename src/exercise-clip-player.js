@@ -8,7 +8,7 @@
    Nothing is put in `host` until the first frame can be drawn: until then, and for good if the clip cannot be had, whatever
    the caller put there is what shows. onReady and onFail each fire at most once.
 
-   FULL SCREEN also has a larger sheet for some clips (LARGE, about 22 MB decoded). The usual one plays first; the larger is
+   FULL SCREEN also has a larger sheet for some clips (LARGE, 18 to 27 MB decoded). The usual one plays first; the larger is
    downloaded meanwhile, and once decoded takes over between two ticks: same canvas, frame and beat, only sharper. The usual
    one is let go in that same step. If the larger cannot be had, the usual one just plays on.
 
