@@ -33,6 +33,7 @@ const { motionAvailable, startMotionCounter } = require('./motion-source');
 const { sensitivityKey, motionKey, motionPref, initialMotion, chooseMotion, motionFailureCopy } = require('./motion-count');
 const { resolveExerciseImages } = require('./page-exercise-detail');
 const pageLog = require('./page-log');
+const { readUnitOf } = pageLog;
 const { noteActivity } = require('./draft-store');
 const { buildRows, finishSession, growToSchedule, keepDraft, saveMotionPref } = pageLog;
 const { EndSessionModal, ConfirmModal } = require('./modals');
@@ -50,8 +51,8 @@ const { weightUnit, unitLabel, unitWord, weightStep, aimText, lastWeight, workou
 /* The lifter's weight unit (issue #29): what the weight box, its stepper and
    every weight on these screens are labelled in. Never a conversion. */
 const liftUnit = ctx => ((ctx && ctx.state && ctx.state.logDraft) || {}).weightUnit || weightUnit(ctx && ctx.settings);
-/* Saved history in that unit: ctx.data is read in the setting's. */
-const historyOf = ctx => workoutsIn(ctx.data.workouts, weightUnit(ctx.settings), liftUnit(ctx));
+/* Saved history in that unit. */
+const historyOf = ctx => workoutsIn(ctx.data.workouts, readUnitOf(ctx), liftUnit(ctx));
 const chrome = require('./live-chrome');
 const lines = require('./session-lines');
 

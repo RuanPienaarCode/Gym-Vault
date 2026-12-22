@@ -112,6 +112,11 @@ const ask = (item, workouts, o) => P.recordPrompt(item, { plan: MAIN, workouts, 
     assert.strictEqual(ask(item, [go]), null, 'a go alone is no last session');
   });
 
+  await check('an exercise already done today, in a challenge go or a session, gets no prompt', () => {
+    const go = did(TODAY, 'Push-ups', ...reps(11)); go.fm.kind = 'challenge';
+    assert.strictEqual(ask(it('Push-ups', '8-15'), [did(ago(3), 'Push-ups', ...reps(10, 10, 10)), go]), null);
+  });
+
   /* ---- the live screen ---- */
   const live = async (planBody, workouts, fm, exercises) => {
     const b = await H.boot({ planBody, workouts, exercises, settings: { guideRestSeconds: 0, soundMode: 'silent' } });

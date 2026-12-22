@@ -114,13 +114,14 @@ function readWorkout(w, noteUnit, unit) {
 const ownRows = w => (w && (w.savedRows || w.rows)) || [];
 
 /* Workouts already read in `from`, read in `to` instead - from the notes' own
-   cells where they have them, so 135 lb is 135 and not 134.9. */
+   cells where they have them, so 135 lb is 135 and not 134.9. A note whose header
+   names no unit (weightUnit null) is taken as it is, as readWorkout does. */
 function workoutsIn(workouts, from, to) {
   if (norm(from) === norm(to)) return workouts;
   return (workouts || []).map(w => {
     const own = Object.assign({}, w, { rows: ownRows(w) });
     delete own.savedRows;
-    return readWorkout(own, w.savedRows ? w.weightUnit : norm(from), to);
+    return readWorkout(own, w.weightUnit === undefined ? norm(from) : w.weightUnit, to);
   });
 }
 

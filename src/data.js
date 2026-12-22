@@ -417,8 +417,13 @@ function makeIo(plugin) {
 
   /* ---- load everything ------------------------------------------------ */
 
+  /* The plans of the last load: what setActivePlan knows of a note it cannot read now. */
+  let loadedPlans = [];
+
   async function loadAll() {
-    const data = { profile: { fm: {}, body: '' }, body: [], exercises: [], plans: [], goals: [], workouts: [], present: false, unreadable: 0, unreadablePaths: [], duplicateExercises: [], missingExercises: [], foldedHeadings: [], rootExists: false };
+    /* The one unit this load reads weights in: the setting can change while it runs. */
+    const unit = weightUnit(plugin.settings);
+    const data = { weightUnit: unit, profile: { fm: {}, body: '' }, body: [], exercises: [], plans: [], goals: [], workouts: [], present: false, unreadable: 0, unreadablePaths: [], duplicateExercises: [], missingExercises: [], foldedHeadings: [], rootExists: false };
     /* Mid-index (a fresh device, a big iCloud sync) an individual read can
        fail while the rest are fine. Skipping the file that failed and
        counting it beats losing the entire load to one bad read. */
@@ -492,7 +497,7 @@ function makeIo(plugin) {
       const { fm, body } = parseFrontmatter(text);
       /* In the unit of the setting, whatever unit the note was written in (units.readWorkout). */
       data.workouts.push(readWorkout({ name: f.basename, file: f, fm, rows: tableByHeader(body, WORKOUT_COLUMNS) },
-        tableWeightUnit(tableHeaderLabels(body)), weightUnit(plugin.settings)));
+        tableWeightUnit(tableHeaderLabels(body)), unit));
       data.present = true;
     }
     /* Sorted by stats.compareWorkouts, the one order for workout notes: by
@@ -507,9 +512,10 @@ function makeIo(plugin) {
        history in `weightUnit`; `readUnit` is what the rows above are in. */
     for (const g of data.goals) {
       if (g.fm.metric !== 'exercise-weight') continue;
-      g.readUnit = weightUnit(plugin.settings);
+      g.readUnit = unit;
       g.weightUnit = goalWeightUnit(g.fm, goalCreatedISO(g), data.workouts, g.readUnit);
     }
+    loadedPlans = data.plans;
     /* Plans and goals name exercises; a renamed or deleted note leaves the
        name pointing at nothing. Said out loud on the Exercises page. */
     data.missingExercises = findMissingExercises(data);
@@ -892,7 +898,8 @@ function makeIo(plugin) {
           away = true;
           if (want) tell(awayText(p.name));
           /* An add-on, or a plan already off, needed no write. */
-          else if (!p.fm || (mainPlansOf([p]).length && String(p.fm.active) === 'true')) tell(`"${p.name}" hasn't downloaded to this device yet, so it may still be switched on. Once it is here, make your main plan active again.`);
+          const known = p.fm ? p : loadedPlans.find(l => l.file.path === p.file.path);
+          if (!want && (!known || (mainPlansOf([known]).length && String(known.fm.active) === 'true'))) tell(`"${p.name}" hasn't downloaded to this device yet, so it may still be switched on. Once it is here, check it on the Plans page.`);
           return;
         }
         if (!p.fm) return;   // a note with no record here: nothing in memory to update

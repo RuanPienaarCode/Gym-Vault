@@ -101,8 +101,8 @@ function questFor(ctx, ledger) {
     today: todayISO(), weekStart: weekStartOf(ctx), ledger,
   });
 }
-function medalsFor(ctx, workouts) {
-  return R.medals({ workouts: workouts || ctx.data.workouts, exercises: ctx.data.exercises, weekStart: weekStartOf(ctx), unit: weightUnit(ctx.settings) });
+function medalsFor(ctx, workouts, unit) {
+  return R.medals({ workouts: workouts || ctx.data.workouts, exercises: ctx.data.exercises, weekStart: weekStartOf(ctx), unit: unit || weightUnit(ctx.settings) });
 }
 
 /* ---- the inputs a finished session was earned from ---- */
@@ -133,7 +133,8 @@ function awardsFor(ctx, draft, rows, workoutKey, ledgerState, inputs, keySuffix)
   return R.awardsForSession({
     workoutKey, keySuffix, date: draft.date, sets: rows, records: inp.records, workouts: inp.workouts, kind: draft.kind,
     daysOn: ctx.daysOn, exercises: ctx.data.exercises, weekStart: weekStartOf(ctx),
-    settings: ctx.settings, ledgerState,
+    /* A record is in the unit its session was typed in, not a setting changed since. */
+    settings: draft.weightUnit ? { ...ctx.settings, weightUnit: draft.weightUnit } : ctx.settings, ledgerState,
   });
 }
 
@@ -157,8 +158,8 @@ function preview(ctx, draft, sess, rows) {
     let medalsBefore = null, medalsAfter = null;
     if (awards.length) {
       const mine = { name: 'pending', fm: { date: draft.date }, rows, file: { path: 'pending' } };
-      medalsBefore = medalsFor(ctx, inputs.workouts);
-      medalsAfter = medalsFor(ctx, inputs.workouts.concat([mine]));
+      medalsBefore = medalsFor(ctx, inputs.workouts, draft.weightUnit);
+      medalsAfter = medalsFor(ctx, inputs.workouts.concat([mine]), draft.weightUnit);
     }
     return { awards, totalBefore, medalsBefore, medalsAfter };
   };
@@ -213,7 +214,7 @@ async function awardFinished(ctx, draft, rows, path) {
   if (!draft || draft.rewardsAwarded) return null;
   draft.rewardsAwarded = true;
   /* The session's own id (the key suffix, should its path already be paid), fixed here so a retry is the same session. */
-  const job = { path, date: draft.date, rows, records: [], kind: draft.kind, sessionId: draft.startedAt || Date.now() };
+  const job = { path, date: draft.date, rows, records: [], kind: draft.kind, weightUnit: draft.weightUnit, sessionId: draft.startedAt || Date.now() };
   try {
     const inputs = sessionInputs(ctx, draft);
     job.records = (inputs.records || []).slice();
@@ -251,7 +252,7 @@ async function retryOne(ctx, job, when) {
     if (!ledgerState || ledgerState.unreadable) return;
     /* The suffix the first try chose stands; a job that never got that far decides now (nothing of it can be in the ledger). */
     if (job.keySuffix == null) job.keySuffix = R.sessionKeySuffix(ledgerState, job.path, job.sessionId);
-    const awards = awardsFor(ctx, { date: job.date, kind: job.kind }, job.rows, job.path, ledgerState, { records: job.records, workouts: ctx.data.workouts }, job.keySuffix);
+    const awards = awardsFor(ctx, { date: job.date, kind: job.kind, weightUnit: job.weightUnit }, job.rows, job.path, ledgerState, { records: job.records, workouts: ctx.data.workouts }, job.keySuffix);
     let appended = [];
     if (awards.length) {
       const res = await ctx.io.appendRewards(awards);

@@ -12,9 +12,11 @@ const { recapEl } = require('./recap');
 const { todayISO, fmtShort, fromISO, toISO } = require('./dates');
 const { setCounts, sameName, workoutDate, countLabel } = require('./stats');
 const { targetFirstNumber, targetWeight, targetIsDuration, targetDurationSeconds, itemSets } = require('./plan-parse');
-const { weightUnit, unitLabel, unitWord, targetWeightIn, aimText, ownRows } = require('./units');
+const { weightUnit, unitLabel, unitWord, targetWeightIn, aimText, ownRows, workoutsIn } = require('./units');
 /* An edit is in its note's own unit (it is saved back under that header); a live
    draft is in the unit of the setting. */
+/* The unit ctx.data was read in (loadAll says): not the setting, which can be newer. */
+const readUnitOf = ctx => ctx.data.weightUnit || weightUnit(ctx.settings);
 const liftUnitOf = (ctx, draft) => (draft && draft.weightUnit) || weightUnit(ctx.settings);
 
 const { FormModal, ConfirmModal, EndSessionModal } = require('./modals');
@@ -541,7 +543,9 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
      at the machine, without leaving the log. */
   /* An edit's own note is not "last time" for itself. */
   const history = draft.editing ? ctx.data.workouts.filter(w => !(w.file && w.file.path === draft.editing)) : ctx.data.workouts;
-  const recap = recapEl(history, entry, 'gv-log-recap', { unit: weightUnit(ctx.settings) });
+  /* In the unit of the boxes beside it. */
+  const unit = liftUnitOf(ctx, draft);
+  const recap = recapEl(workoutsIn(history, readUnitOf(ctx), unit), entry, 'gv-log-recap', { unit });
   if (recap) card.append(recap);
 
   const rows = el('div', { class: 'gv-log-sets' });
@@ -927,4 +931,4 @@ async function finishSession(ctx, draft) {
   ctx.reload();
 }
 
-module.exports = { render, startDraft, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, saveMotionPref, startEdit, editDraftFrom };
+module.exports = { readUnitOf, render, startDraft, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, saveMotionPref, startEdit, editDraftFrom };

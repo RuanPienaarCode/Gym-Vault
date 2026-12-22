@@ -123,4 +123,11 @@ check('the unit of a weight goal can be corrected in its form', () => {
   assert.strictEqual(goalFm(v, g.fm, undefined, 'kg').weight_unit, 'lb');
   assert.ok(!goalFields({ data: { exercises: [] }, settings: {} }, { fm: { metric: 'exercise-reps' } }).some(x => x.key === 'weight_unit'));
 });
+check('the loaded data says which unit it was read in, and a note naming no unit is never converted', async () => {
+  const plain = note('2026-11-20', 'kg', [5, 70]); plain[1] = plain[1].replace('Weight (kg)', 'Weight');
+  const { data } = await load('lb', [...FILES(), plain]);
+  assert.strictEqual(data.weightUnit, 'lb');
+  assert.strictEqual(data.workouts[2].weightUnit, null, 'fixture');
+  assert.strictEqual(loadSrc('units.js').workoutsIn(data.workouts, 'lb', 'kg')[2].rows[0].weight_kg, '70');
+});
 run('audit-1222 mixed units');

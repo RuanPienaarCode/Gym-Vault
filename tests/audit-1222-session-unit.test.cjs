@@ -53,6 +53,27 @@ const switchTo = (b, unit) => { b.ctx.settings.weightUnit = unit; b.ctx.data.wor
       assert.strictEqual(text(b, '.gv-goal-mini-nums'), reads); H.killProcess();
     }
   });
+  await check('while the new setting is still loading, history is converted from the unit it was read in', async () => {
+    const b = await H.boot({ planBody: '## D (any)\n\n- Goblet Squat | 2 x 8\n', workouts: history('kg'), settings: { weightUnit: 'kg', guideRestSeconds: 0, soundMode: 'silent' } });
+    b.ctx.data.weightUnit = 'kg'; start(b);
+    b.ctx.settings.weightUnit = 'lb'; b.ctx.state.session = null; b.ctx.enterGuided();
+    const again = H.page(b.ctx).querySelectorAll('button').find(x => /Start/.test(x.textContent)); if (again) H.click(again);
+    H.advance(6000);
+    assert.match(H.page(b.ctx).textContent, /8 × 20 kg/);
+  });
+  await check('the log card shows last time in the unit of the boxes beside it', async () => {
+    const b = await H.boot({ planBody: '## D (any)\n\n- Goblet Squat | 2 x 8\n', workouts: history('kg'), goals: [goal('kg')], settings: { weightUnit: 'kg' } });
+    const p = b.ctx.data.plans[0]; b.ctx.startLog(p, p.model.days[0]); switchTo(b, 'lb');
+    assert.match(H.page(b.ctx).textContent, /8 × 20 kg/); assert.doesNotMatch(H.page(b.ctx).textContent, /44\.1/);
+  });
+  await check('the rewards line for a best names the session\'s unit', () => {
+    const flow = require('../src/rewards-flow');
+    const ctx = { data: { workouts: [], exercises: [H.ex('Goblet Squat', { unit: 'kg' })] }, settings: { weightUnit: 'lb', weekStart: 'mon' }, state: {}, daysOn: () => [] };
+    const rec = { key: 'goblet squat:weight', exercise: 'Goblet Squat', kind: 'weight', val: 50, prev: 45 };
+    const rows = [{ exercise: 'Goblet Squat', set: 1, reps: '8', weight_kg: '50', seconds: '', note: '', distance_km: '' }];
+    const pay = draft => JSON.stringify(flow.awardsFor(ctx, { date: todayISO(), ...draft }, rows, 'Gym/Workouts/x.md', { entries: [], keys: new Set() }, { records: [rec], workouts: [] }));
+    assert.match(pay({ weightUnit: 'kg' }), /50 kg/); assert.match(pay({}), /50 lb/);
+  });
   for (const [n, e] of results) console.log(e ? `  FAIL ${n}\n       ${String(e.stack).split('\n').slice(0, 6).join('\n')}` : `  ok   ${n}`);
   const bad = results.filter(r => r[1]).length;
   if (bad) { console.error(`${bad} of ${results.length} FAILED`); process.exit(1); }

@@ -204,8 +204,9 @@ function recordPrompt(item, { plan, workouts, exercises, unit, today }) {
   if (!range) return null;
 
   const day = today || todayISO();
+  if ((workouts || []).some(w => workoutDate(w) === day && (w.rows || []).some(r => sameName(r.exercise, item.exercise)))) return null;
   const last = lastSession(workouts, item.exercise, day);
-  if (!last || last.date === day || daysBetween(last.date, day) >= BREAK_DAYS) return null;
+  if (!last || daysBetween(last.date, day) >= BREAK_DAYS) return null;
   const hit = kind === 'weight' ? r => liftedWeight(r) >= best && num(r.reps) >= range.high : r => num(r[kind]) >= range.low;
   if (last.rows.filter(hit).length < itemSets(item)) return null;
 

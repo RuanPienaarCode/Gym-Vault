@@ -89,16 +89,17 @@ check('updateWorkout leaves an undownloaded session note alone, and says so', as
   assert.ok(r.error);
 });
 check('setActivePlan: only a main plan that stays on is named, and the switch is not called unsaved', async () => {
-  const run2 = async fm => {
+  const run2 = async (fm, only) => {
     const v = makeVault(files().map(([p, t]) => [p, p === A ? `---\n${fm}\n---\n## Core (mon)\n\n- Alpha Hold | 3 x 30s\n` : t]));
     const io = makeIo(makePlugin(v)), d = await io.loadAll();
     v.undownload(A); notices.length = 0;
-    assert.strictEqual(await io.setActivePlan(d.plans, d.plans.find(p => p.name === 'B')), true);
+    assert.strictEqual(await io.setActivePlan(only ? d.plans.filter(p => p.name === 'B') : d.plans, d.plans.find(p => p.name === 'B')), true);
     return notices.slice();
   };
   const main = await run2('active: true');
-  assert.strictEqual(main.length, 1); assert.match(main[0], /"A" hasn't downloaded.*still be switched on/); assert.doesNotMatch(main[0], /nothing was saved/);
+  assert.strictEqual(main.length, 1); assert.match(main[0], /"A" hasn't downloaded.*still be switched on/); assert.doesNotMatch(main[0], /nothing was saved|active again/);
   assert.deepStrictEqual(await run2('parallel: true'), []);
+  assert.deepStrictEqual(await run2('parallel: true', true), [], 'the pages hand over the main plans only');
 });
 check('a note that was never read (loaded while undownloaded) is not rebuilt from nothing', async () => {
   const v = makeVault(files(), { emptyRead: [A, EX] });
