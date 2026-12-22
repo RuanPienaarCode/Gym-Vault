@@ -219,8 +219,8 @@ function sparkline(points, w, h, label) {
    The shape here is a chunked accordion. Each blank-line-separated group
    becomes a chunk with a permanently visible HEADLINE and a body that
    collapses. That choice is deliberate and safety-driven: these intros
-   carry medical red flags ("stop and get assessed if you get: leaking
-   urine…", "get it looked at"). An earlier version classified paragraphs
+   carry medical red flags ("stop and get advice if you get: sharp
+   pain…", "get it looked at"). An earlier version classified paragraphs
    as safety-critical by keyword and kept those expanded — but the matcher
    demonstrably missed a real warning paragraph that never says "stop" or
    "see a doctor". Hiding a red flag behind a button is a worse failure
@@ -243,9 +243,9 @@ const groups = lines => {
 const paragraphs = lines => groups(lines).map(g => g.map(l => l.trim()).join(' ').trim()).filter(Boolean);
 
 /* An ALL-CAPS lead-in ending in ":" or "." is this vault's headline
-   convention ("THE WEEK:", "PHASE 1 OF 4 — FOUNDATION.", "STOP AND GET
-   ASSESSED IF YOU GET:"). `[^a-z]` is the test: a lead-in has no lowercase. */
-/* A parenthetical may carry lowercase ("WHILE REBUILDING (to 11 Sep):")
+   convention ("THE WEEK:", "PART 1 OF 3 — GROUNDWORK.", "STOP AND GET
+   ADVICE IF YOU GET:"). `[^a-z]` is the test: a lead-in has no lowercase. */
+/* A parenthetical may carry lowercase ("WHILE TRAVELLING (to 20 Mar):")
    without disqualifying the lead-in. */
 const LEAD_IN = /^([A-Z](?:[^a-z(]|\([^)]*\)){2,70}?[:.])(\s+|$)/;
 const UL = /^\s*[-*]\s+(.*)$/;
@@ -317,7 +317,7 @@ const words = text => {
 };
 
 /* Groups → [{label, blocks}]. A group that is ONLY a lead-in adopts the
-   next group as its body, so "THE RULES FOR THESE TWO WEEKS:" followed by
+   next group as its body, so "THE RULES FOR THIS SAMPLE BLOCK:" followed by
    a bullet list reads as one chunk rather than an empty header. */
 function chunks(lines) {
   const raw = groups(lines).map(g => {
@@ -342,7 +342,7 @@ function chunks(lines) {
     /* A group that is only a lead-in adopts the next group as its body. */
     if (prev && prev.label && !prev.blocks.length) { prev.blocks = c.blocks; continue; }
     /* A bare list is never its own topic — it continues whatever introduced
-       it. Left alone, "THE RETURN-TO-RUNNING CHECKS." became a chunk with no
+       it. Left alone, "THE READY-TO-START CHECKS." became a chunk with no
        checks in it, and the checks became a chunk headlined by their own
        first item. */
     if (prev && !c.label && c.blocks.length && c.blocks.every(b => b.kind !== 'p')) {
@@ -352,8 +352,8 @@ function chunks(lines) {
     out.push(c);
   }
   /* Unlabelled chunks still need a visible headline, so summarise them —
-     that is what keeps a warning with no caps lead-in ("Leaking or dragging
-     during a run…") on screen. A DERIVED headline is a sentence opening, not
+     that is what keeps a warning with no caps lead-in ("Wobbling or slipping
+     during a step…") on screen. A DERIVED headline is a sentence opening, not
      a section title, so it is flagged and presented differently. */
   for (const c of out) {
     if (c.label) continue;

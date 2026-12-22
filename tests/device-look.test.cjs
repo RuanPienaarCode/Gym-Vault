@@ -1,7 +1,7 @@
 'use strict';
 /* STYLE ON THIS DEVICE ONLY (16 Nov 2026). Two people share one vault, and so
-   one data.json synced over iCloud. Ruan trains on Apex; his wife wants Calm +
-   Olive on her phone. Without a device choice, whoever picks a style last
+   one data.json synced over iCloud. One wants Apex; the other wants Calm +
+   Olive on their own phone. Without a device choice, whoever picks a style last
    repaints the other phone.
 
    What can go wrong silently, and what this pins:

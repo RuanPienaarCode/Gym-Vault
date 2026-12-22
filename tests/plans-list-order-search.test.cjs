@@ -43,7 +43,7 @@ function makeDay(name, weekday, items) {
   return { name, weekday, notes: [], items: items || [], parts: (items || []).map(item => ({ kind: 'item', item })) };
 }
 
-/* The real vault's shape: ~35 plans, the active one in the middle, two
+/* A large vault's shape: many plans, the active one in the middle, two
    parallel plans and one parallel+fallback plan scattered through it. */
 const A = makePlan('9 Foundations', {}, [makeDay('Foundations', 'mon')]);
 const B = makePlan('Get Over The Bar', {}, [makeDay('Pull Priority', 'mon')]);

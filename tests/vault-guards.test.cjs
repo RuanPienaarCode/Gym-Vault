@@ -119,7 +119,7 @@ const ioFor = v => makeIo({ app: { vault: v }, settings: { gymFolder: 'Gym' }, _
      the caller is a landmine once anyone reads it after the await. */
   {
     const { v } = makeVault([]);
-    const values = { date: '2026-08-29', weight_kg: '83.1', chest_cm: '', note: '' };
+    const values = { date: '2026-08-29', weight_kg: '111.1', chest_cm: '', note: '' };
     await ioFor(v).appendBodyRow(values);
     assert.deepStrictEqual(Object.keys(values).sort(), ['chest_cm', 'date', 'note', 'weight_kg'],
       'the caller\'s object had keys deleted out from under it');
