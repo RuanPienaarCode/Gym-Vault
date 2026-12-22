@@ -329,6 +329,12 @@ function render(ctx, root) {
   const both = overlapUi.prepare(ctx, plan, resolved.day, { choices: (ctx.state.setupUi && ctx.state.setupUi.overlap) || {}, unitOf: name => unitOf(ctx, name) });
   const { day } = both;
   const ui = uiState(ctx, day);
+  /* A choice can leave one exercise, or bring a second one back: the opening mode follows,
+     until the person picks one. */
+  if (both.list.length && !ui.picked) {
+    const one = oneNonRunExercise(ctx, day);
+    ui.mode = one ? 'reps' : ui.remember; ui.oneExercise = one && ui.remember === 'timed';
+  }
 
   /* setup is reset HERE, not in the back button's own click handler — this
      runs on every way off the screen (Back, a primary-tab tap, the vault
@@ -379,7 +385,7 @@ function render(ctx, root) {
     }, name);
     b.addEventListener('click', () => {
       if (ui.mode === key) return;
-      ui.mode = key; ui.remember = key; ui.oneExercise = false; ctx.rerender();
+      ui.mode = key; ui.remember = key; ui.oneExercise = false; ui.picked = true; ctx.rerender();
     });
     modes.append(b);
   }

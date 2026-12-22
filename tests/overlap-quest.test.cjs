@@ -60,6 +60,17 @@ t.check('two days of one name: one log stands in for one of them', () => {
   assert.strictEqual(quest(plans, [F.note(T, 'Example Plan', 'Lower A', held(3), [F.LINE])]).target, 8, 'five for the pair, and the other day is still asked for');
 });
 
+t.check('two days of one name: the log stands in for the one on its own weekday', () => {
+  const D = require('../src/dates'), other = D.weekdayKey(D.addDays(T, 1));
+  const day = (wk, n) => `## Lower A (${wk})\n\n- Plank | ${n} x 40s\n\n`;
+  const add = F.ADDON('- Plank | 5 x 30s');
+  for (const body of [day(other, 3) + day(F.wkToday(), 6), day(F.wkToday(), 6) + day(other, 3)]) {
+    assert.strictEqual(quest([F.plan('Example Plan', body, { active: 'true' }), add], [F.note(T, 'Example Plan', 'Lower A', held(6), [F.LINE])]).target, 9);
+  }
+  const yes = D.weekdayKey(D.startOfWeek(T, 'mon')), first = yes === F.wkToday() ? other : yes;
+  assert.strictEqual(quest([F.plan('Example Plan', day(first, 3) + day(F.wkToday(), 6), { active: 'true' }), add], [F.note(T, 'Example Plan', 'Lower A', held(6), [F.LINE])]).target, 9);
+});
+
 /* ---- XP ---- */
 const ctxOf = (plans, workouts) => {
   const lines = [];

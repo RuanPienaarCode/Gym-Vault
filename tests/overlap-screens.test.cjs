@@ -200,6 +200,15 @@ t.check('the pressed choice keeps the focus on the setup screen, whatever the ex
   assert.ok(now !== was, 'drawn again'); assert.ok(document.activeElement === now, 'and still focused');
 });
 
+t.check('a choice that leaves one exercise opens set by set, and a mode picked by hand stays', async () => {
+  const on = re => btn(page(b), re).getAttribute('aria-checked') || String(/\bon\b/.test(btn(page(b), re).className));
+  const b = await setup({ plans: [F.MAIN(), F.ADDON('- Plank | 2 x 30s')], workouts: [doneNote()], settings: { guideMode: 'timed' } }, 1);
+  tap(cards(page(b))[0], /^Do it again$/);
+  assert.strictEqual(b.ctx.state.setupUi.mode, 'reps', 'one exercise is not a circuit');
+  tap(page(b), /^Timed circuit/); tap(cards(page(b))[0], /^Count it$/); tap(cards(page(b))[0], /^Do it again$/);
+  assert.strictEqual(b.ctx.state.setupUi.mode, 'timed'); assert.strictEqual(on(/^Timed circuit/), 'true');
+});
+
 /* ---- finishing ---- */
 const finish = async b => { tap(page(b), /^(Save session|Finish.*)$/); H.advance(2000); await H.flush(); };
 t.check('finishing saves one note that names the other plan, only for what has a set', async () => {

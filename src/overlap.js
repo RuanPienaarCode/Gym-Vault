@@ -34,6 +34,7 @@ const { itemSets, rxLabel, isRestDay, isPaused, targetWeightOf, TARGET_WEIGHT } 
 const { sessionsOf, workoutDate } = require('./stats');
 const { isOpenEnded } = require('./counter-target');
 const { inKg } = require('./units');
+const { weekdayKey } = require('./dates');
 
 const text = v => String(v === null || v === undefined ? '' : v);
 const squash = v => text(v).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -227,22 +228,21 @@ function coveredIn(plan, day, notes) {
   return { items, all: names.length > 0 && items.length === names.length };
 }
 
-/* The weekly quest's planned lines, [{ plan, day, exercise, sets, per, slot? }], with the lines one
+/* The weekly quest's planned lines, [{ plan, day, exercise, sets, per, slot?, weekday? }], with the lines one
    log did together made into one: the most sets any of the plans asks for, at the fewest
    reps (`per`, null when a line is not counted in reps). `notes` are the week's sessions. `slot` tells two
-   days of one name apart: one log stands in for one of them, as in the plan's own week. */
+   days of one name apart: one log stands in for one of them, the one on its own weekday when there is one. */
 function questLines(lines, notes) {
   let left = lines.slice();
   for (const w of notes) {
     if (!listOf(w.fm).length) continue;
+    const wk = weekdayKey(workoutDate(w));
     const names = left.map(l => l.exercise).filter((n, i, all) => all.findIndex(x => same(x, n)) === i);
     for (const name of names) {
-      const first = new Map();
-      const group = left.filter(l => {
-        if (l.merged || !same(l.exercise, name) || !(isOwn(w, l.plan, l.day) || covers(w, l.plan, l.day, name))) return false;
-        const k = squash(coverText(l.plan, l.day, ''));
-        if (!first.has(k)) first.set(k, l.slot);
-        return first.get(k) === l.slot;
+      const mine = left.filter(l => !l.merged && same(l.exercise, name) && (isOwn(w, l.plan, l.day) || covers(w, l.plan, l.day, name)));
+      const group = mine.filter(l => {
+        const alike = mine.filter(x => same(x.plan, l.plan) && same(x.day, l.day));
+        return l.slot === (alike.find(x => x.weekday === wk) || alike[0]).slot;
       });
       const blocks = new Map();
       for (const l of group) { const k = coverText(l.plan, l.day, ''); blocks.set(k, (blocks.get(k) || 0) + l.sets); }
