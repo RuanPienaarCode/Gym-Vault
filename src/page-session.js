@@ -18,7 +18,7 @@ const { el, ico, clear, fmtSeconds, segmented, numericInput, statTile } = requir
 const { recapEl } = require('./recap');
 const { todayISO } = require('./dates');
 const { DEFAULT_SETTINGS, GUIDE_REST, accentFor } = require('./constants');
-const { setCounts, goalCurrent, goalProgress, sameName } = require('./stats');
+const { setCounts, goalCurrent, goalProgress, sameName, liftedWeight } = require('./stats');
 const flow = require('./session-flow');
 const records = require('./records');
 const confetti = require('./confetti');
@@ -54,6 +54,7 @@ const chrome = require('./live-chrome');
 const lines = require('./session-lines');
 
 const FLASH_MS = 180;
+const NO_REPS_YET = 'No reps counted yet. Tap for each rep, or skip this set.';
 const HOLD_CHECKPOINT_S = 15;
 /* Most notes hold a start/finish pair, so 2 was the whole animation. Notes
    sourced from a real photo SEQUENCE (the burpee and the kettlebell front
@@ -1400,6 +1401,7 @@ function repsBody(ctx, draft, sess, entry, set, extraTop, live) {
   };
   const showRep = () => {
     countEl.textContent = String(sess.counter.count);
+    if (hintEl.textContent === NO_REPS_YET) hintEl.textContent = motionHintText(sess);
     punch(countEl, sess.counter.count);
     zone.classList.add('gv-rc-flash');
     if (flashTimer) window.clearTimeout(flashTimer);
@@ -1560,6 +1562,9 @@ function repsBody(ctx, draft, sess, entry, set, extraTop, live) {
       sess.counter = { count: sess.counter.count, lastTapAt: Date.now() };
       return;
     }
+    /* AND NOR IS A TICK ON NOTHING once the count-in is over (audit 22 Dec 2026):
+       it saved a set of 0 reps. A set that was not done is what Skip is for. */
+    if (!(sess.counter.count > 0)) { hintEl.textContent = NO_REPS_YET; return; }
     completeSet(ctx, draft, sess, set, entry, { reps: String(sess.counter.count) }, OBSERVED_REPS);
   });
 
@@ -1845,6 +1850,8 @@ function durationBody(ctx, draft, sess, entry, set, live) {
      beside a paused one. It reads heldSeconds, which is exact across a pause. */
   const stopHold = () => {
     const secs = Math.round(currentSeconds());
+    /* Nothing held yet: a tap that lands as the clock starts is not a 0-second set. */
+    if (secs <= 0) return;
     hold.running = false;
     hold.paused = false;
     hold.frozenSeconds = secs;
@@ -2052,7 +2059,7 @@ function distanceBody(ctx, draft, sess, entry, set, live) {
 
 function valueForKind(set, kind) {
   if (kind === 'seconds') return set.seconds;
-  if (kind === 'weight') return set.weight_kg;
+  if (kind === 'weight') return liftedWeight(set) === null ? null : set.weight_kg;
   if (kind === 'reps') return set.reps;
   return null;
 }

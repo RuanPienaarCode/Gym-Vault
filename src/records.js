@@ -10,7 +10,7 @@
    'weight', 'seconds'. Distance (runs) has no record concept here in v1 —
    callers simply don't call this for a distance entry. */
 
-const { exerciseBests, sameName, num, workoutDate, claimableKinds, setWeight } = require('./stats');
+const { exerciseBests, sameName, num, workoutDate, claimableKinds, liftedWeight, positive } = require('./stats');
 
 /* The three dimensions a record can exist in, in the order they are shown.
    Distance is deliberately absent: a run's record is its own thing and
@@ -92,8 +92,8 @@ function inDateOrder(workouts) {
    ('') that sorts last: it only ever ADDS a record after the dated ones, unless
    it is all there is, and then it is the baseline.
 
-   The weight column is read through stats.setWeight (0 kg is no weight), the same
-   rule exerciseBests applies, so the last entry's value is, by construction,
+   The columns are read through stats.liftedWeight and stats.positive (0 is no
+   weight, no reps and no hold), the same rules exerciseBests applies, so the last entry's value is, by construction,
    exerciseBests(...)[kind]. The guard suite asserts exactly that: this walks the
    rows to find WHEN the best moved, and if it ever disagreed with the number the
    exercise page shows, the two would be a "same figure, two rules" pair. */
@@ -106,7 +106,7 @@ function recordHistory(workouts, exercise, kind) {
     const date = workoutDate(w) || '';  // the day, not the raw string it was typed as
     for (const r of w.rows || []) {
       if (!sameName(r.exercise, exercise)) continue;
-      const v = kind === 'weight' ? setWeight(r) : num(r[column]);
+      const v = kind === 'weight' ? liftedWeight(r) : kind === 'distance' ? num(r[column]) : positive(r[column]);
       if (v === null) continue;
       if (best === null) { baseDay = date; out.push({ value: v, prev: null, date }); best = v; continue; }
       if (date === baseDay && out.length === 1) {

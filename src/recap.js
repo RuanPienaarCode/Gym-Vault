@@ -16,7 +16,7 @@
    usually come from different sets, and "160 kg" glued to "14 reps" would be a
    lift nobody did (best1RM's rule). */
 
-const { forEachExerciseRow, num, workoutDate, setWeight, claimableKinds } = require('./stats');
+const { forEachExerciseRow, num, workoutDate, setWeight, liftedWeight, claimableKinds } = require('./stats');
 const { fmtShort } = require('./dates');
 const { fmtSeconds, el } = require('./dom');
 const { weightText } = require('./units');
@@ -29,7 +29,7 @@ const hasFigure = r => ['reps', 'weight_kg', 'seconds', 'distance_km'].some(k =>
 
 /* → null when never logged, else { last, best, mostReps, longest }. */
 function exerciseRecap(workouts, exercise) {
-  let best = null, mostReps = null, longest = null, any = false;
+  let best = null, bestLifted = false, mostReps = null, longest = null, any = false;
   /* The latest DAY is "last time"; two notes on that day (a morning and an
      evening session) both belong to it, in file order (loadAll keeps it for
      equal days). A note whose date cannot be read is never "last" — it cannot
@@ -41,7 +41,9 @@ function exerciseRecap(workouts, exercise) {
     /* 0 reps is no best, as 0 kg is no load (setWeight): a row of "0" reps never makes a
        Most reps line, and never prints as "0 × 60 kg" beside a weight (audit 5 Dec 2026). */
     const rp = num(r.reps) > 0 ? num(r.reps) : null, wt = setWeight(r), sc = num(r.seconds);
-    if (wt !== null && (best === null || wt > best.weight || (wt === best.weight && (rp || 0) > (best.reps || 0)))) best = { weight: wt, reps: rp };
+    /* A weight tried for 0 reps never outranks one that was lifted (stats.liftedWeight). */
+    const lifted = liftedWeight(r) !== null;
+    if (wt !== null && (best === null || (lifted && !bestLifted) || (lifted === bestLifted && (wt > best.weight || (wt === best.weight && (rp || 0) > (best.reps || 0)))))) { best = { weight: wt, reps: rp }; bestLifted = lifted; }
     if (rp !== null && (mostReps === null || rp > mostReps.reps || (rp === mostReps.reps && (wt || 0) > (mostReps.weight || 0)))) mostReps = { reps: rp, weight: wt };
     if (sc !== null && (longest === null || sc > longest)) longest = sc;
     const d = workoutDate(w);
