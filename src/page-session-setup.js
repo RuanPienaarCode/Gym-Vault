@@ -396,7 +396,7 @@ function render(ctx, root) {
      house voice (previewText's "Nothing on this day yet…"); the button
      repeats the verdict rather than a reason, so the two never disagree. */
   const empty = !((day && day.items) || []).length;
-  const own = overlapUi.startState(both);
+  const own = overlapUi.startState(both, (ctx.state.setupUi && ctx.state.setupUi.overlap) || {});
   const refresh = () => {
     while (preview.firstChild) preview.removeChild(preview.firstChild);
     if (own) {

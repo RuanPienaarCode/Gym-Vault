@@ -134,5 +134,20 @@ check('not asked again once the second plan has its own log, or when some of it 
   const part = swapped(F.note(todayISO(), 'Example Plan', 'Lower A', F.rows('Plank', 1).concat(F.rows('Dead Bug', 2))), 'Plank > Dead Bug');
   const x = overlaps([part]).find(y => y.name === 'Plank'); assert.ok(x && !x.swapped && !x.pending);
 });
+check('swapped again for something else: what was chosen about other plans for the first one goes', () => {
+  const d = draft([set(), set()], undefined, { overlap: [{ exercise: 'Plank', lines: [F.LINE] }] }); swap(d, 'Bodyweight Squat');
+  d.overlap.push({ exercise: 'Bodyweight Squat', lines: ['Example Add-on > Core > Bodyweight Squat'] }); d.both = ['Example Add-on > Core > Bodyweight Squat'];
+  swap(d, 'Wall Sit'); assert.deepStrictEqual([d.overlap, d.both], [[{ exercise: 'Plank', lines: [F.LINE] }], []]);
+});
+check('but it stays when a set of the first one was done', () => {
+  const d = draft([set(), set()]); swap(d, 'Bodyweight Squat'); d.overlap = [{ exercise: 'Bodyweight Squat', lines: ['Example Add-on > Core > Bodyweight Squat'] }];
+  d.entries[0].sets[0].done = true; d.entries[0].sets[0].reps = '10'; swap(d, 'Wall Sit'); assert.strictEqual(d.overlap.length, 1);
+});
+check('"Do both", then swapped before any set: the second plan is still asked again', () => {
+  const w = swapped(F.note(todayISO(), 'Example Plan', 'Lower A', F.rows('Dead Bug', 3)), 'Plank > Dead Bug'); w.fm.do_both = [F.LINE];
+  assert.ok(overlaps([w]).some(y => y.name === 'Plank' && y.swapped));
+  const part = swapped(F.note(todayISO(), 'Example Plan', 'Lower A', F.rows('Plank', 1).concat(F.rows('Dead Bug', 2))), 'Plank > Dead Bug'); part.fm.do_both = [F.LINE];
+  assert.ok(!overlaps([part]).some(y => y.name === 'Plank'), 'some of it was done: both was the answer');
+});
 console.log(failed ? `swap-draft: ${failed} of ${n} FAILED` : `swap-draft OK (${n} cases)`);
 if (failed) process.exitCode = 1;

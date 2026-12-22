@@ -166,7 +166,8 @@ function findOverlaps(o) {
     const unit = o.unitOf(name), mine = linesFor(day, name);
     const base = { key, name, mine: mine.map(dose).join(' + ') };
     const line = coverText(plan.name, day.name, name);
-    if (notes.some(w => says(w, line, 'do_both'))) continue;
+    /* Swapped away before a set of it was saved: "both" did not happen, so it is asked again. */
+    if (notes.some(w => says(w, line, 'do_both') && !(swappedOut(w.fm, name) && !setsOf(w, name)))) continue;
     const did = again ? [] : notes.filter(w => setsOf(w, name) && text(w.fm.plan).trim() && !same(w.fm.plan, plan.name) && !asleep(w.fm.plan));
     if (did.length) {
       const note = did.find(w => says(w, line)) || did[0];

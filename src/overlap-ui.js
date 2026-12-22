@@ -41,8 +41,8 @@ const nothingLeft = list => (list.some(x => x.swapped) ? 'Nothing left to do her
 /* Those that are on hold as well, as a day's lines: what the pain check said comes first. */
 const sweptAway = list => list.filter(x => x.swapped && x.held).map(x => ({ exercise: x.name }));
 /* The Start button in the cases of its own, or null: { label, off }. */
-function startState(o) {
-  if (!o.ready) return { label: o.list.some(x => x.blocks) ? 'Pick one first' : 'Pick a target first', off: true };
+function startState(o, choices) {
+  if (!o.ready) return { label: o.list.some(x => x.blocks && !isReady([x], choices)) ? 'Pick one first' : 'Pick a target first', off: true };
   if (!o.nothing) return null;
   return o.count.length ? { label: 'Count for both plans', off: false } : { label: o.list.some(x => x.swapped) ? 'Nothing to start' : 'All done for today', off: true };
 }
@@ -177,7 +177,7 @@ class OverlapSheet extends Modal {
     clear(this.bodyEl); clear(this.acts);
     const first = sweptAway(p.list);
     this.bodyEl.append((first.length && holdsBox(ctx, { items: first })) || '', ...cards(plan, p.list, this.choices, () => this.draw()), p.nothing ? el('p', { class: 'gv-both-why' }, nothingLeft(p.list)) : '');
-    const s = startState(p) || { label: 'Start session', off: false };
+    const s = startState(p, this.choices) || { label: 'Start session', off: false };
     const go = el('button', { class: 'gv-btn is-main', type: 'button' }, s.label);
     go.disabled = s.off;
     go.addEventListener('click', () => { this.close(); if (p.nothing) this.o.onCount(p); else this.o.onStart(p, this.choices); });

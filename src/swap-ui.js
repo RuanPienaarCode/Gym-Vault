@@ -142,7 +142,7 @@ class SwapSheet extends Modal {
   onClose() {
     restoreFocus(this.modalEl, this.opener);
     clear(this.contentEl);
-    if (this.o.onClosed) this.o.onClosed();
+    if (this.o.onClosed) this.o.onClosed(!!this.then);
     if (this.then) this.then();
   }
 }
@@ -158,7 +158,9 @@ function lastTime(ctx, draft, name) {
 }
 
 /* o: { ctx, draft, entry, because, left?, before?(), onDone(index), onSkip?, onClosed?, returnFocus? }
-   `before` puts the draft right first (sets that were skipped, say) once something is picked. */
+   `before` puts the draft right first (sets that were skipped, say) once something is picked;
+   `left` is how many sets are open after it. onClosed(going): `going` when a pick or the skip
+   follows, which then draws the page itself. */
 function openSwap(o) {
   const { ctx, draft, entry } = o;
   new SwapSheet(ctx.app, {
@@ -168,7 +170,7 @@ function openSwap(o) {
       const at = S.applySwap(draft, draft.entries.indexOf(entry), {
         name: x.name, because: o.because, make: makeFor(ctx, draft), ...(plans ? { sets: plans.line.sets, target: plans.line.target } : {}),
       });
-      if (at < 0) return;
+      if (at < 0) { ctx.rerender(); return; }
       if (plans && plans.overlap.length) draft.overlap = (draft.overlap || []).concat(plans.overlap);
       if (plans && plans.both.length) draft.both = (draft.both || []).concat(plans.both);
       moved(ctx, draft);
@@ -187,7 +189,7 @@ function moved(ctx, draft) {
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 const seeButton = (cls, onclick) => el('button', { class: `gv-btn ${cls}`, type: 'button', onclick }, ico('arrow-left-right'), el('span', {}, 'See swaps'));
 
-/* o: { ctx, draft, ei, open(opts), undone(index), onSkip? }: `open` is the page's own way into
+/* o: { ctx, draft, ei, open(opts), undone(index), onSkip?, left?, loose? }: `open` is the page's own way into
    openSwap (the set screen holds its set still meanwhile), given { because, returnFocus }.
    Returns a node, or '' when there is nothing to say. */
 function swapSlot(o) {
@@ -195,8 +197,11 @@ function swapSlot(o) {
   const entry = draft.entries[ei];
   if (!entry || draft.timed || draft.editing) return '';
   const because = becauseOf(ctx, draft, entry);
+  /* `left`: the sets still to do, when the page knows better than swap.openSets. `loose`: the
+     set on screen when only its weight was changed, which is not a set done. */
+  const can = (o.left === undefined ? S.openSets(entry) + (o.loose ? 1 : 0) : o.left) > 0;
   /* Tingling, numbness or weakness today: nothing is offered. Another day it is a swap too. */
-  const list = S.canSwap(draft, ei) && because !== 'nerve' ? offersFor(ctx, draft, entry, because) : [];
+  const list = can && because !== 'nerve' ? offersFor(ctx, draft, entry, because) : [];
   const see = cls => seeButton(cls, ev => o.open({ because, returnFocus: ev.currentTarget }));
   if (entry.swap) {
     const undo = () => { const at = S.undoSwap(draft, draft.entries.indexOf(entry)); if (at < 0) return; moved(ctx, draft); o.undone(at); };
@@ -206,9 +211,9 @@ function swapSlot(o) {
       S.canUndo(entry) ? el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small', type: 'button', 'aria-label': `Undo the swap for ${entry.swap.for}`, onclick: undo }, 'Undo')
         : list.length ? see('gv-btn-ghost gv-btn-small') : '');
   }
-  if (!S.canSwap(draft, ei) || because === 'nerve') return '';
+  if (!can || because === 'nerve') return '';
   const hold = P.holdIn(ctx, entry.exercise, draft);
-  if (hold && P.isStop(hold.level) && !entry.sets.some(setCounts)) {
+  if (hold && P.isStop(hold.level) && !entry.sets.some(s => s !== o.loose && setCounts(s))) {
     const when = hold.date === draft.date ? 'today' : 'last time';
     return el('div', { class: 'gv-swap-hurt' },
       el('p', { class: 'gv-pain-rowname' }, `${capital(P.why(hold))} ${when}`),

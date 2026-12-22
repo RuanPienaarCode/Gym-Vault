@@ -283,4 +283,10 @@ t.check('Today says so on the other plan\'s card, which has no Start once all of
   const d = await boot({ workouts: [F.note(todayISO(), 'Example Add-on', 'Core', F.rows('Plank', 3, { seconds: '30' }), ['Example Plan > Lower A > Plank'])] });
   assert.ok(/Plank done with Example Add-on/.test(page(d).querySelector('.gv-hero').textContent));
 });
+t.check('the Start button names the choice that is still open, not one already made', () => {
+  const { startState } = require('../src/overlap-ui'); const x = { key: 'a', pending: true, target: null, options: ['1', '2'], held: 'pain 4' };
+  const lines = { ...x, key: 'b', blocks: [{}, {}], suggested: 1 }, open = { ...lines, suggested: null };
+  assert.strictEqual(startState({ ready: false, list: [lines, x] }, {}).label, 'Pick a target first');
+  assert.strictEqual(startState({ ready: false, list: [open] }, {}).label, 'Pick one first');
+});
 t.run('overlap-screens');

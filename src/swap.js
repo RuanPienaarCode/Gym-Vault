@@ -120,10 +120,16 @@ function applySwap(draft, ei, o) {
   /* A second swap with nothing done in between goes back to where the first one started. */
   const was = !split && earlier && earlier.was ? { was: earlier.was, ...(earlier.split ? { split: true } : {}) } : { was: { ...old, sets: split ? moved : entry.sets }, ...(split ? { split: true } : {}) };
   fresh.swap = { for: earlier ? earlier.for : entry.exercise, because: o.because === 'pain' || (earlier && earlier.because === 'pain') ? 'pain' : 'other', ...was };
-  if (!split) { draft.entries[ei] = fresh; return ei; }
+  if (!split) { if (earlier) forget(draft, entry.exercise); draft.entries[ei] = fresh; return ei; }
   entry.sets = kept;
   draft.entries.splice(ei + 1, 0, fresh);
   return ei + 1;
+}
+
+/* What was chosen about other plans for an exercise that is no longer in the session. */
+function forget(draft, name) {
+  if (draft.overlap) draft.overlap = draft.overlap.filter(x => !same(x.exercise, name));
+  if (draft.both) draft.both = draft.both.filter(l => !squash(l).endsWith(` > ${squash(name)}`));
 }
 
 /* Until a set of the new exercise is done, it can be taken back. */
@@ -133,9 +139,7 @@ function undoSwap(draft, ei) {
   const entry = draft.entries[ei];
   if (!canUndo(entry)) return -1;
   const { was, split } = entry.swap, before = draft.entries[ei - 1];
-  /* What the swap said about other plans goes with it. */
-  if (draft.overlap) draft.overlap = draft.overlap.filter(x => !same(x.exercise, entry.exercise));
-  if (draft.both) draft.both = draft.both.filter(l => !squash(l).endsWith(` > ${squash(entry.exercise)}`));
+  forget(draft, entry.exercise);
   if (split && before && same(before.exercise, was.exercise)) {
     before.sets.push(...was.sets);
     draft.entries.splice(ei, 1);

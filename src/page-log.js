@@ -24,7 +24,7 @@ const { RepCounterModal } = require('./rep-counter-modal');
 const { noteActivity, countedElapsedMs } = require('./draft-store');
 const { secondsFromMinutes } = require('./timed-plan');
 const { ROW_EXTRA } = require('./markdown');
-const { markTyped, takeParked, parkedFigure } = require('./session-flow');
+const { isHandled, markTyped, takeParked, parkedFigure } = require('./session-flow');
 const { safeName } = require('./data');
 const { motionPref, setMotionPref } = require('./motion-count');
 const rewardsFlow = require('./rewards-flow');
@@ -33,7 +33,7 @@ const { recordedOnly, isRecorded, answerFor, setAnswer } = require('./pain');
 const { noteLists } = require('./overlap');
 const { askSlot } = require('./pain-ui');
 const { swapSlot, openSwap } = require('./swap-ui');
-const { noteList } = require('./swap');
+const { noteList, openSets } = require('./swap');
 
 /* THE NOTE BEHIND A PLAN LINE, by the rule data.findMissingExercises uses: the name
    as written, or its safeName form - "Run/Walk" is saved as the note "Run-Walk"
@@ -577,8 +577,9 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
   if (recap) card.append(recap);
   /* What it is in for, or that it hurt, before the sets; the quiet "See swaps" after them. */
   const change = () => { markActive(ctx); ctx.rerender(); };
-  const swap = swapSlot({ ctx, draft, ei, undone: change,
-    open: o => openSwap({ ctx, draft, entry, ...o, onDone: change,
+  const left = openSets({ sets: entry.sets.filter(s => !s.parked || isHandled(s)) });
+  const swap = swapSlot({ ctx, draft, ei, left, undone: change,
+    open: o => openSwap({ ctx, draft, entry, left, ...o, onDone: change,
       /* A count put aside with Later is work done: it stays with this exercise. */
       before: () => foldParkedSets({ entries: [entry] }) }) });
   const quiet = swap && swap.matches('.gv-swap-ask');

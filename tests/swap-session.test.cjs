@@ -259,4 +259,48 @@ t.check('swapped partway: the note counts the shared exercise for both plans', a
   H.click(card(b, 0).querySelector('.gv-set-done')); tap(card(b, 0), /^See swaps$/); pick('Dead Bug'); H.click(card(b, 1).querySelector('.gv-set-done'));
   const s = await finish(b); assert.deepStrictEqual([s.also_done, s.swapped], [[F.LINE], ['Plank > Dead Bug']]); assert.deepStrictEqual(s.rows.map(r => r.exercise), ['Plank', 'Dead Bug']);
 });
+/* ---- from the review ---- */
+const nudge = (b, v) => { const w = page(b).querySelector('input.gv-session-weight'); w.value = v; H.fire(w, 'input'); };
+t.check('a weight changed but no set done: every set goes over, also when two plans have the new one', async () => {
+  const b = await guided(two('- Goblet Squat | 3 x 10\n- Push-ups | 2 x 10', '- Bodyweight Squat | 2 x 10')); nudge(b, '25'); see(b);
+  assert.ok(/Swap, 3 sets left/.test(swaps().contentEl.textContent), swaps().contentEl.textContent); pick('Bodyweight Squat'); tap(swaps().contentEl, /^Do both$/); tap(swaps().contentEl, /^Swap it in$/);
+  assert.deepStrictEqual(shape(b)[0].slice(0, 2), ['Bodyweight Squat', 3]);
+});
+t.check('a weight changed, then skipped for pain and swapped: no set of the original is made up', async () => {
+  const b = await guided(); nudge(b, '25'); skipAndSay(b, /^7$/); tap(pain().contentEl, /^See swaps$/); pick('Bodyweight Squat');
+  assert.deepStrictEqual(shape(b).map(x => x.slice(0, 2)), [['Bodyweight Squat', 3], ['Push-ups', 2]]);
+});
+t.check('the log: a count put aside with Later is not a set that is left', async () => {
+  const b = await log(); draft(b).entries[0].sets[0].parked = { reps: 5 }; b.ctx.rerender(); tap(card(b, 0), /^See swaps$/);
+  assert.ok(/Swap, 2 sets left/.test(swaps().contentEl.textContent), swaps().contentEl.textContent); pick('Bodyweight Squat'); assert.deepStrictEqual(shape(b).slice(0, 2).map(x => x.slice(0, 2)), [['Goblet Squat', 1], ['Bodyweight Squat', 2]]);
+  const c = await log({ planBody: '## Day A (any)\n\n- Goblet Squat | 1 x 10\n' }); draft(c).entries[0].sets[0].parked = { reps: 5 }; c.ctx.rerender(); assert.ok(!btn(card(c, 0), /See swaps/), 'nothing left to swap');
+});
+t.check('picking does not start the old exercise again for a moment', async () => {
+  const b = await guided(); see(b); const seen = []; const draw = b.ctx.rerender; b.ctx.rerender = (...a) => { const r = draw(...a); seen.push([name(b), !!page(b).querySelector('.gv-rc-zone')]); return r; };
+  pick('Bodyweight Squat'); assert.deepStrictEqual(seen, [['Bodyweight Squat', true]]);
+});
+t.check('"Skip this exercise" in the sheet leaves no half count behind', async () => {
+  const b = await guided(); H.tapZone(page(b).querySelector('.gv-rc-zone')); H.advance(1000); see(b); tap(swaps().contentEl, /^Skip this exercise$/);
+  assert.ok(!draft(b).entries[0].sets.some(s => s.parked)); assert.deepStrictEqual((await finish(b) || { rows: [] }).rows, []);
+});
+t.check('closing the sheet puts the keyboard back on "See swaps"', async () => {
+  const b = await guided(); see(b); const P = Object.getPrototypeOf(page(b)), focus = P.focus; const got = [];
+  P.focus = function () { got.push(this.textContent); }; try { swaps().close(); } finally { P.focus = focus; }
+  assert.ok(got.includes('See swaps'), JSON.stringify(got));
+});
+const focused = run => { const P = Object.getPrototypeOf(document.createElement('button')), focus = P.focus, got = []; P.focus = function () { got.push(this.textContent); }; try { run(); } finally { P.focus = focus; } return got; };
+t.check('the last set with only its weight changed: "See swaps" and the pain suggestion are still there after closing', async () => {
+  const one = '## Day A (any)\n\n- Goblet Squat | 1 x 10\n';
+  const b = await guided({ planBody: one }); nudge(b, '25'); see(b); assert.ok(/Swap, 1 set left/.test(swaps().contentEl.textContent)); assert.ok(focused(() => swaps().close()).includes('See swaps')); assert.ok(btn(page(b), /^See swaps$/), page(b).textContent);
+  const c = await guided({ planBody: one, workouts: HURT({ score: 7 }) }); nudge(c, '25'); see(c); swaps().close(); assert.ok(page(c).querySelector('.gv-swap-hurt'), page(c).textContent);
+});
+t.check('the log: a set put aside, then typed into and cleared, is still a set that is left', async () => {
+  const b = await log(); Object.assign(draft(b).entries[0].sets[0], { parked: { reps: 5 }, reps: '', weight_kg: '', touched: true }); b.ctx.rerender(); tap(card(b, 0), /^See swaps$/);
+  assert.ok(/Swap, 3 sets left/.test(swaps().contentEl.textContent), swaps().contentEl.textContent); pick('Bodyweight Squat'); assert.deepStrictEqual(shape(b)[0].slice(0, 2), ['Bodyweight Squat', 3]);
+});
+t.check('closing the list at the finish screen puts the keyboard back too', async () => {
+  const b = await guided({ planBody: '## Day A (any)\n\n- Goblet Squat | 2 x 10\n' }); tap(page(b), /^Skip this exercise$/);
+  tap(page(b), /Felt pain today|Felt pain in/); tap(pain().contentEl, /^Not sure where$/); tap(pain().contentEl, /^7$/); tap(pain().contentEl, /^See swaps$/);
+  assert.ok(focused(() => swaps().close()).length, 'focus went nowhere');
+});
 t.run('swap-session');
