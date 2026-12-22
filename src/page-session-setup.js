@@ -391,7 +391,7 @@ function render(ctx, root) {
   const holds = holdsBox(ctx, day, ui.mode);
   if (holds) wrap.append(holds);
   /* A choice can take a line out of the day, and the set counts go by place: they start over. */
-  wrap.append(...overlapUi.cards(plan, both.list, ui.overlap, () => { ui.sets = {}; ctx.rerender(); }));
+  wrap.append(...overlapUi.cards(plan, both.list, ui.overlap, () => { ui.sets = {}; overlapUi.keepFocus(root, ctx.rerender); }));
 
   /* NOT .gv-microcopy: the Editorial skin hides that class outright
      (styles.css), and this line is the only place the screen says how many

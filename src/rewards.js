@@ -268,7 +268,7 @@ function questFor(o) {
     for (const entry of d.fresh) {
       if (isFallbackPlan(entry.plan) || isRestDay(entry.day)) continue;
       for (const it of entry.day.items || []) {
-        items.push({ plan: entry.plan && entry.plan.name, day: entry.day.name, exercise: it.exercise, sets: itemSets(it), per: repsPerSet(it, findExercise(o.exercises, it.exercise)) });
+        items.push({ slot: entry, plan: entry.plan && entry.plan.name, day: entry.day.name, exercise: it.exercise, sets: itemSets(it), per: repsPerSet(it, findExercise(o.exercises, it.exercise)) });
         const nk = String(entry.day.name || '').trim().toLowerCase();
         if (nk && !dayNames.has(nk)) dayNames.set(nk, entry.day.name.trim());
         const ek = String(it.exercise || '').trim().toLowerCase();

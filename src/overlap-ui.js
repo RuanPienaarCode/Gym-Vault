@@ -87,7 +87,7 @@ function card(x, o) {
   }
   const picking = x.target === null;
   const target = picking ? x.options[choice.pick] : x.target;
-  out.append(el('div', { class: 'gv-both-do' }, el('span', { class: 'gv-both-big' },
+  out.append(el('div', { class: 'gv-both-do' }, el('span', { class: 'gv-both-big' }, x.asWritten ? x.mine :
     target === undefined ? countLabel(x.sets || 1, 'set') : rxLabel({ sets: x.sets, target }) || countLabel(x.sets || 1, 'set'))));
   if (picking) {
     out.append(el('div', { class: 'gv-both-pick', role: 'group', 'aria-label': 'Target' }, ...x.options.map((label, i) => {
@@ -106,10 +106,20 @@ function card(x, o) {
 /* The cards, writing each choice into `choices` and then calling changed(). */
 const cards = (plan, list, choices, changed) => list.map(x => card(x, { plan: plan.name, choice: choiceOf(x, choices), set: c => { choices[x.key] = c; changed(); } }));
 
+/* Draw again, and give the focus back to the control that had it. Found by comparing: an
+   exercise's name may hold a quote, which a selector would trip on. */
+function keepFocus(root, draw) {
+  const a = document.activeElement;
+  const key = a && a.getAttribute ? a.getAttribute('data-key') : null;
+  draw();
+  const next = key && [...root.querySelectorAll('button')].find(b => b.getAttribute('data-key') === key);
+  if (next) next.focus({ preventScroll: true });
+}
+
 /* ---- the sheet in front of the log ---- */
 
 class OverlapSheet extends Modal {
-  /* o: { ctx, plan, day, unitOf, date?, onStart(prepared), onCount(prepared) } */
+  /* o: { ctx, plan, day, unitOf, date?, onStart(prepared, choices), onCount(prepared) } */
   constructor(app, o) { super(app); this.o = o; this.choices = {}; }
 
   onOpen() {
@@ -135,10 +145,10 @@ class OverlapSheet extends Modal {
   }
 
   /* In place, so the scroll and the pressed control's focus stay where they are. */
-  draw() {
+  draw() { keepFocus(this.contentEl, () => this.fill()); }
+
+  fill() {
     const { ctx, plan, day } = this.o;
-    const a = document.activeElement;
-    const key = a && a.getAttribute && this.contentEl.contains(a) ? a.getAttribute('data-key') : null;
     const top = this.bodyEl.scrollTop;
     const p = prepare(ctx, plan, day, { ...this.o, choices: this.choices });
     clear(this.bodyEl); clear(this.acts);
@@ -146,11 +156,9 @@ class OverlapSheet extends Modal {
     const s = startState(p) || { label: 'Start session', off: false };
     const go = el('button', { class: 'gv-btn is-main', type: 'button' }, s.label);
     go.disabled = s.off;
-    go.addEventListener('click', () => { this.close(); if (p.nothing) this.o.onCount(p); else this.o.onStart(p); });
+    go.addEventListener('click', () => { this.close(); if (p.nothing) this.o.onCount(p); else this.o.onStart(p, this.choices); });
     this.acts.append(el('div', { class: 'gv-pain-acts' }, go));
     this.bodyEl.scrollTop = top;
-    const next = key && this.bodyEl.querySelector(`[data-key="${key}"]`);
-    if (next) next.focus({ preventScroll: true });
   }
 
   onClose() { restoreFocus(this.modalEl, this.opener); clear(this.contentEl); }
@@ -165,4 +173,4 @@ function coveredToday(ctx, plan, day) {
   return { all, text: !items.length ? '' : `${all ? 'Done today' : `${names(items.map(x => x.exercise))} done`} with ${from}` };
 }
 
-module.exports = { prepare, startState, countNow, cards, OverlapSheet, coveredToday, names, NOTHING_LEFT };
+module.exports = { prepare, startState, countNow, cards, keepFocus, OverlapSheet, coveredToday, names, NOTHING_LEFT };

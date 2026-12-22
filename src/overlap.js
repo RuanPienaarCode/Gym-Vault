@@ -20,6 +20,7 @@
      { key, name, others: [{ plan, day, dose, line }], mine: 'the dose as my plan has it',
        pending: true   the other plan's is still to do
          sets, target      "Do it once"; target is null when the targets cannot be compared
+         asWritten         every plan has the very same lines, so they stay as they are
          options: [target] then, the targets to pick from, mine first; else []
          why               one sentence for the card
          held              why it is on hold after a pain check ('pain 4'), or ''
@@ -53,13 +54,14 @@ const isOwn = (w, plan, day) => same(w.fm && w.fm.plan, plan) && same(w.fm && w.
    start with a number of something. `rest` is every other word: two targets are only like
    for like when those are the same, so "10 each side" is never weighed against "12". */
 const FIGURE = /^(\d+(?:\.\d+)?)(?:\s*(?:-|\u2013|to)\s*(\d+(?:\.\d+)?))?\s*(?:(km|reps?|s|secs?|seconds?|mins?|minutes?)\b)?(.*)$/;
+const METRES = /^(m|met(er|re)s?)\b/;
 function readTarget(target, unit) {
   const weight = targetWeightOf(target);
   const words = squash(text(target).replace(TARGET_WEIGHT, ''));
   const m = isOpenEnded(words) ? null : FIGURE.exec(words);
   if (!m) return null;
   const u = m[3] || '';
-  const kind = /^k/.test(u) ? 'km' : /^r/.test(u) ? 'reps' : u ? 'seconds' : unit === 'km' || unit === 'seconds' ? unit : 'reps';
+  const kind = !u && METRES.test(m[4]) ? 'metres' : /^k/.test(u) ? 'km' : /^r/.test(u) ? 'reps' : u ? 'seconds' : unit === 'km' || unit === 'seconds' ? unit : 'reps';
   const each = /^m/.test(u) ? 60 : 1;
   const low = Number(m[1]) * each;
   return {
@@ -70,7 +72,7 @@ function readTarget(target, unit) {
 }
 
 /* One target that is no harder than any of these, or what there is to pick from.
-   { target, options, count: 'reps' | 'seconds' | 'km' | '', weight: bool }: `count` and
+   { target, options, count: 'reps' | 'seconds' | 'km' | 'metres' | '', weight: bool }: `count` and
    `weight` say what differed. Reps and weight are taken apart, so 8 @ 24kg and 10 @ 20kg
    make 8 @ 20kg. */
 function mergeTargets(targets, unit) {
@@ -102,7 +104,7 @@ const total = (items, unit) => items.reduce((n, it) => n + countOf(it, unit), 0)
 function whyText(m, sets, held, name) {
   const two = sets.length === 2;
   if (m.target === null) return `These${two ? ' two' : ''} can’t be compared, so you pick the target.${held ? ` ${name} is on hold after ${held}, so none is picked for you.` : ''}`;
-  const parts = [{ seconds: 'for the shorter time', km: 'for the shorter distance', reps: 'with fewer reps' }[m.count], m.weight ? 'at the lighter weight' : ''].filter(Boolean);
+  const parts = [{ seconds: 'for the shorter time', km: 'for the shorter distance', reps: 'with fewer reps', metres: 'with the lower target' }[m.count], m.weight ? 'at the lighter weight' : ''].filter(Boolean);
   const more = sets.some(n => n !== sets[0]);
   if (held && parts.length) return `${name} is on hold after ${held}, so this is the easier target.`;
   if (!more && !parts.length) return two ? 'Both plans ask for the same.' : 'The plans all ask for the same.';
@@ -141,10 +143,13 @@ function findOverlaps(o) {
     if (!open.length) continue;
     const blocks = [mine, ...open.map(x => x.items)];
     const counts = blocks.map(b => total(b, unit));
-    const m = mergeTargets([].concat(...blocks).map(x => x.target), unit);
+    /* Two lines each, a lighter set first say, and the same ones: nothing to work out. */
+    const written = b => b.map(x => `${countOf(x, unit)} x ${squash(x.target)}`).join(' + ');
+    const asWritten = mine.length > 1 && blocks.every(b => written(b) === written(mine));
+    const m = asWritten ? { target: base.mine, options: [], count: '', weight: false } : mergeTargets([].concat(...blocks).map(x => x.target), unit);
     const held = o.held(name) || '';
     out.push({
-      ...base, pending: true, held, target: m.target, options: m.options,
+      ...base, pending: true, held, asWritten, target: m.target, options: m.options,
       sets: blocks.every(b => b.length === 1 && b[0].sets == null) ? null : Math.max(...counts),
       why: whyText(m, counts, held, name),
       others: open.map(({ e, items }) => ({ plan: e.plan.name, day: e.day.name, dose: items.map(dose).join(' + '), line: coverText(e.plan.name, e.day.name, items[0].exercise) })),
@@ -168,7 +173,7 @@ function dayFor(day, list, choices) {
   for (const it of day.items || []) {
     const x = list.find(y => y.key === squash(it.exercise));
     const c = x && choiceOf(x, choices);
-    if (!x || !c.once) { items.push(it); continue; }
+    if (!x || !c.once || x.asWritten) { items.push(it); continue; }
     if (!x.pending || put.has(x.key)) continue;
     put.add(x.key);
     items.push({ ...it, sets: x.sets, target: targetOf(x, c) || '' });
@@ -222,21 +227,28 @@ function coveredIn(plan, day, notes) {
   return { items, all: names.length > 0 && items.length === names.length };
 }
 
-/* The weekly quest's planned lines, [{ plan, day, exercise, sets, per }], with the lines one
+/* The weekly quest's planned lines, [{ plan, day, exercise, sets, per, slot? }], with the lines one
    log did together made into one: the most sets any of the plans asks for, at the fewest
-   reps (`per`, null when a line is not counted in reps). `notes` are the week's sessions. */
+   reps (`per`, null when a line is not counted in reps). `notes` are the week's sessions. `slot` tells two
+   days of one name apart: one log stands in for one of them, as in the plan's own week. */
 function questLines(lines, notes) {
   let left = lines.slice();
   for (const w of notes) {
     if (!listOf(w.fm).length) continue;
     const names = left.map(l => l.exercise).filter((n, i, all) => all.findIndex(x => same(x, n)) === i);
     for (const name of names) {
-      const group = left.filter(l => same(l.exercise, name) && (isOwn(w, l.plan, l.day) || covers(w, l.plan, l.day, name)));
+      const first = new Map();
+      const group = left.filter(l => {
+        if (l.merged || !same(l.exercise, name) || !(isOwn(w, l.plan, l.day) || covers(w, l.plan, l.day, name))) return false;
+        const k = squash(coverText(l.plan, l.day, ''));
+        if (!first.has(k)) first.set(k, l.slot);
+        return first.get(k) === l.slot;
+      });
       const blocks = new Map();
       for (const l of group) { const k = coverText(l.plan, l.day, ''); blocks.set(k, (blocks.get(k) || 0) + l.sets); }
       if (blocks.size < 2 || !setsOf(w, name)) continue;
       const pers = group.map(l => l.per);
-      left = left.filter(l => !group.includes(l)).concat({ ...group[0], sets: Math.max(...blocks.values()), per: pers.includes(null) ? null : Math.min(...pers) });
+      left = left.filter(l => !group.includes(l)).concat({ ...group[0], merged: true, sets: Math.max(...blocks.values()), per: pers.includes(null) ? null : Math.min(...pers) });
     }
   }
   return left;

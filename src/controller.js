@@ -585,15 +585,20 @@ function mountApp(view) {
   /* An exercise another plan has today is asked about first (overlap-ui.js), and only then
      may an open session be given up: closing the sheet changes nothing. `go(day, opts,
      then)` starts it. */
+  const overlapAsk = (plan, day, opts) => ({ ctx, plan, day, date: opts && opts.date,
+    unitOf: name => { const e = pages.log.exerciseFor(ctx.data.exercises, name); return e && e.fm ? e.fm.unit : null; } });
+  const onCount = p => overlapUi.countNow(ctx, p.count).then(ok => { if (ok) ctx.notice('Counted for both plans.'); ctx.rerender(); });
   const askOverlap = (plan, day, opts, go) => {
-    const unitOf = name => { const e = pages.log.exerciseFor(ctx.data.exercises, name); return e && e.fm ? e.fm.unit : null; };
-    const o = { ctx, plan, day, unitOf, date: opts && opts.date };
+    const o = overlapAsk(plan, day, opts);
     if ((opts && opts.pickDate) || !overlapUi.prepare(ctx, plan, day, { ...o, choices: {} }).list.length) { go(day, opts); return; }
-    new overlapUi.OverlapSheet(app, {
-      ...o,
-      onStart: p => go(p.day, { ...opts, overlap: p.overlap }, () => overlapUi.countNow(ctx, p.count)),
-      onCount: p => overlapUi.countNow(ctx, p.count).then(ok => { if (ok) ctx.notice('Counted for both plans.'); ctx.rerender(); }),
-    }).open();
+    new overlapUi.OverlapSheet(app, { ...o, onCount, onStart: p => go(p.day, { ...opts, overlap: p.overlap }, () => overlapUi.countNow(ctx, p.count)) }).open();
+  };
+  /* Guided asks on its setup screen, which comes after an open session is given up. So when
+     nothing would be left to do, the sheet comes first here too. */
+  const askBeforeDiscard = (plan, day, go) => {
+    const o = overlapAsk(plan, day);
+    if (!ctx.state.logDraft || !overlapUi.prepare(ctx, plan, day, { ...o, choices: {} }).nothing) { go(); return; }
+    new overlapUi.OverlapSheet(app, { ...o, onCount, onStart: (p, choices) => go(choices) }).open();
   };
 
   /* `opts` reaches startDraft untouched: Running › This week passes { date }
@@ -656,7 +661,7 @@ function mountApp(view) {
      wholesale — a held reference would then be a snapshot of a plan that no
      longer exists, and the session would be built from it. The index is kept
      only as a fallback for the pathological case of two days sharing a name. */
-  ctx.startGuided = (plan, day) => replacingDraft(() => {
+  ctx.startGuided = (plan, day) => askBeforeDiscard(plan, day, choices => replacingDraft(() => {
     const dayIndex = plan && day ? plan.model.days.indexOf(day) : -1;
     ctx.state.setup = {
       plan: plan ? plan.name : null,
@@ -665,7 +670,8 @@ function mountApp(view) {
     };
     ctx.state.setupUi = null;
     ctx.nav('setup');
-  });
+    if (choices && ctx.state.setupUi) { Object.assign(ctx.state.setupUi.overlap, choices); ctx.rerender(); }
+  }));
 
   /* A page may register one interval (the log clock); it's cleared on every
      rerender and on unmount so a closed pane never keeps a timer alive. */

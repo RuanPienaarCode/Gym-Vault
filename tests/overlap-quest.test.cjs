@@ -53,6 +53,13 @@ t.check('a log from a plan that does not ask for it this week merges only what i
   assert.strictEqual(quest(plans, [w([F.LINE, 'Example Plan > Lower A > Plank'])]).target, 3, 'two lines, one log');
 });
 
+t.check('two days of one name: one log stands in for one of them', () => {
+  const two = F.plan('Example Plan', `## Lower A (${F.wkToday()})\n\n- Plank | 3 x 40s\n\n## Lower A (any)\n\n- Plank | 3 x 40s\n`, { active: 'true' });
+  const plans = [two, F.ADDON('- Plank | 5 x 30s')];
+  assert.strictEqual(quest(plans, []).target, 11);
+  assert.strictEqual(quest(plans, [F.note(T, 'Example Plan', 'Lower A', held(3), [F.LINE])]).target, 8, 'five for the pair, and the other day is still asked for');
+});
+
 /* ---- XP ---- */
 const ctxOf = (plans, workouts) => {
   const lines = [];

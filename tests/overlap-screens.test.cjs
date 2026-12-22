@@ -171,6 +171,35 @@ t.check('a count that could not be saved is taken back and said', async () => {
   assert.ok(!('also_done' in b.ctx.data.workouts[0].fm)); assert.ok(H.notices.some(n => /no room/.test(n)), H.notices.join());
 });
 
+t.check('guided with nothing left to do never costs an open session', async () => {
+  const only = [F.MAIN(), F.ADDON('- Plank | 2 x 30s')];
+  const open = async () => {
+    const b = await boot({ plans: only, workouts: [doneNote()] });
+    b.ctx.startLog(null, null); const was = draft(b); assert.ok(was);
+    b.ctx.startGuided(b.plan(1), b.plan(1).model.days[0]);
+    assert.ok(draft(b) === was); assert.ok(sheet(), 'the card is shown first');
+    return { b, was };
+  };
+  const one = await open();
+  tap(sheet().contentEl, /^Count for both plans$/); await H.flush();
+  assert.ok(draft(one.b) === one.was, 'counted, and the open session is still there'); assert.strictEqual(one.b.counted.length, 1);
+  const two = await open();
+  tap(sheet().contentEl, /^Do it again$/); tap(sheet().contentEl, /^Start session$/);
+  assert.ok(draft(two.b) === two.was, 'asked before it is given up');
+  H.modals[H.modals.length - 1].opts.onConfirm();
+  assert.strictEqual(two.b.ctx.state.page, 'setup');
+  assert.strictEqual(btn(cards(page(two.b))[0], /^Do it again$/).getAttribute('aria-checked'), 'true', 'the choice came along');
+});
+t.check('the pressed choice keeps the focus on the setup screen, whatever the exercise is called', async () => {
+  const lines = '- The "wide" one | 3 x 10', b = await setup({ plans: [F.MAIN(lines), F.ADDON(lines)] });
+  const was = btn(cards(page(b))[0], /^Do both$/), proto = Object.getPrototypeOf(was), focus = proto.focus;
+  proto.focus = function () { document.activeElement = this; };
+  was.focus(); H.click(was);
+  const now = btn(cards(page(b))[0], /^Do both$/);
+  proto.focus = focus;
+  assert.ok(now !== was, 'drawn again'); assert.ok(document.activeElement === now, 'and still focused');
+});
+
 /* ---- finishing ---- */
 const finish = async b => { tap(page(b), /^(Save session|Finish.*)$/); H.advance(2000); await H.flush(); };
 t.check('finishing saves one note that names the other plan, only for what has a set', async () => {

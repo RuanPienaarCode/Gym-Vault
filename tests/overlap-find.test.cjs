@@ -129,6 +129,17 @@ t.check('an exercise on two lines of one plan is one block', () => {
   const list = find([main, add], main);
   assert.deepStrictEqual(O.dayFor(main.model.days[0], list, {}).items.map(i => [i.exercise, i.sets, i.target]), [['Plank', 4, '20s'], ['Goblet Squat', 3, '10']]);
 });
+t.check('the same lines in both plans are kept as they are written', () => {
+  const lines = '- Goblet Squat | 1 x 5 @ 12kg\n- Goblet Squat | 3 x 8 @ 24kg';
+  const main = F.MAIN(lines), add = F.ADDON(lines), list = find([main, add], main);
+  assert.strictEqual(list[0].why, 'Both plans ask for the same.');
+  assert.deepStrictEqual(O.dayFor(main.model.days[0], list, {}).items.map(i => [i.sets, i.target]), [[1, '5 @ 12kg'], [3, '8 @ 24kg']]);
+  assert.strictEqual(O.draftOverlap(list, {}).length, 1);
+});
+t.check('a distance in metres is not called reps', () => {
+  assert.strictEqual(merged('- Goblet Squat | 3 x 40m', '- Goblet Squat | 3 x 20m').why, 'The same sets, with the lower target.');
+  assert.deepStrictEqual(once('- Goblet Squat | 3 x 40m', '- Goblet Squat | 3 x 20m'), [3, '20m']);
+});
 t.check('on hold never suggests the harder target', () => {
   const held = () => 'pain 4';
   const x = merged('- Plank | 3 x 40s', '- Plank | 2 x 30s', { held });
