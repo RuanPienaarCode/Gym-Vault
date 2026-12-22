@@ -201,6 +201,7 @@ const modalStub = {
   ConfirmModal: class extends CapModal { get kind() { return 'confirm'; } },
   FormModal: class extends CapModal { get kind() { return 'form'; } },
   PlanPickerModal: class extends CapModal { get kind() { return 'picker'; } },
+  wearApp() {},   // the skin classes a sheet copies from the page: looks only
 };
 
 let ioStub = null;

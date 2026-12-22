@@ -20,7 +20,7 @@ const { SEED_EXERCISES, SEED_PLAN, SEED_RUN_PLAN, SEED_REST_PLAN, SEED_GOALS, SE
 const { photosRoot, poseFolder, photoPath, parsePhotoPath, IMAGE_EXT } = require('./progress-photos');
 const { clipFileName, keyFromFileName } = require('./voice-pack');
 const { sameName, compareWorkouts, workoutDate, goalCreatedISO } = require('./stats');
-const { parsePain, painText, replacePain } = require('./pain');
+const { parsePain, painText, replacePain, setAnswer, CHECK_KIND } = require('./pain');
 const rewardsLedger = require('./rewards-ledger');
 const { rewardsEnabled } = require('./rewards');
 
@@ -1016,6 +1016,23 @@ function makeIo(plugin) {
       serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(session.weightUnit || weightUnit(plugin.settings)), session.rows) + '\n' + (pain ? '\n' + pain : ''));
   }
 
+  /* One pain answer with no session around it (Running's "Check again"). Into `file`, a
+     note of that day, on its current text and leaving every other line as it is; or, with
+     no file, a small note of its own that is no workout (stats.isPainOnly). */
+  async function savePain(file, date, record) {
+    if (!file) return saveWorkout({ date, plan: '', day: 'Pain check', kind: CHECK_KIND, duration_min: '', rows: [], pain: [record] });
+    return exclusive(file.path, async () => {
+      const res = await applyToFile(file.path, current => {
+        const { body } = parseFrontmatter(current);
+        const was = parsePain(body);
+        return current.slice(0, current.length - body.length) + replacePain(body, was, setAnswer(was, record));
+      });
+      if (res.gone) throw new Error('that workout note was deleted or moved outside the app');
+      if (res.away) throw new Error(awayText(file.basename || 'The workout note'));
+      return file.path;
+    });
+  }
+
   /* EDIT A SAVED WORKOUT IN PLACE (the in-app edit, lane L6 calls it as
      io.updateWorkout(file, session)). `session` has saveWorkout's shape:
      { date, plan, day, duration_min, rows, kind? }.
@@ -1551,7 +1568,7 @@ function makeIo(plugin) {
     paths, loadAll, scaffold, refreshSeedMedia, downloadMedia, saveExport, saveProfile, appendBodyRow, readRewards, appendRewards,
     fetchPlanIndex, installPlan,
     createExercise, saveExercise, createGoal, saveGoal,
-    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, setRunWeek, saveWorkout, updateWorkout, trash, safeName,
+    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, setRunWeek, saveWorkout, updateWorkout, savePain, trash, safeName,
     listPhotos, savePhoto, photoSrc,
     listVoiceClips, saveVoiceClip, readVoiceClip,
   };

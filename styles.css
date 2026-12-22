@@ -10047,3 +10047,122 @@ body .gv-app input.gv-wb-free { width: 100%; }
   .gv-app.gv-narrow:not(.gv-skin-apex):not(.gv-skin-lockin) .gv-nav { gap: 0; }
   .gv-app.gv-narrow:not(.gv-skin-apex):not(.gv-skin-lockin) .gv-nav .gv-nav-btn { min-width: auto; padding-left: 0; padding-right: 0; }
 }
+
+/* ============ PAIN CHECK (src/pain-ui.js) ============
+   The question where an exercise ends, the sheet it opens, and what is on hold. Advice
+   only: nothing here covers or blocks the session under it. */
+.gv-app .gv-chip.gv-fchip.gv-pain-n { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; margin: 0; padding: 0 4px; font-size: var(--gv-fs-17); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gv-app .gv-chip.gv-fchip.gv-pain-zero { grid-column: 1 / -1; font-size: var(--gv-fs-15); }
+.gv-pain-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gv-sp-8); }
+.gv-pain-ends { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: var(--gv-fs-13); line-height: 1.3; color: var(--gv-ink-dim); }
+.gv-app .gv-chip.gv-fchip.gv-pain-flag { display: flex; align-items: center; min-height: 44px; margin: 0; width: 100%; justify-content: flex-start; text-align: left; white-space: normal; letter-spacing: 0; text-transform: none; font-family: var(--gv-body); font-size: var(--gv-fs-15); font-weight: 600; line-height: 1.25; }
+.gv-pain-flags { display: grid; gap: var(--gv-sp-8); }
+.gv-pain-flag .gv-fchip-tick { display: inline-flex; margin-right: 6px; }
+.gv-pain-flag .gv-fchip-tick svg { width: 14px; height: 14px; stroke-width: 3; }
+.gv-app .gv-chip .gv-pain-box { display: block; flex: 0 0 auto; box-sizing: border-box; width: 18px; height: 18px; margin-right: 8px; border: 2px solid currentColor; opacity: .75; }
+.gv-pain-lab { margin: 0 0 var(--gv-sp-8); font-size: var(--gv-fs-15); font-weight: 700; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--gv-ink); text-align: left; }
+.gv-pain-lab small { font-size: var(--gv-fs-13); font-weight: 400; color: var(--gv-ink-dim); }
+
+/* the saved answer */
+.gv-pain-row { display: flex; align-items: center; gap: var(--gv-sp-8); min-height: 60px; padding: var(--gv-sp-8) 0; text-align: left; }
+.gv-pain-rowtext { flex: 1 1 0; min-width: 0; }
+.gv-pain-rowname { font-size: var(--gv-fs-15); font-weight: 700; line-height: 1.25; color: var(--gv-ink); }
+.gv-pain-rowsub { margin-top: 2px; font-size: var(--gv-fs-13); line-height: 1.3; color: var(--gv-ink-dim); display: flex; gap: 6px; align-items: flex-start; }
+.gv-pain-rowsub svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; }
+.gv-app .gv-btn.gv-pain-b { flex: 0 0 auto; min-width: 52px; min-height: 44px; margin: 0; padding-left: 12px; padding-right: 12px; }
+.gv-session-rest .gv-pain-row { width: 100%; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); margin: 0 0 var(--gv-sp-16); }
+.gv-log-card .gv-pain-row { padding: var(--gv-sp-8) var(--gv-sp-12); border-top: 1px solid var(--gv-line); }
+
+
+/* what it says back */
+.gv-advice { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 10px; padding: var(--gv-sp-12); background: var(--gv-surface); border: 1px solid var(--gv-line-2); text-align: left; }
+.gv-advice > .gv-ico { grid-row: 1 / 3; align-self: start; color: var(--gv-ink); }
+.gv-advice > .gv-ico svg { width: 24px; height: 24px; }
+.gv-advice.is-stop > .gv-ico { color: var(--gv-danger); }
+.gv-advice b { font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.25; color: var(--gv-ink); }
+.gv-advice span.gv-advice-t { grid-column: 2; font-size: var(--gv-fs-15); line-height: 1.35; color: var(--gv-ink); }
+.gv-skin-calm .gv-advice { border-radius: var(--gv-calm-radius); }
+.gv-pain-guide { margin: 0; font-size: var(--gv-fs-13); line-height: 1.35; color: var(--gv-ink-dim); text-align: left; }
+.gv-pain-acts { display: flex; flex-wrap: wrap; gap: var(--gv-sp-8); }
+.gv-pain-foot .gv-pain-guide { margin-bottom: var(--gv-sp-8); }
+.gv-app .gv-pain-acts .gv-btn { flex: 1 1 auto; min-height: 48px; margin: 0; padding-left: 12px; padding-right: 12px; justify-content: center; }
+.gv-app .gv-pain-acts .gv-btn.is-main { flex: 1 1 100%; min-height: 52px; }
+.gv-sheet .gv-sheet-foot.gv-pain-foot { display: grid; gap: var(--gv-sp-8); }
+.gv-sheet .gv-sheet-kicker.gv-pain-clock { font-variant-numeric: tabular-nums; font-size: var(--gv-fs-15); color: var(--gv-ink); display: flex; gap: 6px; align-items: center; }
+.gv-pain-clock svg { width: 15px; height: 15px; }
+.gv-sheet .gv-sheet-sec .gv-pain-lab { margin-top: 0; }
+
+/* the one quiet button, when an exercise ends */
+.gv-pain-end { display: flex; justify-content: center; width: 100%; margin: var(--gv-sp-12) 0 0; }
+.gv-app .gv-btn.gv-pain-ask { min-height: 44px; margin: 0; }
+.gv-pain-ask .gv-ico svg { width: 18px; height: 18px; }
+.gv-session-rest .gv-pain-end .gv-pain-row { margin: 0; }
+.gv-pain-hold { width: 100%; padding: var(--gv-sp-12) 0; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); text-align: left; }
+.gv-pain-hold p { margin: 0; }
+.gv-pain-hold .gv-pain-rowsub { margin: 2px 0 var(--gv-sp-12); }
+.gv-app .gv-pain-hold .gv-pain-acts .gv-btn { flex: 1 1 auto; min-height: 44px; padding-left: 8px; padding-right: 8px; letter-spacing: 0; white-space: nowrap; }
+.gv-pain-skip { display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-8); width: 100%; padding: var(--gv-sp-4) 0; font-size: var(--gv-fs-15); line-height: 1.3; color: var(--gv-ink-dim); text-align: left; }
+.gv-pain-skip .gv-pain-row { flex: 1 1 auto; min-height: 52px; padding: 0; }
+.gv-app .gv-pain-skip .gv-btn { font-size: var(--gv-fs-15); }
+.gv-pain-logend { display: flex; justify-content: center; padding: var(--gv-sp-8) var(--gv-sp-12) var(--gv-sp-12); }
+.gv-log-card .gv-pain-logend .gv-pain-row { flex: 1 1 auto; padding: var(--gv-sp-8) 0 0; }
+.gv-pain-fin { display: grid; justify-items: center; gap: var(--gv-sp-12); width: 100%; margin: var(--gv-sp-16) 0; }
+.gv-pain-fin .gv-pain-row { width: 100%; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); }
+.gv-pain-list { display: grid; gap: var(--gv-sp-8); padding-top: var(--gv-sp-12); }
+.gv-app button.gv-pain-which { display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-12); width: 100%; height: auto; min-height: 56px; margin: 0; padding: 9px 12px; background: var(--gv-surface); border: 1px solid var(--gv-line-2); border-radius: 0; box-shadow: none; color: var(--gv-ink); text-align: left; white-space: normal; font-family: var(--gv-body); font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.2; }
+.gv-app.gv-skin-calm button.gv-pain-which { border-radius: var(--gv-calm-radius); }
+.gv-pain-which .gv-ico svg { width: 18px; height: 18px; color: var(--gv-ink-dim); }
+
+/* the body */
+.gv-pain-top { display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-12); padding-top: var(--gv-sp-8); }
+.gv-pain-top .gv-pain-lab { margin: 0; }
+.gv-app .gv-pain-top .gv-segmented { flex: 0 0 auto; margin: 0; }
+.gv-app .gv-pain-top .gv-segmented-btn { min-height: 44px; min-width: 60px; }
+.gv-pain-stage { display: flex; justify-content: center; margin-top: var(--gv-sp-8); }
+.gv-pain-lr { flex: 1 1 0; min-width: 0; padding-top: 4px; font-size: var(--gv-fs-13); line-height: 1.25; color: var(--gv-ink-dim); text-align: left; }
+.gv-pain-lr:last-child { text-align: right; }
+.gv-pain-body { position: relative; flex: 0 0 221px; width: 221px; height: 400px; cursor: pointer; }
+.gv-fig { position: absolute; left: 0; top: 0; display: block; width: 221px; height: 400px; pointer-events: none; }
+.gv-fig img { position: absolute; left: 0; top: 0; display: block; width: 221px; height: 400px; max-width: none; margin: 0; border: 0; border-radius: 0; }
+.theme-dark .gv-fig img.is-light, .theme-light .gv-fig img.is-dark { display: none; }
+/* The chosen area. Plain first: a ring with a see-through fill, so the spot shows on any
+   engine. Where a mask and a blend both work, the body itself is lit instead. */
+.gv-fig-hit { display: none; }
+.gv-fig-ring { position: absolute; display: block; box-sizing: border-box; border: 2px solid var(--gv-ink); border-radius: 50%; }
+.gv-fig-ring::before { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--gv-lime); border-radius: 50%; opacity: .55; }
+@supports ((mask-image: none) or (-webkit-mask-image: none)) and (mix-blend-mode: multiply) {
+  .gv-fig-hit { position: absolute; display: block; overflow: hidden; border-radius: 50%; }
+  .gv-fig-tint { position: absolute; display: block; width: 221px; height: 400px; isolation: isolate; background: var(--gv-lime); -webkit-mask-size: 221px 400px; mask-size: 221px 400px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  .gv-fig-tint img { mix-blend-mode: multiply; -webkit-filter: brightness(1.9); filter: brightness(1.9); }
+  .gv-fig-ring::before { display: none; }
+}
+.gv-app button.gv-pain-pt { position: absolute; display: block; width: 44px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 50%; box-shadow: none; }
+.gv-app button.gv-pain-pt::after { content: ''; position: absolute; left: 17px; top: 17px; box-sizing: border-box; width: 10px; height: 10px; background: var(--gv-bg); border: 2px solid var(--gv-ink); border-radius: 50%; }
+.gv-app button.gv-pain-pt.on::after { display: none; }
+
+/* the chosen spot, close up, beside the score */
+.gv-pain-spot { display: flex; align-items: center; gap: var(--gv-sp-12); padding-top: var(--gv-sp-12); text-align: left; }
+.gv-pain-crop { position: relative; flex: 0 0 84px; width: 84px; height: 84px; overflow: hidden; background: var(--gv-surface); border: 1px solid var(--gv-line-2); box-sizing: border-box; }
+.gv-app.gv-skin-calm .gv-pain-crop { border-radius: var(--gv-calm-radius); }
+.gv-pain-spotname { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; font-size: var(--gv-fs-15); line-height: 1.3; color: var(--gv-ink-dim); }
+.gv-pain-spotname b { font-size: var(--gv-fs-20); font-weight: 700; line-height: 1.15; color: var(--gv-ink); }
+
+/* on hold: before a circuit, and on the running screen */
+.gv-holds { margin: var(--gv-sp-16) 0; padding: var(--gv-sp-16) var(--gv-sp-16) var(--gv-sp-12); background: var(--gv-surface); border: 1px solid var(--gv-line-2); text-align: left; }
+.gv-skin-calm .gv-holds { border-radius: var(--gv-calm-radius); }
+.gv-holds h3 { margin: 0 0 var(--gv-sp-8); font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--gv-ink); }
+.gv-holds ul { list-style: none; margin: 0; padding: 0; }
+.gv-holds li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; margin: 0; padding: 10px 0; border-top: 1px solid var(--gv-line); font-size: var(--gv-fs-15); line-height: 1.35; color: var(--gv-ink); }
+.gv-holds li::marker { content: ''; }
+.gv-holds li svg { width: 20px; height: 20px; margin-top: 1px; }
+.gv-holds li.is-stop .gv-ico { color: var(--gv-danger); }
+.gv-holds li b { display: block; }
+.gv-holds p { margin: 0; padding-top: 10px; border-top: 1px solid var(--gv-line); font-size: var(--gv-fs-13); line-height: 1.4; color: var(--gv-ink-dim); }
+.gv-app .gv-btn.gv-run-walk { max-width: 100%; height: auto; white-space: normal; text-align: left; }
+.gv-app .gv-hero.gv-hero-hold .gv-hero-title { font-size: var(--gv-fs-44); line-height: 1; }
+
+@supports selector(:focus-visible) {
+  .gv-app .gv-chip:focus-visible { outline: 2px solid var(--gv-lime-deep); outline-offset: 2px; }
+  .gv-app button.gv-pain-pt:focus-visible { outline: 3px solid var(--gv-ink); outline-offset: -2px; }
+  .theme-dark .gv-app .gv-chip:focus-visible { outline-color: var(--gv-lime); }
+}

@@ -29,7 +29,8 @@ const { safeName } = require('./data');
 const { motionPref, setMotionPref } = require('./motion-count');
 const rewardsFlow = require('./rewards-flow');
 const { isOpenEnded } = require('./counter-target');
-const { recordedOnly } = require('./pain');
+const { recordedOnly, isRecorded, answerFor, setAnswer } = require('./pain');
+const { askSlot } = require('./pain-ui');
 
 /* THE NOTE BEHIND A PLAN LINE, by the rule data.findMissingExercises uses: the name
    as written, or its safeName form - "Run/Walk" is saved as the note "Run-Walk"
@@ -110,6 +111,12 @@ function keepDraft(ctx) {
   if (isEditing(ctx)) return;
   markActive(ctx);
   if (ctx && typeof ctx.persistDraft === 'function') ctx.persistDraft();
+}
+
+/* One answer to the pain check, on the draft: saved with the session (pain.js). */
+function savePainAnswer(ctx, draft, record) {
+  draft.pain = setAnswer(draft.pain, record);
+  keepDraft(ctx);
 }
 
 /* SOMETHING HAPPENED IN THE SESSION (audit 16 Nov 2026, #8): stamps the live draft
@@ -463,6 +470,11 @@ function render(ctx, root) {
   let paintTally = () => {};
   draft.entries.forEach((entry, ei) => root.append(entryCard(ctx, draft, entry, ei, () => paintTally())));
 
+  /* Answers with no sets beside them (stopped before the first one) stay in reach. */
+  for (const r of recordedOnly(draft.pain).filter(r => !draft.entries.some(e => sameName(e.exercise, r.exercise)))) {
+    root.append(el('div', { class: 'gv-card gv-log-card' }, askSlot({ ctx, draft, name: r.exercise, cls: 'gv-pain-logend', save: a => savePainAnswer(ctx, draft, a), kicker: () => 'Pain check' })));
+  }
+
   const addEx = el('button', { class: 'gv-add-line', type: 'button', onclick: () => openAddExercise(ctx, draft) },
     ico('plus'), el('span', {}, 'Add exercise'));
   root.append(addEx);
@@ -570,6 +582,11 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
     ctx.rerender();
   });
   card.append(addSet);
+  /* Pain is asked once the exercise is over: every set ticked (or already answered). */
+  if (entry.sets.length && entry.sets.every(s => s.done) || isRecorded(answerFor(draft.pain, entry.exercise))) {
+    card.append(askSlot({ ctx, draft, name: entry.exercise, cls: 'gv-pain-logend', save: r => savePainAnswer(ctx, draft, r),
+      kicker: () => (draft.date === todayISO() ? 'Logged today' : `Logged ${fmtShort(draft.date)}`) }));
+  }
   return card;
 }
 
@@ -941,4 +958,4 @@ async function finishSession(ctx, draft) {
   ctx.reload();
 }
 
-module.exports = { readUnitOf, render, startDraft, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, saveMotionPref, startEdit, editDraftFrom };
+module.exports = { readUnitOf, render, startDraft, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, savePainAnswer, saveMotionPref, startEdit, editDraftFrom };

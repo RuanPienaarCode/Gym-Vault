@@ -182,7 +182,7 @@ const isCheckNote = w => !!w.fm && w.fm.kind === CHECK_KIND;
 const severity = r => ['ok', 'hold', 'stop', 'nerve'].indexOf(levelOf(r));
 const isStop = level => level === 'stop' || level === 'nerve';
 
-/* IS THIS EXERCISE ON HOLD? null, or { level, score, area, sharp, nerve, date } from the
+/* IS THIS EXERCISE ON HOLD? null, or { level, score, area, sharp, nerve, date, exercise } from the
    latest answers. "Not recorded" says nothing, so it changes nothing. A 0-2 with no flag
    clears; until then a flag stays, whatever the score that came after it.
    `name` is an exercise, or a test for a group that shares one hold (run-ladder.runHold);
@@ -210,7 +210,7 @@ function holdFor(workouts, name, opts) {
     if (!r) continue;
     if (levelOf(r) === 'ok') { hold = null; continue; }
     const was = hold || { sharp: false, nerve: false, area: '', score: null };
-    const now = { score: r.score, sharp: r.sharp || was.sharp, nerve: r.nerve || was.nerve, area: r.area || was.area, date: n.date };
+    const now = { score: r.score, sharp: r.sharp || was.sharp, nerve: r.nerve || was.nerve, area: r.area || was.area, date: n.date, exercise: r.exercise };
     hold = { level: levelOf(now), ...now };
     /* A flag still open with a 0-2 after it was cleared above; one with no score at all
        keeps the last score only for its words. */
@@ -258,6 +258,6 @@ const setupLine = h => `${capital(why(h))} last time. ${holdAdvice(h)}`;
 module.exports = {
   AREAS, PAIRED, SHARP, NERVE, GUIDE, CHECKED, CHECK_KIND, areaText, parseArea,
   plainRecord, isRecorded, recordedOnly, answerFor, setAnswer, sameExercise,
-  parsePain, painText, replacePain, levelOf, isStop, holdFor, holdIn, recordsOffHold,
+  parsePain, painText, replacePain, levelOf, isStop, isCheckNote, holdFor, holdIn, recordsOffHold,
   said, why, shortLine, advice, lastLine, holdAdvice, setupLine,
 };

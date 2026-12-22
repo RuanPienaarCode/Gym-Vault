@@ -599,7 +599,7 @@ function bmi(weightKg, heightCm) {
 }
 
 module.exports = {
-  num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionTotals, minutesInWeek, sessionsOf, sessionDates, isChallengeRun, weekStreak, exerciseBests, bestSessionReps, epley1RM, best1RM,
+  num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionTotals, minutesInWeek, sessionsOf, sessionDates, isChallengeRun, isPainOnly, weekStreak, exerciseBests, bestSessionReps, epley1RM, best1RM,
   sessionVolume, sessionSets, countLabel, countNoun, setCounts, distanceInWeek, ladderWeek, ranOn,
   goalCurrent, goalIssue, goalProgress, goalCreatedISO, newGoalDefaults, weightSeries, bmi, claimableKinds, claimedBests, setWeight, liftedWeight, positive,
 };

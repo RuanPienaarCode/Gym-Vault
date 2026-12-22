@@ -4,7 +4,8 @@
 const { el, ico, fmtSeconds, clickableCard, emptyLine } = require('./dom');
 const { weightUnit, unitLabel } = require('./units');
 const { todayISO, addDays, startOfWeek, fmtShort, monthLabel, weekdayKey } = require('./dates');
-const { workoutDates, workoutDate, weekStreak, sessionCount, sessionVolume, sessionSets, countLabel, isChallengeRun, sameName } = require('./stats');
+const { workoutDates, workoutDate, weekStreak, sessionCount, sessionVolume, sessionSets, countLabel, isChallengeRun, isPainOnly, sameName } = require('./stats');
+const { recordedOnly, isRecorded, answerFor, said } = require('./pain');
 const { streakFlame } = require('./streak-flame');
 const { ConfirmModal } = require('./modals');
 const { startEdit } = require('./page-log');
@@ -90,6 +91,8 @@ function render(ctx, root) {
   }
 }
 
+const painLine = r => el('div', { class: 'gv-set-row gv-set-pain' }, ico('bandage'), el('span', {}, said(r).replace(/^./, c => c.toUpperCase())));
+
 function sessionCard(ctx, w, open, activeName) {
   const vol = sessionVolume(w.rows);
   /* One grey line: the sets, the volume, the minutes. A day with no readable date has its file name in front, since the
@@ -97,7 +100,7 @@ function sessionCard(ctx, w, open, activeName) {
   const d = workoutDate(w);
   const meta = [
     d ? null : w.name,
-    countLabel(sessionSets(w.rows), 'set'),
+    isPainOnly(w) ? 'pain check' : countLabel(sessionSets(w.rows), 'set'),
     vol ? `${vol}${unitLabel(weightUnit(ctx.settings))} volume` : null,
     w.fm.duration_min ? `${w.fm.duration_min} min` : null,
   ].filter(Boolean).join(' · ');
@@ -153,6 +156,12 @@ function sessionCard(ctx, w, open, activeName) {
           el('span', {}, bits.join(' · ') || '—'),
           r.note ? el('span', { class: 'gv-dim' }, r.note) : ''));
       }
+      const pain = answerFor(w.pain, g.exercise);
+      if (isRecorded(pain) && byEx.filter(x => sameName(x.exercise, g.exercise)).pop() === g) table.append(painLine(pain));
+    }
+    /* An answer whose exercise has no set here (it hurt, so nothing was done). */
+    for (const r of recordedOnly(w.pain).filter(r => !w.rows.some(x => sameName(x.exercise, r.exercise)))) {
+      table.append(el('div', { class: 'gv-set-ex' }, r.exercise), painLine(r));
     }
     const openNote = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small', type: 'button' },
       ico('file-text'), el('span', {}, 'Open note'));

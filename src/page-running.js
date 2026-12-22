@@ -9,9 +9,11 @@
 const { el, ico, fmt, fmtSeconds, statTile, emptyLine } = require('./dom');
 const { WEEKDAY_LABELS, WEEKDAYS } = require('./constants');
 const { todayISO, weekdayKey, fmtShort, startOfWeek, addDays } = require('./dates');
-const { distanceInWeek, num, ranOn, workoutDate } = require('./stats');
+const { distanceInWeek, num, ranOn, workoutDate, sameName } = require('./stats');
 const { ladderOf, runWeek, repeatFrom, weekText, isLongRunDay, runHold, runLimit, limitText } = require('./run-ladder');
-const { holdIn, isStop, why, setupLine, CHECKED } = require('./pain');
+const { savePainAnswer } = require('./page-log');
+const { openSheet } = require('./pain-ui');
+const { holdIn, isStop, why, setupLine, isRecorded, answerFor, isCheckNote, CHECKED } = require('./pain');
 const { FormModal } = require('./modals');
 const { runRows, longestRun, lastRunDate, paceOf, fmtPace } = require('./run-records');
 const { isPaused } = require('./plan-parse');
@@ -73,6 +75,30 @@ function movedNotice(ctx, state, setWeek) {
           try { await ctx.plugin.saveSettings(); } catch (e) { console.error('gym-vault running notice', e); }
         },
       }, 'Got it')));
+}
+
+/* "Check again": the way out of a hold for someone told to rest. The answer goes where the
+   last one of today is: the session in progress, today's note with that run, or else a note
+   of its own (io.savePain). */
+function checkAgain(ctx, hold, returnFocus) {
+  const { exercise, area } = hold;
+  const today = todayISO();
+  const draft = ctx.state.logDraft;
+  const live = draft && isRecorded(answerFor(draft.pain, exercise));
+  const mine = ctx.data.workouts.filter(w => workoutDate(w) === today && (answerFor(w.pain, exercise) || (w.rows || []).some(r => sameName(r.exercise, exercise))));
+  const note = mine.filter(w => !isCheckNote(w)).pop() || mine.pop();
+  openSheet({
+    ctx, names: [exercise], returnFocus, kicker: () => 'Check again', area,
+    save: async record => {
+      if (live) { savePainAnswer(ctx, draft, record); ctx.rerender(); return; }
+      try { await ctx.io.savePain(note ? note.file : null, today, record); } catch (e) {
+        /* Never the answer itself: a log is no place for it. */
+        console.error('gym-vault pain check', e && e.message);
+        ctx.notice('Could not save your answer. Try again.');
+      }
+      await ctx.reload();
+    },
+  });
 }
 
 function render(ctx, root) {
@@ -139,10 +165,14 @@ function render(ctx, root) {
   /* A walk is offered only while a walk is likely to be fine: never with the nerve flag, and
      not when the walk is on hold itself. */
   const walk = hold && hold.level === 'stop' && !holdIn(ctx, WALK) ? el('button', {
-    class: 'gv-btn gv-btn-ghost', type: 'button',
+    class: 'gv-btn gv-btn-ghost gv-run-walk', type: 'button',
     onclick: () => ctx.startLog(plan, { name: WALK, items: [{ exercise: WALK, target: '1 x 20-30 min easy', sets: 1 }], notes: [] }),
   }, ico('footprints'), el('span', {}, `${WALK}, if walking doesn’t hurt`)) : null;
-  if (walk) root.append(el('div', { class: 'gv-run-actions' }, walk));
+  if (hold) {
+    root.append(el('div', { class: 'gv-run-actions' }, el('button', {
+      class: 'gv-btn gv-btn-ghost', type: 'button', onclick: ev => checkAgain(ctx, hold, ev.currentTarget),
+    }, ico('bandage'), el('span', {}, 'Check again')), walk || ''));
+  }
 
   const setWeek = () => el('button', { class: 'gv-btn gv-btn-ghost', type: 'button', onclick: () => openSetWeek(ctx, plan, ladder, state) }, 'Set my week');
   if (ladder.length) {

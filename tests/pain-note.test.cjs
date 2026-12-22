@@ -174,6 +174,18 @@ t.check('editing a saved session carries its pain and what it was loaded with', 
   assert.strictEqual(calls[0].basePain[0].score, 4);
 });
 
+t.check('savePain adds to a note of today without touching the rest, or writes a note of its own', async () => {
+  const own = note('\nMy own words.\n');
+  const { v, io, data } = await open([[PATH, own]]);
+  await io.savePain(data.workouts[0].file, '2027-02-03', rec('Plank', { score: 1 }));
+  assert.strictEqual(v._disk.get(PATH), own + '\n## Pain check\n\n- Plank | 1\n');
+  await io.savePain(null, '2027-02-04', rec('Plank', { score: 0 }));
+  const all = (await io.loadAll()).workouts;
+  assert.strictEqual(all.length, 2);
+  const check = all.find(w => w.fm.kind === P.CHECK_KIND);
+  assert.strictEqual(check.rows.length, 0); assert.strictEqual(check.pain[0].score, 0); assert.strictEqual(check.fm.date, '2027-02-04');
+});
+
 /* ---- export ---- */
 t.check('export leaves pain out unless health data is switched on', () => {
   const data = Object.assign(H.makeData({ workouts: [] }), { profile: { fm: {}, body: '' } });
