@@ -241,13 +241,15 @@ function shortLine(r) {
   return { ok: 'Carry on', hold: 'Keep it where it is', stop: 'Stop for today', nerve: CHECKED.slice(0, -1) }[levelOf(r)] || 'Not recorded';
 }
 /* What the sheet says for the answer being given. `setsLeft`: is there anything of this
-   exercise left to leave out today? `skip` is the button's label, '' for no button. */
-function advice(r, setsLeft) {
+   exercise left to leave out today? `skip` is the button's label, '' for no button. `canSwap`: another
+   exercise can take its place (swap-ui.js); never for tingling, numbness or weakness. */
+function advice(r, setsLeft, canSwap) {
   const level = levelOf(r);
   if (level === 'ok') return { level, title: r.score === 0 ? 'No pain. Carry on.' : 'Noted. Carry on.', text: 'Nothing changes in your plan.', skip: '' };
   if (level === 'hold') return { level, title: 'Keep it where it is', text: 'Stick to the same target until a check comes back at 2 or less.', skip: '' };
   if (level === 'nerve') return { level, title: 'Stop this one for today', text: CHECKED, skip: setsLeft ? 'Skip it today' : '' };
   if (level === 'stop') {
+    if (canSwap) return { level, title: 'Stop this one for today', text: `${r.sharp ? 'You marked sharp pain.' : `You put it at ${r.score}.`} Swap it for another, or leave it out.`, skip: setsLeft ? 'Skip it' : '', swap: true };
     return { level, title: 'Stop this one for today', text: `${r.sharp ? 'You marked sharp pain.' : `You put it at ${r.score}.`} ${setsLeft ? 'Best to leave the rest of it out.' : 'Next time, try an easier version or leave it out.'}`, skip: setsLeft ? SKIP : '' };
   }
   return { level: null, title: '', text: '', skip: '' };

@@ -32,6 +32,8 @@ const { isOpenEnded } = require('./counter-target');
 const { recordedOnly, isRecorded, answerFor, setAnswer } = require('./pain');
 const { noteLists } = require('./overlap');
 const { askSlot } = require('./pain-ui');
+const { swapSlot, openSwap } = require('./swap-ui');
+const { noteList } = require('./swap');
 
 /* THE NOTE BEHIND A PLAN LINE, by the rule data.findMissingExercises uses: the name
    as written, or its safeName form - "Run/Walk" is saved as the note "Run-Walk"
@@ -573,6 +575,14 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
   const unit = liftUnitOf(ctx, draft);
   const recap = recapEl(workoutsIn(history, readUnitOf(ctx), unit), entry, 'gv-log-recap', { unit });
   if (recap) card.append(recap);
+  /* What it is in for, or that it hurt, before the sets; the quiet "See swaps" after them. */
+  const change = () => { markActive(ctx); ctx.rerender(); };
+  const swap = swapSlot({ ctx, draft, ei, undone: change,
+    open: o => openSwap({ ctx, draft, entry, ...o, onDone: change,
+      /* A count put aside with Later is work done: it stays with this exercise. */
+      before: () => foldParkedSets({ entries: [entry] }) }) });
+  const quiet = swap && swap.matches('.gv-swap-ask');
+  if (swap && !quiet) card.append(swap);
 
   const rows = el('div', { class: 'gv-log-sets' });
   entry.sets.forEach((set, si) => rows.append(setRow(ctx, draft, entry, set, si, onFigure)));
@@ -589,6 +599,7 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
     ctx.rerender();
   });
   card.append(addSet);
+  if (quiet) card.append(swap);
   /* Pain is asked once the exercise is over: every set ticked (or already answered). */
   if (entry.sets.length && entry.sets.every(s => s.done) || isRecorded(answerFor(draft.pain, entry.exercise))) {
     card.append(askSlot({ ctx, draft, name: entry.exercise, cls: 'gv-pain-logend', save: r => savePainAnswer(ctx, draft, r),
@@ -935,9 +946,11 @@ async function finishSession(ctx, draft) {
   let path;
   try {
     path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows, weightUnit: draft.weightUnit,
-      ...(pain.length ? { pain } : {}), 
+      ...(pain.length ? { pain } : {}),
       /* What it says of the other plans of the day (overlap.js). */
-      ...noteLists(draft, rows) });
+      ...noteLists(draft, rows),
+      /* And what was swapped for what (swap.js). */
+      ...noteList(draft) });
   } catch (e) {
     draft.finishing = false;
     ctx.notice(`could not save the session (${e.message || e})`);
@@ -968,4 +981,4 @@ async function finishSession(ctx, draft) {
   ctx.reload();
 }
 
-module.exports = { readUnitOf, render, startDraft, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, savePainAnswer, saveMotionPref, startEdit, editDraftFrom };
+module.exports = { readUnitOf, render, startDraft, makeEntry, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, savePainAnswer, saveMotionPref, startEdit, editDraftFrom };

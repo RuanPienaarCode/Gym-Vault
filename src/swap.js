@@ -57,7 +57,7 @@ const kitChoices = exercises => flat([].concat(...(exercises || []).map(e => equ
 function kitFor(settings, exercises, entries) {
   const set = settings && settings.equipmentHave;
   if (Array.isArray(set) && set.length) return set.map(squash);
-  return flat(equipmentKeys(exercises, (entries || []).map(e => e.exercise)));
+  return flat(equipmentKeys(exercises, [].concat(...(entries || []).map(e => (e.swap ? [e.exercise, e.swap.for] : [e.exercise])))));
 }
 
 /* ---- which exercises can stand in ----

@@ -9,7 +9,8 @@ const { wearApp } = require('./modals');
 const { countLabel, sessionsOf, workoutDate } = require('./stats');
 const { rxLabel } = require('./plan-parse');
 const { todayISO, weekdayKey } = require('./dates');
-const { holdIn, why } = require('./pain');
+const { holdIn, why, isStop } = require('./pain');
+const { holdsBox } = require('./pain-ui');
 const { findOverlaps, choiceOf, isReady, dayFor, draftOverlap, draftBoth, linesToCount, withLines, coveredIn } = require('./overlap');
 
 /* Everything a start needs, worked out from the choices made so far:
@@ -26,6 +27,7 @@ function prepare(ctx, plan, day, { choices, unitOf, date }) {
   const list = plan && day ? findOverlaps({
     plan, day, date, today, unitOf, workouts: ctx.data.workouts, plans: ctx.data.plans, entries: ctx.daysOn ? ctx.daysOn(weekdayKey(today)) : [],
     held: name => { const h = holdIn(ctx, name); return h ? why(h) : ''; },
+    stop: name => { const h = holdIn(ctx, name); return !!h && isStop(h.level); },
   }) : [];
   const eff = list.length ? dayFor(day, list, choices) : day;
   return {
@@ -34,12 +36,15 @@ function prepare(ctx, plan, day, { choices, unitOf, date }) {
   };
 }
 
-const NOTHING_LEFT = 'Everything here is already done today.';
+/* Left out because another plan swapped it away is not the same as done. */
+const nothingLeft = list => (list.some(x => x.swapped) ? 'Nothing left to do here today.' : 'Everything here is already done today.');
+/* Those that are on hold as well, as a day's lines: what the pain check said comes first. */
+const sweptAway = list => list.filter(x => x.swapped && x.held).map(x => ({ exercise: x.name }));
 /* The Start button in the cases of its own, or null: { label, off }. */
 function startState(o) {
   if (!o.ready) return { label: o.list.some(x => x.blocks) ? 'Pick one first' : 'Pick a target first', off: true };
   if (!o.nothing) return null;
-  return o.count.length ? { label: 'Count for both plans', off: false } : { label: 'All done for today', off: true };
+  return o.count.length ? { label: 'Count for both plans', off: false } : { label: o.list.some(x => x.swapped) ? 'Nothing to start' : 'All done for today', off: true };
 }
 
 /* Add the lines to today's notes: in memory now, so the screens agree at once, and in the
@@ -69,12 +74,16 @@ function card(x, o) {
     return b;
   };
   const plans = x.others.map(y => y.plan);
-  const title = !x.pending ? `${x.name} is already done today` : `${plans.length > 1 ? `${plans.length + 1} plans have` : 'Both plans have'} ${x.name} today`;
+  const title = x.swapped ? `${x.name} was swapped today` : !x.pending ? `${x.name} is already done today` : `${plans.length > 1 ? `${plans.length + 1} plans have` : 'Both plans have'} ${x.name} today`;
   const out = el('section', { class: 'gv-both' },
     el('h3', {}, title),
     el('div', { class: 'gv-segmented', role: 'radiogroup', 'aria-label': title },
-      seg(true, x.pending ? 'Do it once' : 'Count it'), seg(false, x.pending ? 'Do both' : 'Do it again')));
+      ...(x.swapped ? [seg(true, 'Leave it out'), seg(false, 'Do it here')] : [seg(true, x.pending ? 'Do it once' : 'Count it'), seg(false, x.pending ? 'Do both' : 'Do it again')])));
   const say = text => out.append(el('p', { class: 'gv-both-why' }, text));
+  if (x.swapped) {
+    say(`${plans[0]} ${x.into.length ? `did ${names(x.into)} instead` : 'left it out'}, so ${x.name} is not done yet.`);
+    return out;
+  }
   if (!x.pending) {
     const did = `${countLabel(x.doneSets, 'set')} with ${plans[0]}.`;
     say(choice.once ? `${did} Left out here and counted for both plans.` : `${did} This one counts for ${o.plan} only.`);
@@ -166,7 +175,8 @@ class OverlapSheet extends Modal {
     const top = this.bodyEl.scrollTop;
     const p = prepare(ctx, plan, day, { ...this.o, choices: this.choices });
     clear(this.bodyEl); clear(this.acts);
-    this.bodyEl.append(...cards(plan, p.list, this.choices, () => this.draw()), p.nothing ? el('p', { class: 'gv-both-why' }, NOTHING_LEFT) : '');
+    const first = sweptAway(p.list);
+    this.bodyEl.append((first.length && holdsBox(ctx, { items: first })) || '', ...cards(plan, p.list, this.choices, () => this.draw()), p.nothing ? el('p', { class: 'gv-both-why' }, nothingLeft(p.list)) : '');
     const s = startState(p) || { label: 'Start session', off: false };
     const go = el('button', { class: 'gv-btn is-main', type: 'button' }, s.label);
     go.disabled = s.off;
@@ -187,4 +197,4 @@ function coveredToday(ctx, plan, day) {
   return { all, text: !items.length ? '' : `${all ? 'Done today' : `${names(items.map(x => x.exercise))} done`} with ${from}` };
 }
 
-module.exports = { prepare, startState, countNow, cards, keepFocus, OverlapSheet, coveredToday, names, NOTHING_LEFT };
+module.exports = { prepare, startState, countNow, cards, keepFocus, OverlapSheet, coveredToday, names, nothingLeft, sweptAway };

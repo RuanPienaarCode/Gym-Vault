@@ -41,7 +41,8 @@ function figure(body, back, spot, offset) {
 
 class PainSheet extends Modal {
   /* o: { body, names, read(name), save(record), area?(name), setsLeft?, kicker(), clock?,
-          onSkip?, onCarryOn?, onClosed?, returnFocus? }
+          onSkip?, onCarryOn?, swapFor?(name), onClosed?, returnFocus? }
+     swapFor gives what "See swaps" does for an exercise, or null when it has none to offer.
      One name opens on the body; several ask "Which one hurt?" first. An answer is saved
      once, as the sheet closes, however it closes; closing with none given saves nothing. */
   constructor(app, o) {
@@ -169,15 +170,20 @@ class PainSheet extends Modal {
       el('div', { class: 'gv-sheet-sec' }, el('p', { class: 'gv-pain-lab' }, 'Any of these?'),
         el('div', { class: 'gv-pain-flags' }, flag('sharp', capital(P.SHARP)), flag('nerve', capital(P.NERVE)))));
 
-    const say = P.advice(p, !!this.o.setsLeft);
+    const swap = this.o.swapFor && this.o.swapFor(p.exercise);
+    const say = P.advice(p, !!this.o.setsLeft, !!swap);
     const done = then => () => { this.then = then; this.close(); };
     if (say.level) {
       this.adviceEl.append(el('div', { class: `gv-advice${P.isStop(say.level) ? ' is-stop' : ''}` },
         ico(levelIcon(say.level)), el('b', {}, say.title), el('span', { class: 'gv-advice-t' }, say.text)));
       if (say.level !== 'ok') this.acts.append(el('p', { class: 'gv-pain-guide' }, P.GUIDE));
     }
-    /* THE SWAP STEP GOES HERE: a level 'stop' (never 'nerve') with sets left. Until there are
-       swaps to offer, leaving it out is the one offer (pain.advice `skip`). */
+    /* A stop with sets left: another exercise can take its place (swap-ui.js). */
+    if (say.swap) {
+      this.drawActs(button('gv-btn is-main', [ico('arrow-left-right'), el('span', {}, 'See swaps')], done(swap)),
+        ...(say.skip ? [ghost(say.skip, done(this.o.onSkip)), ghost('Carry on anyway', done(this.o.onCarryOn))] : [ghost('Leave it out', done())]));
+      return;
+    }
     if (say.skip) this.drawActs(button('gv-btn is-main', [ico('skip-forward'), el('span', {}, say.skip)], done(this.o.onSkip)), ghost('Carry on anyway', done(this.o.onCarryOn)));
     else this.drawActs(say.level ? button('gv-btn is-main', 'Done', done()) : ghost('Not now', done(), { class: 'gv-btn gv-btn-ghost is-main' }));
   }
@@ -200,7 +206,7 @@ class PainSheet extends Modal {
 
 /* One exercise's question, its answer, or, on hold, the two choices. Repaints itself.
    o: { ctx, draft, name, cls, save(record), kicker(), clock?, setsLeft?, prefix?, onSkip?,
-        onCarryOn?, onOpen?, onClosed?, onChange? } */
+        onCarryOn?, swapFor?, onOpen?, onClosed?, onChange? } */
 function askSlot(o) {
   const slot = el('div', { class: o.cls });
   const paint = () => { clear(slot); slot.append(...rowFor(o, open, answer)); };
@@ -274,4 +280,27 @@ function finishBlock(o) {
     })) : '');
 }
 
-module.exports = { PainSheet, askSlot, finishBlock, openSheet };
+/* ---- before it starts ---- */
+
+const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+/* What is on hold in this session after a pain check, and why: said before it starts,
+   because a circuit's clock never stops to ask. null when nothing is. Advice only: the
+   exercises stay in the session. */
+function holdsBox(ctx, day, mode) {
+  const seen = new Set();
+  const held = [];
+  for (const it of (day && day.items) || []) {
+    const key = it.exercise.trim().toLowerCase();
+    const hold = seen.has(key) ? null : P.holdIn(ctx, it.exercise);
+    seen.add(key);
+    if (hold) held.push({ name: it.exercise, hold });
+  }
+  if (!held.length) return null;
+  return el('section', { class: 'gv-holds' },
+    el('h3', {}, `${COUNT[held.length] || held.length} to go easy on`),
+    el('ul', {}, ...held.map(({ name, hold }) => el('li', { class: P.isStop(hold.level) ? 'is-stop' : '' },
+      ico(P.isStop(hold.level) ? 'octagon-x' : 'equal'), el('span', {}, el('b', {}, name), P.setupLine(hold))))),
+    mode === 'timed' ? el('p', {}, 'The clock won’t stop to ask. Pause or end when you like. If something hurts, you can say so at the end.') : '');
+}
+
+module.exports = { PainSheet, askSlot, finishBlock, openSheet, holdsBox };

@@ -5928,7 +5928,9 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-plan-bar { --g
 .gv-app.gv-skin-poster .gv-log-ex-head .gv-icon-btn-small { --gv-slab: transparent; color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-poster .gv-log-set { border-color: var(--gv-line-2); }
 /* Issue #28: the last-time band is drawn like the set rows under it; on the live set it is a size smaller. */
-.gv-app.gv-skin-poster .gv-log-recap { border-color: var(--gv-line-2); }
+.gv-app.gv-skin-poster .gv-log-recap,
+.gv-app.gv-skin-poster .gv-log-card .gv-swap-now,
+.gv-app.gv-skin-poster .gv-log-card .gv-swap-hurt { border-color: var(--gv-line-2); }
 .gv-app.gv-skin-poster .gv-log-set.done {
   background-color: var(--gv-lime-ghost);
   color: var(--gv-ink);
@@ -10130,7 +10132,7 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-both-each { display: grid; gap: 2px; margin: 0; font-size: var(--gv-fs-13); line-height: 1.4; color: var(--gv-ink-dim); overflow-wrap: anywhere; }
 /* each plan's own lines, one block to a button */
 .gv-both-lines { display: grid; gap: var(--gv-sp-8); }
-.gv-app button.gv-both-line { position: relative; display: grid; justify-items: start; gap: 2px; width: 100%; height: auto; min-height: 56px; margin: 0; padding: 10px 40px 10px 12px; background: var(--gv-surface); border: 1px solid var(--gv-line-2); border-radius: 0; box-shadow: none; color: var(--gv-ink); font-family: var(--gv-body); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.gv-app button.gv-both-line { position: relative; display: grid; justify-content: stretch; justify-items: start; gap: 2px; width: 100%; height: auto; min-height: 56px; margin: 0; padding: 10px 40px 10px 12px; background: var(--gv-surface); border: 1px solid var(--gv-line-2); border-radius: 0; box-shadow: none; color: var(--gv-ink); font-family: var(--gv-body); text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .gv-app.gv-skin-calm button.gv-both-line { border-radius: var(--gv-calm-radius); }
 .gv-app button.gv-both-line.on { border-color: var(--gv-ink); }
 .gv-both-linename { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: var(--gv-fs-15); font-weight: 400; line-height: 1.3; color: var(--gv-ink-dim); }
@@ -10148,9 +10150,50 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-app .gv-btn.gv-run-walk { max-width: 100%; height: auto; white-space: normal; text-align: left; }
 .gv-app .gv-hero.gv-hero-hold .gv-hero-title { font-size: var(--gv-fs-44); line-height: 1; }
 
+/* ============ SWAPS (src/swap-ui.js) ============
+   The row under an exercise on the set screen and in the log, and the list it opens. */
+.gv-swap-lede { margin: var(--gv-sp-12) 0 0; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
+.gv-swap-list { display: grid; gap: var(--gv-sp-8); padding-top: var(--gv-sp-12); }
+.gv-app button.gv-swap-row { display: flex; align-items: center; justify-content: flex-start; gap: var(--gv-sp-12); width: 100%; height: auto; min-height: 76px; margin: 0; padding: 9px; background: var(--gv-surface); border: 1px solid var(--gv-line-2); border-radius: 0; box-shadow: none; color: var(--gv-ink); font-family: var(--gv-body); text-align: left; white-space: normal; }
+.gv-swap-ph { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; overflow: hidden; background: var(--gv-surface); border: 1px solid var(--gv-line); color: var(--gv-ink-dim); }
+.gv-swap-ph svg { width: 26px; height: 26px; }
+.gv-swap-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.gv-app.gv-skin-calm .gv-swap-ph, .gv-app.gv-skin-calm button.gv-swap-row { border-radius: var(--gv-calm-radius); }
+.gv-swap-txt { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.gv-swap-name { font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.2; }
+.gv-swap-meta { font-size: var(--gv-fs-15); font-weight: 400; line-height: 1.3; color: var(--gv-ink-dim); }
+.gv-swap-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.gv-swap-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid var(--gv-line-2); font-size: var(--gv-fs-13); font-weight: 700; line-height: 1.3; color: var(--gv-ink); }
+.gv-swap-tag svg { width: 13px; height: 13px; }
+.gv-swap-row > .gv-ico svg { width: 18px; height: 18px; color: var(--gv-ink-dim); }
+/* what this one is in for */
+.gv-swap-now { display: flex; align-items: center; gap: var(--gv-sp-8); width: 100%; min-height: 52px; margin: 0 0 var(--gv-sp-8); padding: var(--gv-sp-4) 0 var(--gv-sp-4) var(--gv-sp-12); background: var(--gv-surface); border: 1px solid var(--gv-line-2); font-size: var(--gv-fs-15); line-height: 1.3; color: var(--gv-ink); text-align: left; }
+.gv-app.gv-skin-calm .gv-swap-now { border-radius: var(--gv-calm-radius); }
+.gv-swap-for { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.gv-swap-new { display: block; color: var(--gv-ink-dim); }
+.gv-app .gv-swap-now .gv-btn { flex: 0 0 auto; min-height: 44px; margin: 0 4px 0 0; }
+/* it hurt: a swap or an easier version comes before the set */
+.gv-swap-hurt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--gv-sp-12); width: 100%; margin: 0 0 var(--gv-sp-8); padding: var(--gv-sp-8) 0; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); text-align: left; }
+.gv-swap-hurt p { margin: 0; }
+.gv-swap-hurt > p { grid-column: 1; }
+.gv-swap-hurt > .gv-pain-acts { grid-column: 2; grid-row: 1 / span 2; }
+.gv-swap-hurt .gv-swap-say { margin: 2px 0 0; font-size: var(--gv-fs-15); line-height: 1.35; color: var(--gv-ink); }
+.gv-app .gv-swap-hurt .gv-pain-acts .gv-btn { min-height: 44px; }
+.gv-swap-ask { display: flex; justify-content: flex-start; margin: 0 0 var(--gv-sp-4); }
+.gv-swap-ask.by-weight { position: relative; z-index: 1; justify-content: flex-end; height: 0; margin: 0; } /* on the weight's own line, so the set keeps its height */
+@media (max-height: 600px) { .gv-swap-hurt { margin-bottom: 4px; padding: 4px 0; } }
+.gv-app .gv-swap-ask .gv-btn, .gv-app .gv-swap-now .gv-btn { font-size: var(--gv-fs-15); }
+.gv-app .gv-swap-ask .gv-btn { min-height: 44px; margin: 0; }
+.gv-log-card .gv-swap-now, .gv-log-card .gv-swap-hurt { width: 100%; margin: 0; padding-left: var(--gv-sp-12); padding-right: var(--gv-sp-12); border: 2px solid var(--gv-ink); border-top: 0; background: var(--gv-surface); }
+.gv-log-card .gv-swap-now { padding-right: 0; }
+.theme-dark .gv-log-card .gv-swap-now, .theme-dark .gv-log-card .gv-swap-hurt { border-color: var(--gv-line-2); }
+.gv-app.gv-skin-editorial .gv-log-card .gv-swap-now, .gv-app.gv-skin-editorial .gv-log-card .gv-swap-hurt { padding-left: 2px; border: 0; background: transparent; }
+.gv-app.gv-skin-calm .gv-log-card .gv-swap-now, .gv-app.gv-skin-calm .gv-log-card .gv-swap-hurt { padding-left: 4px; border: 0; background: transparent; }
+.gv-log-card .gv-swap-ask { margin: 0; padding: 0 var(--gv-sp-12) var(--gv-sp-8); }
+
 @supports selector(:focus-visible) {
   .gv-app .gv-chip:focus-visible { outline: 2px solid var(--gv-lime-deep); outline-offset: 2px; }
-  .gv-app button.gv-both-line:focus-visible { outline: 3px solid var(--gv-ink); outline-offset: 2px; }
+  .gv-app button.gv-both-line:focus-visible, .gv-app button.gv-swap-row:focus-visible { outline: 3px solid var(--gv-ink); outline-offset: 2px; }
   .gv-app button.gv-pain-pt:focus-visible { outline: 3px solid var(--gv-ink); outline-offset: -2px; }
   .theme-dark .gv-app .gv-chip:focus-visible { outline-color: var(--gv-lime); }
 }

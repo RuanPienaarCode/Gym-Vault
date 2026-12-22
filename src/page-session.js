@@ -57,6 +57,7 @@ const chrome = require('./live-chrome');
 const lines = require('./session-lines');
 const { holdIn, recordsOffHold, recordedOnly } = require('./pain');
 const { askSlot, finishBlock } = require('./pain-ui');
+const { swapSlot, openSwap, offersFor } = require('./swap-ui');
 
 const FLASH_MS = 180;
 const NO_REPS_YET = 'No reps counted yet. Tap for each rep, or skip this set.';
@@ -721,17 +722,54 @@ function painSkipRow(ctx, draft, sess) {
     kicker: () => `Skipped, ${left} set${left === 1 ? '' : 's'} left`,
     save: r => savePainAnswer(ctx, draft, r), onOpen: asking(true), onClosed: asking(false),
     onCarryOn: () => {
-      /* As they were before the skip (flow.skipOne), figures typed by hand included. */
-      for (const s of skip.sets) {
-        delete s.skipped;
-        const { touched, typed } = skip.was.get(s);
-        if (touched) s.touched = true;
-        if (typed) s.typed = typed;
-      }
+      unskip(skip);
       sess.pos = skip.from; sess.painSkip = null;
       keepDraft(ctx); resetActiveState(sess); ctx.rerender();
     },
+    swapFor: () => swapSkipped(ctx, draft, sess, draft.entries[skip.from.entryIndex], () => unskip(skip), left),
   });
+}
+/* As they were before the skip (flow.skipOne), figures typed by hand included. */
+function unskip(skip) {
+  for (const s of skip.sets) {
+    delete s.skipped;
+    const { touched, typed } = skip.was.get(s);
+    if (touched) s.touched = true;
+    if (typed) s.typed = typed;
+  }
+}
+
+/* ---------- swaps (swap-ui.js) ---------- */
+
+/* The set on screen is held still while the list is open: its count is put aside, as Later
+   does it, and is there again when nothing was picked. A swap starts the set over. */
+function askSwap(ctx, draft, sess, entry, o) {
+  const { set } = flow.currentSet(draft, sess.pos);
+  parkLiveSet(draft, sess);
+  const asking = on => () => { sess.swapping = on; resetActiveState(sess); ctx.rerender(); };
+  asking(true)();
+  openSwap({ ctx, draft, entry, ...o, onClosed: asking(false),
+    before: () => { takeParked(set); releaseWeightOnlyTouch(sess, set); }, onDone: at => goTo(ctx, draft, sess, at) });
+}
+/* What "See swaps" does for an exercise that was skipped, or null when there is nothing to
+   offer. Closing the list leaves it skipped. */
+function swapSkipped(ctx, draft, sess, entry, before, left) {
+  if (!entry || !left || !offersFor(ctx, draft, entry, 'pain').length) return null;
+  const asking = on => () => { sess.swapping = on; resetActiveState(sess); ctx.rerender(); };
+  return () => {
+    asking(true)();
+    openSwap({ ctx, draft, entry, left, because: 'pain', before, onClosed: asking(false), onSkip: () => {}, onDone: at => goTo(ctx, draft, sess, at) });
+  };
+}
+/* On to entry `at`, after a swap or its undo: what is kept by place starts afresh. */
+function goTo(ctx, draft, sess, at) {
+  sess.pos = { entryIndex: at, setIndex: Math.max(0, draft.entries[at].sets.findIndex(s => !flow.isSettled(s))) };
+  sess.phase = 'active'; sess.pendingPos = null; sess.rest = null; sess.restAfter = null; sess.painSkip = null;
+  sess.countedIn = null; sess.targetHitFor = null; sess.weightOnlyFor = null; sess.rewardsPreview = null;
+  resetActiveState(sess);
+  syncLive(draft, sess);
+  keepDraft(ctx);
+  ctx.rerender();
 }
 function dropPainSkip(ctx, sess) {
   if (!sess.painSkip) return;
@@ -752,9 +790,15 @@ function painAtRest(ctx, draft, sess, remaining) {
     onOpen: () => { sess.painOpen = true; }, onClosed: () => { sess.painOpen = false; },
   });
 }
+const isSkipped = s => flow.isSettled(s) && !flow.isHandled(s);
 const painAtFinish = (ctx, draft) => finishBlock({
   ctx, draft, save: r => savePainAnswer(ctx, draft, r), onChange: () => ctx.rerender(),
   did: name => buildRows(draft).some(r => sameName(r.exercise, name)),
+  swapFor: name => {
+    const sess = ctx.state.session, entry = draft.entries.find(e => sameName(e.exercise, name) && e.sets.some(isSkipped));
+    const skipped = entry ? entry.sets.filter(isSkipped) : [];
+    return sess && swapSkipped(ctx, draft, sess, entry, () => skipped.forEach(s => { delete s.skipped; }), skipped.length);
+  },
 });
 
 /* ---------- active state ---------- */
@@ -781,7 +825,7 @@ function renderActive(ctx, root, draft, sess) {
   });
   const skipExBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-session-skip gv-session-act', type: 'button', 'aria-label': 'Skip this exercise' },
     el('span', {}, 'Skip exercise'));
-  skipExBtn.addEventListener('click', () => {
+  const skipEx = () => {
     const from = sess.pos;
     const open = entry.sets.filter(s => !s.skipped);
     const was = new Map(open.map(s => [s, { touched: s.touched, typed: s.typed }]));
@@ -791,7 +835,8 @@ function renderActive(ctx, root, draft, sess) {
     sess.painSkip = { name: entry.exercise, sets: open.filter(s => s.skipped), was, from, at: setKey(sess.pos), asking: false };
     resetActiveState(sess);
     ctx.rerender();
-  });
+  };
+  skipExBtn.addEventListener('click', skipEx);
 
   /* LATER (issue #28): the machine is taken, so do another exercise and come
      back to this one at the end, on the set it was left on. Not a skip:
@@ -843,10 +888,13 @@ function renderActive(ctx, root, draft, sess) {
      nodes they always did. A run (distance) keeps the plain chrome: its body
      has no sheet for the skips to live in. */
   const askedSkip = painSkipRow(ctx, draft, sess);
+  const swap = swapSlot({ ctx, draft, ei: entryIndex, onSkip: skipEx, undone: at => goTo(ctx, draft, sess, at),
+    open: o => askSwap(ctx, draft, sess, entry, { ...o, onSkip: skipEx }) });
+  const waiting = sess.swapping || (askedSkip && sess.painSkip && sess.painSkip.asking);
   if (posterSkin(ctx) && !entry.distance) {
     root.append(posterTop(ctx, draft, entryIndex, live.tools));
-    root.append(posterHead(ctx, sess, entry, entryIndex, setIndex), askedSkip || '');
-    if (askedSkip && sess.painSkip.asking) return;
+    root.append(posterHead(ctx, sess, entry, entryIndex, setIndex), swap, askedSkip || '');
+    if (waiting) return;
     root.append(entry.duration ? durationBody(ctx, draft, sess, entry, set, live)
       : entry.weighted ? weightedBody(ctx, draft, sess, entry, set, live)
         : repsBody(ctx, draft, sess, entry, set, undefined, live));
@@ -854,8 +902,9 @@ function renderActive(ctx, root, draft, sess) {
   }
 
   root.append(topBar(ctx, draft, extra, live.tools));
-  root.append(exerciseBlock(ctx, sess, entry), askedSkip || '');
-  if (askedSkip && sess.painSkip.asking) return;
+  if (swap && entry.weighted && !askedSkip && swap.classList.contains('gv-swap-ask')) swap.classList.add('by-weight');
+  root.append(exerciseBlock(ctx, sess, entry), swap, askedSkip || '');
+  if (waiting) return;
 
   /* The count-in is NOT a screen of its own any more — it happens inside the
      counter (see repsBody / durationBody, via attachCountIn). What used to be
