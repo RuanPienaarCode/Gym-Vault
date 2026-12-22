@@ -87,6 +87,7 @@
          sets        the rows that were saved (page-log.buildRows); sessionSets(sets) is the set count
          records     sess.records ([{key, exercise, kind, val, prev}]) - never a second detection path
          workouts    history WITHOUT this session (sess.workoutsAtStart); a workout whose file.path equals workoutKey is ignored
+         plan, day, alsoDone   what the note says of them (overlap.js): the quest counts one log for two plans once
          ledgerState parseLedger() result (or entries)
        No saved rows -> []. Components, in this order, each its own ledger line:
          session:<workoutKey><keySuffix>      +100  'Session finished' (NOT for a weekly-challenge go: `kind: 'challenge'`
@@ -114,6 +115,7 @@ const records = require('./records');
 const { itemSets, targetFirstNumber, targetIsDuration, isRestDay } = require('./plan-parse');
 const ledger = require('./rewards-ledger');
 const { weightUnit, unitLabel } = require('./units');
+const { questLines } = require('./overlap');
 
 const XP = { session: 100, set: 5, pb: 50, streak: 20, quest: 120 };
 const LEVEL = { base: 150, step: 50 };
@@ -266,7 +268,7 @@ function questFor(o) {
     for (const entry of d.fresh) {
       if (isFallbackPlan(entry.plan) || isRestDay(entry.day)) continue;
       for (const it of entry.day.items || []) {
-        items.push(it);
+        items.push({ plan: entry.plan && entry.plan.name, day: entry.day.name, exercise: it.exercise, sets: itemSets(it), per: repsPerSet(it, findExercise(o.exercises, it.exercise)) });
         const nk = String(entry.day.name || '').trim().toLowerCase();
         if (nk && !dayNames.has(nk)) dayNames.set(nk, entry.day.name.trim());
         const ek = String(it.exercise || '').trim().toLowerCase();
@@ -276,12 +278,16 @@ function questFor(o) {
   }
   if (!items.length) return null;
 
+  /* A weekly-challenge go is not a session (stats.sessionsOf), so its reps are
+     not progress on the week's quest: 30 push-ups in a go would otherwise
+     complete "Do 10 reps of Push-ups". */
+  const notes = stats.sessionsOf(o.workouts).filter(w => { const d = stats.workoutDate(w); return d && d >= start && d <= end; });
+  /* One log that counts for two plans is asked for once (overlap.js). `asPlanned` leaves
+     that out: the week as the plans have it. */
   let setsTarget = 0, repsTarget = 0, allReps = true;
-  for (const it of items) {
-    const n = itemSets(it);
-    setsTarget += n;
-    const per = repsPerSet(it, findExercise(o.exercises, it.exercise));
-    if (per === null) allReps = false; else repsTarget += n * per;
+  for (const { sets, per } of o.asPlanned ? items : questLines(items, notes)) {
+    setsTarget += sets;
+    if (per === null) allReps = false; else repsTarget += sets * per;
   }
   const kind = allReps ? 'reps' : 'sets';
   const target = allReps ? repsTarget : setsTarget;
@@ -291,12 +297,7 @@ function questFor(o) {
      quest - a week of squats must not complete "Do 100 reps of Push-ups". */
   const planned = row => items.some(it => stats.sameName(it.exercise, row.exercise));
   let done = 0;
-  /* A weekly-challenge go is not a session (stats.sessionsOf), so its reps are
-     not progress on the week's quest: 30 push-ups in a go would otherwise
-     complete "Do 10 reps of Push-ups". */
-  for (const w of stats.sessionsOf(o.workouts)) {
-    const d = stats.workoutDate(w);
-    if (!d || d < start || d > end) continue;
+  for (const w of notes) {
     const rows = (w.rows || []).filter(planned);
     if (kind === 'sets') done += stats.sessionSets(rows);
     else for (const r of rows) { const n = num(r.reps); if (n !== null) done += n; }
@@ -365,7 +366,7 @@ function awardsForSession(o) {
      by path rather than count it twice. `kind` is how a weekly-challenge go
      says what it is (the saved note carries it too). */
   const history = (o.workouts || []).filter(w => !(w && w.file && w.file.path === wkey));
-  const mine = { name: wkey, fm: { date, kind: o.kind }, rows: o.sets, file: { path: wkey } };
+  const mine = { name: wkey, fm: { date, kind: o.kind, plan: o.plan, day: o.day, also_done: o.alsoDone }, rows: o.sets, file: { path: wkey } };
   const isRun = stats.isChallengeRun(mine);
 
   /* A go is not a session: no +100. Its sets and PBs are paid like any other. */
@@ -386,7 +387,9 @@ function awardsForSession(o) {
   const common = { daysOn: o.daysOn, exercises: o.exercises, today: date, weekStart: o.weekStart, held: o.held };
   const after = questFor({ ...common, workouts: history.concat([mine]) });
   if (after && after.complete && !paidInWeek(state, 'quest', date, o.weekStart)) {
-    const before = questFor({ ...common, workouts: history });
+    /* Asked of the week as planned: a log counted for a second plan as this session began
+       may have completed the quest, and nothing has paid for it yet. */
+    const before = questFor({ ...common, workouts: history, asPlanned: true });
     if (before && !before.complete) add(after.key, 'quest', XP.quest, `Weekly quest done: ${after.title}`);
   }
   return out;

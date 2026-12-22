@@ -32,7 +32,7 @@
 const { itemSets, rxLabel, isRestDay, isPaused, targetWeightOf, TARGET_WEIGHT } = require('./plan-parse');
 const { sessionsOf, workoutDate } = require('./stats');
 const { isOpenEnded } = require('./counter-target');
-const { LB_PER_KG } = require('./units');
+const { inKg } = require('./units');
 
 const text = v => String(v === null || v === undefined ? '' : v);
 const squash = v => text(v).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -64,7 +64,7 @@ function readTarget(target, unit) {
   const low = Number(m[1]) * each;
   return {
     kind, low, high: Math.max(low, Number(m[2] || 0) * each), rest: m[4].trim().replace(kind === 'seconds' ? /^holds?$/ : /^$/, ''),
-    kg: weight ? (weight.unit === 'kg' ? weight.value : weight.value / LB_PER_KG) : null,
+    kg: weight ? inKg(weight.value, weight.unit) : null,
     weight: weight ? text(target).match(TARGET_WEIGHT)[0] : '',
   };
 }
@@ -188,14 +188,61 @@ function linesToCount(list, choices) {
 }
 
 /* ---- the draft and the note ---- */
-function plainOverlap() { return []; }
-function alsoDone() { return []; }
+/* draft.overlap from whatever the device holds, field by field; [] when there is none. */
+function plainOverlap(raw) {
+  return (Array.isArray(raw) ? raw : []).map(x => {
+    const exercise = x && typeof x.exercise === 'string' ? x.exercise.trim() : '';
+    const lines = (x && Array.isArray(x.lines) ? x.lines : []).filter(l => typeof l === 'string' && l.trim());
+    return exercise && lines.length ? { exercise, lines } : null;
+  }).filter(Boolean);
+}
+/* What the note says when these rows are saved. A session moved to a past day says nothing:
+   the choice was about the day it was made on. */
+function alsoDone(draft, rows) {
+  if (!draft || draft.pickedDate) return [];
+  return [].concat(...plainOverlap(draft.overlap).filter(x => setsOf({ rows }, x.exercise)).map(x => x.lines));
+}
+/* A note's list with these lines on the end, or null when it says them all already. */
+function withLines(fm, lines) {
+  const list = listOf(fm);
+  for (const l of lines) if (!list.some(x => same(x, l))) list.push(l);
+  return list.length > listOf(fm).length ? list : null;
+}
 
 /* ---- reading it back ---- */
-function coveredIn() { return { items: [], all: false }; }
-function questLines(lines) { return lines; }
+/* What another plan's log did for this day: { items: [{ exercise, date, from, note }], all }.
+   `all` when that is every exercise the day has. */
+function coveredIn(plan, day, notes) {
+  const names = [], items = [];
+  if (day && !isRestDay(day)) for (const it of day.items || []) if (!names.some(n => same(n, it.exercise))) names.push(it.exercise);
+  for (const exercise of names) {
+    const note = notes.find(w => covers(w, plan.name, day.name, exercise));
+    if (note) items.push({ exercise, date: workoutDate(note), from: text(note.fm.plan).trim(), note });
+  }
+  return { items, all: names.length > 0 && items.length === names.length };
+}
+
+/* The weekly quest's planned lines, [{ plan, day, exercise, sets, per }], with the lines one
+   log did together made into one: the most sets any of the plans asks for, at the fewest
+   reps (`per`, null when a line is not counted in reps). `notes` are the week's sessions. */
+function questLines(lines, notes) {
+  let left = lines.slice();
+  for (const w of notes) {
+    if (!listOf(w.fm).length) continue;
+    const names = left.map(l => l.exercise).filter((n, i, all) => all.findIndex(x => same(x, n)) === i);
+    for (const name of names) {
+      const group = left.filter(l => same(l.exercise, name) && (isOwn(w, l.plan, l.day) || covers(w, l.plan, l.day, name)));
+      const blocks = new Map();
+      for (const l of group) { const k = coverText(l.plan, l.day, ''); blocks.set(k, (blocks.get(k) || 0) + l.sets); }
+      if (blocks.size < 2 || !setsOf(w, name)) continue;
+      const pers = group.map(l => l.per);
+      left = left.filter(l => !group.includes(l)).concat({ ...group[0], sets: Math.max(...blocks.values()), per: pers.includes(null) ? null : Math.min(...pers) });
+    }
+  }
+  return left;
+}
 
 module.exports = {
   coverText, covers, mergeTargets, findOverlaps, defaultChoice, choiceOf, isReady, dayFor, draftOverlap, linesToCount,
-  plainOverlap, alsoDone, coveredIn, questLines,
+  plainOverlap, alsoDone, withLines, coveredIn, questLines,
 };

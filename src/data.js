@@ -21,6 +21,7 @@ const { photosRoot, poseFolder, photoPath, parsePhotoPath, IMAGE_EXT } = require
 const { clipFileName, keyFromFileName } = require('./voice-pack');
 const { sameName, compareWorkouts, workoutDate, goalCreatedISO } = require('./stats');
 const { parsePain, painText, replacePain, setAnswer, CHECK_KIND } = require('./pain');
+const { withLines } = require('./overlap');
 const rewardsLedger = require('./rewards-ledger');
 const { rewardsEnabled } = require('./rewards');
 
@@ -1004,6 +1005,8 @@ function makeIo(plugin) {
        lines it always had. Sits after `day` and before `duration_min`. */
     if (typeof session.kind === 'string' && session.kind.trim() !== '') fm.kind = session.kind.trim();
     fm.duration_min = session.duration_min;
+    /* The other plans' lines this session counts for too (overlap.js). Only when there are any. */
+    if (Array.isArray(session.also_done) && session.also_done.length) fm.also_done = session.also_done;
     /* A second session the same day gets a numbered file, not an overwrite —
        and so does a same-name note another phone synced in that the index
        has not listed yet (it used to fail every retry with "File already
@@ -1026,6 +1029,26 @@ function makeIo(plugin) {
         const { body } = parseFrontmatter(current);
         const was = parsePain(body);
         return current.slice(0, current.length - body.length) + replacePain(body, was, setAnswer(was, record));
+      });
+      if (res.gone) throw new Error('that workout note was deleted or moved outside the app');
+      if (res.away) throw new Error(awayText(file.basename || 'The workout note'));
+      return file.path;
+    });
+  }
+
+  /* A log already saved is to count for another plan too (overlap.js): its lines go on the
+     end of the note's `also_done`, on its current text, and nothing else changes. */
+  async function addAlsoDone(file, lines) {
+    return exclusive(file.path, async () => {
+      const res = await applyToFile(file.path, current => {
+        const text = String(current).replace(/^\uFEFF/, '');
+        const { fm, body } = parseFrontmatter(text);
+        const list = withLines(fm, lines);
+        if (!list) return null;
+        const head = text.slice(0, text.length - body.length);
+        const gap = head ? /(?:\r?\n)*$/.exec(head)[0] : '';
+        const block = serializeFrontmatter({ ...fm, also_done: list });
+        return (gap ? block.slice(0, -1) + gap : block + '\n') + body;
       });
       if (res.gone) throw new Error('that workout note was deleted or moved outside the app');
       if (res.away) throw new Error(awayText(file.basename || 'The workout note'));
@@ -1568,7 +1591,7 @@ function makeIo(plugin) {
     paths, loadAll, scaffold, refreshSeedMedia, downloadMedia, saveExport, saveProfile, appendBodyRow, readRewards, appendRewards,
     fetchPlanIndex, installPlan,
     createExercise, saveExercise, createGoal, saveGoal,
-    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, setRunWeek, saveWorkout, updateWorkout, savePain, trash, safeName,
+    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, setRunWeek, saveWorkout, updateWorkout, savePain, addAlsoDone, trash, safeName,
     listPhotos, savePhoto, photoSrc,
     listVoiceClips, saveVoiceClip, readVoiceClip,
   };
