@@ -24,7 +24,7 @@ const { RepCounterModal } = require('./rep-counter-modal');
 const { noteActivity, countedElapsedMs } = require('./draft-store');
 const { secondsFromMinutes } = require('./timed-plan');
 const { ROW_EXTRA } = require('./markdown');
-const { isHandled, markTyped, takeParked, parkedFigure } = require('./session-flow');
+const { markTyped, takeParked, parkedFigure } = require('./session-flow');
 const { safeName } = require('./data');
 const { motionPref, setMotionPref } = require('./motion-count');
 const rewardsFlow = require('./rewards-flow');
@@ -577,9 +577,9 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
   if (recap) card.append(recap);
   /* What it is in for, or that it hurt, before the sets; the quiet "See swaps" after them. */
   const change = () => { markActive(ctx); ctx.rerender(); };
-  const left = openSets({ sets: entry.sets.filter(s => !s.parked || isHandled(s)) });
-  const swap = swapSlot({ ctx, draft, ei, left, undone: change,
-    open: o => openSwap({ ctx, draft, entry, left, ...o, onDone: change,
+  const swap = swapSlot({ ctx, draft, ei, undone: change,
+    /* Typing in a box does not draw the card again: is there still a set left? */
+    open: o => (openSets(entry) ? openSwap : change)({ ctx, draft, entry, ...o, onDone: change,
       /* A count put aside with Later is work done: it stays with this exercise. */
       before: () => foldParkedSets({ entries: [entry] }) }) });
   const quiet = swap && swap.matches('.gv-swap-ask');
@@ -982,4 +982,4 @@ async function finishSession(ctx, draft) {
   ctx.reload();
 }
 
-module.exports = { readUnitOf, render, startDraft, makeEntry, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, savePainAnswer, saveMotionPref, startEdit, editDraftFrom };
+module.exports = { foldParkedSets, readUnitOf, render, startDraft, makeEntry, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, savePainAnswer, saveMotionPref, startEdit, editDraftFrom };

@@ -728,7 +728,7 @@ function painSkipRow(ctx, draft, sess) {
       keepDraft(ctx); resetActiveState(sess); ctx.rerender();
     },
     /* Not unskip(): that brings back what was on the skipped set, which was never done. */
-    swapFor: () => swapSkipped(ctx, draft, sess, draft.entries[skip.from.entryIndex], () => skip.sets.forEach(s => { delete s.skipped; }), left),
+    swapFor: () => swapSkipped(ctx, draft, sess, draft.entries[skip.from.entryIndex], skip.sets),
   });
 }
 /* As they were before the skip (flow.skipOne), figures typed by hand included. */
@@ -755,21 +755,28 @@ const afterSwapList = (ctx, sess, row) => going => {
 };
 /* The set on screen when it holds no more than a changed weight: still to do. */
 const looseSet = (sess, set) => (sess.weightOnlyFor === set && !set.done && setCounts(set) ? set : null);
+/* The sets still to do, the one on screen included whatever is counted or put aside on it. */
+const leftOnScreen = (sess, entry, set) => openSets({ sets: entry.sets.filter(s => s !== set) }) + (!setCounts(set) || looseSet(sess, set) ? 1 : 0);
+/* A count put aside on any other set stays with the first exercise. */
+const foldAside = entry => pageLog.foldParkedSets({ entries: [entry] });
 /* The set on screen is held still while the list is open: its count is put aside, as Later
    does it, and is there again when nothing was picked. A swap starts the set over. */
 function askSwap(ctx, draft, sess, entry, o) {
   const { set } = flow.currentSet(draft, sess.pos);
+  releaseWeightOnlyTouch(sess, set); // as Later: a changed weight must not cost the count
   parkLiveSet(draft, sess);
   holdForSwap(ctx, sess);
-  const left = openSets(entry) + (looseSet(sess, set) ? 1 : 0);
+  const left = leftOnScreen(sess, entry, set);
   openSwap({ ctx, draft, entry, left, ...o, onClosed: afterSwapList(ctx, sess, '.gv-swap-ask, .gv-swap-hurt, .gv-swap-now'),
     onSkip: () => { takeParked(set); o.onSkip(); },
-    before: () => { takeParked(set); releaseWeightOnlyTouch(sess, set); }, onDone: at => goTo(ctx, draft, sess, at) });
+    before: () => { takeParked(set); foldAside(entry); }, onDone: at => goTo(ctx, draft, sess, at) });
 }
 /* What "See swaps" does for an exercise that was skipped, or null when there is nothing to
    offer. Closing the list leaves it skipped. */
-function swapSkipped(ctx, draft, sess, entry, before, left) {
-  if (!entry || !left || !offersFor(ctx, draft, entry, 'pain').length) return null;
+function swapSkipped(ctx, draft, sess, entry, skipped) {
+  const left = entry ? openSets({ sets: skipped.map(({ skipped: no, ...s }) => s) }) : 0;
+  const before = () => { skipped.forEach(s => { delete s.skipped; }); foldAside(entry); };
+  if (!left || !offersFor(ctx, draft, entry, 'pain').length) return null;
   return () => {
     holdForSwap(ctx, sess);
     openSwap({ ctx, draft, entry, left, because: 'pain', before, onClosed: afterSwapList(ctx, sess, '.gv-pain-skip, .gv-pain-fin'), onSkip: () => ctx.rerender(), onDone: at => goTo(ctx, draft, sess, at) });
@@ -811,7 +818,7 @@ const painAtFinish = (ctx, draft) => finishBlock({
   swapFor: name => {
     const sess = ctx.state.session, entry = draft.entries.find(e => sameName(e.exercise, name) && e.sets.some(isSkipped));
     const skipped = entry ? entry.sets.filter(isSkipped) : [];
-    return sess && swapSkipped(ctx, draft, sess, entry, () => skipped.forEach(s => { delete s.skipped; }), skipped.length);
+    return sess && swapSkipped(ctx, draft, sess, entry, skipped);
   },
 });
 
@@ -902,7 +909,7 @@ function renderActive(ctx, root, draft, sess) {
      nodes they always did. A run (distance) keeps the plain chrome: its body
      has no sheet for the skips to live in. */
   const askedSkip = painSkipRow(ctx, draft, sess);
-  const swap = swapSlot({ ctx, draft, ei: entryIndex, loose: looseSet(sess, set), onSkip: skipEx, undone: at => goTo(ctx, draft, sess, at),
+  const swap = swapSlot({ ctx, draft, ei: entryIndex, left: leftOnScreen(sess, entry, set), loose: () => looseSet(sess, set), onSkip: skipEx, undone: at => goTo(ctx, draft, sess, at),
     open: o => askSwap(ctx, draft, sess, entry, { ...o, onSkip: skipEx }) });
   const waiting = sess.swapping || (askedSkip && sess.painSkip && sess.painSkip.asking);
   if (posterSkin(ctx) && !entry.distance) {

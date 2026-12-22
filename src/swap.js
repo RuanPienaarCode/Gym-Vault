@@ -20,6 +20,7 @@
 const { SEED_EXERCISES } = require('./seed');
 const { equipmentTokens, equipmentKeys, labelFor } = require('./equipment');
 const { setCounts } = require('./stats');
+const { isHandled } = require('./session-flow');
 const { TARGET_WEIGHT } = require('./plan-parse');
 
 const PATTERNS = ['squat', 'hinge', 'lunge', 'push', 'pull', 'trunk', 'carry'];
@@ -96,7 +97,8 @@ function offers(o) {
 const kindOf = e => (e.distance ? 'distance' : e.duration ? 'hold' : 'reps');
 /* A set nobody has done or skipped. Those move to the new exercise; the rest stay. */
 const isOpen = s => !setCounts(s) && !s.skipped;
-const openSets = entry => ((entry && entry.sets) || []).filter(isOpen).length;
+/* A count put aside with Later is work done, though nothing is ticked yet: not a set that is left. */
+const openSets = entry => ((entry && entry.sets) || []).filter(s => isOpen(s) && !(s.parked && !isHandled(s))).length;
 /* No swap inside a circuit on the clock (its schedule is built from the entries), nor in a
    saved workout being edited, nor with nothing left to do. */
 const canSwap = (draft, ei) => !!draft && !draft.timed && !draft.editing && openSets(draft.entries[ei]) > 0;
@@ -134,12 +136,13 @@ function forget(draft, name) {
   if (draft.both) draft.both = draft.both.filter(l => !squash(l).endsWith(` > ${squash(name)}`));
 }
 
-/* Until a set of the new exercise is done, it can be taken back. */
-const canUndo = entry => !!(entry && entry.swap && entry.swap.was && !entry.sets.some(s => setCounts(s) || s.parked));
+/* Until a set of the new exercise is done, it can be taken back. `loose`: the set on screen
+   when only its weight was changed, which is not a set done. */
+const canUndo = (entry, loose) => !!(entry && entry.swap && entry.swap.was && !entry.sets.some(s => s !== loose && (setCounts(s) || s.parked)));
 /* Returns the index of the entry that has its sets back, or -1. */
-function undoSwap(draft, ei) {
+function undoSwap(draft, ei, loose) {
   const entry = draft.entries[ei];
-  if (!canUndo(entry)) return -1;
+  if (!canUndo(entry, loose)) return -1;
   const { was, split } = entry.swap, before = draft.entries[ei - 1];
   forget(draft, entry.exercise);
   if (split && before && same(before.exercise, was.exercise)) {

@@ -197,23 +197,24 @@ function swapSlot(o) {
   const entry = draft.entries[ei];
   if (!entry || draft.timed || draft.editing) return '';
   const because = becauseOf(ctx, draft, entry);
-  /* `left`: the sets still to do, when the page knows better than swap.openSets. `loose`: the
+  /* `left`: the sets still to do, when the page knows better than swap.openSets. `loose()`: the
      set on screen when only its weight was changed, which is not a set done. */
-  const can = (o.left === undefined ? S.openSets(entry) + (o.loose ? 1 : 0) : o.left) > 0;
+  const looseNow = () => (o.loose ? o.loose() : null), loose = looseNow();
+  const can = (o.left === undefined ? S.openSets(entry) : o.left) > 0;
   /* Tingling, numbness or weakness today: nothing is offered. Another day it is a swap too. */
   const list = can && because !== 'nerve' ? offersFor(ctx, draft, entry, because) : [];
   const see = cls => seeButton(cls, ev => o.open({ because, returnFocus: ev.currentTarget }));
   if (entry.swap) {
-    const undo = () => { const at = S.undoSwap(draft, draft.entries.indexOf(entry)); if (at < 0) return; moved(ctx, draft); o.undone(at); };
+    const undo = () => { const at = S.undoSwap(draft, draft.entries.indexOf(entry), looseNow()); if (at < 0) { ctx.rerender(); return; } moved(ctx, draft); o.undone(at); };
     const isNew = !exerciseRecap(ctx.data.workouts, entry.exercise);
     return el('div', { class: 'gv-swap-now' },
       el('span', { class: 'gv-swap-for' }, `In for ${entry.swap.for}, today only`, isNew ? el('span', { class: 'gv-swap-new' }, ' Your first time. Start easy.') : ''),
-      S.canUndo(entry) ? el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small', type: 'button', 'aria-label': `Undo the swap for ${entry.swap.for}`, onclick: undo }, 'Undo')
+      S.canUndo(entry, loose) ? el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small', type: 'button', 'aria-label': `Undo the swap for ${entry.swap.for}`, onclick: undo }, 'Undo')
         : list.length ? see('gv-btn-ghost gv-btn-small') : '');
   }
   if (!can || because === 'nerve') return '';
   const hold = P.holdIn(ctx, entry.exercise, draft);
-  if (hold && P.isStop(hold.level) && !entry.sets.some(s => s !== o.loose && setCounts(s))) {
+  if (hold && P.isStop(hold.level) && !entry.sets.some(s => s !== loose && setCounts(s))) {
     const when = hold.date === draft.date ? 'today' : 'last time';
     return el('div', { class: 'gv-swap-hurt' },
       el('p', { class: 'gv-pain-rowname' }, `${capital(P.why(hold))} ${when}`),

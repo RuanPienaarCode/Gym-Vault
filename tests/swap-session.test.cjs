@@ -303,4 +303,28 @@ t.check('closing the list at the finish screen puts the keyboard back too', asyn
   tap(page(b), /Felt pain today|Felt pain in/); tap(pain().contentEl, /^Not sure where$/); tap(pain().contentEl, /^7$/); tap(pain().contentEl, /^See swaps$/);
   assert.ok(focused(() => swaps().close()).length, 'focus went nowhere');
 });
+t.check('the log: a figure typed after the card was drawn is not a set that is left', async () => {
+  const type = (b, v, si) => { const i = card(b, 0).querySelectorAll('.gv-log-set')[si].querySelector('input'); i.value = v; H.fire(i, 'input'); };
+  const b = await log(two('- Goblet Squat | 3 x 10\n- Push-ups | 2 x 10', '- Bodyweight Squat | 2 x 10')); type(b, '10', 0); tap(card(b, 0), /^See swaps$/);
+  assert.ok(/Swap, 2 sets left/.test(swaps().contentEl.textContent), swaps().contentEl.textContent); pick('Bodyweight Squat'); tap(swaps().contentEl, /^Do both$/); tap(swaps().contentEl, /^Swap it in$/);
+  assert.deepStrictEqual(shape(b).slice(0, 2).map(x => x.slice(0, 2)), [['Goblet Squat', 1], ['Bodyweight Squat', 2]]);
+  const c = await log({ planBody: '## Day A (any)\n\n- Goblet Squat | 1 x 10\n' }); H.modals.length = 0; type(c, '10', 0); tap(card(c, 0), /^See swaps$/);
+  assert.ok(!swaps(), 'nothing left to swap'); assert.ok(!btn(card(c, 0), /^See swaps$/));
+});
+t.check('a weight changed and then a count: closing the list keeps both', async () => {
+  const b = await guided(); nudge(b, '25'); for (let i = 0; i < 4; i++) { H.tapZone(page(b).querySelector('.gv-rc-zone')); H.advance(1000); }
+  see(b); swaps().close(); tap(page(b), /^(Done|Tick set)$/); const s = draft(b).entries[0].sets[0];
+  assert.deepStrictEqual([String(s.reps), String(s.weight_kg)], ['4', '25']);
+});
+t.check('Undo still works when only the weight of the new exercise was changed', async () => {
+  const back = { ...{ planBody: '## Day A (any)\n\n- Bodyweight Squat | 3 x 10\n- Push-ups | 2 x 10\n' }, settings: { equipmentHave: ['bodyweight', 'dumbbells'] } };
+  const b = await guided(back); see(b); pick('Goblet Squat'); H.advance(6000); nudge(b, '25'); tap(page(b), /^Undo/); assert.strictEqual(name(b), 'Bodyweight Squat');
+  const c = await guided(back); see(c); pick('Goblet Squat'); H.advance(6000); nudge(c, '25'); c.ctx.rerender(); tap(page(c), /^Undo/); assert.strictEqual(name(c), 'Bodyweight Squat');
+});
+t.check('a count put aside on another set stays with the first exercise, from the set screen and after a stop', async () => {
+  const want = [['Goblet Squat', 1], ['Bodyweight Squat', 2]], aside = b => { draft(b).entries[0].sets[1].parked = { reps: 5 }; };
+  const check = b => { assert.deepStrictEqual(shape(b).slice(0, 2).map(x => x.slice(0, 2)), want); assert.strictEqual(draft(b).entries[0].sets[0].reps, '5'); };
+  const b = await guided(); aside(b); b.ctx.rerender(); see(b); assert.ok(/Swap, 2 sets left/.test(swaps().contentEl.textContent), swaps().contentEl.textContent); pick('Bodyweight Squat'); check(b);
+  const c = await guided(); aside(c); skipAndSay(c, /^7$/); tap(pain().contentEl, /^See swaps$/); assert.ok(/Swap, 2 sets left/.test(swaps().contentEl.textContent), swaps().contentEl.textContent); pick('Bodyweight Squat'); check(c);
+});
 t.run('swap-session');
