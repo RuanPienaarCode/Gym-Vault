@@ -271,6 +271,31 @@ t.check('left and right are the person\'s own: they swap between front and back'
     assert.ok(!B.spots(body, false).some(s => /back/i.test(s.name))); assert.strictEqual(B.spots(body, true).filter(s => /back/i.test(s.name)).length, 2);
   }
 });
+/* Where the chin ends on the front pictures, in px of the 221 x 400 figure: measured on them. */
+const CHIN = { male: 57, female: 56 }, COLLARBONES = { male: 79, female: 76 };
+t.check('from the front the neck lights the throat, below the chin and down to the collarbones', () => {
+  for (const body of ['male', 'female']) {
+    const neck = B.spots(body, false).find(s => s.name === 'Neck');
+    const top = neck.y * B.H - neck.ry, bottom = neck.y * B.H + neck.ry;
+    assert.ok(top > CHIN[body], `${body}: the ring starts at ${top.toFixed(1)}, on the face (the chin ends at ${CHIN[body]})`);
+    assert.ok(Math.abs(bottom - COLLARBONES[body]) <= 1.5, `${body}: the ring ends at ${bottom.toFixed(1)}`);
+  }
+});
+t.check('from behind the neck stays where it was, and no tap changes its area', () => {
+  const was = { male: [0.152, 24, 17], female: [0.15, 22, 16] };
+  for (const body of ['male', 'female']) {
+    const [y, rx, ry] = was[body], back = B.spots(body, true).find(s => s.name === 'Neck');
+    assert.deepStrictEqual([back.y, back.rx, back.ry], [y, rx, ry]);
+    for (const turned of [false, true]) {
+      const list = B.spots(body, turned), far = (s, px, py) => (s.x * B.W - px) ** 2 + ((s.name === 'Neck' ? y : s.y) * B.H - py) ** 2;
+      for (let py = 0; py <= B.H; py += 2) for (let px = 0; px <= B.W; px += 2) {
+        const best = list.reduce((b, s) => (far(s, px, py) < far(b, px, py) ? s : b));
+        assert.strictEqual(B.nearest(list, px, py), best, `${body} ${turned ? 'back' : 'front'} at ${px},${py}`);
+      }
+      assert.strictEqual(B.nearest(list, B.W / 2, 6).name, 'Neck', 'the top of the head');
+    }
+  }
+});
 t.check('exerciseBody picks the pictures and the tap points, and the saved area reads the same', async () => {
   const seen = {};
   for (const body of ['male', 'female']) {
