@@ -8,10 +8,14 @@
    Nothing is put in `host` until the first frame can be drawn: until then, and for good if the clip cannot be had, whatever
    the caller put there is what shows. onReady and onFail each fire at most once.
 
+   FULL SCREEN also has a larger sheet for some clips (LARGE, about 22 MB decoded). The usual one plays first; the larger is
+   downloaded meanwhile, and once decoded takes over between two ticks: same canvas, frame and beat, only sharper. The usual
+   one is let go in that same step. If the larger cannot be had, the usual one just plays on.
+
    Play, still and pause follow the muscle map (muscle-map.js): the caller asks media-cycle.js autoPlayMedia; it moves only
    while it is on screen in a visible window; with no IntersectionObserver it stays still. */
 
-const { sequence, holdMs, cell, sheetFor } = require('./exercise-clips');
+const { sequence, holdMs, cell, sheetFor, largeSheetFor } = require('./exercise-clips');
 const { fetchSheet, noteFailure } = require('./exercise-clip-store');
 
 const isDark = () => !!(document.body && document.body.classList.contains('theme-dark'));
@@ -49,9 +53,11 @@ function decode(plugin, sheet, file) {
   return s.ready.then(() => ({ img: s.img, release }), e => { release(); throw e; });
 }
 
-/* The sheet, decoded. A stored file that will not draw is fetched once more, over itself. */
-async function openSheet(plugin, sheet) {
+/* The sheet, decoded. A stored file that will not draw is fetched once more, over itself. null when nobody wants it any more
+   by the time it is here: it is kept, but not decoded for nothing. */
+async function openSheet(plugin, sheet, stillWanted) {
   const file = await fetchSheet(plugin, sheet);
+  if (!stillWanted()) return null;
   try {
     return await decode(plugin, sheet, file);
   } catch (e) {
@@ -79,11 +85,12 @@ function mountClip(host, opts) {
   let playing = !!o.autoPlay && (canWatch || !!o.exclusive);
   if (!playing || !Number.isInteger(clock.pos)) clock.pos = seq.indexOf(clip.still);
   let canvas = null, sheetHeld = null, opening = null, timer = null;
+  let large = o.exclusive ? 'try' : 'no', openingLarge = null;   // 'try' -> 'on' (it is the sheet to use) or 'no'
   let shown = '';                       // file + frame now on the canvas
   let ready = false, failed = false, stopped = false, wasConnected = false;
   let visible = !canWatch || !!o.exclusive, hidden = document.visibilityState === 'hidden';
 
-  const sheetNow = () => sheetFor(clip, plugin.settings, o.theme || (isDark() ? 'dark' : 'light'));
+  const sheetNow = () => (large === 'on' && largeSheetFor(clip, plugin.settings)) || sheetFor(clip, plugin.settings, o.theme || (isDark() ? 'dark' : 'light'));
   const label = () => `${sheetNow().file}#${seq[clock.pos]}`;
   const onScreen = () => visible && !hidden && (o.exclusive || exclusiveOpen === 0);
   const wanted = () => !stopped && !failed && onScreen() && (playing || !!o.exclusive || shown !== label());
@@ -97,8 +104,6 @@ function mountClip(host, opts) {
   function makeCanvas() {
     const c = document.createElement('canvas');
     c.className = 'gv-clip';
-    c.setAttribute('width', String(clip.w));
-    c.setAttribute('height', String(clip.h));
     c.setAttribute('role', 'img');
     c.setAttribute('aria-label', o.name || clip.name);
     return c;
@@ -106,9 +111,11 @@ function mountClip(host, opts) {
   function draw() {
     if (!sheetHeld || shown === label()) return;
     if (!canvas) canvas = makeCanvas();
-    const g = canvas.getContext('2d'), [x, y] = cell(clip, seq[clock.pos]);
-    g.clearRect(0, 0, clip.w, clip.h);
-    g.drawImage(sheetHeld.img, x, y, clip.w, clip.h, 0, 0, clip.w, clip.h);
+    const { w, h } = sheetHeld, [x, y] = cell(sheetHeld, seq[clock.pos]);
+    if (canvas.getAttribute('width') !== String(w)) { canvas.setAttribute('width', String(w)); canvas.setAttribute('height', String(h)); }
+    const g = canvas.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    g.drawImage(sheetHeld.img, x, y, w, h, 0, 0, w, h);
     shown = label();
     clock.canvas = canvas; clock.shown = shown;
     makeReady();
@@ -119,6 +126,7 @@ function mountClip(host, opts) {
 
   function giveUp() {
     if (failed || stopped) return;
+    if (large === 'on') { large = 'no'; letGo(); sync(); return; }   // there is still the usual one
     failed = true; rest(); letGo();
     if (canvas) canvas.remove();
     clock.canvas = null;
@@ -127,13 +135,30 @@ function mountClip(host, opts) {
 
   function open(sheet) {
     const mine = opening = { file: sheet.file };
-    openSheet(plugin, sheet).then(got => {
-      if (opening !== mine) { got.release(); return; }
+    openSheet(plugin, sheet, () => opening === mine && wanted()).then(got => {
+      if (opening !== mine) { if (got) got.release(); return; }
       opening = null;
-      if (!wanted() || sheetNow().file !== sheet.file) { got.release(); sync(); return; }
-      sheetHeld = Object.assign({ file: sheet.file }, got);
+      if (!got || !wanted() || sheetNow().file !== sheet.file) { if (got) got.release(); sync(); return; }
+      sheetHeld = Object.assign(got, sheet);
       sync();
     }, () => { if (opening !== mine) return; opening = null; if (sheetNow().file === sheet.file) giveUp(); else sync(); });
+  }
+
+  /* Full screen, once the usual sheet is drawn: get the larger one, and swap in one step. */
+  function openLarge() {
+    const sheet = large === 'try' && !openingLarge ? largeSheetFor(clip, plugin.settings) : null;
+    if (!sheet) return;
+    const mine = openingLarge = {};
+    openSheet(plugin, sheet, () => openingLarge === mine && wanted()).then(got => {
+      if (openingLarge !== mine) { if (got) got.release(); return; }
+      openingLarge = null;
+      if (!got || !wanted()) { if (got) got.release(); sync(); return; }   // hidden just now: again when it is back
+      letGo();
+      opening = null;   // a usual one still on its way is not wanted now
+      large = 'on';
+      sheetHeld = Object.assign(got, sheet);
+      sync();
+    }, () => { if (openingLarge === mine) { openingLarge = null; large = 'no'; } });
   }
 
   /* The one place that decides: hold the right sheet or none, draw, and tick or not. */
@@ -144,6 +169,7 @@ function mountClip(host, opts) {
     if (!wanted()) { rest(); letGo(); return; }
     if (!sheetHeld) { if (!opening || opening.file !== sheet.file) open(sheet); return; }
     try { draw(); } catch (e) { console.error('gym-vault clip', e); giveUp(); return; }
+    openLarge();
     if (!playing) { rest(); if (!wanted()) letGo(); return; }
     if (timer === null) timer = window.setTimeout(tick, holdMs(clip, seq[clock.pos]));
   }
@@ -169,7 +195,7 @@ function mountClip(host, opts) {
 
   function stop() {
     if (stopped) return;
-    stopped = true; opening = null;
+    stopped = true; opening = openingLarge = null;
     rest(); letGo();
     if (io) io.disconnect();
     if (themes) themes.disconnect();

@@ -219,6 +219,19 @@ check('L1 library preview: an icon while it loads, the clip, and "No pictures ye
   assert.strictEqual(previewClip(b.ctx, b.ctx.data.exercises[1], host()), null);
 });
 
+check('G8 a large sheet is fetched only by the movement in full screen, never by a page or the photos', async () => {
+  X.madeUpLarge(C.clipNamed('Dead Bug'));
+  const large = () => net.asked.filter(u => /-large\./.test(u));
+  const b = await live(null, STOCK); see(); await settle();
+  b.ctx.nav('exercise', { exercise: 'Dead Bug' }); see(); await settle();
+  const m = viewer({ start: 'photos' }); await settle();
+  assert.deepStrictEqual(large(), []);
+  H.click(vlabel('Show the movement')); await settle();
+  assert.strictEqual(large().length, 1); assert.ok(imgs.live.some(i => /-large\./.test(i.src)));
+  H.click(vlabel('Show the original photos')); await settle(); assert.ok(!imgs.live.some(i => /-large\./.test(i.src)));
+  m.close(); b.ctx.nav('dashboard'); await settle(); assert.strictEqual(imgs.live.length, 0);
+});
+
 check('O1 "Download images for offline" adds the clips to what it reports', async () => {
   const { downloadForOffline } = require(path.join(H.SRC, 'exercise-clip-store'));
   const plugin = { app: { vault: X.vault() }, settings: { exerciseBody: 'female' } };

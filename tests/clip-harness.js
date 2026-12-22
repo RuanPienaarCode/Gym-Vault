@@ -7,8 +7,16 @@ const Module = require('node:module');
 const H = require('./live-session-harness.js');
 
 /* ---- the network ---- */
-const net = { asked: [], mode: 'ok', waiting: [] };
+const net = { asked: [], mode: 'ok', large: 'ok', waiting: [] };   // large: 'fail' fails only the large sheets
 const webp = n => { const b = new Uint8Array(n); const v = new DataView(b.buffer); b.set([0x52, 0x49, 0x46, 0x46], 0); v.setUint32(4, n - 8, true); b.set([0x57, 0x45, 0x42, 0x50], 8); return b.buffer; };
+/* a sheet's frame size and length, from its address or its vault path */
+const isLarge = s => /-large\./.test(s);
+function sizeOf(s) {
+  const { CLIPS, LARGE } = require(path.join(H.SRC, 'exercise-clips'));
+  const [, key, body, theme] = /([a-z]+)-(male|female)-(dark|light)/.exec(s);
+  const big = isLarge(s) ? LARGE[key] : null, c = big || CLIPS[key];
+  return { w: c.w, h: c.h, bytes: big ? big.bytes[body] : c.bytes[`${body}-${theme}`] };
+}
 const orig = Module._load;
 let host = null;
 Module._load = function (req, ...r) {
@@ -19,9 +27,8 @@ Module._load = function (req, ...r) {
       net.asked.push(o.url);
       if (net.mode === 'wait') await new Promise(ok => net.waiting.push(ok));
       if (net.mode === 'fail') throw new Error('net::ERR_INTERNET_DISCONNECTED');
-      const { CLIPS } = require(path.join(H.SRC, 'exercise-clips'));
-      const p = /\/([a-z]+)-(\w+)-(\w+)\.webp$/.exec(o.url);
-      return { status: 200, headers: { 'content-type': 'image/webp' }, arrayBuffer: webp(CLIPS[p[1]].bytes[`${p[2]}-${p[3]}`]) };
+      if (isLarge(o.url) && net.large === 'fail') throw new Error('HTTP 404');
+      return { status: 200, headers: { 'content-type': 'image/webp' }, arrayBuffer: webp(sizeOf(o.url).bytes) };
     };
   }
   return m;
@@ -45,9 +52,8 @@ H.document.createElement = tag => {
       imgs.live.push(n);
       Promise.resolve().then(() => {
         if (n.src !== v) return;
-        if (imgs.mode === 'broken') { if (n.onerror) n.onerror(); return; }
-        const { CLIPS } = require(path.join(H.SRC, 'exercise-clips'));
-        const c = CLIPS[/([a-z]+)-(?:male|female)-/.exec(v)[1]];
+        if (imgs.mode === 'broken' || (imgs.mode === 'large broken' && isLarge(v))) { if (n.onerror) n.onerror(); return; }
+        const c = sizeOf(v);
         n.naturalWidth = c.w * 4; n.naturalHeight = c.h * 3 - (imgs.mode === 'short' ? 1 : 0);
         if (n.onload) n.onload();
       });
@@ -93,13 +99,22 @@ const settle = async () => { for (let i = 0; i < 12; i++) await H.flush(); };
 const reset = () => {
   H.killProcess(); H.modals.length = 0; H.notices.length = 0;
   H.document.visibilityState = 'visible'; H.win.matchMedia = () => ({ matches: false });
-  net.asked.length = 0; net.mode = 'ok'; net.waiting.length = 0; imgs.mode = 'ok'; imgs.live.length = 0;
+  net.asked.length = 0; net.mode = 'ok'; net.large = 'ok'; net.waiting.length = 0; imgs.mode = 'ok'; imgs.live.length = 0;
   drawn.length = 0; ios.length = 0; observers.length = 0; body.className = 'theme-dark';
   require(path.join(H.SRC, 'exercise-clip-store')).forgetFailures();
+  if (real) { const { LARGE } = require(path.join(H.SRC, 'exercise-clips')); for (const k of Object.keys(LARGE)) delete LARGE[k]; Object.assign(LARGE, real); real = null; }
 };
+/* Give clips a made-up large sheet, 1.5 times the size, for this one case; the real list comes back after it. */
+let real = null;
+function madeUpLarge(...clips) {
+  const { LARGE } = require(path.join(H.SRC, 'exercise-clips'));
+  if (!real) real = Object.assign({}, LARGE);
+  for (const k of Object.keys(LARGE)) delete LARGE[k];
+  for (const c of clips) LARGE[c.key] = { w: Math.round(c.w * 1.5), h: Math.round(c.h * 1.5), bytes: { male: 2000, female: 2002 } };
+}
 const reduceMotion = () => { H.win.matchMedia = q => ({ matches: /reduce/.test(q) }); };
 /* the frame a recorded draw shows */
-const frameOf = (clip, d) => (d[2] / clip.h) * 4 + d[1] / clip.w;
+const frameOf = (clip, d) => { const c = sizeOf(d[3]); return (d[2] / c.h) * 4 + d[1] / c.w; };
 
 /* run the cases in order, report, exit non-zero on a failure */
 const cases = [];
@@ -117,4 +132,4 @@ async function run(title) {
   console.log(title + ' OK');
 }
 
-module.exports = { H, net, imgs, drawn, ios, observers, see, theme, showWindow, vault, settle, reduceMotion, frameOf, check, run };
+module.exports = { H, net, imgs, drawn, ios, observers, see, theme, showWindow, vault, settle, reduceMotion, madeUpLarge, frameOf, check, run };

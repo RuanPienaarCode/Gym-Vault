@@ -64,6 +64,27 @@ check('R6 body from the setting (unset means male), theme as asked: the sheet, i
   assert.ok(/^https:\/\//.test(C.CLIPS_BASE), 'https only');
 });
 
+check('R6b the larger sheet: dark, in the body in use, its own file and size; none for a clip that has none', () => {
+  const c = C.clipNamed("Farmer's Carry"), was = C.LARGE.farmer;
+  delete C.LARGE.farmer;
+  try {
+    assert.strictEqual(C.largeSheetFor(c, {}), null);
+    C.LARGE.farmer = { w: 434, h: 1028, bytes: { male: 2000, female: 2002 } };
+    assert.deepStrictEqual(C.largeSheetFor(c, { exerciseBody: 'female' }), { file: 'farmer-female-dark-large.webp', url: `${C.CLIPS_BASE}/farmer-female-dark-large.webp`, bytes: 2002, w: 434, h: 1028, width: 1736, height: 3084 });
+    assert.strictEqual(C.largeSheetFor(c, {}).bytes, 2000);
+  } finally { if (was) C.LARGE.farmer = was; else delete C.LARGE.farmer; }
+});
+
+check('R6c every large sheet listed is its clip at 1.5 times the size, for both bodies, so nothing shifts when it takes over', () => {
+  for (const [k, l] of Object.entries(C.LARGE)) {
+    const c = C.CLIPS[k];
+    assert.ok(c, k);
+    assert.ok(Math.abs(l.w - c.w * 1.5) <= 1 && Math.abs(l.h - c.h * 1.5) <= 1, `${k}: ${l.w}x${l.h}`);
+    assert.deepStrictEqual(Object.keys(l.bytes).sort(), ['female', 'male'], k);
+    for (const n of Object.values(l.bytes)) assert.ok(Number.isInteger(n) && n > 12, k);
+  }
+});
+
 check('R7 no picture, a starter picture or a library picture: the clip shows', () => {
   assert.ok(C.clipFor(ex('Side Plank')));
   assert.ok(C.clipFor(ex('Dead Bug', [FED + 'Dead_Bug/0.jpg', FED + 'Dead_Bug/1.jpg'])));
@@ -102,7 +123,7 @@ check('R11 a note that opts in to the muscle map keeps the map', () => {
 check('R12 the clips themselves are not in the repo', () => {
   const root = path.join(__dirname, '..');
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(f => (f.name === 'node_modules' || f.name === '.git' ? [] : f.isDirectory() ? walk(path.join(d, f.name)) : [f.name]));
-  assert.deepStrictEqual(walk(root).filter(n => /-(male|female)-(dark|light)\.webp$/.test(n)), []);
+  assert.deepStrictEqual(walk(root).filter(n => /-(male|female)-(dark|light)(-large)?\.webp$/.test(n)), []);
 });
 
 if (failed) process.exit(1);

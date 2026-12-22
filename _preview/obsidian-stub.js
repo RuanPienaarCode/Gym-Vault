@@ -10,6 +10,8 @@ const PATHS = {
   'arrow-left': 'M12 19l-7-7 7-7M19 12H5',
   play: 'M6 3l14 9-14 9z',
   pause: 'M7 4v16M17 4v16',
+  'volume-2': 'M11 5L6 9H2v6h4l5 4zM16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12',
+  'volume-x': 'M11 5L6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6',
   image: 'M3 3h18v18H3zM3 16l5-5 11 10M15 8h.01',
   flame: 'M12 2s5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 1-3s1 2 2 2 2-8 2-8z',
   dumbbell: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12',

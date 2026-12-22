@@ -96,11 +96,24 @@ const check = async (name, fn) => {
   });
   await check('K6 offline download: one body, both themes, only the exercises that show a clip', async () => {
     const p = plugin({ exerciseBody: 'female' });
+    const was = C.LARGE.farmer; C.LARGE.farmer = { w: 434, h: 1028, bytes: { male: 2000, female: 2002 } };   // never the large ones
     const list = [{ name: 'Dead Bug', fm: {} }, { name: 'Side Plank', fm: { image: 'Photos/mine.jpg' } }, { name: 'Plank', fm: {} }, { name: "Farmer's Carry", fm: {} }];
     const r = await S.downloadClips(p, list);
     assert.deepStrictEqual(asked.map(u => u.split('/').pop()).sort(), ['deadbug-female-dark.webp', 'deadbug-female-light.webp', 'farmer-female-dark.webp', 'farmer-female-light.webp']);
     assert.deepStrictEqual(r, { saved: 4, failed: 0 });
     assert.deepStrictEqual(await S.downloadClips(p, list), { saved: 0, failed: 0 });
+    if (was) C.LARGE.farmer = was; else delete C.LARGE.farmer;
+  });
+  await check('K6b a large sheet is checked and kept by the same rules, beside the usual one', async () => {
+    const p = plugin(), was = C.LARGE.deadbug; C.LARGE.deadbug = { w: 893, h: 467, bytes: { male: 2000, female: 2002 } };
+    try {
+      const big = C.largeSheetFor(bug, {});
+      answer = () => ({ headers: { 'content-type': 'image/webp' }, arrayBuffer: webp(dark.bytes) });
+      await assert.rejects(S.fetchSheet(p, big)); assert.strictEqual(S.recentlyFailed(p, big), true); assert.strictEqual(S.recentlyFailed(p, dark), false);
+      answer = u => (/large/.test(u) ? { headers: { 'content-type': 'image/webp' }, arrayBuffer: webp(2000) } : good(u));
+      S.forgetFailures(); await S.fetchSheet(p, big); await S.fetchSheet(p, dark);
+      assert.strictEqual(sheets(p).length, 2);
+    } finally { if (was) C.LARGE.deadbug = was; else delete C.LARGE.deadbug; }
   });
   await check('K7 the button tries again even right after a failure, and counts what failed', async () => {
     const p = plugin(); answer = () => { throw new Error('offline'); };

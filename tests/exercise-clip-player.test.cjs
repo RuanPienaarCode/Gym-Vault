@@ -175,4 +175,104 @@ check('P15 no IntersectionObserver: a still picture, never an animation nobody c
   try { const m = make(bug); await settle(); H.advance(5000); assert.deepStrictEqual(frames(bug), [bug.still]); m.stop(); } finally { H.win.IntersectionObserver = IO; }
 });
 
+/* ---- the larger sheet, full screen only ---- */
+const LARGE = /-large\./;
+const heldNow = () => imgs.live.map(i => (LARGE.test(i.src) ? 'large' : 'usual'));
+const full = (clip, extra) => make(clip, Object.assign({ exclusive: true, theme: 'dark' }, extra || {}));
+const size = c => [Number(c.getAttribute('width')), Number(c.getAttribute('height'))];
+
+check('G1 full screen: the usual clip plays, then the large sheet takes over in the same canvas, on the same frame and beat', async () => {
+  X.madeUpLarge(walk);
+  net.mode = 'wait';
+  const m = full(walk); await settle();
+  assert.strictEqual(net.asked.length, 1, 'the usual one first'); assert.ok(!LARGE.test(net.asked[0]));
+  net.waiting[0](); await settle();
+  assert.strictEqual(net.asked.length, 2); assert.ok(/farmer-male-dark-large\.webp$/.test(net.asked[1]));
+  H.advance(walk.stepMs * 3 + 60); assert.deepStrictEqual(frames(walk), [0, 1, 2, 3], 'playing while it downloads');
+  const c = canvas(m); assert.deepStrictEqual(heldNow(), ['usual']);
+  net.waiting[1](); await settle();
+  assert.strictEqual(canvas(m), c); assert.strictEqual(m.log.ready, 1);
+  assert.deepStrictEqual(size(c), [Math.round(walk.w * 1.5), Math.round(walk.h * 1.5)]);
+  assert.deepStrictEqual(frames(walk), [0, 1, 2, 3, 3], 'the frame that was showing, sharper');
+  assert.deepStrictEqual(heldNow(), ['large'], 'and only that sheet is held');
+  H.advance(walk.stepMs - 61); assert.strictEqual(drawn.length, 5); H.advance(1);
+  assert.deepStrictEqual(frames(walk).slice(4), [3, 4], 'the next frame comes when it was due');
+  m.stop(); await settle(); assert.deepStrictEqual(heldNow(), []); assert.strictEqual(H.timers.size, 0);
+});
+
+check('G2 there-and-back keeps its order and its wait at the far end on the large sheet', async () => {
+  X.madeUpLarge(bug);
+  const m = full(bug); await settle(); drawn.length = 0;
+  const seq = C.sequence(bug); let i = seq.indexOf(bug.still);
+  for (let k = 0; k < 25; k++) { H.advance(C.holdMs(bug, seq[i]) - 1); assert.strictEqual(drawn.length, k); H.advance(1); i = (i + 1) % seq.length; assert.strictEqual(frames(bug)[k], seq[i]); }
+  assert.ok(drawn.every(d => LARGE.test(d[3]))); m.stop();
+});
+
+check('G3 anywhere but full screen, and for a clip without one, no large sheet is asked for', async () => {
+  X.madeUpLarge(walk);
+  let m = make(walk); see(); await settle(); H.advance(3000); m.stop();
+  m = full(bug); await settle(); m.stop();
+  assert.ok(net.asked.length === 2 && !net.asked.some(u => LARGE.test(u)), net.asked.join());
+});
+
+check('G4 no large sheet to be had: the usual clip plays on, and it is not asked for again straight away', async () => {
+  for (const how of ['fail', 'broken']) {
+    X.madeUpLarge(walk); net.asked.length = drawn.length = 0; net.large = how === 'fail' ? 'fail' : 'ok'; imgs.mode = how === 'broken' ? 'large broken' : 'ok';
+    const m = full(walk); await settle(); H.advance(2000); await settle();
+    const asked = net.asked.filter(u => LARGE.test(u)).length;
+    assert.strictEqual(asked, how === 'fail' ? 1 : 2, how + ': a stored file that will not draw is fetched once more');
+    assert.strictEqual(m.log.fail, 0); assert.ok(m.stop.isPlaying()); assert.ok(drawn.length > 10); assert.deepStrictEqual(heldNow(), ['usual']);
+    assert.deepStrictEqual(size(canvas(m)), [walk.w, walk.h]); m.stop();
+    const n = full(walk, { plugin: m.o.plugin }); await settle(); assert.strictEqual(net.asked.filter(u => LARGE.test(u)).length, asked); assert.ok(canvas(n)); n.stop();
+    assert.deepStrictEqual(heldNow(), []);
+    require(path.join(H.SRC, 'exercise-clip-store')).forgetFailures();
+  }
+});
+
+check('G5 closed or hidden while it downloads: it is kept, not decoded; the next time it is not downloaded again', async () => {
+  X.madeUpLarge(walk);
+  net.mode = 'wait';
+  const m = full(walk); await settle(); net.waiting.shift()(); await settle(); assert.ok(LARGE.test(net.asked[1]));
+  const decoded = []; const make0 = H.document.createElement;
+  H.document.createElement = t => { const n = make0(t); if (t === 'img') decoded.push(n); return n; };
+  try {
+    showWindow(false); net.waiting.shift()(); await settle();
+    assert.strictEqual(decoded.length, 0); assert.deepStrictEqual(heldNow(), []);
+    showWindow(true); await settle(); assert.deepStrictEqual(heldNow(), ['large']);
+    m.stop(); assert.deepStrictEqual(heldNow(), []); assert.strictEqual(net.asked.length, 2);
+  } finally { H.document.createElement = make0; }
+  net.mode = 'ok';
+  const n = full(walk, { plugin: m.o.plugin }); await settle(); assert.deepStrictEqual(heldNow(), ['large']); assert.strictEqual(net.asked.length, 2);
+  n.stop(); assert.deepStrictEqual(heldNow(), []);
+});
+
+check('G6 back from a hidden window it opens the large sheet alone; if that has gone, the usual clip', async () => {
+  X.madeUpLarge(walk);
+  const m = full(walk); await settle(); assert.deepStrictEqual(heldNow(), ['large']);
+  showWindow(false); assert.deepStrictEqual(heldNow(), []); drawn.length = 0;
+  showWindow(true); await settle(); H.advance(300); assert.ok(drawn.length && drawn.every(d => LARGE.test(d[3])));
+  showWindow(false); for (const k of [...m.vault.files.keys()]) if (LARGE.test(k)) m.vault.files.delete(k);
+  net.mode = 'fail'; drawn.length = 0; showWindow(true); await settle(); H.advance(300);
+  assert.ok(drawn.length && drawn.every(d => !LARGE.test(d[3]))); assert.strictEqual(m.log.fail, 0); assert.deepStrictEqual(size(canvas(m)), [walk.w, walk.h]);
+  assert.deepStrictEqual(heldNow(), ['usual']); m.stop();
+});
+
+check('G7 paused: the frame on show gets sharper and stays put; the body is the one in use', async () => {
+  X.madeUpLarge(walk);
+  const m = full(walk, { autoPlay: false, plugin: { app: { vault: X.vault() }, settings: { exerciseBody: 'female' } } }); await settle(); H.advance(5000);
+  assert.deepStrictEqual(frames(walk), [walk.still, walk.still]); assert.ok(/farmer-female-dark-large/.test(drawn[1][3])); assert.strictEqual(H.timers.size, 0); m.stop();
+});
+
+check('G9 the large sheet arrives while the usual one is being fetched again: the late one is not decoded beside it', async () => {
+  X.madeUpLarge(walk); net.mode = 'wait';
+  const m = full(walk); await settle(); net.waiting.shift()(); await settle();   // the usual one is up, the large one on its way
+  showWindow(false); for (const k of [...m.vault.files.keys()]) if (/farmer/.test(k)) m.vault.files.delete(k);
+  showWindow(true); await settle(); assert.strictEqual(net.waiting.length, 2);
+  net.waiting[0](); await settle(); assert.deepStrictEqual(heldNow(), ['large']);
+  let decoded = 0; const make0 = H.document.createElement;
+  H.document.createElement = t => { if (t === 'img') decoded++; return make0(t); };
+  try { net.waiting[1](); await settle(); } finally { H.document.createElement = make0; }
+  assert.strictEqual(decoded, 0); assert.deepStrictEqual(heldNow(), ['large']); m.stop();
+});
+
 X.run('exercise clip player');

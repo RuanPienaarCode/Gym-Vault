@@ -431,6 +431,10 @@ You see it on the live set, on the exercise page and full screen, where a
   `Gym/Attachments/Exercise clips/`. Until it arrives, or with no connection,
   the exercise shows its usual pictures. No note is changed. You can delete the
   folder at any time; a clip is downloaded again when next needed.
+- Some of the standing exercises also have a larger, sharper clip (a few hundred
+  KB) for full screen only. It is downloaded and kept the first time you open that
+  exercise full screen. The usual clip plays until it arrives, and carries on with
+  no connection.
 
 ## Privacy and network use
 
@@ -447,7 +451,8 @@ reasons only, and to these hosts:
   host that serves the same files, to change that (plain http is refused). Some starter exercise images
   also come from this host (the free-exercise-db project), and so do the *moving
   exercise clips*: when an exercise that has one is first shown, the plugin
-  downloads that clip from `RuanPienaarCode/gym-vault-clips` and keeps it.
+  downloads that clip from `RuanPienaarCode/gym-vault-clips` and keeps it. For
+  some exercises, opening it full screen downloads a larger one the same way.
 - **wger.de**, for some starter exercises' demonstration photos and videos
   (CC-BY-SA, credited in the exercise notes).
 - **Anything else** an exercise note's `image:` / `video:` points to, if you
@@ -460,7 +465,8 @@ file you asked for. To stop that, use Settings → *Download images for offline*
 in `Gym/Attachments/` and points the notes at the local copies, so nothing is
 fetched for images afterwards. It also downloads the moving clips your exercises
 use, for the body you chose, for both the light and the dark theme (about 4 MB if
-you have all thirteen). Videos keep streaming because they are large.
+you have all thirteen). It does not fetch the larger full-screen clips, so opening
+an exercise full screen can still download one of those. Videos keep streaming because they are large.
 
 The music button opens Spotify or Apple Music in a new window only when you tap
 it, and the plugin does not itself send any request to either. The link you
