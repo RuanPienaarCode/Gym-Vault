@@ -222,6 +222,23 @@ t.check('a paused rest that comes back after the app was closed still asks about
   assert.strictEqual(b.ctx.state.session.phase, 'resting');
   assert.strictEqual(q(b, '.gv-pain-end').querySelector('button').getAttribute('aria-label'), 'Felt pain in Push-ups?');
 });
+t.check('a clear answer on one run does not say "off hold" while another run of the session is sore', async () => {
+  const ex = ['Long Run', 'Easy Run'].map(n => H.ex(n, { unit: 'km', type: 'cardio' }));
+  const w = { ...H.workout(ago(3), [row('Long Run', 1, { distance_km: '4' })]), pain: [rec('Long Run', { score: 4 })] };
+  const b = await guided({ planBody: '## Day A (any)\n\n- Long Run | 1 x 3 km\n- Easy Run | 1 x 3 km\n', exercises: ex, workouts: [w] });
+  const say = pain => { b.ctx.state.logDraft.pain = pain; return finished(b, []).textContent; };
+  assert.ok(/Off hold/.test(say([rec('Easy Run', { score: 0 })])));
+  const both = say([rec('Easy Run', { score: 0 }), rec('Long Run', { score: 7 })]);
+  assert.ok(!/Off hold/.test(both) && /Runs stay on hold/.test(both), both);
+});
+t.check('the Profile calendar opens the session of a day, not its pain check', async () => {
+  const day = (name, rows, o) => ({ ...H.workout(todayISO(), rows), name, ...o });
+  const b = await boot({ workouts: [day('Day A', [row('Plank', 1, { seconds: '40' })]), day('Pain check', [], { pain: [rec('Plank', { score: 1 })] })] });
+  b.ctx.io.listPhotos = async () => []; b.ctx.nav('profile', { tab: 'progress' });
+  const went = []; b.ctx.nav = (...a) => { went.push(a); };
+  H.click(H.page(b.ctx).querySelectorAll('.gv-pg-day').find(n => n.getAttribute('data-date') === todayISO()));
+  assert.deepStrictEqual(went, [['history', { session: 'Day A' }]]);
+});
 t.check('stopped before the first set: the pain can still be saved', async () => {
   const b = await guided();
   let root = finished(b, []);

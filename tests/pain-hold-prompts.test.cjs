@@ -210,6 +210,21 @@ t.check('pain on one run holds every run on every screen, and a walk not at all'
   const box = q(b, '.gv-holds').textContent;
   assert.ok(/One to go easy on/.test(box) && /Easy Run/.test(box), box);
 });
+t.check('a ride, a row or a swim in km is no run: neither holds the other', () => {
+  const km = n => H.ex(n, { unit: 'km', type: 'cardio' });
+  const ex = ['Long Run', 'Easy Run', 'Cycling', 'Bike Ride', 'Rowing', 'Swim'].map(km);
+  const at = (name, on) => P.holdFor([{ ...H.workout(ago(3), [row(on, 1, { distance_km: '4' })]), pain: [rec(on, { score: 7 })] }], name, { exercises: ex });
+  for (const other of ['Cycling', 'Bike Ride', 'Rowing', 'Swim']) {
+    assert.strictEqual(at('Long Run', other), null, other); assert.strictEqual(at(other, 'Long Run'), null, other);
+    assert.ok(at(other, other), `${other} still holds itself`);
+  }
+  assert.ok(at('Easy Run', 'Long Run'));
+});
+t.check('a run spelled as in the plan is the run of its note', () => {
+  const ex = [H.ex('Run-Walk', { unit: 'km' }), H.ex('Long Run', { unit: 'km' })];
+  const ws = [{ ...H.workout(ago(3), [row('Run/Walk', 1, { seconds: '600' })]), pain: [rec('Run/Walk', { score: 7 })] }];
+  assert.ok(P.holdFor(ws, 'Long Run', { exercises: ex }));
+});
 t.check('Today\'s last session is a session, not a pain check on its own', async () => {
   const check = { ...H.workout(ago(1), []), pain: [rec('Push-ups', { score: 1 })] }; check.fm.kind = P.CHECK_KIND;
   const b = await boot({ workouts: [old([]), check] });

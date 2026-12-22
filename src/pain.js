@@ -24,7 +24,7 @@
 const { escMd, unescMd, splitBarePipes } = require('./markdown');
 const { compareWorkouts, workoutDate } = require('./stats');
 const { todayISO } = require('./dates');
-const { runNames } = require('./run-records');
+const { isRunName } = require('./run-records');
 
 const HEADING = 'Pain check';
 const SHARP = 'sharp pain';
@@ -194,9 +194,8 @@ const isStop = level => level === 'stop' || level === 'nerve';
 function holdFor(workouts, name, opts) {
   const { current, today = todayISO(), exercises } = opts || {};
   if (!(current && current.pain && current.pain.length) && !(workouts || []).some(w => w && w.pain && w.pain.length)) return null;
-  const runs = typeof name === 'function' || !exercises ? [] : runNames(workouts, exercises);
-  const isIn = n => runs.some(r => sameExercise(r, n));
-  const mine = typeof name === 'function' ? name : isIn(name) ? isIn : n => sameExercise(n, name);
+  const isRun = n => isRunName(n, workouts, exercises);
+  const mine = typeof name === 'function' ? name : exercises && isRun(name) ? isRun : n => sameExercise(n, name);
   const answerIn = pain => pain.filter(r => isRecorded(r) && mine(r.exercise)).sort((a, b) => severity(b) - severity(a))[0] || null;
   /* A check with no session ("Check again", kind: pain-check) has no time of its own: it goes before the
      sessions of its day, so a run later that day has the last word. */

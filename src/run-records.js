@@ -38,9 +38,17 @@ const isRunExercise = ex => !!ex && !!ex.fm && (ex.fm.unit || '') === 'km';
 
 /* A km exercise that is not a run. "Walk-Run Intervals" is one. */
 const isRun = name => !/\b(walk|hike)/i.test(name) || /\brun/i.test(name);
-/* Every exercise that is a run, by its note's unit or by a distance logged for it. */
-const runNames = (workouts, exercises) => runRows(workouts, exercises).map(r => r.exercise)
-  .concat((exercises || []).filter(isRunExercise).map(e => e.name)).filter(isRun);
+/* Other sports logged in km. The ladder's isRun lets them through; a hold after pain must not. */
+const NOT_RUN = /\b(cycl|bik(e|ing)|bicycl|ride|riding|spin|row(s|er|ing)?\b|erg\b|swim|ski|skat|paddl|kayak|canoe|ellip)/i;
+/* IS THIS NAME ONE OF THE RUNS? They share one hold after a pain check (pain.holdFor). By its
+   note's unit (the note found as page-log.exerciseFor does: "Run/Walk" is the note "Run-Walk"),
+   or by a distance logged for it. */
+function isRunName(name, workouts, exercises) {
+  if (!name || !isRun(name) || (NOT_RUN.test(name) && !/\brun/i.test(name))) return false;
+  const saved = require('./data').safeName(name);   // here: data.js loads pain.js, which loads this
+  if ((exercises || []).some(e => isRunExercise(e) && (sameName(e.name, name) || sameName(e.name, saved)))) return true;
+  return (workouts || []).some(w => (w.rows || []).some(r => num(r.distance_km) > 0 && sameName(r.exercise, name)));
+}
 
 /* THE ONE RULE FOR "THIS ROW IS A RUN YOU DID" (audit 25 Nov 2026, #50). A row
    is a run when it has a distance above 0, or a time above 0 on a run exercise
@@ -222,6 +230,6 @@ function runRecords(workouts, exercises, weekStart) {
 }
 
 module.exports = {
-  MIN_PACE_KM, PACE_BANDS, isRunExercise, isRun, runNames,
+  MIN_PACE_KM, PACE_BANDS, isRunExercise, isRun, isRunName,
   isRunRow, lastRunDate, runRows, paceOf, fmtPace, fastestPace, longestRun, longestTime, biggestWeek, longestTimeline, byExercise, runRecords,
 };

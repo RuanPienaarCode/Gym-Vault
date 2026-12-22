@@ -241,7 +241,7 @@ function rowFor(o, open, answer) {
     return [el('div', { class: 'gv-pain-row' },
       el('div', { class: 'gv-pain-rowtext' },
         el('div', { class: 'gv-pain-rowname' }, `${name}: ${P.said(rec)}`),
-        el('div', { class: 'gv-pain-rowsub' }, ico(levelIcon(level)), el('span', {}, hold && level === 'ok' ? 'Off hold. Your normal target is back.' : P.shortLine(rec)))),
+        el('div', { class: 'gv-pain-rowsub' }, ico(levelIcon(level)), el('span', {}, hold && level === 'ok' ? (P.holdIn(ctx, name, draft) ? 'Runs stay on hold: another one hurt today.' : 'Off hold. Your normal target is back.') : P.shortLine(rec)))),
       button('gv-btn gv-btn-ghost gv-btn-small gv-pain-b', 'Change', ev => open(ev.currentTarget), { 'aria-label': `Change the pain note for ${name}` }))];
   }
   if (hold) {

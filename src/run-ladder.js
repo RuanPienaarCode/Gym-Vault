@@ -20,7 +20,7 @@
    written only when the lifter picks a week. */
 
 const { num, ladderWeek } = require('./stats');
-const { runRows, isRun, runNames } = require('./run-records');
+const { runRows, isRun, isRunName } = require('./run-records');
 const { holdFor, isStop } = require('./pain');
 const { todayISO, startOfWeek, daysBetween, addDays, fromISO, toISO } = require('./dates');
 
@@ -113,8 +113,7 @@ function repeatFrom(state, today, weekStart) {
 /* THE HOLD ON RUNNING after a pain check (pain.holdFor): one for every run, whichever run
    it was marked on. A walk is not a run. null, or the hold. */
 function runHold({ workouts, exercises, current }) {
-  const names = runNames(workouts, exercises).map(n => n.trim().toLowerCase());
-  return holdFor(workouts, n => names.includes(n.trim().toLowerCase()), { current });
+  return holdFor(workouts, n => isRunName(n, workouts, exercises), { current });
 }
 /* What to run while on hold: { rest: true } at 6+ or a flag, else { km }, the most for this
    week and never a target: the last completed distance, or this week's when the ladder (a
