@@ -104,8 +104,8 @@ function uiState(ctx, day) {
       seed: Date.now(),
       /* Per-exercise SET overrides for this session only, keyed by the day
          item's index. Deliberately not persisted and deliberately not
-         written back to the plan: "three rounds today because my shoulder
-         is sore" is a fact about today, not an edit to the programme. The
+         written back to the plan: "three rounds today, I am short of
+         time" is a fact about today, not an edit to the programme. The
          plan note stays the source of truth; editing it is a different
          action on a different screen. */
       sets: {},
@@ -458,7 +458,7 @@ function restBlock(ui) {
 
    Nothing here writes to disk and nothing exists until Start — same promise
    the rest of this screen makes, and the same reason `ui.sets` is not a plan
-   edit: "two rounds today because my shoulder is sore" is a fact about
+   edit: "two rounds today, I am short of time" is a fact about
    today. Per-exercise counts are still expressible; they live in the plan's
    own EDIT mode, which is where the programme is authored.
 

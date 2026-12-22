@@ -326,9 +326,8 @@ const SEED_EXERCISES = [
       'Photos show the cable version — a band does the same job.',
     ].join('\n') },
 
-  /* ---- Running (added 28 Aug 2026): rebuilding toward a comfortable 15km
-     on trail after a couple of weeks off sick. Tracked in km — the log
-     screen swaps to distance + minutes for these. ---- */
+  /* ---- Running (added 28 Aug 2026). Tracked in km — the log screen swaps to
+     distance + minutes for these. ---- */
   { name: 'Easy Run', type: 'cardio', muscles: ['quads', 'hamstrings', 'calves', 'glutes'], equipment: 'treadmill or road', unit: 'km',
     note: [
       '1. Start with 3–5 minutes of walking or very slow jogging.',
@@ -373,10 +372,8 @@ const SEED_EXERCISES = [
       '**Cue:** cheap running economy. Keeps the legs fast while all the other running is deliberately slow.',
     ].join('\n') },
 
-  /* ---- Added 28 Aug 2026 for the actual home kit: pull-up bar, dumbbells,
-     6kg + 8kg kettlebells, box, bands. The bells are LIGHT for an 87kg
-     lifter, so they earn their keep on get-ups, halos and windmills rather
-     than as the loading tool — that job belongs to the dumbbells. ---- */
+  /* ---- Added 28 Aug 2026: moves for a small home kit. Light kettlebells suit
+     get-ups, halos and windmills; the dumbbells are the loading tool. ---- */
   { name: 'Dumbbell Floor Press', type: 'strength', muscles: ['chest', 'triceps', 'shoulders'], equipment: 'dumbbells', unit: 'kg',
     image: IMG('Dumbbell_Floor_Press'),
     note: [
@@ -553,9 +550,8 @@ const SEED_EXERCISES = [
       '**Cue:** quad endurance for long trail descents, with none of the impact. A useful one on days the knees do not want jumping.',
     ].join('\n') },
 
-  /* ---- Recovery (added 28 Aug 2026). Aimed at the watch-outs a profile
-     typically records, plus what running tightens.
-     These are what a rest day is FOR; they are not a workout. ---- */
+  /* ---- Recovery (added 28 Aug 2026). These are what a rest day is FOR; they
+     are not a workout. ---- */
   { name: 'IT Band and Glute Stretch', type: 'mobility', muscles: ['glutes', 'quads'], equipment: 'bodyweight', unit: 'seconds',
     image: IMG('IT_Band_and_Glute_Stretch'),
     note: [
@@ -810,9 +806,8 @@ const SEED_GOALS = [
 
 const SEED_PROFILE = {
   fm: { name: '', birth_year: '', height_cm: '', sex: '' },
-  /* Starter prompts, not someone else's history: this note ships to every
-     new vault, so it asks the questions rather than answering them with the
-     author's own injuries and age. */
+  /* Starter prompts: this note ships to every new vault, so it asks the
+     questions and answers none of them. */
   body: [
     'Training context: note anything that shapes how you train — age, build,',
     'how long you have been training, time available in a week.',
