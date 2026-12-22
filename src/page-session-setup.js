@@ -194,8 +194,8 @@ function oneNonRunExercise(ctx, day) {
    first, then the rest of the library.
 
    That ordering is the whole point. A vault holding both a kettlebell plan
-   and a postpartum rehab plan has "Pelvic Floor Activation" and "Heel
-   Slides" sitting in the same mobility bucket as "Cat-Cow", and offering
+   and a rehab plan has that plan's own drills sitting in the same
+   mobility bucket as "Cat-Cow", and offering
    those as the warm-up for a kettlebell session is the kind of detail that
    makes a feature feel like it was not thinking. Preferring what the user's
    own programmes use costs one pass over the plans and fixes it. */

@@ -8,7 +8,7 @@
    on a phone, which is what "this copy is overwhelming" was reporting.
 
    THE SAFETY CONSTRAINT: these intros carry medical red flags ("STOP AND
-   GET ASSESSED IF YOU GET: leaking urine…"). An earlier attempt classified
+   GET ADVICE IF YOU GET: sharp pain…"). An earlier attempt classified
    paragraphs as safety-critical by keyword and kept those expanded, but the
    matcher missed a real warning that never says "stop" or "see a doctor".
    So nothing is classified: EVERY chunk's headline stays on screen and only
@@ -68,10 +68,10 @@ assert.ok(!c1[1].label.endsWith('…'), 'a short paragraph is summarised whole �
 const longEnough = chunks(['One two three four five six seven eight nine ten eleven.'])[0].label;
 assert.strictEqual(longEnough, 'One two three four five six seven eight…', 'a long paragraph truncates at eight words');
 
-assert.strictEqual(chunks(['PHASE 1 OF 4 — FOUNDATION. Breathing.'])[0].label, 'PHASE 1 OF 4 — FOUNDATION.',
+assert.strictEqual(chunks(['PART 1 OF 3 — GROUNDWORK. Balance.'])[0].label, 'PART 1 OF 3 — GROUNDWORK.',
   'a lead-in may end in a period');
-assert.strictEqual(chunks(['WHILE REBUILDING (to 11 Sep): both runs are optional.'])[0].label,
-  'WHILE REBUILDING (to 11 Sep):', 'a parenthetical may carry lowercase');
+assert.strictEqual(chunks(['WHILE TRAVELLING (to 20 Mar): both walks are optional.'])[0].label,
+  'WHILE TRAVELLING (to 20 Mar):', 'a parenthetical may carry lowercase');
 const notLeadIn = chunks(['Warm-up before every session (~5 min): shoulder rolls and arm circles.'])[0];
 assert.ok(notLeadIn.label.startsWith('Warm-up before every session'),
   'ordinary sentence-case prose is NOT mistaken for a lead-in — it is summarised instead');
@@ -80,34 +80,34 @@ assert.strictEqual(notLeadIn.blocks[0].text, 'Warm-up before every session (~5 m
 
 /* ---------- REGRESSION: wrapped bullets must not split their list ---------- */
 const wrapped = chunks([
-  'THE RULES FOR THESE TWO WEEKS:',
+  'THE RULES FOR THIS SAMPLE BLOCK:',
   '',
-  '- Three sessions a week, 48 hours apart.',
-  '- NO explosive work — no Box Jumps. Those are',
-  '  the most likely to aggravate a joint.',
+  '- Three lessons a week, two days apart.',
+  '- NO fast work — no Rope Skips. Those are',
+  '  the most likely to disturb a neighbour.',
   '- Give this two full weeks.',
 ]);
 assert.strictEqual(wrapped.length, 1, 'a lead-in-only group adopts the list that follows it');
-assert.strictEqual(wrapped[0].label, 'THE RULES FOR THESE TWO WEEKS:');
+assert.strictEqual(wrapped[0].label, 'THE RULES FOR THIS SAMPLE BLOCK:');
 assert.strictEqual(wrapped[0].blocks.length, 1, 'the list stays ONE block — no stray paragraphs');
 assert.strictEqual(wrapped[0].blocks[0].kind, 'ul');
 assert.deepStrictEqual(wrapped[0].blocks[0].items.length, 3, 'three bullets, not five fragments');
-assert.match(wrapped[0].blocks[0].items[1], /Box Jumps\. Those are the most likely to aggravate a joint\./,
+assert.match(wrapped[0].blocks[0].items[1], /Rope Skips\. Those are the most likely to disturb a neighbour\./,
   'an indented continuation line rejoins ITS bullet (Markdown lazy continuation)');
 
 /* ---------- REGRESSION: a bare list continues what introduced it ---------- */
 const checks = chunks([
-  'THE RETURN-TO-RUNNING CHECKS. Work these until you can do all of them.',
+  'THE READY-TO-START CHECKS. Work these until you can do all of them.',
   '',
-  '- Walk 30 minutes briskly',
-  '- Balance on one leg, 10 seconds',
+  '- Fill one water bottle',
+  '- Clear some floor space, 2 metres',
 ]);
 assert.strictEqual(checks.length, 1, 'the checks belong to the heading that announced them');
-assert.strictEqual(checks[0].label, 'THE RETURN-TO-RUNNING CHECKS.');
+assert.strictEqual(checks[0].label, 'THE READY-TO-START CHECKS.');
 assert.strictEqual(checks[0].blocks.filter(b => b.kind === 'ul').length, 1);
 
 /* numbered lists too */
-const prog = chunks(['THE PROGRESSION. One step per week.', '', '1. Walk 4 min / jog 1 min', '2. Walk 3 min / jog 2 min']);
+const prog = chunks(['THE PROGRESSION. One step per week.', '', '1. Row 5 min / rest 2 min', '2. Row 6 min / rest 1 min']);
 assert.strictEqual(prog[0].blocks.find(b => b.kind === 'ol').items.length, 2, 'ordered lists are ordered lists');
 
 /* ---------- prose(): one chunk gets no accordion chrome ---------- */
@@ -117,24 +117,24 @@ assert.strictEqual(byTag(one, 'p').length, 1);
 
 /* ---------- prose(): THE SAFETY INVARIANT ---------- */
 const intro = [
-  'PHASE 1 OF 4 — FOUNDATION. Breathing and gentle core.',
+  'PART 1 OF 3 — GROUNDWORK. Balance and easy mobility.',
   '',
-  'BEFORE ANYTHING ELSE: see a pelvic health physiotherapist.',
+  'BEFORE ANYTHING ELSE: see a qualified health professional.',
   '',
-  'STOP AND GET ASSESSED IF YOU GET: leaking urine, heaviness, or bleeding that had stopped starting again.',
+  'STOP AND GET ADVICE IF YOU GET: sharp pain, dizziness, or swelling that had settled coming back again.',
   '',
-  'Leaking or dragging during a run means go back a step and get it looked at.',
+  'Wobbling or slipping during a step means go back a stage and get it looked at.',
 ];
 const acc = prose(intro, { class: 'gv-plan-intro' });
 const heads = byTag(acc, 'button');
 assert.strictEqual(heads.length, 4, 'EVERY chunk gets a headline control — none opens expanded');
 
 const headlines = flat(acc).filter(n => hasClass(n, 'gv-chunk-label')).map(n => n.textContent);
-assert.ok(headlines.some(h => h.startsWith('PHASE 1 OF 4')), 'lead headline visible');
+assert.ok(headlines.some(h => h.startsWith('PART 1 OF 3')), 'lead headline visible');
 assert.strictEqual(headlines.length, 4, 'one headline per chunk, all on screen');
 assert.ok(headlines.some(h => h === 'BEFORE ANYTHING ELSE:'), 'the referral warning is visible WITHOUT expanding');
-assert.ok(headlines.some(h => h === 'STOP AND GET ASSESSED IF YOU GET:'), 'the red-flag warning is visible WITHOUT expanding');
-assert.ok(headlines.some(h => /^Leaking or dragging/.test(h)),
+assert.ok(headlines.some(h => h === 'STOP AND GET ADVICE IF YOU GET:'), 'the red-flag warning is visible WITHOUT expanding');
+assert.ok(headlines.some(h => /^Wobbling or slipping/.test(h)),
   'a warning with NO caps lead-in — the one keyword matching missed — is still summarised on screen');
 
 /* Collapsed state is carried by a CLASS, not an inline style — Obsidian's
@@ -153,7 +153,7 @@ for (const n of flat(acc)) {
 
 /* every word is in the DOM even while collapsed */
 const allText = flat(acc).filter(n => n.nodeType === 3).map(n => n.text).join(' ');
-assert.match(allText, /bleeding that had stopped starting again/,
+assert.match(allText, /swelling that had settled coming back again/,
   'collapsing is VISUAL only — find-in-page and screen readers still reach the full warning');
 
 /* ---------- prose(): the toggle ---------- */

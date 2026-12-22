@@ -18,12 +18,12 @@ const check = (name, fn) => {
   try { fn(); console.log(`  ok   ${name}`); } catch (e) { failed++; console.log(`  FAIL ${name}\n       ${String(e && e.message).split('\n').join('\n       ')}`); }
 };
 
-const NOTES = 'Torn left rotator cuff in 2022, avoid overhead pressing.';
+const NOTES = 'Made-up sprocket note from 2022, avoid purple dumbbells.';
 const data = {
   profile: { fm: { name: 'Sam Example' }, body: NOTES },
-  body: [{ date: '2026-11-01', weight_kg: '74.9' }, { date: '2026-12-01', weight_kg: '71.3' }],
+  body: [{ date: '2026-11-01', weight_kg: '115.9' }, { date: '2026-12-01', weight_kg: '111.3' }],
   exercises: [], plans: [],
-  goals: [{ name: 'Lean out', fm: { metric: 'body-weight', target: 68, direction: 'decrease', start_value: '79.7' } }],
+  goals: [{ name: 'Lean out', fm: { metric: 'body-weight', target: 108, direction: 'decrease', start_value: '119.7' } }],
   workouts: [],
 };
 const base = { today: '2026-12-05', days: 0 };
@@ -33,38 +33,38 @@ const ALL = { ...base, includeBody: true, includeHealth: true };
 
 check('#2 both switches off: neither the profile text nor the body weight is in the summary', () => {
   const out = buildSummary(data, OFF);
-  assert.ok(!out.includes('rotator'), 'the profile free text (injury history) was exported with health data off');
-  assert.ok(!out.includes('71.3'), 'the latest body weight was exported with the body switch off');
-  assert.ok(!out.includes('74.9') && !out.includes('79.7'));
-  assert.match(out, /\| Lean out \| body-weight \| — \| 68 \| — \|/, 'Now and Progress print a dash');
+  assert.ok(!out.includes('sprocket'), 'the profile free text (injury history) was exported with health data off');
+  assert.ok(!out.includes('111.3'), 'the latest body weight was exported with the body switch off');
+  assert.ok(!out.includes('115.9') && !out.includes('119.7'));
+  assert.match(out, /\| Lean out \| body-weight \| — \| 108 \| — \|/, 'Now and Progress print a dash');
 });
 
 check('#2 both switches off: neither is in the JSON; the CSV never carried them', () => {
   const json = buildJson(data, OFF);
-  assert.ok(!json.includes('rotator') && !json.includes('71.3') && !json.includes('79.7'), 'JSON leaked the profile text or a body weight');
+  assert.ok(!json.includes('sprocket') && !json.includes('111.3') && !json.includes('119.7'), 'JSON leaked the profile text or a body weight');
   const g = JSON.parse(json).goals[0];
   assert.strictEqual(g.current, null);
   assert.strictEqual(g.progress, null);
   assert.ok(!('start_value' in g));
-  assert.strictEqual(g.target, 68, 'the goal itself is still exported');
+  assert.strictEqual(g.target, 108, 'the goal itself is still exported');
   const csv = buildCsv(data, OFF);
-  assert.ok(!csv.includes('rotator') && !csv.includes('71.3'));
+  assert.ok(!csv.includes('sprocket') && !csv.includes('111.3'));
 });
 
 check('#2 body switch on, health off: the weight shows, the profile text still does not', () => {
   const out = buildSummary(data, BODY_ONLY);
-  assert.ok(out.includes('71.3'), 'the weight is wanted when the body switch is on');
-  assert.match(out, /\| Lean out \| body-weight \| 71\.3 \| 68 \| \d+% \|/);
-  assert.ok(!out.includes('rotator'), 'the profile text is health data: it needs includeHealth');
+  assert.ok(out.includes('111.3'), 'the weight is wanted when the body switch is on');
+  assert.match(out, /\| Lean out \| body-weight \| 111\.3 \| 108 \| \d+% \|/);
+  assert.ok(!out.includes('sprocket'), 'the profile text is health data: it needs includeHealth');
   const g = JSON.parse(buildJson(data, BODY_ONLY)).goals[0];
-  assert.strictEqual(g.current, 71.3);
-  assert.strictEqual(g.start_value, '79.7');
+  assert.strictEqual(g.current, 111.3);
+  assert.strictEqual(g.start_value, '119.7');
 });
 
 check('#2 both switches on: the profile text appears', () => {
   const out = buildSummary(data, ALL);
   assert.ok(out.includes(NOTES));
-  assert.ok(out.includes('71.3'));
+  assert.ok(out.includes('111.3'));
 });
 
 const sets = rows => ({ ...data, goals: [], workouts: [{ name: 'w', fm: { date: '2026-12-04', day: 'Circuit' }, rows }] });
