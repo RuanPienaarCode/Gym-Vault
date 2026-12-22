@@ -156,21 +156,25 @@ without one, the button stays off and says so.
 **Pain check.** When you finish an exercise, in a guided session or on the
 log, tap *Felt pain?* if something hurt. Tap the spot on the body, front or
 back, then score it from 0 to 10. You can also mark sharp pain, or tingling,
-numbness or weakness. In a timed circuit the question waits until the end of
-the session. At 2 or less with neither mark, nothing changes. From 3 to 5, the
+numbness or weakness. After the last exercise of a guided session, and after a
+timed circuit, the finish screen asks instead, with *Felt pain today?*. If you
+end a session early, you can still add an answer: open it in History and tap
+*Edit*. At 2 or less with neither mark, nothing changes. From 3 to 5, the
 exercise goes on hold: the app does not ask you for more until a check comes
-back at 2 or less with neither mark. At 6 or more, or with either mark, it also
-tells you to stop that exercise for today. Nothing is locked, your plan stays
-as it is, and you never have to answer. An answer is saved under *Pain check*
-in that workout's note. This is general guidance, not medical advice.
+back at 2 or less with neither mark. All your runs share one hold. At 6 or
+more, or with either mark, it also tells you to stop that exercise for today.
+Nothing is locked, your plan stays as it is, and you never have to answer. An
+answer is saved under *Pain check* in that workout's note. This is general
+guidance, not medical advice.
 Settings → *Muscle map body* picks a male or a female body.
 
 **The same exercise in two plans.** When another active plan also has one of
 today's exercises, a card asks about it before you start. *Do it once* counts
 it for both plans, with one target; when the two plans' targets or sets cannot
-be combined, you pick one. *Do both* keeps the sets of both plans. If you
-already did the exercise today with the other plan, *Count it* leaves it out
-here and counts it for both, and *Do it again* keeps it in.
+be combined, you pick one. *Do both* keeps each plan's own sets: these now, the
+other plan's in its own session. If you already did the exercise today with the
+other plan, *Count it* leaves it out here and counts it for both, and *Do it
+again* keeps it in.
 
 **Swap an exercise.** *See swaps* in a session or on the log offers two or
 three exercises of the same movement, the closest level first. The swap is for
