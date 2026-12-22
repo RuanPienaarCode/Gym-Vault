@@ -84,8 +84,10 @@ function offers(o) {
     const by = t.difficulty - from.difficulty;
     out.push({ name: ex.name, ex, level: by > 0 ? 'harder' : by < 0 ? 'easier' : 'same', explosive: t.explosive === true, kit: equipmentTokens(ex.fm && ex.fm.equipment), by });
   }
-  /* Closest first; as close, the easier one; then by name. */
-  out.sort((a, b) => Math.abs(a.by) - Math.abs(b.by) || a.by - b.by || a.name.localeCompare(b.name));
+  /* Closest first; as close, the easier one; then by name. Because of pain the easier ones come
+     first, the closest of them on top, and the same level only fills the places left. */
+  const far = x => (pain && !x.by ? 9 : Math.abs(x.by));
+  out.sort((a, b) => far(a) - far(b) || a.by - b.by || a.name.localeCompare(b.name));
   return out.slice(0, MOST).map(({ by, ...x }) => x);
 }
 

@@ -156,8 +156,9 @@ without one, the button stays off and says so.
 **Swap an exercise.** *See swaps* in a session or on the log offers two or
 three exercises of the same movement, the closest level first. The swap is for
 this session only: your plan stays as it is, sets already done stay under the
-first exercise, and the new one keeps its own history. After pain, only the same
-level or easier is offered. Settings → *Equipment I have* says what you can use;
+first exercise, and the new one keeps its own history. After pain, easier
+ones come first, the closest easier one on top; the same level only fills the
+places left, and nothing harder is offered. Settings → *Equipment I have* says what you can use;
 with nothing on, it goes by bodyweight plus that day's kit. Your own exercises
 are offered once you set *Movement* and *Difficulty* in their form.
 

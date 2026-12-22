@@ -161,7 +161,7 @@ t.check('6 or more with sets left: the pain sheet says "See swaps", then "Skip i
 });
 t.check('because of pain: only the same level or easier, never explosive, and the answer is saved', async () => {
   const b = await guided(); doSet(b); skipAndSay(b, /^7$/); tap(pain().contentEl, /^See swaps$/);
-  assert.deepStrictEqual(offered(), ['Wall Sit', 'Bodyweight Squat']); assert.ok(/Swap, 2 sets left/.test(swaps().contentEl.textContent));
+  assert.deepStrictEqual(offered(), ['Bodyweight Squat', 'Wall Sit']); assert.ok(/Swap, 2 sets left/.test(swaps().contentEl.textContent));
   pick('Bodyweight Squat');
   assert.deepStrictEqual(shape(b).map(x => x.slice(0, 2)), [['Goblet Squat', 1], ['Bodyweight Squat', 2], ['Push-ups', 2]]); assert.strictEqual(name(b), 'Bodyweight Squat');
   assert.strictEqual(draft(b).entries[1].swap.because, 'pain'); assert.strictEqual(draft(b).pain[0].score, 7);
@@ -182,7 +182,7 @@ t.check('tingling, numbness or weakness today: skip only, never a swap, also aft
 });
 t.check('stopped but carried on: the swap is still suggested on its screen', async () => {
   const b = await guided(); skipAndSay(b, /^7$/); tap(pain().contentEl, /^Carry on anyway$/);
-  const s = page(b).querySelector('.gv-swap-hurt'); assert.ok(s && /Pain 7 today/.test(s.textContent), page(b).textContent); tap(s, /^See swaps$/); assert.deepStrictEqual(offered(), ['Wall Sit', 'Bodyweight Squat']);
+  const s = page(b).querySelector('.gv-swap-hurt'); assert.ok(s && /Pain 7 today/.test(s.textContent), page(b).textContent); tap(s, /^See swaps$/); assert.deepStrictEqual(offered(), ['Bodyweight Squat', 'Wall Sit']);
 });
 t.check('when no exercise fits, the pain sheet offers skip and no swap', async () => {
   const b = await guided({ exercises: [EX[0], EX[7], EX[3]] }); skipAndSay(b, /^7$/); const c = pain().contentEl;
@@ -191,18 +191,18 @@ t.check('when no exercise fits, the pain sheet offers skip and no swap', async (
 t.check('next time after 6 or more: a swap or an easier version is suggested first', async () => {
   const b = await guided({ workouts: HURT({ score: 7 }) }); const s = page(b).querySelector('.gv-swap-hurt');
   assert.ok(s && /Pain 7 last time/.test(s.textContent) && /Swap it, or do an easier version\./.test(s.textContent), page(b).textContent); assert.ok(!/doctor/.test(s.textContent));
-  tap(s, /^See swaps$/); assert.deepStrictEqual(offered(), ['Wall Sit', 'Bodyweight Squat']);
+  tap(s, /^See swaps$/); assert.deepStrictEqual(offered(), ['Bodyweight Squat', 'Wall Sit']);
 });
 t.check('next time after tingling, numbness or weakness: the swap, and to get it checked', async () => {
   const b = await guided({ workouts: HURT({ score: 2, nerve: true }) }); const s = page(b).querySelector('.gv-swap-hurt');
-  assert.ok(s && /Get this checked by a doctor or physio\./.test(s.textContent), page(b).textContent); tap(s, /^See swaps$/); assert.deepStrictEqual(offered(), ['Wall Sit', 'Bodyweight Squat']);
+  assert.ok(s && /Get this checked by a doctor or physio\./.test(s.textContent), page(b).textContent); tap(s, /^See swaps$/); assert.deepStrictEqual(offered(), ['Bodyweight Squat', 'Wall Sit']);
 });
 t.check('next time with nothing that fits: an easier version, or leave it out', async () => {
   const b = await guided({ exercises: [EX[0], EX[7]], workouts: HURT({ sharp: true }) }); const s = page(b).querySelector('.gv-swap-hurt');
   assert.ok(s && /Do an easier version, or leave it out\./.test(s.textContent), page(b).textContent); assert.ok(!btn(s, /See swaps/)); tap(s, /^Skip it$/); assert.strictEqual(name(b), 'Push-ups');
 });
 t.check('at 3 to 5 it is on hold: the quiet button only, and it is still because of pain', async () => {
-  const b = await guided({ workouts: HURT({ score: 4 }) }); assert.ok(!page(b).querySelector('.gv-swap-hurt')); see(b); assert.deepStrictEqual(offered(), ['Wall Sit', 'Bodyweight Squat']);
+  const b = await guided({ workouts: HURT({ score: 4 }) }); assert.ok(!page(b).querySelector('.gv-swap-hurt')); see(b); assert.deepStrictEqual(offered(), ['Bodyweight Squat', 'Wall Sit']);
 });
 t.check('an exercise on hold itself is not offered', async () => {
   const b = await guided({ workouts: [old([row('Wall Sit', 1, { seconds: '30' })], [rec('Wall Sit', { score: 3 })])] }); see(b); assert.deepStrictEqual(offered(), ['Bodyweight Squat', 'Burpees']);

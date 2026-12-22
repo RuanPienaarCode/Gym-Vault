@@ -60,7 +60,33 @@ check('an exercise already in today\'s session is never offered, nor the one it 
   assert.ok(!names({ entries: [{ exercise: 'Test Squat', swap: { for: 'Low Squat' } }] }).includes('Low Squat'));
 });
 check('because of pain: same or lower difficulty and never explosive', () => {
-  assert.deepStrictEqual(names({ because: 'pain' }), ['Even Squat', 'Low Squat', 'Easy Squat']);
+  assert.deepStrictEqual(names({ because: 'pain' }), ['Low Squat', 'Easy Squat', 'Even Squat']);
+});
+/* The built-in pulls, with every kit at hand. */
+const pulls = o => {
+  const all = SEED_EXERCISES.map(e => ({ name: e.name, fm: e }));
+  return S.offers({ name: 'Pull-ups', entries: [{ exercise: 'Pull-ups' }], exercises: all, have: S.kitChoices(all).map(k => k.key), because: 'pain', held: () => false, ...o });
+};
+check('because of pain, from Pull-ups: Chin-ups and Negative Pull-ups never stand above a lower rated pull', () => {
+  const got = pulls(), at = got.map(x => x.level);
+  assert.ok(at.includes('easier'), at.join());
+  assert.deepStrictEqual(at, at.slice().sort((a, b) => (a === 'same') - (b === 'same')), got.map(x => x.name).join());
+  /* Two places taken by lower ones: the same level only fills the one that is left. */
+  const lower = got.filter(x => x.level === 'easier').slice(0, 2).map(x => x.name);
+  const few = pulls({ exercises: SEED_EXERCISES.filter(e => lower.concat('Pull-ups', 'Chin-ups', 'Negative Pull-ups').includes(e.name)).map(e => ({ name: e.name, fm: e })) }).map(x => x.name);
+  assert.deepStrictEqual(few, lower.concat('Chin-ups'));
+});
+check('because of pain: lower ones first, the closest lower one at the top', () => {
+  const lib = LIB.concat(ex('Four Squat', 'squat', 4), ex('Also Four', 'squat', 4));
+  const got = o => names({ exercises: lib, name: 'Four Squat', entries: [{ exercise: 'Four Squat' }], because: 'pain', held: x => x === 'Test Squat', ...o });
+  assert.deepStrictEqual(got(), ['Even Squat', 'Low Squat', 'Easy Squat']);
+  assert.deepStrictEqual(got({ held: x => x === 'Test Squat' || x === 'Even Squat' }), ['Low Squat', 'Easy Squat', 'Also Four']);
+});
+check('because of pain: with no lower one, those of the same level are still offered', () => {
+  assert.deepStrictEqual(names({ because: 'pain', held: x => /Low|Easy/.test(x) }), ['Even Squat']);
+});
+check('for another reason, from Pull-ups: the closest level still comes first', () => {
+  assert.deepStrictEqual(pulls({ because: 'other' }).slice(0, 2).map(x => x.name), ['Chin-ups', 'Negative Pull-ups']);
 });
 check('because of pain: nothing whose explosive value is not known, and nothing when the original is not rated', () => {
   const lib = LIB.concat(ex('Not Said', 'squat', 3, { explosive: undefined }));
