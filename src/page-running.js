@@ -9,11 +9,16 @@
 const { el, ico, fmt, fmtSeconds, statTile, emptyLine } = require('./dom');
 const { WEEKDAY_LABELS, WEEKDAYS } = require('./constants');
 const { todayISO, weekdayKey, fmtShort, startOfWeek, addDays } = require('./dates');
-const { distanceInWeek, num, ranOn, workoutDate } = require('./stats');
-const { ladderOf, runWeek, repeatFrom, weekText, isLongRunDay } = require('./run-ladder');
+const { distanceInWeek, num, ranOn, workoutDate, sameName } = require('./stats');
+const { ladderOf, runWeek, repeatFrom, weekText, isLongRunDay, runHold, runLimit, limitText } = require('./run-ladder');
+const { savePainAnswer } = require('./page-log');
+const { openSheet } = require('./pain-ui');
+const { holdIn, isStop, why, setupLine, isRecorded, answerFor, isCheckNote, CHECKED } = require('./pain');
 const { FormModal } = require('./modals');
 const { runRows, longestRun, lastRunDate, paceOf, fmtPace } = require('./run-records');
 const { isPaused } = require('./plan-parse');
+
+const WALK = 'Recovery Walk';
 
 /* The plan's days in the calendar week containing `today`, the week drawn the way
    Settings draws it. One ladder week per calendar week (run-ladder.runWeek), so
@@ -72,6 +77,30 @@ function movedNotice(ctx, state, setWeek) {
       }, 'Got it')));
 }
 
+/* "Check again": the way out of a hold for someone told to rest. The answer goes where the
+   last one of today is: the session in progress, today's note with that run, or else a note
+   of its own (io.savePain). */
+function checkAgain(ctx, hold, returnFocus) {
+  const { exercise, area } = hold;
+  const today = todayISO();
+  const draft = ctx.state.logDraft;
+  const live = draft && isRecorded(answerFor(draft.pain, exercise));
+  const mine = ctx.data.workouts.filter(w => workoutDate(w) === today && (answerFor(w.pain, exercise) || (w.rows || []).some(r => sameName(r.exercise, exercise))));
+  const note = mine.filter(w => !isCheckNote(w)).pop() || mine.pop();
+  openSheet({
+    ctx, names: [exercise], returnFocus, kicker: () => 'Check again', area,
+    save: async record => {
+      if (live) { savePainAnswer(ctx, draft, record); ctx.rerender(); return; }
+      try { await ctx.io.savePain(note ? note.file : null, today, record); } catch (e) {
+        /* Never the answer itself: a log is no place for it. */
+        console.error('gym-vault pain check', e && e.message);
+        ctx.notice('Could not save your answer. Try again.');
+      }
+      await ctx.reload();
+    },
+  });
+}
+
 function render(ctx, root) {
   const { data, settings } = ctx;
   const today = todayISO();
@@ -94,9 +123,21 @@ function render(ctx, root) {
   const week = state ? state.week : null;
   const target = state ? state.km : null;
 
-  const hero = el('div', { class: 'gv-hero' });
+  /* A pain check on any run holds all of them: a shorter most, or no distance at all.
+     Advice only. The plan, its ladder and every Log button stay. */
+  const hold = runHold({ workouts: data.workouts, exercises: data.exercises, current: ctx.state.logDraft });
+  const limit = hold ? runLimit(state || {}, hold) : null;
+
+  const hero = el('div', { class: `gv-hero${hold ? ' gv-hero-hold' : ''}` });
+  const holdHero = () => hero.append(
+    el('h2', { class: 'gv-display gv-hero-title' }, el('span', { class: 'gv-mark' }, limit.rest ? 'Rest from runs' : limitText(limit))),
+    el('p', { class: 'gv-hero-sub' }, limit.rest
+      ? `Your last run was ${why(hold)}, so there’s no distance this week. The plan waits for you.${hold.level === 'nerve' ? ` ${CHECKED}` : ''}`
+      : `Your last run was ${why(hold)}, so ${limit.km} km is the most for this week, not a goal. Shorter is fine.`));
   hero.append(el('p', { class: 'gv-kicker' }, `${fmtShort(today)} · ${WEEKDAY_LABELS[weekdayKey(today)]}`));
-  if (target !== null) {
+  if (target !== null && hold) {
+    holdHero();
+  } else if (target !== null) {
     hero.append(el('h2', { class: 'gv-display gv-hero-title' },
       el('span', { class: 'gv-mark' }, `${target} km`)));
     hero.append(el('p', { class: 'gv-hero-sub' },
@@ -104,6 +145,8 @@ function render(ctx, root) {
       (week > 1 && ladder[week - 1] < ladder[week - 2]
         ? 'A step down on purpose: this is where the adaptation lands.'
         : 'Slow, and walk the climbs.')));
+  } else if (hold && isStop(hold.level)) {
+    holdHero();
   } else {
     hero.append(el('h2', { class: 'gv-display gv-hero-title' }, el('span', { class: 'gv-mark' }, 'Running')));
     hero.append(el('p', { class: 'gv-hero-sub' }, plan
@@ -111,11 +154,24 @@ function render(ctx, root) {
       : 'No running plan yet. Make a Run plan your main plan, or add one as an Add-on, on the Plans page.'));
   }
   root.append(hero);
+  if (hold && !limit.rest && target === null) root.append(el('p', { class: 'gv-page-note' }, setupLine(hold)));
   /* A paused running plan still drives THIS page (ctx.runPlan reads every
      parallel plan); it just is not on Today. Say so, or "where are my runs on
      Today" has no answer. */
   if (plan && isPaused(plan)) {
     root.append(el('p', { class: 'gv-dim gv-page-note' }, 'This plan is paused, so its runs are not on Today. Switch it back on from the Plan page.'));
+  }
+
+  /* A walk is offered only while a walk is likely to be fine: never with the nerve flag, and
+     not when the walk is on hold itself. */
+  const walk = hold && hold.level === 'stop' && !holdIn(ctx, WALK) ? el('button', {
+    class: 'gv-btn gv-btn-ghost gv-run-walk', type: 'button',
+    onclick: () => ctx.startLog(plan, { name: WALK, items: [{ exercise: WALK, target: '1 x 20-30 min easy', sets: 1 }], notes: [] }),
+  }, ico('footprints'), el('span', {}, `${WALK}, if walking doesn’t hurt`)) : null;
+  if (hold) {
+    root.append(el('div', { class: 'gv-run-actions' }, el('button', {
+      class: 'gv-btn gv-btn-ghost', type: 'button', onclick: ev => checkAgain(ctx, hold, ev.currentTarget),
+    }, ico('bandage'), el('span', {}, 'Check again')), walk || ''));
   }
 
   const setWeek = () => el('button', { class: 'gv-btn gv-btn-ghost', type: 'button', onclick: () => openSetWeek(ctx, plan, ladder, state) }, 'Set my week');
@@ -145,7 +201,7 @@ function render(ctx, root) {
            rule for a workout's day. */
         const done = ranOn(data.workouts, s.iso, data.exercises);
         /* Before the ladder starts a long run prints the plan's own text. */
-        const rx = state && isLongRunDay(s.day) ? `${state.km} km` : (s.day.items[0] ? s.day.items[0].target : '');
+        const rx = state && isLongRunDay(s.day) ? (limit ? limitText(limit) : `${state.km} km`) : limit && limit.rest ? limitText(limit) : (s.day.items[0] ? s.day.items[0].target : '');
         const row = el('div', { class: `gv-card gv-runday${s.iso === today ? ' today' : ''}${done ? ' done' : ''}` },
           el('div', { class: 'gv-runday-when' },
             el('div', { class: 'gv-runday-day' }, WEEKDAY_LABELS[s.wk].slice(0, 3)),

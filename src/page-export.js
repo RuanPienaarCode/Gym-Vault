@@ -94,7 +94,7 @@ function render(ctx, root) {
   const toggles = el('div', { class: 'gv-card-list' });
   toggles.append(optionRow(ctx, 'Body measurements', 'Weight, waist, body fat and the rest of the body log.',
     ui.includeBody, v => { ui.includeBody = v; if (!v) ui.includeHealth = false; }));
-  toggles.append(optionRow(ctx, 'Health markers', 'Blood pressure, cholesterol and glucose. Off by default — this is medical information.',
+  toggles.append(optionRow(ctx, 'Health markers', 'Blood pressure, cholesterol, glucose and pain scores. Off by default — this is medical information.',
     ui.includeHealth, v => { ui.includeHealth = v; if (v) ui.includeBody = true; }));
   root.append(toggles);
 

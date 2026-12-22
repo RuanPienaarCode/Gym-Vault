@@ -12,6 +12,8 @@ const { rewardsEnabled } = require('./rewards');
 const { autoPlayMedia } = require('./media-cycle');
 const { quietMotionOn } = require('./quiet-motion');
 const { WEIGHT_UNITS, weightUnit } = require('./units');
+const { kitChoices } = require('./swap');
+const { labelFor } = require('./equipment');
 
 /* A TEXT BOX IS NOT COMMITTED UNTIL YOU STOP TYPING.
 
@@ -277,6 +279,8 @@ class GymSettingTab extends PluginSettingTab {
         });
       });
 
+    this.renderEquipment(c);
+
     new Setting(c)
       .setName('Open on startup')
       .setDesc('Open the gym view when Obsidian launches.')
@@ -286,6 +290,39 @@ class GymSettingTab extends PluginSettingTab {
           this.plugin.settings.openOnStartup = v;
           await this.plugin.saveSettings();
         }));
+  }
+
+  /* EQUIPMENT I HAVE. One switch for each thing the exercise library names (swap.js
+     kitChoices), plus anything already switched on that the library no longer uses. The
+     library comes from the open Gym view, or is read when there is none, so the switches
+     arrive a moment after their heading row. */
+  renderEquipment(c) {
+    new Setting(c)
+      .setName('Equipment I have')
+      .setDesc('An exercise swap only offers what you have the equipment for. With nothing on here, it goes by bodyweight plus what that day\'s session uses.');
+    const box = c.createDiv();
+    const chosen = () => (Array.isArray(this.plugin.settings.equipmentHave) ? this.plugin.settings.equipmentHave : []);
+    const draw = exercises => {
+      const list = kitChoices(exercises);
+      for (const key of chosen()) if (!list.some(x => x.key === key)) list.push({ key, label: labelFor(key) });
+      for (const { key, label } of list) {
+        new Setting(box).setName(label).addToggle(t => t
+          .setValue(chosen().includes(key))
+          .onChange(async v => {
+            this.plugin.settings.equipmentHave = chosen().filter(k => k !== key).concat(v ? [key] : []);
+            await this.plugin.saveSettings();
+            this.plugin.refreshViews();
+          }));
+      }
+    };
+    this.library().then(draw).catch(e => console.error('gym-vault equipment', e));
+  }
+
+  async library() {
+    let open = null;
+    if (typeof this.plugin.forEachView === 'function') this.plugin.forEachView(ctl => { open = open || (ctl && ctl.ctx && ctl.ctx.data && ctl.ctx.data.exercises) || null; });
+    if (open) return open;
+    return this.plugin.app && this.plugin.app.vault ? (await makeIo(this.plugin).loadAll()).exercises || [] : [];
   }
 
   renderFiles(c) {

@@ -5955,7 +5955,9 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-plan-bar { --g
 .gv-app.gv-skin-poster .gv-log-ex-head .gv-icon-btn-small { --gv-slab: transparent; color: var(--gv-ink-fixed); }
 .gv-app.gv-skin-poster .gv-log-set { border-color: var(--gv-line-2); }
 /* Issue #28: the last-time band is drawn like the set rows under it; on the live set it is a size smaller. */
-.gv-app.gv-skin-poster .gv-log-recap { border-color: var(--gv-line-2); }
+.gv-app.gv-skin-poster .gv-log-recap,
+.gv-app.gv-skin-poster .gv-log-card .gv-swap-now,
+.gv-app.gv-skin-poster .gv-log-card .gv-swap-hurt { border-color: var(--gv-line-2); }
 .gv-app.gv-skin-poster .gv-log-set.done {
   background-color: var(--gv-lime-ghost);
   color: var(--gv-ink);
@@ -6224,6 +6226,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
   height: 56px;
   margin-bottom: var(--gv-sp-12);
 }
+.gv-app.gv-skin-poster .gv-both-big { font-weight: 900; font-style: italic; }
 
 /* ============================================================================
    SKIN: LOCK IN — settings › Style. Design 07 "Lock In" (design/07-just-do-it.html):
@@ -8781,7 +8784,7 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-app .gv-plan-row.rest .gv-plan-num { border-style: dashed; }
 .gv-app .gv-plan-rowmain { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gv-sp-4); }
 .gv-app .gv-plan-rowname { font-family: var(--gv-display); font-size: var(--gv-fs-20); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
-.gv-app .gv-plan-rowsub { font-size: var(--gv-fs-15); font-weight: 500; color: var(--gv-ink-dim); }
+.gv-app .gv-plan-rowsub { font-size: var(--gv-fs-15); font-weight: 500; line-height: 1.35; white-space: normal; text-align: left; overflow-wrap: anywhere; color: var(--gv-ink-dim); }
 .gv-app .gv-plan-row.rest .gv-plan-rowname { color: var(--gv-ink-dim); }
 .gv-app .gv-plan-rowend { flex: 0 0 auto; display: flex; align-items: center; gap: var(--gv-sp-8); color: var(--gv-ink-dim); }
 .gv-app .gv-plan-nextflag { white-space: nowrap; }
@@ -10028,4 +10031,196 @@ body .gv-app input.gv-wb-free { width: 100%; }
 @media (max-width: 359px) {
   .gv-app.gv-narrow:not(.gv-skin-apex):not(.gv-skin-lockin) .gv-nav { gap: 0; }
   .gv-app.gv-narrow:not(.gv-skin-apex):not(.gv-skin-lockin) .gv-nav .gv-nav-btn { min-width: auto; padding-left: 0; padding-right: 0; }
+}
+
+/* ============ PAIN CHECK (src/pain-ui.js) ============
+   The question where an exercise ends, the sheet it opens, and what is on hold. Advice
+   only: nothing here covers or blocks the session under it. */
+.gv-app .gv-chip.gv-fchip.gv-pain-n { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 44px; margin: 0; padding: 0 4px; font-size: var(--gv-fs-17); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gv-app .gv-chip.gv-fchip.gv-pain-zero { grid-column: 1 / -1; font-size: var(--gv-fs-15); }
+.gv-pain-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gv-sp-8); }
+.gv-pain-ends { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: var(--gv-fs-13); line-height: 1.3; color: var(--gv-ink-dim); }
+.gv-app .gv-chip.gv-fchip.gv-pain-flag { display: flex; align-items: center; min-height: 44px; margin: 0; width: 100%; justify-content: flex-start; text-align: left; white-space: normal; letter-spacing: 0; text-transform: none; font-family: var(--gv-body); font-size: var(--gv-fs-15); font-weight: 600; line-height: 1.25; }
+.gv-pain-flags { display: grid; gap: var(--gv-sp-8); }
+.gv-pain-flag .gv-fchip-tick { display: inline-flex; margin-right: 6px; }
+.gv-pain-flag .gv-fchip-tick svg { width: 14px; height: 14px; stroke-width: 3; }
+.gv-app .gv-chip .gv-pain-box { display: block; flex: 0 0 auto; box-sizing: border-box; width: 18px; height: 18px; margin-right: 8px; border: 2px solid currentColor; opacity: .75; }
+.gv-pain-lab { margin: 0 0 var(--gv-sp-8); font-size: var(--gv-fs-15); font-weight: 700; line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--gv-ink); text-align: left; }
+.gv-pain-lab small { font-size: var(--gv-fs-13); font-weight: 400; color: var(--gv-ink-dim); }
+
+/* the saved answer */
+.gv-pain-row { display: flex; align-items: center; gap: var(--gv-sp-8); min-height: 60px; padding: var(--gv-sp-8) 0; text-align: left; }
+.gv-pain-rowtext { flex: 1 1 0; min-width: 0; }
+.gv-pain-rowname { font-size: var(--gv-fs-15); font-weight: 700; line-height: 1.25; color: var(--gv-ink); }
+.gv-pain-rowsub { margin-top: 2px; font-size: var(--gv-fs-13); line-height: 1.3; color: var(--gv-ink-dim); display: flex; gap: 6px; align-items: flex-start; }
+.gv-pain-rowsub svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; }
+.gv-app .gv-btn.gv-pain-b { flex: 0 0 auto; min-width: 52px; min-height: 44px; margin: 0; padding-left: 12px; padding-right: 12px; }
+.gv-session-rest .gv-pain-row { width: 100%; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); margin: 0 0 var(--gv-sp-16); }
+.gv-log-card .gv-pain-row { padding: var(--gv-sp-8) var(--gv-sp-12); border-top: 1px solid var(--gv-line); }
+
+
+/* what it says back */
+.gv-advice { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 10px; padding: var(--gv-sp-12); background: var(--gv-surface); border: 1px solid var(--gv-line-2); text-align: left; }
+.gv-advice > .gv-ico { grid-row: 1 / 3; align-self: start; color: var(--gv-ink); }
+.gv-advice > .gv-ico svg { width: 24px; height: 24px; }
+.gv-advice.is-stop > .gv-ico { color: var(--gv-danger); }
+.gv-advice b { font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.25; color: var(--gv-ink); }
+.gv-advice span.gv-advice-t { grid-column: 2; font-size: var(--gv-fs-15); line-height: 1.35; color: var(--gv-ink); }
+.gv-skin-calm .gv-advice { border-radius: var(--gv-calm-radius); }
+.gv-pain-guide { margin: 0; font-size: var(--gv-fs-13); line-height: 1.35; color: var(--gv-ink-dim); text-align: left; }
+.gv-pain-acts { display: flex; flex-wrap: wrap; gap: var(--gv-sp-8); }
+.gv-pain-foot .gv-pain-guide { margin-bottom: var(--gv-sp-8); }
+.gv-app .gv-pain-acts .gv-btn { flex: 1 1 auto; min-height: 48px; margin: 0; padding-left: 12px; padding-right: 12px; justify-content: center; }
+.gv-app .gv-pain-acts .gv-btn.is-main { flex: 1 1 100%; min-height: 52px; }
+.gv-sheet .gv-sheet-foot.gv-pain-foot { display: grid; gap: var(--gv-sp-8); }
+.gv-sheet .gv-sheet-kicker.gv-pain-clock { font-variant-numeric: tabular-nums; font-size: var(--gv-fs-15); color: var(--gv-ink); display: flex; gap: 6px; align-items: center; }
+.gv-pain-clock svg { width: 15px; height: 15px; }
+.gv-sheet .gv-sheet-sec .gv-pain-lab { margin-top: 0; }
+
+/* the one quiet button, when an exercise ends */
+.gv-pain-end { display: flex; justify-content: center; width: 100%; margin: var(--gv-sp-12) 0 0; }
+.gv-app .gv-btn.gv-pain-ask { min-height: 44px; margin: 0; }
+.gv-pain-ask .gv-ico svg { width: 18px; height: 18px; }
+.gv-session-rest .gv-pain-end .gv-pain-row { margin: 0; }
+.gv-pain-hold { width: 100%; padding: var(--gv-sp-12) 0; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); text-align: left; }
+.gv-pain-hold p { margin: 0; }
+.gv-pain-hold .gv-pain-rowsub { margin: 2px 0 var(--gv-sp-12); }
+.gv-app .gv-pain-hold .gv-pain-acts .gv-btn { flex: 1 1 auto; min-height: 44px; padding-left: 8px; padding-right: 8px; letter-spacing: 0; white-space: nowrap; }
+.gv-pain-skip { display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-8); width: 100%; padding: var(--gv-sp-4) 0; font-size: var(--gv-fs-15); line-height: 1.3; color: var(--gv-ink-dim); text-align: left; }
+.gv-pain-skip .gv-pain-row { flex: 1 1 auto; min-height: 52px; padding: 0; }
+.gv-app .gv-pain-skip .gv-btn { font-size: var(--gv-fs-15); }
+.gv-pain-logend { display: flex; justify-content: center; padding: var(--gv-sp-8) var(--gv-sp-12) var(--gv-sp-12); }
+.gv-log-card .gv-pain-logend .gv-pain-row { flex: 1 1 auto; padding: var(--gv-sp-8) 0 0; }
+.gv-pain-fin { display: grid; justify-items: center; gap: var(--gv-sp-12); width: 100%; margin: var(--gv-sp-16) 0; }
+.gv-pain-fin .gv-pain-row { width: 100%; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); }
+.gv-pain-list { display: grid; gap: var(--gv-sp-8); padding-top: var(--gv-sp-12); }
+.gv-app button.gv-pain-which { display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-12); width: 100%; height: auto; min-height: 56px; margin: 0; padding: 9px 12px; background: var(--gv-surface); border: 1px solid var(--gv-line-2); border-radius: 0; box-shadow: none; color: var(--gv-ink); text-align: left; white-space: normal; font-family: var(--gv-body); font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.2; }
+.gv-app.gv-skin-calm button.gv-pain-which { border-radius: var(--gv-calm-radius); }
+.gv-pain-which .gv-ico svg { width: 18px; height: 18px; color: var(--gv-ink-dim); }
+
+/* the body */
+.gv-pain-top { display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-12); padding-top: var(--gv-sp-8); }
+.gv-pain-top .gv-pain-lab { margin: 0; }
+.gv-app .gv-pain-top .gv-segmented { flex: 0 0 auto; margin: 0; }
+.gv-app .gv-pain-top .gv-segmented-btn { min-height: 44px; min-width: 60px; }
+.gv-pain-stage { display: flex; justify-content: center; margin-top: var(--gv-sp-8); }
+.gv-pain-lr { flex: 1 1 0; min-width: 0; padding-top: 4px; font-size: var(--gv-fs-13); line-height: 1.25; color: var(--gv-ink-dim); text-align: left; }
+.gv-pain-lr:last-child { text-align: right; }
+.gv-pain-body { position: relative; flex: 0 0 221px; width: 221px; height: 400px; cursor: pointer; }
+.gv-fig { position: absolute; left: 0; top: 0; display: block; width: 221px; height: 400px; pointer-events: none; }
+.gv-fig img { position: absolute; left: 0; top: 0; display: block; width: 221px; height: 400px; max-width: none; margin: 0; border: 0; border-radius: 0; }
+.theme-dark .gv-fig img.is-light, .theme-light .gv-fig img.is-dark { display: none; }
+/* The chosen area. Plain first: a ring with a see-through fill, so the spot shows on any
+   engine. Where a mask and a blend both work, the body itself is lit instead. */
+.gv-fig-hit { display: none; }
+.gv-fig-ring { position: absolute; display: block; box-sizing: border-box; border: 2px solid var(--gv-ink); border-radius: 50%; }
+.gv-fig-ring::before { content: ''; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: var(--gv-lime); border-radius: 50%; opacity: .55; }
+@supports ((mask-image: none) or (-webkit-mask-image: none)) and (mix-blend-mode: multiply) {
+  .gv-fig-hit { position: absolute; display: block; overflow: hidden; border-radius: 50%; }
+  .gv-fig-tint { position: absolute; display: block; width: 221px; height: 400px; isolation: isolate; background: var(--gv-lime); -webkit-mask-size: 221px 400px; mask-size: 221px 400px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+  .gv-fig-tint img { mix-blend-mode: multiply; -webkit-filter: brightness(1.9); filter: brightness(1.9); }
+  .gv-fig-ring::before { display: none; }
+}
+.gv-app button.gv-pain-pt { position: absolute; display: block; width: 44px; height: 44px; min-width: 0; min-height: 0; margin: 0; padding: 0; background: none; border: 0; border-radius: 50%; box-shadow: none; }
+.gv-app button.gv-pain-pt::after { content: ''; position: absolute; left: 17px; top: 17px; box-sizing: border-box; width: 10px; height: 10px; background: var(--gv-bg); border: 2px solid var(--gv-ink); border-radius: 50%; }
+.gv-app button.gv-pain-pt.on::after { display: none; }
+
+/* the chosen spot, close up, beside the score */
+.gv-pain-spot { display: flex; align-items: center; gap: var(--gv-sp-12); padding-top: var(--gv-sp-12); text-align: left; }
+.gv-pain-crop { position: relative; flex: 0 0 84px; width: 84px; height: 84px; overflow: hidden; background: var(--gv-surface); border: 1px solid var(--gv-line-2); box-sizing: border-box; }
+.gv-app.gv-skin-calm .gv-pain-crop { border-radius: var(--gv-calm-radius); }
+.gv-pain-spotname { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; font-size: var(--gv-fs-15); line-height: 1.3; color: var(--gv-ink-dim); }
+.gv-pain-spotname b { font-size: var(--gv-fs-20); font-weight: 700; line-height: 1.15; color: var(--gv-ink); }
+
+/* on hold: before a circuit, and on the running screen */
+.gv-holds { margin: var(--gv-sp-16) 0; padding: var(--gv-sp-16) var(--gv-sp-16) var(--gv-sp-12); background: var(--gv-surface); border: 1px solid var(--gv-line-2); text-align: left; }
+.gv-skin-calm .gv-holds { border-radius: var(--gv-calm-radius); }
+.gv-holds h3 { margin: 0 0 var(--gv-sp-8); font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--gv-ink); }
+.gv-holds ul { list-style: none; margin: 0; padding: 0; }
+.gv-holds li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 0 10px; margin: 0; padding: 10px 0; border-top: 1px solid var(--gv-line); font-size: var(--gv-fs-15); line-height: 1.35; color: var(--gv-ink); }
+.gv-holds li::marker { content: ''; }
+.gv-holds li svg { width: 20px; height: 20px; margin-top: 1px; }
+.gv-holds li.is-stop .gv-ico { color: var(--gv-danger); }
+.gv-holds li b { display: block; }
+.gv-holds p { margin: 0; padding-top: 10px; border-top: 1px solid var(--gv-line); font-size: var(--gv-fs-13); line-height: 1.4; color: var(--gv-ink-dim); }
+
+/* the same exercise in two plans: a card on the setup screen, and in a sheet before the log */
+.gv-both { display: grid; gap: var(--gv-sp-12); margin: var(--gv-sp-16) 0; padding: var(--gv-sp-16); background: var(--gv-surface); border: 1px solid var(--gv-line-2); text-align: left; }
+.gv-app.gv-skin-calm .gv-both { border-radius: var(--gv-calm-radius); }
+.gv-both h3 { margin: 0; font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--gv-ink); overflow-wrap: anywhere; }
+.gv-app .gv-both .gv-segmented { display: flex; width: 100%; margin: 0; }
+.gv-app .gv-both .gv-segmented-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; }
+.gv-both-do { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.gv-both-big { font-family: var(--gv-display); font-size: var(--gv-fs-32); line-height: 1.05; color: var(--gv-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.gv-both-more { font-size: var(--gv-fs-17); color: var(--gv-ink-dim); font-variant-numeric: tabular-nums; }
+.gv-both-pick { display: flex; flex-wrap: wrap; gap: var(--gv-sp-8); }
+.gv-app .gv-both .gv-chip { min-height: 44px; max-width: 100%; white-space: normal; text-align: left; }
+.gv-both-why { margin: 0; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
+.gv-both-each { display: grid; gap: 2px; margin: 0; font-size: var(--gv-fs-13); line-height: 1.4; color: var(--gv-ink-dim); overflow-wrap: anywhere; }
+/* each plan's own lines, one block to a button */
+.gv-both-lines { display: grid; gap: var(--gv-sp-8); }
+.gv-app button.gv-both-line { position: relative; display: grid; justify-content: stretch; justify-items: start; gap: 2px; width: 100%; height: auto; min-height: 56px; margin: 0; padding: 10px 40px 10px 12px; background: var(--gv-surface); border: 1px solid var(--gv-line-2); border-radius: 0; box-shadow: none; color: var(--gv-ink); font-family: var(--gv-body); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.gv-app.gv-skin-calm button.gv-both-line { border-radius: var(--gv-calm-radius); }
+.gv-app button.gv-both-line.on { border-color: var(--gv-ink); }
+.gv-both-linename { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: var(--gv-fs-15); font-weight: 400; line-height: 1.3; color: var(--gv-ink-dim); }
+.gv-both-dose { font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.gv-both-tag { padding: 2px 6px; border: 1px solid var(--gv-line-2); font-size: var(--gv-fs-13); font-weight: 700; line-height: 1.3; color: var(--gv-ink); }
+.gv-both-tick { position: absolute; right: 12px; top: 12px; }
+.gv-both-tick svg { width: 20px; height: 20px; }
+.gv-sheet-both .gv-both:first-child { margin-top: 0; }
+.gv-both-done { display: flex; align-items: center; gap: 6px; margin: var(--gv-sp-8) 0 0; font-size: var(--gv-fs-15); line-height: 1.35; color: var(--gv-ink); }
+/* on an "Also today" card: a row of its own, under the name and the buttons */
+.gv-alsotoday.has-done { flex-wrap: wrap; }
+.gv-alsotoday.has-done .gv-alsotoday-main { flex-basis: 120px; }
+.gv-alsotoday .gv-both-done { flex: 1 0 100%; margin-top: 0; }
+.gv-both-done svg { flex: none; width: 18px; height: 18px; }
+.gv-app .gv-btn.gv-run-walk { max-width: 100%; height: auto; white-space: normal; text-align: left; }
+.gv-app .gv-hero.gv-hero-hold .gv-hero-title { font-size: var(--gv-fs-44); line-height: 1; }
+
+/* ============ SWAPS (src/swap-ui.js) ============
+   The row under an exercise on the set screen and in the log, and the list it opens. */
+.gv-swap-lede { margin: var(--gv-sp-12) 0 0; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
+.gv-swap-list { display: grid; gap: var(--gv-sp-8); padding-top: var(--gv-sp-12); }
+.gv-app button.gv-swap-row { display: flex; align-items: center; justify-content: flex-start; gap: var(--gv-sp-12); width: 100%; height: auto; min-height: 76px; margin: 0; padding: 9px; background: var(--gv-surface); border: 1px solid var(--gv-line-2); border-radius: 0; box-shadow: none; color: var(--gv-ink); font-family: var(--gv-body); text-align: left; white-space: normal; }
+.gv-swap-ph { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; overflow: hidden; background: var(--gv-surface); border: 1px solid var(--gv-line); color: var(--gv-ink-dim); }
+.gv-swap-ph svg { width: 26px; height: 26px; }
+.gv-swap-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.gv-app.gv-skin-calm .gv-swap-ph, .gv-app.gv-skin-calm button.gv-swap-row { border-radius: var(--gv-calm-radius); }
+.gv-swap-txt { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.gv-swap-name { font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.2; }
+.gv-swap-meta { font-size: var(--gv-fs-15); font-weight: 400; line-height: 1.3; color: var(--gv-ink-dim); }
+.gv-swap-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.gv-swap-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid var(--gv-line-2); font-size: var(--gv-fs-13); font-weight: 700; line-height: 1.3; color: var(--gv-ink); }
+.gv-swap-tag svg { width: 13px; height: 13px; }
+.gv-swap-row > .gv-ico svg { width: 18px; height: 18px; color: var(--gv-ink-dim); }
+/* what this one is in for */
+.gv-swap-now { display: flex; align-items: center; gap: var(--gv-sp-8); width: 100%; min-height: 52px; margin: 0 0 var(--gv-sp-8); padding: var(--gv-sp-4) 0 var(--gv-sp-4) var(--gv-sp-12); background: var(--gv-surface); border: 1px solid var(--gv-line-2); font-size: var(--gv-fs-15); line-height: 1.3; color: var(--gv-ink); text-align: left; }
+.gv-app.gv-skin-calm .gv-swap-now { border-radius: var(--gv-calm-radius); }
+.gv-swap-for { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.gv-swap-new { display: block; color: var(--gv-ink-dim); }
+.gv-app .gv-swap-now .gv-btn { flex: 0 0 auto; min-height: 44px; margin: 0 4px 0 0; }
+/* it hurt: a swap or an easier version comes before the set */
+.gv-swap-hurt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--gv-sp-12); width: 100%; margin: 0 0 var(--gv-sp-8); padding: var(--gv-sp-8) 0; border-top: 1px solid var(--gv-line); border-bottom: 1px solid var(--gv-line); text-align: left; }
+.gv-swap-hurt p { margin: 0; }
+.gv-swap-hurt > p { grid-column: 1; }
+.gv-swap-hurt > .gv-pain-acts { grid-column: 2; grid-row: 1 / span 2; }
+.gv-swap-hurt .gv-swap-say { margin: 2px 0 0; font-size: var(--gv-fs-15); line-height: 1.35; color: var(--gv-ink); }
+.gv-app .gv-swap-hurt .gv-pain-acts .gv-btn { min-height: 44px; }
+.gv-swap-ask { display: flex; justify-content: flex-start; margin: 0 0 var(--gv-sp-4); }
+.gv-swap-ask.by-weight { position: relative; z-index: 1; justify-content: flex-end; height: 0; margin: 0; } /* on the weight's own line, so the set keeps its height */
+@media (max-height: 600px) { .gv-swap-hurt { margin-bottom: 4px; padding: 4px 0; } }
+.gv-app .gv-swap-ask .gv-btn, .gv-app .gv-swap-now .gv-btn { font-size: var(--gv-fs-15); }
+.gv-app .gv-swap-ask .gv-btn { min-height: 44px; margin: 0; }
+.gv-log-card .gv-swap-now, .gv-log-card .gv-swap-hurt { width: 100%; margin: 0; padding-left: var(--gv-sp-12); padding-right: var(--gv-sp-12); border: 2px solid var(--gv-ink); border-top: 0; background: var(--gv-surface); }
+.gv-log-card .gv-swap-now { padding-right: 0; }
+.theme-dark .gv-log-card .gv-swap-now, .theme-dark .gv-log-card .gv-swap-hurt { border-color: var(--gv-line-2); }
+.gv-app.gv-skin-editorial .gv-log-card .gv-swap-now, .gv-app.gv-skin-editorial .gv-log-card .gv-swap-hurt { padding-left: 2px; border: 0; background: transparent; }
+.gv-app.gv-skin-calm .gv-log-card .gv-swap-now, .gv-app.gv-skin-calm .gv-log-card .gv-swap-hurt { padding-left: 4px; border: 0; background: transparent; }
+.gv-log-card .gv-swap-ask { margin: 0; padding: var(--gv-sp-8) 0; }
+
+@supports selector(:focus-visible) {
+  .gv-app .gv-chip:focus-visible { outline: 2px solid var(--gv-lime-deep); outline-offset: 2px; }
+  .gv-app button.gv-both-line:focus-visible, .gv-app button.gv-swap-row:focus-visible { outline: 3px solid var(--gv-ink); outline-offset: 2px; }
+  .gv-app button.gv-pain-pt:focus-visible { outline: 3px solid var(--gv-ink); outline-offset: -2px; }
+  .theme-dark .gv-app .gv-chip:focus-visible { outline-color: var(--gv-lime); }
 }

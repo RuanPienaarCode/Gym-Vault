@@ -35,7 +35,7 @@ const { resolveExerciseImages } = require('./page-exercise-detail');
 const pageLog = require('./page-log');
 const { readUnitOf } = pageLog;
 const { noteActivity } = require('./draft-store');
-const { buildRows, finishSession, growToSchedule, keepDraft, saveMotionPref } = pageLog;
+const { buildRows, finishSession, growToSchedule, keepDraft, saveMotionPref, savePainAnswer } = pageLog;
 const { EndSessionModal, ConfirmModal } = require('./modals');
 const { nextFrameIndex, autoPlayMedia, MEDIA_CYCLE_MS } = require('./media-cycle');
 const { openMediaViewer } = require('./media-viewer');
@@ -56,6 +56,10 @@ const liftUnit = ctx => ((ctx && ctx.state && ctx.state.logDraft) || {}).weightU
 const historyOf = ctx => workoutsIn(ctx.data.workouts, readUnitOf(ctx), liftUnit(ctx));
 const chrome = require('./live-chrome');
 const lines = require('./session-lines');
+const { holdIn, recordsOffHold, recordedOnly } = require('./pain');
+const { askSlot, finishBlock } = require('./pain-ui');
+const { swapSlot, openSwap, offersFor } = require('./swap-ui');
+const { openSets } = require('./swap');
 
 const FLASH_MS = 180;
 const NO_REPS_YET = 'No reps counted yet. Tap for each rep, or skip this set.';
@@ -572,6 +576,10 @@ function watchAway(sess, root) {
    one running already meant starting over, and that is not changed here.
 
    Null when nothing is paused. */
+/* The entry the rest on screen came after. A rest put back by restorePaused already has
+   `pos` on the next set, so it brings its own. */
+const restedFrom = sess => (Number.isInteger(sess.restAfter) ? sess.restAfter : sess.pos.entryIndex);
+
 function pausedSnapshot(sess) {
   const tp = sess.timed;
   if (tp) {
@@ -580,7 +588,7 @@ function pausedSnapshot(sess) {
       : null;
   }
   if (sess.phase === 'resting' && sess.rest && sess.rest.paused && sess.pendingPos) {
-    return { kind: 'rest', next: setKey(sess.pendingPos), bankedSeconds: sess.rest.bankedSeconds, callouts: (sess.pendingCallouts || []).slice() };
+    return { kind: 'rest', next: setKey(sess.pendingPos), after: restedFrom(sess), bankedSeconds: sess.rest.bankedSeconds, callouts: (sess.pendingCallouts || []).slice() };
   }
   const h = sess.hold;
   if (sess.phase === 'active' && h && h.running && h.paused && sess.holdFor) {
@@ -671,6 +679,7 @@ function restorePaused(sess, draft, snap) {
     sess.phase = 'resting';
     sess.pendingPos = { entryIndex: sess.pos.entryIndex, setIndex: sess.pos.setIndex };
     sess.pendingCallouts = snap.callouts;
+    sess.restAfter = snap.after;
     sess.rest = timerState.frozenClock(snap.bankedSeconds);
     return;
   }
@@ -696,6 +705,124 @@ function findExercise(ctx, name) {
   return exercises.find(e => sameName(e.name, name));
 }
 
+/* ---------- the pain check ---------- */
+
+/* AFTER "SKIP EXERCISE": who skips may be sore, so the next exercise's screen asks once
+   about the one just left. It goes as soon as this exercise's first set starts. null when
+   there is nothing to ask. Sets are left there, so a stop offers to leave them out;
+   carrying on anyway goes back to them. */
+function painSkipRow(ctx, draft, sess) {
+  const skip = sess.painSkip;
+  if (!skip) return null;
+  if (skip.at !== setKey(sess.pos)) { sess.painSkip = null; return null; }
+  const left = skip.sets.length;
+  /* While the sheet is open the set below does not run: its count-in would talk over the
+     question and its hold would start unseen. */
+  const asking = on => () => { skip.asking = on; resetActiveState(sess); ctx.rerender(); };
+  return askSlot({
+    ctx, draft, name: skip.name, cls: 'gv-pain-skip', prefix: `Skipped ${skip.name}`, setsLeft: left,
+    kicker: () => `Skipped, ${left} set${left === 1 ? '' : 's'} left`,
+    save: r => savePainAnswer(ctx, draft, r), onOpen: asking(true), onClosed: asking(false),
+    onCarryOn: () => {
+      unskip(skip);
+      sess.pos = skip.from; sess.painSkip = null;
+      keepDraft(ctx); resetActiveState(sess); ctx.rerender();
+    },
+    /* Not unskip(): that brings back what was on the skipped set, which was never done. */
+    swapFor: () => swapSkipped(ctx, draft, sess, draft.entries[skip.from.entryIndex], skip.sets),
+  });
+}
+/* As they were before the skip (flow.skipOne), figures typed by hand included. */
+function unskip(skip) {
+  for (const s of skip.sets) {
+    delete s.skipped;
+    const { touched, typed } = skip.was.get(s);
+    if (touched) s.touched = true;
+    if (typed) s.typed = typed;
+  }
+}
+
+/* ---------- swaps (swap-ui.js) ---------- */
+
+const holdForSwap = (ctx, sess) => { sess.swapping = true; resetActiveState(sess); ctx.rerender(); };
+/* Closed with nothing picked: the set is back, and the keyboard with it. */
+const afterSwapList = (ctx, sess, row) => going => {
+  sess.swapping = false; resetActiveState(sess);
+  if (going) return;
+  ctx.rerender();
+  const at = ctx.view && ctx.view.contentEl && ctx.view.contentEl.querySelector(row);
+  const b = at && [...at.querySelectorAll('button')].pop();
+  if (b) b.focus();
+};
+/* The set on screen when it holds no more than a changed weight: still to do. */
+const looseSet = (sess, set) => (sess.weightOnlyFor === set && !set.done && setCounts(set) ? set : null);
+/* The sets still to do, the one on screen included whatever is counted or put aside on it. */
+const leftOnScreen = (sess, entry, set) => openSets({ sets: entry.sets.filter(s => s !== set) }) + (!setCounts(set) || looseSet(sess, set) ? 1 : 0);
+/* A count put aside on any other set stays with the first exercise. */
+const foldAside = entry => pageLog.foldParkedSets({ entries: [entry] });
+/* The set on screen is held still while the list is open: its count is put aside, as Later
+   does it, and is there again when nothing was picked. A swap starts the set over. */
+function askSwap(ctx, draft, sess, entry, o) {
+  const { set } = flow.currentSet(draft, sess.pos);
+  releaseWeightOnlyTouch(sess, set); // as Later: a changed weight must not cost the count
+  parkLiveSet(draft, sess);
+  holdForSwap(ctx, sess);
+  const left = leftOnScreen(sess, entry, set);
+  openSwap({ ctx, draft, entry, left, ...o, onClosed: afterSwapList(ctx, sess, '.gv-swap-ask, .gv-swap-hurt, .gv-swap-now'),
+    onSkip: () => { takeParked(set); o.onSkip(); },
+    before: () => { takeParked(set); foldAside(entry); }, onDone: at => goTo(ctx, draft, sess, at) });
+}
+/* What "See swaps" does for an exercise that was skipped, or null when there is nothing to
+   offer. Closing the list leaves it skipped. */
+function swapSkipped(ctx, draft, sess, entry, skipped) {
+  const left = entry ? openSets({ sets: skipped.map(({ skipped: no, ...s }) => s) }) : 0;
+  const before = () => { skipped.forEach(s => { delete s.skipped; }); foldAside(entry); };
+  if (!left || !offersFor(ctx, draft, entry, 'pain').length) return null;
+  return () => {
+    holdForSwap(ctx, sess);
+    openSwap({ ctx, draft, entry, left, because: 'pain', before, onClosed: afterSwapList(ctx, sess, '.gv-pain-skip, .gv-pain-fin'), onSkip: () => ctx.rerender(), onDone: at => goTo(ctx, draft, sess, at) });
+  };
+}
+/* On to entry `at`, after a swap or its undo: what is kept by place starts afresh. */
+function goTo(ctx, draft, sess, at) {
+  sess.pos = { entryIndex: at, setIndex: Math.max(0, draft.entries[at].sets.findIndex(s => !flow.isSettled(s))) };
+  sess.phase = 'active'; sess.pendingPos = null; sess.rest = null; sess.restAfter = null; sess.painSkip = null;
+  sess.countedIn = null; sess.targetHitFor = null; sess.weightOnlyFor = null; sess.rewardsPreview = null;
+  resetActiveState(sess);
+  syncLive(draft, sess);
+  keepDraft(ctx);
+  ctx.rerender();
+}
+function dropPainSkip(ctx, sess) {
+  if (!sess.painSkip) return;
+  sess.painSkip = null;
+  const row = ctx.view.contentEl.querySelector('.gv-pain-skip');
+  if (row) row.remove();
+}
+
+/* The rest screen's question, only when the exercise just done is over: a next set of it,
+   or one put aside for later, is not the end. */
+function painAtRest(ctx, draft, sess, remaining) {
+  const entry = draft.entries[restedFrom(sess)];
+  if (!entry || !entry.sets.every(flow.isSettled)) return '';
+  return askSlot({
+    ctx, draft, name: entry.exercise, cls: 'gv-pain-end', clock: true,
+    kicker: () => (remaining() > 0 ? `Rest ${Math.floor(remaining() / 60)}:${String(Math.floor(remaining() % 60)).padStart(2, '0')}` : 'Rest over'),
+    save: r => savePainAnswer(ctx, draft, r),
+    onOpen: () => { sess.painOpen = true; }, onClosed: () => { sess.painOpen = false; },
+  });
+}
+const isSkipped = s => flow.isSettled(s) && !flow.isHandled(s);
+const painAtFinish = (ctx, draft) => finishBlock({
+  ctx, draft, save: r => savePainAnswer(ctx, draft, r), onChange: () => ctx.rerender(),
+  did: name => buildRows(draft).some(r => sameName(r.exercise, name)),
+  swapFor: name => {
+    const sess = ctx.state.session, entry = draft.entries.find(e => sameName(e.exercise, name) && e.sets.some(isSkipped));
+    const skipped = entry ? entry.sets.filter(isSkipped) : [];
+    return sess && swapSkipped(ctx, draft, sess, entry, skipped);
+  },
+});
+
 /* ---------- active state ---------- */
 
 function renderActive(ctx, root, draft, sess) {
@@ -720,13 +847,18 @@ function renderActive(ctx, root, draft, sess) {
   });
   const skipExBtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-session-skip gv-session-act', type: 'button', 'aria-label': 'Skip this exercise' },
     el('span', {}, 'Skip exercise'));
-  skipExBtn.addEventListener('click', () => {
+  const skipEx = () => {
+    const from = sess.pos;
+    const open = entry.sets.filter(s => !s.skipped);
+    const was = new Map(open.map(s => [s, { touched: s.touched, typed: s.typed }]));
     flow.markExerciseSkipped(draft, sess.pos);
     keepDraft(ctx);
     sess.pos = flow.skipExercise(draft, sess.pos);
+    sess.painSkip = { name: entry.exercise, sets: open.filter(s => s.skipped), was, from, at: setKey(sess.pos), asking: false };
     resetActiveState(sess);
     ctx.rerender();
-  });
+  };
+  skipExBtn.addEventListener('click', skipEx);
 
   /* LATER (issue #28): the machine is taken, so do another exercise and come
      back to this one at the end, on the set it was left on. Not a skip:
@@ -777,9 +909,14 @@ function renderActive(ctx, root, draft, sess) {
      "Move n of N". Floor and Editorial never reach this and build exactly the
      nodes they always did. A run (distance) keeps the plain chrome: its body
      has no sheet for the skips to live in. */
+  const askedSkip = painSkipRow(ctx, draft, sess);
+  const swap = swapSlot({ ctx, draft, ei: entryIndex, left: leftOnScreen(sess, entry, set), loose: () => looseSet(sess, set), onSkip: skipEx, undone: at => goTo(ctx, draft, sess, at),
+    open: o => askSwap(ctx, draft, sess, entry, { ...o, onSkip: skipEx }) });
+  const waiting = sess.swapping || (askedSkip && sess.painSkip && sess.painSkip.asking);
   if (posterSkin(ctx) && !entry.distance) {
     root.append(posterTop(ctx, draft, entryIndex, live.tools));
-    root.append(posterHead(ctx, sess, entry, entryIndex, setIndex));
+    root.append(posterHead(ctx, sess, entry, entryIndex, setIndex), swap, askedSkip || '');
+    if (waiting) return;
     root.append(entry.duration ? durationBody(ctx, draft, sess, entry, set, live)
       : entry.weighted ? weightedBody(ctx, draft, sess, entry, set, live)
         : repsBody(ctx, draft, sess, entry, set, undefined, live));
@@ -787,7 +924,9 @@ function renderActive(ctx, root, draft, sess) {
   }
 
   root.append(topBar(ctx, draft, extra, live.tools));
-  root.append(exerciseBlock(ctx, sess, entry));
+  if (swap && entry.weighted && !askedSkip && swap.classList.contains('gv-swap-ask')) swap.classList.add('by-weight');
+  root.append(exerciseBlock(ctx, sess, entry), swap, askedSkip || '');
+  if (waiting) return;
 
   /* The count-in is NOT a screen of its own any more — it happens inside the
      counter (see repsBody / durationBody, via attachCountIn). What used to be
@@ -1406,6 +1545,7 @@ function repsBody(ctx, draft, sess, entry, set, extraTop, live) {
     if (!sess.muted) sound.cue('go', 'target', ctx.settings, { hold: true });
   };
   const showRep = () => {
+    dropPainSkip(ctx, sess);
     countEl.textContent = String(sess.counter.count);
     if (hintEl.textContent === NO_REPS_YET) hintEl.textContent = motionHintText(sess);
     punch(countEl, sess.counter.count);
@@ -1849,6 +1989,7 @@ function durationBody(ctx, draft, sess, entry, set, live) {
   let holdCountIn = null;
 
   const beginHold = () => {
+    dropPainSkip(ctx, sess);
     Object.assign(hold, timerState.startClock(Date.now()), { running: true });
     paintState();
   };
@@ -2125,7 +2266,7 @@ function planLine(plan, draft, entry) {
    session's own best while a step above that still fits the plan. */
 function liveTarget(ctx, sess, entry, observed) {
   const base = liveBest(sess.workoutsAtStart, findExercise(ctx, entry.exercise), entry, observed);
-  if (base === null || base === undefined) return null;
+  if (base === null || base === undefined || holdIn(ctx, entry.exercise)) return null;
   const draft = ctx.state.logDraft || {};
   const plan = (ctx.data.plans || []).find(p => p.name === draft.plan) || null;
   const unit = liftUnit(ctx);
@@ -2155,6 +2296,8 @@ function checkGoalReached(ctx, sess, draft) {
   const after = { workouts: sess.workoutsAtStart.concat([syntheticWorkout]), body: ctx.data.body, weekStart: ctx.settings.weekStart, today, exercises };
   for (const goal of ctx.data.goals) {
     if (sess.metGoals.has(goal.name)) continue;
+    /* On hold after a pain check: a goal on that one exercise stays quiet (pain.js). */
+    if (goal.fm && goal.fm.exercise && holdIn(ctx, goal.fm.exercise, draft)) continue;
     /* These rows are in the session's unit, not the setting's. */
     const g = goal.readUnit ? { ...goal, readUnit: liftUnit(ctx) } : goal;
     const wasMet = goalProgress(g, goalCurrent(g, before)) === 1;
@@ -2247,7 +2390,9 @@ function applyCompletion(ctx, draft, sess, set, entry, values, opts) {
     /* Only an exercise WITH a note has a unit to gate on; a bare plan line has
        none, and keeps claiming what it observed, as it always did. */
     const claimable = !!kind && (!note || records.claimableKinds(note).indexOf(kind) !== -1);
-    if (kind && trustworthy && claimable) {
+    /* On hold after a pain check: the set is saved and Records will show it, but nothing
+       here cheers or pays for more (pain.js). */
+    if (kind && trustworthy && claimable && !holdIn(ctx, entry.exercise, draft)) {
       const prev = figureToBeat(sess, records.previousBest(sess.workoutsAtStart, entry.exercise, kind), entry, kind);
       const val = valueForKind(set, kind);
       if (records.isRecord(prev, val)) {
@@ -2322,6 +2467,7 @@ function completeSet(ctx, draft, sess, set, entry, values, opts) {
     for (const line of callouts) ctx.notice(line);
   } else {
     sess.pendingPos = peek;
+    sess.restAfter = null;
     sess.phase = 'resting';
     sess.rest = timerState.startClock(Date.now());
     sess.pendingCallouts = callouts;
@@ -2358,6 +2504,8 @@ function renderRest(ctx, root, draft, sess) {
     elapsedEl.textContent = fmtSeconds(secs);
     /* At zero it advances on its own. goNext() clears the interval by
        re-rendering the page, and the guard makes a late tick harmless. */
+    /* The next set waits for an open pain sheet; the clock does not. */
+    if (sess.painOpen) return;
     if (secs <= 0 && sess.phase === 'resting') goNext();
   }, 1000);
 
@@ -2440,6 +2588,7 @@ function renderRest(ctx, root, draft, sess) {
     callouts,
     nextLabel,
     el('div', { class: 'gv-hero-action gv-session-nextwrap' }, nextBtn),
+    painAtRest(ctx, draft, sess, remaining),
     finishBtn,
     el('p', { class: 'gv-microcopy' }, "Rest, don't scroll.")));
 }
@@ -3008,16 +3157,21 @@ function pbMoment(r, lift) {
 function renderNothingLogged(ctx, root, draft) {
   root.append(el('div', { class: 'gv-session-top' }, el('div', { class: 'gv-session-top-row' }, exitButton(ctx, draft))));
   const hasEntries = draft.entries.length > 0;
-  const toLog = el('button', { class: 'gv-btn-go', type: 'button' }, ico(hasEntries ? 'list' : 'plus'), el('span', {}, hasEntries ? 'Review in log' : 'Add exercise'));
+  /* Stopped by pain before the first set: the answer alone can be saved. */
+  const pain = recordedOnly(draft.pain).length > 0;
+  const savePain = pain ? el('button', { class: 'gv-btn-go', type: 'button', onclick: () => finishSession(ctx, draft) }, 'Save pain check') : null;
+  const toLog = el('button', { class: pain ? 'gv-btn gv-btn-ghost gv-session-review' : 'gv-btn-go', type: 'button' }, ico(hasEntries ? 'list' : 'plus'), el('span', {}, hasEntries ? 'Review in log' : 'Add exercise'));
   toLog.addEventListener('click', () => ctx.nav('log'));
   const discard = el('button', { class: 'gv-btn gv-btn-ghost gv-session-review', type: 'button' }, 'Discard');
   discard.addEventListener('click', () => { ctx.state.logDraft = null; ctx.nav('dashboard'); }); // nothing was saveable - same as EndSessionModal's onDiscard
   root.append(el('div', { class: 'gv-session-complete' },
     el('h2', { class: 'gv-display gv-session-complete-title' }, 'Nothing logged yet'),
-    el('p', { class: 'gv-microcopy' }, hasEntries
+    el('p', { class: 'gv-microcopy' }, pain ? 'No set was ticked or given a figure. Your pain check can still be saved.' : hasEntries
       ? 'No set was ticked or given a figure, so there is nothing to save. Open the log to fill one in, or discard this session.'
       : 'This session has no exercises yet. Add one in the log, or discard it.'),
-    el('div', { class: 'gv-hero-action gv-session-nextwrap' }, toLog),
+    painAtFinish(ctx, draft),
+    el('div', { class: 'gv-hero-action gv-session-nextwrap' }, savePain || toLog),
+    pain ? toLog : '',
     discard));
 }
 
@@ -3044,10 +3198,14 @@ function renderComplete(ctx, root, draft, sess) {
   const hasSaveableRows = doneSets > 0;
   if (!hasSaveableRows) { renderNothingLogged(ctx, root, draft); return; }
 
-  const broken = sess.records || [];
+  /* Pain is marked after the sets, so a best or a goal already cheered is left out here
+     once its exercise is on hold. */
+  const broken = recordsOffHold(ctx, sess.records, draft);
+  const quietGoals = (ctx.data.goals || []).filter(g => sess.metGoals && sess.metGoals.has(g.name) && g.fm && g.fm.exercise && holdIn(ctx, g.fm.exercise, draft)).length;
+  const goalCount = Math.max(0, (sess.goalCount || 0) - quietGoals);
   const wins = [];
   if (broken.length) wins.push(`${broken.length} record${broken.length === 1 ? '' : 's'} broken`);
-  if (sess.goalCount) wins.push(`${sess.goalCount} goal${sess.goalCount === 1 ? '' : 's'} hit`);
+  if (goalCount) wins.push(`${goalCount} goal${goalCount === 1 ? '' : 's'} hit`);
 
   /* The records themselves, not just how many. Each row leads with the
      MARGIN — "+3 reps" is the thing you did; "21" is only the number it
@@ -3088,6 +3246,7 @@ function renderComplete(ctx, root, draft, sess) {
     ...broken.map(r => pbMoment(r, liftUnit(ctx))),
     recordList,
     rewardsSlot || '',
+    painAtFinish(ctx, draft),
     el('div', { class: 'gv-tiles gv-session-complete-tiles' },
       statTile(ico('check'), String(doneSets), doneSets === 1 ? 'set done' : 'sets done'),
       statTile(ico('timer'), `${totalMin} min`, 'elapsed')),

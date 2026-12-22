@@ -73,6 +73,9 @@ function tableWeightUnit(header) {
 /* Round to the nearest multiple of `step`, clearing float dust (0.1 + 0.2). */
 const roundTo = (v, step) => Math.round(Math.round(v / step) * step * 100) / 100;
 
+/* A figure in kg with no rounding, to compare two weights and never to show one. */
+const inKg = (value, unit) => (norm(unit) === 'lb' ? value / LB_PER_KG : value);
+
 /* A weight from one unit into another, for a PREFILL only. The same unit is the
    number as written, never re-rounded. Otherwise it is converted and rounded to
    the nearest step of the unit it lands in (5 lb, 2.5 kg). A positive weight
@@ -173,6 +176,6 @@ function aimText(target, unit) {
 }
 
 module.exports = {
-  LB_PER_KG, WEIGHT_UNITS, weightUnit, unitLabel, unitWord, weightStep, weightHeader, weightText,
+  inKg, LB_PER_KG, WEIGHT_UNITS, weightUnit, unitLabel, unitWord, weightStep, weightHeader, weightText,
   workoutColumns, tableWeightUnit, convertWeight, targetWeightIn, aimText, readWorkout, ownRows, workoutsIn, lastWeight, goalWeightUnit,
 };

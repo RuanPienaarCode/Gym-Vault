@@ -21,6 +21,8 @@ const { SEED_EXERCISES, SEED_PLAN, SEED_RUN_PLAN, SEED_REST_PLAN, SEED_GOALS, SE
 const { photosRoot, poseFolder, photoPath, parsePhotoPath, IMAGE_EXT } = require('./progress-photos');
 const { clipFileName, keyFromFileName } = require('./voice-pack');
 const { sameName, compareWorkouts, workoutDate, goalCreatedISO } = require('./stats');
+const { parsePain, painText, replacePain, setAnswer, CHECK_KIND } = require('./pain');
+const { withLines } = require('./overlap');
 const rewardsLedger = require('./rewards-ledger');
 const { rewardsEnabled } = require('./rewards');
 
@@ -497,7 +499,7 @@ function makeIo(plugin) {
       if (text === null) continue;
       const { fm, body } = parseFrontmatter(text);
       /* In the unit of the setting, whatever unit the note was written in (units.readWorkout). */
-      data.workouts.push(readWorkout({ name: f.basename, file: f, fm, rows: tableByHeader(body, WORKOUT_COLUMNS) },
+      data.workouts.push(readWorkout({ name: f.basename, file: f, fm, rows: tableByHeader(body, WORKOUT_COLUMNS), pain: parsePain(body) },
         tableWeightUnit(tableHeaderLabels(body)), unit));
       data.present = true;
     }
@@ -779,7 +781,8 @@ function makeIo(plugin) {
   async function createExercise(ex) {
     await ensureFolder(paths.exercises());
     const path = `${paths.exercises()}/${safeName(ex.name)}.md`;
-    const fm = { type: ex.type, muscles: ex.muscles, equipment: ex.equipment, unit: ex.unit, motion_sensitivity: ex.motion_sensitivity, image: ex.image, video: ex.video };
+    const fm = { type: ex.type, muscles: ex.muscles, equipment: ex.equipment, unit: ex.unit, motion_sensitivity: ex.motion_sensitivity, image: ex.image, video: ex.video,
+      pattern: ex.pattern, difficulty: ex.difficulty, explosive: ex.explosive };
     return writeIfAbsent(path, serializeFrontmatter(fm) + '\n' + (ex.note ? ex.note + '\n' : ''));
   }
 
@@ -1004,6 +1007,9 @@ function makeIo(plugin) {
        lines it always had. Sits after `day` and before `duration_min`. */
     if (typeof session.kind === 'string' && session.kind.trim() !== '') fm.kind = session.kind.trim();
     fm.duration_min = session.duration_min;
+    /* The other plans' lines this session counts for too, the ones to be done again there
+       (overlap.js), and what was swapped for what (swap.js). Only when there are any. */
+    for (const key of ['also_done', 'do_both', 'swapped']) if (Array.isArray(session[key]) && session[key].length) fm[key] = session[key];
     /* A second session the same day gets a numbered file, not an overwrite —
        and so does a same-name note another phone synced in that the index
        has not listed yet (it used to fail every retry with "File already
@@ -1011,8 +1017,46 @@ function makeIo(plugin) {
     /* The weight header says the unit the sets were typed in (issue #29): the one the
        session started in, when the caller names it (`session.weightUnit`). A kg note is
        exactly what it always was, a pounds note says "Weight (lb)". */
+    const pain = painText(session.pain, session.rows.map(r => r.exercise));
     return createNumbered(`${paths.workouts()}/${base}`, 'md',
-      serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(session.weightUnit || weightUnit(plugin.settings)), session.rows) + '\n');
+      serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(session.weightUnit || weightUnit(plugin.settings)), session.rows) + '\n' + (pain ? '\n' + pain : ''));
+  }
+
+  /* One pain answer with no session around it (Running's "Check again"). Into `file`, a
+     note of that day, on its current text and leaving every other line as it is; or, with
+     no file, a small note of its own that is no workout (stats.isPainOnly). */
+  async function savePain(file, date, record) {
+    if (!file) return saveWorkout({ date, plan: '', day: 'Pain check', kind: CHECK_KIND, duration_min: '', rows: [], pain: [record] });
+    return exclusive(file.path, async () => {
+      const res = await applyToFile(file.path, current => {
+        const { body } = parseFrontmatter(current);
+        const was = parsePain(body);
+        return current.slice(0, current.length - body.length) + replacePain(body, was, setAnswer(was, record));
+      });
+      if (res.gone) throw new Error('that workout note was deleted or moved outside the app');
+      if (res.away) throw new Error(awayText(file.basename || 'The workout note'));
+      return file.path;
+    });
+  }
+
+  /* A log already saved is to count for another plan too (overlap.js): its lines go on the
+     end of the note's `also_done`, on its current text, and nothing else changes. */
+  async function addAlsoDone(file, lines) {
+    return exclusive(file.path, async () => {
+      const res = await applyToFile(file.path, current => {
+        const text = String(current).replace(/^\uFEFF/, '');
+        const { fm, body } = parseFrontmatter(text);
+        const list = withLines(fm, lines);
+        if (!list) return null;
+        const head = text.slice(0, text.length - body.length);
+        const gap = head ? /(?:\r?\n)*$/.exec(head)[0] : '';
+        const block = serializeFrontmatter({ ...fm, also_done: list });
+        return (gap ? block.slice(0, -1) + gap : block + '\n') + body;
+      });
+      if (res.gone) throw new Error('that workout note was deleted or moved outside the app');
+      if (res.away) throw new Error(awayText(file.basename || 'The workout note'));
+      return file.path;
+    });
   }
 
   /* EDIT A SAVED WORKOUT IN PLACE (the in-app edit, lane L6 calls it as
@@ -1059,6 +1103,9 @@ function makeIo(plugin) {
             && now.every((r, i) => WORKOUT_COLUMNS.every(c => cell(r, c.key) === cell(session.baseRows[i], c.key)));
           if (!same) { stale = true; return null; }
         }
+        /* The pain answers under the table (pain.js) follow the same rule: the note must
+           still hold the ones the edit was filled from. */
+        if (Array.isArray(session.basePain) && JSON.stringify(parsePain(body)) !== JSON.stringify(session.basePain)) { stale = true; return null; }
         /* Everything before the body: the old block and the blank lines after
            it ('' when the note has no frontmatter). Keep those blank lines
            exactly; swap only the block. */
@@ -1080,7 +1127,8 @@ function makeIo(plugin) {
         const unit = tableWeightUnit(tableHeaderLabels(body)) || weightUnit(plugin.settings);
         const table = buildMdTable(workoutColumns(unit), rows, extraHeaderLabels(body, WORKOUT_COLUMNS));
         const spliced = replaceFirstTable(body, table);
-        const nextBody = spliced !== null ? spliced : (body.trim() === '' ? '' : body.replace(/\n*$/, '\n\n')) + table + '\n';
+        const tabled = spliced !== null ? spliced : (body.trim() === '' ? '' : body.replace(/\n*$/, '\n\n')) + table + '\n';
+        const nextBody = Array.isArray(session.pain) ? replacePain(tabled, session.basePain, session.pain) : tabled;
         /* serializeFrontmatter ends `---\n`; the kept gap already holds the
            closing fence's own newline. */
         return (gap ? block.slice(0, -1) + gap : block + '\n') + nextBody;
@@ -1384,7 +1432,9 @@ function makeIo(plugin) {
     await ensureFolder(paths.plans());
     await ensureFolder(paths.workouts());
     await ensureFolder(paths.goals());
-    for (const ex of SEED_EXERCISES) await createExercise(ex);
+    /* What a swap goes by is looked up in the built-in list (swap.js), so a later correction
+       reaches every vault: it is not copied into the note. */
+    for (const { pattern, difficulty, explosive, ...ex } of SEED_EXERCISES) await createExercise(ex);
     /* The starter plan arrives ACTIVE only when nothing else could drive
        Today. Re-running setup used to re-create a deleted starter flagged
        active beside the user's own plan, and Today switched to it. (An
@@ -1533,7 +1583,7 @@ function makeIo(plugin) {
     paths, loadAll, scaffold, refreshSeedMedia, downloadMedia, saveExport, saveProfile, appendBodyRow, readRewards, appendRewards,
     fetchPlanIndex, installPlan,
     createExercise, saveExercise, createGoal, saveGoal,
-    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, setRunWeek, saveWorkout, updateWorkout, trash, safeName,
+    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, setRunWeek, saveWorkout, updateWorkout, savePain, addAlsoDone, trash, safeName,
     listPhotos, savePhoto, photoSrc,
     listVoiceClips, saveVoiceClip, readVoiceClip,
   };

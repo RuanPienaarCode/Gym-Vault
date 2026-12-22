@@ -17,9 +17,15 @@ const { ChallengeModal } = require('./challenge-modal');
 const rewardsFlow = require('./rewards-flow');
 const { FormModal } = require('./modals');
 const { todayISO } = require('./dates');
+const { holdIn } = require('./pain');
 
 function statusFor(ctx, goal) {
   return ch.challengeStatus(goal, (ctx.data && ctx.data.workouts) || [], { weekStart: ctx.settings.weekStart, today: todayISO() });
+}
+/* On hold after a pain check (pain.js): the challenge still opens and still counts, but
+   nothing in it asks for more, and a best set in it is not cheered or paid. */
+function holdOn(ctx, goal) {
+  return goal.fm.exercise ? holdIn(ctx, goal.fm.exercise) : null;
 }
 
 /* The day name on the saved note: "50 Push-ups challenge", unless the goal
@@ -34,6 +40,7 @@ function openChallenge(ctx, goal) {
     title: goal.name,
     exercise: goal.fm.exercise,
     status: statusFor(ctx, goal),
+    hold: holdOn(ctx, goal),
     shape: ch.parseShape(goal.fm.split),
     restSeconds: ch.restSeconds(goal.fm),
     skin: ctx.settings.skin,
@@ -55,6 +62,7 @@ function openChallenge(ctx, goal) {
    The kind comes from the goal's metric, and an exercise that cannot claim it
    (records.claimableKinds) claims nothing, exactly as everywhere else. */
 function recordFor(ctx, goal, sets, before) {
+  if (holdOn(ctx, goal)) return [];
   const exercise = goal.fm.exercise;
   const kind = ch.kindOf(goal) === 'seconds' ? 'seconds' : 'reps';
   const lib = ((ctx.data && ctx.data.exercises) || []).find(e => e.name && String(e.name).trim().toLowerCase() === String(exercise).trim().toLowerCase());
@@ -132,4 +140,4 @@ function openNewChallenge(ctx) {
   }).open();
 }
 
-module.exports = { openChallenge, openNewChallenge, saveRun, challengeDay, statusFor };
+module.exports = { openChallenge, openNewChallenge, saveRun, challengeDay, statusFor, holdOn };

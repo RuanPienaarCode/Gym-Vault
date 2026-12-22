@@ -15,6 +15,7 @@ const { todayISO, weekdayKey, fmtShort } = require('./dates');
 const { sameName, num } = require('./stats');
 const { findMissingExercises } = require('./data');
 const { buildWeek, weeksTrained, stripCells, kitLine } = require('./plan-week');
+const { names } = require('./overlap-ui');
 const { PlanRunModal } = require('./plan-run-sheet');
 const { exerciseRecap } = require('./recap');
 const { weekProgress } = require('./progress');
@@ -891,8 +892,8 @@ function timeline(ctx, plan, week, ui, noNote) {
   week.rows.forEach((row, i) => {
     const id = `gv-plan-day-${i}`;
     const sub = row.done
-      ? `${doneDate(row.done.date)} · done${row.done.minutes ? ` · ${row.done.minutes} min` : ''}`
-      : `${shortDay(row.weekday)} · ${row.exerciseCount} exercise${row.exerciseCount === 1 ? '' : 's'}`;
+      ? `${doneDate(row.done.date)} · done${row.done.minutes ? ` · ${row.done.minutes} min` : ''}${row.done.from ? ` with ${row.done.from}` : ''}`
+      : `${shortDay(row.weekday)} · ${row.exerciseCount} exercise${row.exerciseCount === 1 ? '' : 's'}${row.covered ? ` · ${names(row.covered.map(c => c.exercise))} done` : ''}`;
     const num = row.done ? el('span', { class: 'gv-plan-num', 'aria-hidden': 'true' }, ico('check'))
       : el('span', { class: 'gv-plan-num', 'aria-hidden': 'true' }, row.number === null ? '' : String(row.number));
     const head = el('button', { class: 'gv-plan-rowhead', type: 'button', 'aria-expanded': 'false', 'aria-controls': id },

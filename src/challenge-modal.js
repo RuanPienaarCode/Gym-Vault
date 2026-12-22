@@ -26,6 +26,7 @@ const { holdWakeLock, attachTapZone, attachCountIn, attachFillMeter, attachPower
 const counterTarget = require('./counter-target');
 const sound = require('./sound');
 const ch = require('./challenge');
+const { setupLine, holdAdvice } = require('./pain');
 const { skinClasses } = require('./constants');
 
 const TICK_MS = 250;
@@ -49,6 +50,7 @@ class ChallengeModal extends Modal {
     this.title = o.title || 'Weekly challenge';
     this.exercise = o.exercise || '';
     this.status = o.status || {};
+    this.hold = o.hold || null;   // pain.holdFor: no target, no beat text, no cheer
     this.shape = o.shape || ch.DEFAULT_SHAPE;
     this.restMs = (o.restSeconds || ch.DEFAULT_REST_S) * 1000;
     this.skin = o.skin || 'apex';
@@ -86,11 +88,12 @@ class ChallengeModal extends Modal {
   }
 
   /* This week's target in one set, or null in a test week. */
-  get target() { return this.status.target ?? null; }
+  get target() { return this.hold ? null : this.status.target ?? null; }
 
   /* What Sets mode splits: this week's target, or the goal in a test week
-     (there is no target yet, and the goal is what the training is for). */
-  get splitOf() { return this.target ?? this.status.goal ?? null; }
+     (there is no target yet, and the goal is what the training is for). On hold: the
+     best already done, so it asks for nothing new. */
+  get splitOf() { return this.hold ? this.status.best || null : this.target ?? this.status.goal ?? null; }
 
   onOpen() {
     this.modalEl.addClass('gv-app');
@@ -136,10 +139,10 @@ class ChallengeModal extends Modal {
     const s = this.status;
     const goal = s.goal;
     const one = this.holding ? 'one unbroken hold' : 'one unbroken set';
-    const headline = s.done ? 'Goal reached'
+    const headline = this.hold ? 'On hold' : s.done ? 'Goal reached'
       : s.testWeek ? 'Test week'
       : `Beat ${this.score(this.target)}`;
-    const sub = s.done ? `Keep it: ${this.score(goal)} in ${one}.`
+    const sub = this.hold ? setupLine(this.hold) : s.done ? `Keep it: ${this.score(goal)} in ${one}.`
       : s.testWeek
       ? `${this.holding ? 'As long as you can' : 'As many as you can'} in ${one}. That sets next week's target.`
       : `${this.exercise} in ${one} this week.`;
@@ -162,7 +165,7 @@ class ChallengeModal extends Modal {
        button, not left to be worked out from the rules. */
     const maxBtn = el('button', { class: 'gv-challenge-mode', type: 'button' },
       el('span', { class: 'gv-challenge-mode-name' }, ico('flame'), el('span', {}, 'Max'),
-        el('span', { class: 'gv-challenge-tag on' }, s.testWeek ? 'The test' : 'Beat it here')),
+        this.hold ? '' : el('span', { class: 'gv-challenge-tag on' }, s.testWeek ? 'The test' : 'Beat it here')),
       el('span', { class: 'gv-challenge-mode-desc' }, this.holding
         ? 'One long hold. Tap the screen when you stop.'
         : `One big set. Rest more than ${rest} s and the set ends.`));
@@ -174,7 +177,7 @@ class ChallengeModal extends Modal {
       el('span', { class: 'gv-challenge-mode-desc' },
         plan.length
           ? `${plan.map(n => this.score(n)).join(' · ')} — rest between ${this.holding ? 'holds' : 'sets'}. Your best still counts.`
-          : 'Set a goal first.'));
+          : this.hold ? 'Nothing logged yet to split.' : 'Set a goal first.'));
     if (!plan.length) setsBtn.disabled = true;
     setsBtn.addEventListener('click', () => this.begin('sets', plan));
 
@@ -444,7 +447,7 @@ class ChallengeModal extends Modal {
     if (this.mode === 'max') {
       this.setText(this.goalEl, this.target
         ? (best >= this.target ? `Beaten — best set ${best} (target ${this.target})` : `Beat ${this.target} in one set`)
-        : (best ? `Best set ${best} — keep going` : 'Test week: one big set'));
+        : (this.hold ? holdAdvice(this.hold) : best ? `Best set ${best} — keep going` : 'Test week: one big set'));
     } else {
       const i = run.sets.length; // the open set, or the next one after a rest
       const want = this.plan[i];
@@ -503,7 +506,7 @@ class ChallengeModal extends Modal {
     if (this.mode === 'max') {
       this.setText(this.goalEl, this.target
         ? (best >= this.target ? `Beaten — best hold ${this.score(best)}` : `Beat ${this.score(this.target)} in one hold`)
-        : (best ? `Best hold ${this.score(best)}` : 'Test week: one long hold'));
+        : (this.hold ? holdAdvice(this.hold) : best ? `Best hold ${this.score(best)}` : 'Test week: one long hold'));
     } else {
       const want = this.plan[i];
       this.setText(this.goalEl, want ? `Hold ${i + 1} of ${this.plan.length} · ${this.score(want)}` : `Plan done — extra holds still count · best ${this.score(best)}`);
@@ -550,7 +553,8 @@ class ChallengeModal extends Modal {
     const goal = s.goal;
 
     let verdict;
-    if (goal && best >= goal) verdict = `Goal reached: ${sc(best)} in ${one}!`;
+    if (this.hold) verdict = `${sc(best)} in ${one}. ${holdAdvice(this.hold)}`;
+    else if (goal && best >= goal) verdict = `Goal reached: ${sc(best)} in ${one}!`;
     else if (s.testWeek) verdict = `Baseline: ${sc(best)} in ${one}. Next week, beat ${sc(ch.nextAfterGo(s, best))}.`;
     else if (best >= this.target) verdict = `Beaten! ${sc(best)} in ${one} — the target was ${sc(this.target)}.`;
     else if (this.mode === 'sets') {
@@ -588,7 +592,7 @@ class ChallengeModal extends Modal {
       el('div', { class: 'gv-challenge-ladder' }, ...sets.map(n => el('span', { class: `gv-challenge-chip ${n === best ? 'hit' : 'short'}` }, sc(n)))),
       el('div', { class: 'gv-challenge-facts' }, `${sets.length} ${this.holding ? 'hold' : 'set'}${sets.length === 1 ? '' : 's'} · ${sc(total)} total`),
       el('div', { class: 'gv-challenge-actions' }, discard, save)));
-    if (goal && best >= goal && !this.muted) sound.cue('goal', 'goal', this.settings);
+    if (goal && best >= goal && !this.hold && !this.muted) sound.cue('goal', 'goal', this.settings);
     save.focus();
   }
 }

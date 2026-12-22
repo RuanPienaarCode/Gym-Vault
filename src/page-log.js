@@ -29,6 +29,11 @@ const { safeName } = require('./data');
 const { motionPref, setMotionPref } = require('./motion-count');
 const rewardsFlow = require('./rewards-flow');
 const { isOpenEnded } = require('./counter-target');
+const { recordedOnly, isRecorded, answerFor, setAnswer } = require('./pain');
+const { noteLists } = require('./overlap');
+const { askSlot } = require('./pain-ui');
+const { swapSlot, openSwap } = require('./swap-ui');
+const { noteList, openSets } = require('./swap');
 
 /* THE NOTE BEHIND A PLAN LINE, by the rule data.findMissingExercises uses: the name
    as written, or its safeName form - "Run/Walk" is saved as the note "Run-Walk"
@@ -82,6 +87,10 @@ function startDraft(ctx, plan, day, opts) {
        from another device) must not relabel weights already in the boxes. */
     weightUnit: weightUnit(ctx.settings),
     entries,
+    /* "Do it once", chosen before the start: the other plans' lines (overlap.js). */
+    ...(opts && opts.overlap && opts.overlap.length ? { overlap: opts.overlap } : {}),
+    /* "Do both": what the second plan is not asked about again today. */
+    ...(opts && opts.both && opts.both.length ? { both: opts.both } : {}),
   };
   /* Starting a session is the second chance for an award that failed to save (rewards-flow.js). */
   try { rewardsFlow.retryPending(ctx, 'start'); } catch (e) { /* never in the way of a session */ }
@@ -109,6 +118,14 @@ function keepDraft(ctx) {
   if (isEditing(ctx)) return;
   markActive(ctx);
   if (ctx && typeof ctx.persistDraft === 'function') ctx.persistDraft();
+}
+
+/* One answer to the pain check, on the draft: saved with the session (pain.js). */
+function savePainAnswer(ctx, draft, record) {
+  draft.pain = setAnswer(draft.pain, record);
+  /* A hold given or lifted changes what finishing pays: the card is worked out again. */
+  if (ctx.state && ctx.state.session) ctx.state.session.rewardsPreview = null;
+  keepDraft(ctx);
 }
 
 /* SOMETHING HAPPENED IN THE SESSION (audit 16 Nov 2026, #8): stamps the live draft
@@ -166,7 +183,7 @@ function minutesOf(seconds) {
 }
 
 /* What makes an edit worth asking about before it is thrown away. */
-const editSignature = draft => JSON.stringify([draft.date, buildRows(draft)]);
+const editSignature = draft => JSON.stringify([draft.date, buildRows(draft), draft.pain || []]);
 
 /* A saved note as a draft this page can draw and buildRows can save, or null for
    a note this app cannot date (it would have to guess which day to write back).
@@ -194,6 +211,7 @@ function editDraftFrom(ctx, w) {
     if (last && last.exercise === name) last.rows.push(r);
     else groups.push({ exercise: name, rows: [r] });
   }
+  const pain = w.pain || [];
   const entries = groups.map(g => {
     const ex = exerciseFor(ctx.data.exercises, g.exercise);
     const unit = ex && ex.fm ? ex.fm.unit : null;
@@ -232,6 +250,9 @@ function editDraftFrom(ctx, w) {
        the edit. Not in draft-store's whitelist: an edit is never kept on the
        device (see the note above). */
     baseRows: rows.map(copyRow),
+    /* The pain answers under the table, and the same again as they were loaded. Never
+       changed in place: pain.setAnswer returns a new list. */
+    pain, basePain: pain,
     weightUnit: w.weightUnit || null,
     entries,
   };
@@ -265,7 +286,7 @@ function discardEdit(ctx, draft) {
 
 async function saveEdit(ctx, draft) {
   const rows = buildRows(draft);
-  if (!rows.length) { ctx.notice('Keep at least one set. To remove the whole session, delete it in History.'); return; }
+  if (!rows.length && !recordedOnly(draft.pain).length) { ctx.notice('Keep at least one set. To remove the whole session, delete it in History.'); return; }
   if (draft.finishing) return;
   draft.finishing = true;
   /* Looked up by path now, not held: a reload since Edit replaced ctx.data. */
@@ -274,6 +295,8 @@ async function saveEdit(ctx, draft) {
   const session = { date: draft.date, plan: draft.plan, day: draft.day, duration_min: draft.duration_min, rows };
   if (draft.kind) session.kind = draft.kind;
   if (Array.isArray(draft.baseRows)) session.baseRows = draft.baseRows;
+  /* Only a changed answer is sent, so an edit of the sets leaves the pain lines alone. */
+  if (draft.pain !== draft.basePain) { session.pain = draft.pain; session.basePain = draft.basePain; }
   try {
     await ctx.io.updateWorkout(w.file, session);
   } catch (e) {
@@ -456,6 +479,11 @@ function render(ctx, root) {
   let paintTally = () => {};
   draft.entries.forEach((entry, ei) => root.append(entryCard(ctx, draft, entry, ei, () => paintTally())));
 
+  /* Answers with no sets beside them (stopped before the first one) stay in reach. */
+  for (const r of recordedOnly(draft.pain).filter(r => !draft.entries.some(e => sameName(e.exercise, r.exercise)))) {
+    root.append(el('div', { class: 'gv-card gv-log-card' }, askSlot({ ctx, draft, name: r.exercise, cls: 'gv-pain-logend', save: a => savePainAnswer(ctx, draft, a), kicker: () => 'Pain check' })));
+  }
+
   const addEx = el('button', { class: 'gv-add-line', type: 'button', onclick: () => openAddExercise(ctx, draft) },
     ico('plus'), el('span', {}, 'Add exercise'));
   root.append(addEx);
@@ -547,6 +575,15 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
   const unit = liftUnitOf(ctx, draft);
   const recap = recapEl(workoutsIn(history, readUnitOf(ctx), unit), entry, 'gv-log-recap', { unit });
   if (recap) card.append(recap);
+  /* What it is in for, or that it hurt, before the sets; the quiet "See swaps" after them. */
+  const change = () => { markActive(ctx); ctx.rerender(); };
+  const swap = swapSlot({ ctx, draft, ei, undone: change,
+    /* Typing in a box does not draw the card again: is there still a set left? */
+    open: o => (openSets(entry) ? openSwap : change)({ ctx, draft, entry, ...o, onDone: change,
+      /* A count put aside with Later is work done: it stays with this exercise. */
+      before: () => foldParkedSets({ entries: [entry] }) }) });
+  const quiet = swap && swap.matches('.gv-swap-ask');
+  if (swap && !quiet) card.append(swap);
 
   const rows = el('div', { class: 'gv-log-sets' });
   entry.sets.forEach((set, si) => rows.append(setRow(ctx, draft, entry, set, si, onFigure)));
@@ -563,6 +600,12 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
     ctx.rerender();
   });
   card.append(addSet);
+  if (quiet) card.append(swap);
+  /* Pain is asked once the exercise is over: every set ticked (or already answered). */
+  if (entry.sets.length && entry.sets.every(s => s.done) || isRecorded(answerFor(draft.pain, entry.exercise))) {
+    card.append(askSlot({ ctx, draft, name: entry.exercise, cls: 'gv-pain-logend', save: r => savePainAnswer(ctx, draft, r),
+      kicker: () => (draft.date === todayISO() ? 'Logged today' : `Logged ${fmtShort(draft.date)}`) }));
+  }
   return card;
 }
 
@@ -893,7 +936,9 @@ async function finishSession(ctx, draft) {
      dropping three typed sets is worse than saving an untucked one. The
      tally above uses the same rule, so what you see is what lands. */
   const rows = buildRows(draft);
-  if (!rows.length) { ctx.notice('Tick a set (or type a figure) before finishing.'); return; }
+  /* A pain answer is worth a note even when it stopped the session before a set. */
+  const pain = recordedOnly(draft.pain);
+  if (!rows.length && !pain.length) { ctx.notice('Tick a set (or type a figure) before finishing.'); return; }
   /* Double-tap guard: the save can take a beat on a syncing vault, and a
      second tap mid-await would write "<date> 2.md" with identical rows. */
   if (draft.finishing) return;
@@ -901,7 +946,12 @@ async function finishSession(ctx, draft) {
   const duration_min = savedMinutes(draft);
   let path;
   try {
-    path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows, weightUnit: draft.weightUnit });
+    path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows, weightUnit: draft.weightUnit,
+      ...(pain.length ? { pain } : {}),
+      /* What it says of the other plans of the day (overlap.js). */
+      ...noteLists(draft, rows),
+      /* And what was swapped for what (swap.js). */
+      ...noteList(draft) });
   } catch (e) {
     draft.finishing = false;
     ctx.notice(`could not save the session (${e.message || e})`);
@@ -923,12 +973,13 @@ async function finishSession(ctx, draft) {
      clears the stored copy, and with no live draft the controller's keepDraft
      has nothing to write back while the award runs. Only THIS draft is cleared:
      anything newer is not ours to drop. */
-  const awarding = rewardsFlow.awardWithin(ctx, draft, rows, path, rewardsFlow.flow.AWARD_WAIT_MS);
+  /* No set, only a pain answer: nothing to pay or praise. */
+  const awarding = rows.length ? rewardsFlow.awardWithin(ctx, draft, rows, path, rewardsFlow.flow.AWARD_WAIT_MS) : null;
   if (ctx.state.logDraft === draft) ctx.state.logDraft = null;
   const award = await awarding;
-  ctx.notice(award && award.xp ? `Session logged. Strong work. +${award.xp} XP` : 'Session logged. Strong work.');
+  ctx.notice(!rows.length ? 'Your answer is saved.' : award && award.xp ? `Session logged. Strong work. +${award.xp} XP` : 'Session logged. Strong work.');
   ctx.nav('dashboard');
   ctx.reload();
 }
 
-module.exports = { readUnitOf, render, startDraft, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, saveMotionPref, startEdit, editDraftFrom };
+module.exports = { foldParkedSets, readUnitOf, render, startDraft, makeEntry, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, savePainAnswer, saveMotionPref, startEdit, editDraftFrom };
