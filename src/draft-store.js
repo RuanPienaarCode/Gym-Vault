@@ -26,6 +26,7 @@
    one tap from there, rebuilt fresh by ctx.enterGuided(). */
 
 const { setCounts } = require('./stats');
+const { recordedOnly } = require('./pain');
 
 /* Under Obsidian's own API the stored key becomes `<appId>-gym-app-draft`. */
 const STORE_KEY = 'gym-app-draft';
@@ -214,7 +215,8 @@ function snapshotDraft(draft, now) {
   if (!draft || typeof draft !== 'object' || !Array.isArray(draft.entries)) return null;
   const entries = draft.entries.map(plainEntry).filter(Boolean);
   const live = plainLive(draft.live);
-  if (!hasLoggedWork(entries) && !hasPausedWork(live)) return null;
+  const pain = recordedOnly(draft.pain);
+  if (!hasLoggedWork(entries) && !hasPausedWork(live) && !pain.length) return null;
   const out = { date: str(draft.date), plan: str(draft.plan), day: str(draft.day), startedAt: finite(draft.startedAt) ? draft.startedAt : Date.now(), entries };
   /* The day was CHOSEN (date control, a past day from Running), as against being the
      day the session began on (page-log.savedMinutes). Written only when true, so an
@@ -235,6 +237,8 @@ function snapshotDraft(draft, now) {
   /* What the weights were typed in: the setting can change while the app is closed. */
   if (isUnit(draft.weightUnit)) out.weightUnit = draft.weightUnit;
   if (live) out.live = live;
+  /* The pain answers given so far (pain.js). An answer with no set done is worth keeping. */
+  if (pain.length) out.pain = pain;
   return { v: STORE_VERSION, savedAt: at, draft: out };
 }
 
@@ -251,7 +255,8 @@ function restoreDraft(raw, now) {
   if (typeof d.date !== 'string' || !ISO_DATE.test(d.date)) return null;
   const entries = d.entries.map(plainEntry).filter(Boolean);
   const live = plainLive(d.live);
-  if (!hasLoggedWork(entries) && !hasPausedWork(live)) return null;
+  const pain = recordedOnly(d.pain);
+  if (!hasLoggedWork(entries) && !hasPausedWork(live) && !pain.length) return null;
   const t = finite(now) ? now : Date.now();
   let startedAt = finite(d.startedAt) ? d.startedAt : t;
   startedAt = skipStaleGap(startedAt, raw.savedAt, t);
@@ -261,6 +266,7 @@ function restoreDraft(raw, now) {
   if (finite(d.idleMs) && d.idleMs > 0) out.idleMs = d.idleMs;
   if (isUnit(d.weightUnit)) out.weightUnit = d.weightUnit;
   if (live) out.live = live;
+  if (pain.length) out.pain = pain;
   return out;
 }
 

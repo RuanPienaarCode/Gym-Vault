@@ -20,6 +20,7 @@ const { SEED_EXERCISES, SEED_PLAN, SEED_RUN_PLAN, SEED_REST_PLAN, SEED_GOALS, SE
 const { photosRoot, poseFolder, photoPath, parsePhotoPath, IMAGE_EXT } = require('./progress-photos');
 const { clipFileName, keyFromFileName } = require('./voice-pack');
 const { sameName, compareWorkouts, workoutDate, goalCreatedISO } = require('./stats');
+const { parsePain, painText, replacePain } = require('./pain');
 const rewardsLedger = require('./rewards-ledger');
 const { rewardsEnabled } = require('./rewards');
 
@@ -496,7 +497,7 @@ function makeIo(plugin) {
       if (text === null) continue;
       const { fm, body } = parseFrontmatter(text);
       /* In the unit of the setting, whatever unit the note was written in (units.readWorkout). */
-      data.workouts.push(readWorkout({ name: f.basename, file: f, fm, rows: tableByHeader(body, WORKOUT_COLUMNS) },
+      data.workouts.push(readWorkout({ name: f.basename, file: f, fm, rows: tableByHeader(body, WORKOUT_COLUMNS), pain: parsePain(body) },
         tableWeightUnit(tableHeaderLabels(body)), unit));
       data.present = true;
     }
@@ -1010,8 +1011,9 @@ function makeIo(plugin) {
     /* The weight header says the unit the sets were typed in (issue #29): the one the
        session started in, when the caller names it (`session.weightUnit`). A kg note is
        exactly what it always was, a pounds note says "Weight (lb)". */
+    const pain = painText(session.pain, session.rows.map(r => r.exercise));
     return createNumbered(`${paths.workouts()}/${base}`, 'md',
-      serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(session.weightUnit || weightUnit(plugin.settings)), session.rows) + '\n');
+      serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(session.weightUnit || weightUnit(plugin.settings)), session.rows) + '\n' + (pain ? '\n' + pain : ''));
   }
 
   /* EDIT A SAVED WORKOUT IN PLACE (the in-app edit, lane L6 calls it as
@@ -1058,6 +1060,9 @@ function makeIo(plugin) {
             && now.every((r, i) => WORKOUT_COLUMNS.every(c => cell(r, c.key) === cell(session.baseRows[i], c.key)));
           if (!same) { stale = true; return null; }
         }
+        /* The pain answers under the table (pain.js) follow the same rule: the note must
+           still hold the ones the edit was filled from. */
+        if (Array.isArray(session.basePain) && JSON.stringify(parsePain(body)) !== JSON.stringify(session.basePain)) { stale = true; return null; }
         /* Everything before the body: the old block and the blank lines after
            it ('' when the note has no frontmatter). Keep those blank lines
            exactly; swap only the block. */
@@ -1079,7 +1084,8 @@ function makeIo(plugin) {
         const unit = tableWeightUnit(tableHeaderLabels(body)) || weightUnit(plugin.settings);
         const table = buildMdTable(workoutColumns(unit), rows, extraHeaderLabels(body, WORKOUT_COLUMNS));
         const spliced = replaceFirstTable(body, table);
-        const nextBody = spliced !== null ? spliced : (body.trim() === '' ? '' : body.replace(/\n*$/, '\n\n')) + table + '\n';
+        const tabled = spliced !== null ? spliced : (body.trim() === '' ? '' : body.replace(/\n*$/, '\n\n')) + table + '\n';
+        const nextBody = Array.isArray(session.pain) ? replacePain(tabled, session.basePain, session.pain) : tabled;
         /* serializeFrontmatter ends `---\n`; the kept gap already holds the
            closing fence's own newline. */
         return (gap ? block.slice(0, -1) + gap : block + '\n') + nextBody;

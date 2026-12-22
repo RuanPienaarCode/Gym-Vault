@@ -29,6 +29,7 @@ const { safeName } = require('./data');
 const { motionPref, setMotionPref } = require('./motion-count');
 const rewardsFlow = require('./rewards-flow');
 const { isOpenEnded } = require('./counter-target');
+const { recordedOnly } = require('./pain');
 
 /* THE NOTE BEHIND A PLAN LINE, by the rule data.findMissingExercises uses: the name
    as written, or its safeName form - "Run/Walk" is saved as the note "Run-Walk"
@@ -166,7 +167,7 @@ function minutesOf(seconds) {
 }
 
 /* What makes an edit worth asking about before it is thrown away. */
-const editSignature = draft => JSON.stringify([draft.date, buildRows(draft)]);
+const editSignature = draft => JSON.stringify([draft.date, buildRows(draft), draft.pain || []]);
 
 /* A saved note as a draft this page can draw and buildRows can save, or null for
    a note this app cannot date (it would have to guess which day to write back).
@@ -194,6 +195,7 @@ function editDraftFrom(ctx, w) {
     if (last && last.exercise === name) last.rows.push(r);
     else groups.push({ exercise: name, rows: [r] });
   }
+  const pain = w.pain || [];
   const entries = groups.map(g => {
     const ex = exerciseFor(ctx.data.exercises, g.exercise);
     const unit = ex && ex.fm ? ex.fm.unit : null;
@@ -232,6 +234,9 @@ function editDraftFrom(ctx, w) {
        the edit. Not in draft-store's whitelist: an edit is never kept on the
        device (see the note above). */
     baseRows: rows.map(copyRow),
+    /* The pain answers under the table, and the same again as they were loaded. Never
+       changed in place: pain.setAnswer returns a new list. */
+    pain, basePain: pain,
     weightUnit: w.weightUnit || null,
     entries,
   };
@@ -265,7 +270,7 @@ function discardEdit(ctx, draft) {
 
 async function saveEdit(ctx, draft) {
   const rows = buildRows(draft);
-  if (!rows.length) { ctx.notice('Keep at least one set. To remove the whole session, delete it in History.'); return; }
+  if (!rows.length && !recordedOnly(draft.pain).length) { ctx.notice('Keep at least one set. To remove the whole session, delete it in History.'); return; }
   if (draft.finishing) return;
   draft.finishing = true;
   /* Looked up by path now, not held: a reload since Edit replaced ctx.data. */
@@ -274,6 +279,8 @@ async function saveEdit(ctx, draft) {
   const session = { date: draft.date, plan: draft.plan, day: draft.day, duration_min: draft.duration_min, rows };
   if (draft.kind) session.kind = draft.kind;
   if (Array.isArray(draft.baseRows)) session.baseRows = draft.baseRows;
+  /* Only a changed answer is sent, so an edit of the sets leaves the pain lines alone. */
+  if (draft.pain !== draft.basePain) { session.pain = draft.pain; session.basePain = draft.basePain; }
   try {
     await ctx.io.updateWorkout(w.file, session);
   } catch (e) {
@@ -893,7 +900,9 @@ async function finishSession(ctx, draft) {
      dropping three typed sets is worse than saving an untucked one. The
      tally above uses the same rule, so what you see is what lands. */
   const rows = buildRows(draft);
-  if (!rows.length) { ctx.notice('Tick a set (or type a figure) before finishing.'); return; }
+  /* A pain answer is worth a note even when it stopped the session before a set. */
+  const pain = recordedOnly(draft.pain);
+  if (!rows.length && !pain.length) { ctx.notice('Tick a set (or type a figure) before finishing.'); return; }
   /* Double-tap guard: the save can take a beat on a syncing vault, and a
      second tap mid-await would write "<date> 2.md" with identical rows. */
   if (draft.finishing) return;
@@ -901,7 +910,7 @@ async function finishSession(ctx, draft) {
   const duration_min = savedMinutes(draft);
   let path;
   try {
-    path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows, weightUnit: draft.weightUnit });
+    path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows, weightUnit: draft.weightUnit, ...(pain.length ? { pain } : {}) });
   } catch (e) {
     draft.finishing = false;
     ctx.notice(`could not save the session (${e.message || e})`);
@@ -923,10 +932,11 @@ async function finishSession(ctx, draft) {
      clears the stored copy, and with no live draft the controller's keepDraft
      has nothing to write back while the award runs. Only THIS draft is cleared:
      anything newer is not ours to drop. */
-  const awarding = rewardsFlow.awardWithin(ctx, draft, rows, path, rewardsFlow.flow.AWARD_WAIT_MS);
+  /* No set, only a pain answer: nothing to pay or praise. */
+  const awarding = rows.length ? rewardsFlow.awardWithin(ctx, draft, rows, path, rewardsFlow.flow.AWARD_WAIT_MS) : null;
   if (ctx.state.logDraft === draft) ctx.state.logDraft = null;
   const award = await awarding;
-  ctx.notice(award && award.xp ? `Session logged. Strong work. +${award.xp} XP` : 'Session logged. Strong work.');
+  ctx.notice(!rows.length ? 'Your answer is saved.' : award && award.xp ? `Session logged. Strong work. +${award.xp} XP` : 'Session logged. Strong work.');
   ctx.nav('dashboard');
   ctx.reload();
 }
