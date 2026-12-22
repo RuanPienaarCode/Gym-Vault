@@ -750,8 +750,8 @@ function chooseAnother(ctx, todayKeyName) {
    rejection leaving Today showing a switch that never happened. */
 async function activate(ctx, plan, said) {
   try {
-    await ctx.io.setActivePlan(ctx.mainPlans(), plan);
-    ctx.notice(said);
+    /* false: the plan's note has not downloaded, and the user has been told. */
+    if (await ctx.io.setActivePlan(ctx.mainPlans(), plan) !== false) ctx.notice(said);
   } catch (e) {
     console.error('gym-vault set active plan', e);
     ctx.notice('Could not switch plan. Try again.');
