@@ -6197,6 +6197,7 @@ body.is-phone .gv-app.gv-skin-apex .gv-session-exname { font-size: var(--gv-fs-3
   height: 56px;
   margin-bottom: var(--gv-sp-12);
 }
+.gv-app.gv-skin-poster .gv-both-big { font-weight: 900; font-style: italic; }
 
 /* ============================================================================
    SKIN: LOCK IN — settings › Style. Design 07 "Lock In" (design/07-just-do-it.html):
@@ -8754,7 +8755,7 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-app .gv-plan-row.rest .gv-plan-num { border-style: dashed; }
 .gv-app .gv-plan-rowmain { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gv-sp-4); }
 .gv-app .gv-plan-rowname { font-family: var(--gv-display); font-size: var(--gv-fs-20); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
-.gv-app .gv-plan-rowsub { font-size: var(--gv-fs-15); font-weight: 500; color: var(--gv-ink-dim); }
+.gv-app .gv-plan-rowsub { font-size: var(--gv-fs-15); font-weight: 500; line-height: 1.35; white-space: normal; text-align: left; overflow-wrap: anywhere; color: var(--gv-ink-dim); }
 .gv-app .gv-plan-row.rest .gv-plan-rowname { color: var(--gv-ink-dim); }
 .gv-app .gv-plan-rowend { flex: 0 0 auto; display: flex; align-items: center; gap: var(--gv-sp-8); color: var(--gv-ink-dim); }
 .gv-app .gv-plan-nextflag { white-space: nowrap; }
@@ -10113,6 +10114,27 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-holds li.is-stop .gv-ico { color: var(--gv-danger); }
 .gv-holds li b { display: block; }
 .gv-holds p { margin: 0; padding-top: 10px; border-top: 1px solid var(--gv-line); font-size: var(--gv-fs-13); line-height: 1.4; color: var(--gv-ink-dim); }
+
+/* the same exercise in two plans: a card on the setup screen, and in a sheet before the log */
+.gv-both { display: grid; gap: var(--gv-sp-12); margin: var(--gv-sp-16) 0; padding: var(--gv-sp-16); background: var(--gv-surface); border: 1px solid var(--gv-line-2); text-align: left; }
+.gv-app.gv-skin-calm .gv-both { border-radius: var(--gv-calm-radius); }
+.gv-both h3 { margin: 0; font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--gv-ink); overflow-wrap: anywhere; }
+.gv-app .gv-both .gv-segmented { display: flex; width: 100%; margin: 0; }
+.gv-app .gv-both .gv-segmented-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; }
+.gv-both-do { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.gv-both-big { font-family: var(--gv-display); font-size: var(--gv-fs-32); line-height: 1.05; color: var(--gv-ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.gv-both-more { font-size: var(--gv-fs-17); color: var(--gv-ink-dim); font-variant-numeric: tabular-nums; }
+.gv-both-pick { display: flex; flex-wrap: wrap; gap: var(--gv-sp-8); }
+.gv-app .gv-both .gv-chip { min-height: 44px; max-width: 100%; white-space: normal; text-align: left; }
+.gv-both-why { margin: 0; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
+.gv-both-each { display: grid; gap: 2px; margin: 0; font-size: var(--gv-fs-13); line-height: 1.4; color: var(--gv-ink-dim); overflow-wrap: anywhere; }
+.gv-sheet-both .gv-both:first-child { margin-top: 0; }
+.gv-both-done { display: flex; align-items: center; gap: 6px; margin: var(--gv-sp-8) 0 0; font-size: var(--gv-fs-15); line-height: 1.35; color: var(--gv-ink); }
+/* on an "Also today" card: a row of its own, under the name and the buttons */
+.gv-alsotoday.has-done { flex-wrap: wrap; }
+.gv-alsotoday.has-done .gv-alsotoday-main { flex-basis: 120px; }
+.gv-alsotoday .gv-both-done { flex: 1 0 100%; margin-top: 0; }
+.gv-both-done svg { flex: none; width: 18px; height: 18px; }
 .gv-app .gv-btn.gv-run-walk { max-width: 100%; height: auto; white-space: normal; text-align: left; }
 .gv-app .gv-hero.gv-hero-hold .gv-hero-title { font-size: var(--gv-fs-44); line-height: 1; }
 

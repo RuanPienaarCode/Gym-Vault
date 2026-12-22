@@ -14,6 +14,7 @@ const { skinClasses, accentFor, startModes } = require('./constants');
 const { paintLeaf, clearLeaf } = require('./leaf-paper');
 const { todayISO } = require('./dates');
 const { QUIET_CLASS, quietMotionOn } = require('./quiet-motion');
+const overlapUi = require('./overlap-ui');
 const pages = {
   dashboard: require('./page-dashboard'),
   exercises: require('./page-exercises'),
@@ -581,12 +582,27 @@ function mountApp(view) {
     }).open();
   };
 
+  /* An exercise another plan has today is asked about first (overlap-ui.js), and only then
+     may an open session be given up: closing the sheet changes nothing. `go(day, opts,
+     then)` starts it. */
+  const askOverlap = (plan, day, opts, go) => {
+    const unitOf = name => { const e = pages.log.exerciseFor(ctx.data.exercises, name); return e && e.fm ? e.fm.unit : null; };
+    const o = { ctx, plan, day, unitOf, date: opts && opts.date };
+    if ((opts && opts.pickDate) || !overlapUi.prepare(ctx, plan, day, { ...o, choices: {} }).list.length) { go(day, opts); return; }
+    new overlapUi.OverlapSheet(app, {
+      ...o,
+      onStart: p => go(p.day, { ...opts, overlap: p.overlap }, () => overlapUi.countNow(ctx, p.count)),
+      onCount: p => overlapUi.countNow(ctx, p.count).then(ok => { if (ok) ctx.notice('Counted for both plans.'); ctx.rerender(); }),
+    }).open();
+  };
+
   /* `opts` reaches startDraft untouched: Running › This week passes { date }
      to log a PAST day under that day's date (startDraft refuses a future one). */
-  ctx.startLog = (plan, day, opts) => replacingDraft(() => {
-    pages.log.startDraft(ctx, plan, day, opts);
+  ctx.startLog = (plan, day, opts) => askOverlap(plan, day, opts, (what, more, then) => replacingDraft(() => {
+    pages.log.startDraft(ctx, plan, what, more);
     ctx.nav('log');
-  });
+    if (then) then();
+  }));
 
   /* Every Start button (issue #28): Settings → Start opens decides, and
      startAlt is the other one, offered beside it. Defined as calls through

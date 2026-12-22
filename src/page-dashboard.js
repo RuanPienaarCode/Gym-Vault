@@ -18,6 +18,7 @@ const { pbInReach, breakNote, reachText, weekPlan, weekProgress, weekWords, stre
 const { runWeekOn, weekText, runHold, runLimit, limitText } = require('./run-ladder');
 const { holdIn, setupLine } = require('./pain');
 const rewardsUi = require('./rewards-ui');
+const { coveredToday } = require('./overlap-ui');
 const { nudgeCard } = require('./page-reminders');
 
 /* The kit today's session needs, as chips under the prescription. Nothing
@@ -416,6 +417,10 @@ function render(ctx, root) {
       : simple ? todaySummary(day.items.length, minutes)
         : prose || `${countLabel(day.items.length, 'exercise')} on the plan.`);
 
+    /* Another plan's log did some of this today (overlap.js). */
+    const already = coveredToday(ctx, dayPlan, day).text;
+    if (already) afterHead.push(el('p', { class: 'gv-both-done' }, ico('check'), el('span', {}, already)));
+
     if (!simple) afterHead.push(ticker());
 
     /* ONE exercise carries the PB-in-reach line (progress.recordPrompt owns when,
@@ -522,17 +527,19 @@ function render(ctx, root) {
      card rather than being hidden behind the hero's single session. */
   for (const extra of todays.slice(1)) {
     const ladder = ladderToday(ctx, extra);
-    page.append(el('div', { class: 'gv-card gv-alsotoday' },
+    const already = coveredToday(ctx, extra.plan, extra.day);
+    page.append(el('div', { class: `gv-card gv-alsotoday${already.text ? ' has-done' : ''}` },
       el('div', { class: 'gv-alsotoday-main' },
         el('div', { class: 'gv-kicker' }, 'Also today'),
         el('div', { class: 'gv-alsotoday-name' }, extra.day.name),
         el('div', { class: 'gv-alsotoday-plan' }, extra.plan.name),
         ladder ? el('div', { class: 'gv-alsotoday-plan' }, ladderText(ctx, ladder)) : ''),
-      el('div', { class: 'gv-start-pair' },
+      already.all ? '' : el('div', { class: 'gv-start-pair' },
         el('button', { class: 'gv-btn gv-btn-small gv-btn-ghost gv-start-alt', type: 'button', onclick: () => ctx.startAlt(extra.plan, extra.day) },
           el('span', {}, startModes(settings).altLabel)),
         el('button', { class: 'gv-btn gv-btn-small', type: 'button', onclick: () => ctx.start(extra.plan, extra.day) },
-          ico('play'), el('span', {}, 'Start')))));
+          ico('play'), el('span', {}, 'Start'))),
+      already.text ? el('div', { class: 'gv-both-done' }, ico('check'), el('span', {}, already.text)) : ''));
   }
 
   /* Week strip — typographic: big initial, plan-day tag beneath. The day

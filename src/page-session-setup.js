@@ -29,6 +29,7 @@ const { itemSets } = require('./plan-parse');
 const { startDraft, setsInDraft, exerciseFor } = require('./page-log');
 const sound = require('./sound');
 const { holdIn, isStop, setupLine } = require('./pain');
+const overlapUi = require('./overlap-ui');
 
 const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 /* What is on hold in this session after a pain check, and why: said before it starts,
@@ -131,6 +132,8 @@ function uiState(ctx, day) {
          plan note stays the source of truth; editing it is a different
          action on a different screen. */
       sets: {},
+      /* "Do it once" or "Do both", by exercise (overlap.js). */
+      overlap: {},
     };
   }
   return ctx.state.setupUi;
@@ -320,7 +323,11 @@ function resolveSetup(ctx) {
 function render(ctx, root) {
   const resolved = resolveSetup(ctx);
   if (!resolved) { ctx.state.setup = null; ctx.nav('dashboard'); return; }
-  const { plan, day } = resolved;
+  const { plan } = resolved;
+  /* An exercise another plan has today is asked about here (overlap-ui.js). `day` is what the
+     choices make of the plan's day, so the dial, the estimate and Start all follow them. */
+  const both = overlapUi.prepare(ctx, plan, resolved.day, { choices: (ctx.state.setupUi && ctx.state.setupUi.overlap) || {}, unitOf: name => unitOf(ctx, name) });
+  const { day } = both;
   const ui = uiState(ctx, day);
 
   /* setup is reset HERE, not in the back button's own click handler — this
@@ -383,6 +390,8 @@ function render(ctx, root) {
 
   const holds = holdsBox(ctx, day, ui.mode);
   if (holds) wrap.append(holds);
+  /* A choice can take a line out of the day, and the set counts go by place: they start over. */
+  wrap.append(...overlapUi.cards(plan, both.list, ui.overlap, () => { ui.sets = {}; ctx.rerender(); }));
 
   /* NOT .gv-microcopy: the Editorial skin hides that class outright
      (styles.css), and this line is the only place the screen says how many
@@ -401,8 +410,15 @@ function render(ctx, root) {
      house voice (previewText's "Nothing on this day yet…"); the button
      repeats the verdict rather than a reason, so the two never disagree. */
   const empty = !((day && day.items) || []).length;
+  const own = overlapUi.startState(both);
   const refresh = () => {
     while (preview.firstChild) preview.removeChild(preview.firstChild);
+    if (own) {
+      preview.append(both.nothing ? overlapUi.NOTHING_LEFT : previewText(ctx, day, ui));
+      start.disabled = own.off;
+      start.textContent = own.label;
+      return;
+    }
     preview.append(previewText(ctx, day, ui));
     start.disabled = empty;
     start.textContent = empty
@@ -410,32 +426,40 @@ function render(ctx, root) {
       : (ui.mode === 'timed' ? startLabel(scheduleFor(ctx, day, ui)) : 'Start session');
   };
 
-  /* 2. HOW MANY — ONE DIAL, NEVER BOTH. In a timed circuit the CLOCK
-     decides how many rounds fit, so a set count here would be overwritten
-     by the schedule the moment it was built: offering it would be offering
-     a control that does nothing. In reps mode there is no clock to set. */
-  if (ui.mode === 'timed') wrap.append(minutesBlock(ctx, day, ui, refresh));
-  /* summary: the preview line in the bar already says "n exercises · n
-     sets", so the dial's own note does not repeat it (audit 25 Nov 2026, #16). */
-  else wrap.append(setsBlock(ctx, day, ui, refresh, { summary: true, heading: false }));
+  /* All of it is done already: there is no session, so nothing to set for one. */
+  if (!both.nothing) {
+    /* 2. HOW MANY — ONE DIAL, NEVER BOTH. In a timed circuit the CLOCK
+       decides how many rounds fit, so a set count here would be overwritten
+       by the schedule the moment it was built: offering it would be offering
+       a control that does nothing. In reps mode there is no clock to set. */
+    if (ui.mode === 'timed') wrap.append(minutesBlock(ctx, day, ui, refresh));
+    /* summary: the preview line in the bar already says "n exercises · n
+       sets", so the dial's own note does not repeat it (audit 25 Nov 2026, #16). */
+    else wrap.append(setsBlock(ctx, day, ui, refresh, { summary: true, heading: false }));
 
-  /* 3. THE SWITCHES THAT CHANGE THE ESTIMATE, directly under the dial: the circuit's
-     four, or the rest between sets in reps mode. */
-  if (ui.mode === 'timed') wrap.append(togglesBlock(ctx, day, ui));
-  else wrap.append(restBlock(ui));
+    /* 3. THE SWITCHES THAT CHANGE THE ESTIMATE, directly under the dial: the circuit's
+       four, or the rest between sets in reps mode. */
+    if (ui.mode === 'timed') wrap.append(togglesBlock(ctx, day, ui));
+    else wrap.append(restBlock(ui));
 
-  /* --- what you read, not what you decide --- */
-  wrap.append(equipmentBlock(ctx, day));
+    /* --- what you read, not what you decide --- */
+    wrap.append(equipmentBlock(ctx, day));
 
-  const music = musicRow(ctx);
-  if (music) {
-    wrap.append(el('div', { class: 'gv-section-title' }, ico('music'), el('span', {}, 'Sound')));
-    wrap.append(music);
+    const music = musicRow(ctx);
+    if (music) {
+      wrap.append(el('div', { class: 'gv-section-title' }, ico('music'), el('span', {}, 'Sound')));
+      wrap.append(music);
+    }
   }
 
   /* 4. GO — in the pinned bar, with the estimate it quotes. */
   refresh();
-  start.addEventListener('click', () => beginSession(ctx, plan, day, ui));
+  start.addEventListener('click', () => {
+    if (!both.nothing) { beginSession(ctx, plan, day, ui, both); return; }
+    start.disabled = true;
+    overlapUi.countNow(ctx, both.count).then(ok => { if (ok) ctx.notice('Counted for both plans.'); });
+    ctx.nav('dashboard');
+  });
   wrap.append(el('div', { class: 'gv-setup-bar' },
     preview,
     el('div', { class: 'gv-hero-action gv-setup-start' }, start)));
@@ -781,7 +805,7 @@ function previewText(ctx, day, ui) {
    So: build the draft and enter guided mode in the click's own stack, and
    let the settings save happen afterwards on its own. Remembering the dial
    position is a convenience; the countdown you can hear is the feature. */
-function beginSession(ctx, plan, day, ui) {
+function beginSession(ctx, plan, day, ui, both) {
   /* FIRST LINE, SYNCHRONOUSLY — this call is the whole reason the comment
      above insists on an unbroken gesture stack. iOS unlocks BOTH
      speechSynthesis and AudioContext only for a page that has used them
@@ -798,7 +822,7 @@ function beginSession(ctx, plan, day, ui) {
       return;
     }
     /* The draft is built to the SCHEDULE's set counts, not the plan's. */
-    startDraft(ctx, plan, day, { setsPerEntry: schedule.setsPerEntry });
+    startDraft(ctx, plan, day, { setsPerEntry: schedule.setsPerEntry, overlap: both.overlap });
     /* The schedule rides on the DRAFT, not on session UI state: leaving
        guided mode for the log overview and coming back must resume the same
        timed session, and ctx.enterGuided() throws session state away by
@@ -808,7 +832,7 @@ function beginSession(ctx, plan, day, ui) {
     /* Today's overrides, resolved against the plan for anything untouched.
        An empty object still produces a full array rather than undefined, so
        startDraft takes one code path whether or not anything was changed. */
-    startDraft(ctx, plan, day, { setsPerEntry: setsPerEntryFor(day, ui) });
+    startDraft(ctx, plan, day, { setsPerEntry: setsPerEntryFor(day, ui), overlap: both.overlap });
     /* THE REST THIS SCREEN SHOWED IS THE REST THE SESSION USES, from its first set:
        set in memory here, before the session draws (restSecondsFor reads ctx.settings),
        and written to disk by rememberSetup afterwards like the rest of the choices. */
@@ -821,6 +845,7 @@ function beginSession(ctx, plan, day, ui) {
      costs the user a remembered dial position, nothing more, so it must
      never be allowed to delay — or fail — the session itself. */
   rememberSetup(ctx, ui);
+  overlapUi.countNow(ctx, both.count);
 }
 
 function rememberSetup(ctx, ui) {
