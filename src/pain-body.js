@@ -24,6 +24,10 @@ const POINTS = {
     Ankle: [0.362, 0.93, 17, 20], 'Upper back': [0.5, 0.255, 40, 29], 'Lower back': [0.5, 0.378, 34, 20],
   },
 };
+/* The neck seen from the front: the throat, under the chin and down to the collarbones. Only
+   what is lit moves: a tap is still measured from POINTS, so the face goes on meaning neck.
+   [y, half width, half height], as above. */
+const THROAT = { male: [0.17, 20, 10.5], female: [0.165, 18, 9.5] };
 const known = body => (body === 'female' ? 'female' : 'male');
 const isBackArea = name => /back$/i.test(name || '');
 
@@ -35,6 +39,9 @@ function spots(body, back) {
     const [x, y, rx, ry] = POINTS[known(body)][name];
     if (PAIRED.includes(name)) {
       out.push({ name, side: back ? 'Left' : 'Right', x, y, rx, ry }, { name, side: back ? 'Right' : 'Left', x: 1 - x, y, rx, ry });
+    } else if (name === 'Neck' && !back) {
+      const [ly, lrx, lry] = THROAT[known(body)];
+      out.push({ name, side: '', x, y: ly, rx: lrx, ry: lry, tapY: y });
     } else if (back || !isBackArea(name)) out.push({ name, side: '', x, y, rx, ry });
   }
   return out;
@@ -42,7 +49,7 @@ function spots(body, back) {
 
 /* The spot closest to a tap at (px, py) on the figure. */
 function nearest(list, px, py) {
-  const far = s => (s.x * W - px) ** 2 + (s.y * H - py) ** 2;
+  const far = s => (s.x * W - px) ** 2 + ((s.tapY || s.y) * H - py) ** 2;
   return list.reduce((best, s) => (far(s) < far(best) ? s : best));
 }
 
