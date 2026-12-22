@@ -177,16 +177,27 @@ function levelOf(r) {
   if (!isScore(r.score)) return null;
   return r.score <= 2 ? 'ok' : r.score <= 5 ? 'hold' : 'stop';
 }
+const CHECK_KIND = 'pain-check';
+const isCheckNote = w => !!w.fm && w.fm.kind === CHECK_KIND;
+const severity = r => ['ok', 'hold', 'stop', 'nerve'].indexOf(levelOf(r));
 const isStop = level => level === 'stop' || level === 'nerve';
 
 /* IS THIS EXERCISE ON HOLD? null, or { level, score, area, sharp, nerve, date } from the
    latest answers. "Not recorded" says nothing, so it changes nothing. A 0-2 with no flag
    clears; until then a flag stays, whatever the score that came after it.
+   `name` is an exercise, or a test for a group that shares one hold (run-ladder.runHold);
+   the worst answer of one session then stands for the group.
    `current` is the session in progress ({ date, pain }): it is after the saved ones of its
    day. Notes with no readable date, or a later date than today, cannot be the latest. */
 function holdFor(workouts, name, opts) {
   const { current, today = todayISO() } = opts || {};
-  const notes = (workouts || []).filter(w => w && w.pain && w.pain.length && answerFor(w.pain, name)).sort(compareWorkouts)
+  const mine = typeof name === 'function' ? name : n => sameExercise(n, name);
+  const answerIn = pain => pain.filter(r => isRecorded(r) && mine(r.exercise)).sort((a, b) => severity(b) - severity(a))[0] || null;
+  /* A check with no session ("Check again", kind: pain-check) has no time of its own: it goes before the
+     sessions of its day, so a run later that day has the last word. */
+  const day = w => workoutDate(w) || '';
+  const notes = (workouts || []).filter(w => w && w.pain && answerIn(w.pain))
+    .sort((a, b) => (day(a) === day(b) ? isCheckNote(b) - isCheckNote(a) : 0) || compareWorkouts(a, b))
     .map(w => ({ date: workoutDate(w), pain: w.pain }));
   if (current && current.pain && current.pain.length) {
     const at = notes.findIndex(n => n.date > current.date);
@@ -195,8 +206,8 @@ function holdFor(workouts, name, opts) {
   let hold = null;
   for (const n of notes) {
     if (!n.date || n.date > today) continue;
-    const r = answerFor(n.pain, name);
-    if (!isRecorded(r)) continue;
+    const r = answerIn(n.pain);
+    if (!r) continue;
     if (levelOf(r) === 'ok') { hold = null; continue; }
     const was = hold || { sharp: false, nerve: false, area: '', score: null };
     const now = { score: r.score, sharp: r.sharp || was.sharp, nerve: r.nerve || was.nerve, area: r.area || was.area, date: n.date };
@@ -207,10 +218,13 @@ function holdFor(workouts, name, opts) {
   }
   return hold;
 }
-/* The same question from a page's ctx: saved notes plus the session in progress. */
-function holdIn(ctx, name) {
-  return holdFor(ctx.data.workouts, name, { current: ctx.state && ctx.state.logDraft });
+/* The same question from a page's ctx: saved notes plus the session in progress
+   (`draft`, when the caller holds one the page no longer does). */
+function holdIn(ctx, name, draft) {
+  return holdFor(ctx.data.workouts, name, { current: draft || (ctx.state && ctx.state.logDraft) });
 }
+/* The records of a session that may be shown and paid: none for an exercise on hold. */
+const recordsOffHold = (ctx, list, draft) => (list || []).filter(r => !holdIn(ctx, r.exercise, draft));
 
 /* ---- the words ---- */
 const flagWords = r => [r.sharp ? SHARP : '', r.nerve ? NERVE : ''].filter(Boolean);
@@ -242,8 +256,8 @@ const holdAdvice = h => (h.level === 'nerve' ? CHECKED : h.level === 'stop' ? 'B
 const setupLine = h => `${capital(why(h))} last time. ${holdAdvice(h)}`;
 
 module.exports = {
-  AREAS, PAIRED, SHARP, NERVE, GUIDE, CHECKED, areaText, parseArea,
+  AREAS, PAIRED, SHARP, NERVE, GUIDE, CHECKED, CHECK_KIND, areaText, parseArea,
   plainRecord, isRecorded, recordedOnly, answerFor, setAnswer, sameExercise,
-  parsePain, painText, replacePain, levelOf, isStop, holdFor, holdIn,
-  said, shortLine, advice, lastLine, holdAdvice, setupLine,
+  parsePain, painText, replacePain, levelOf, isStop, holdFor, holdIn, recordsOffHold,
+  said, why, shortLine, advice, lastLine, holdAdvice, setupLine,
 };

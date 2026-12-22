@@ -25,6 +25,7 @@ const { targetRange } = require('./counter-target');
 const { weekSchedule } = require('./rewards');
 const { WEEKDAY_LABELS } = require('./constants');
 const { fmtSeconds } = require('./dom');
+const { holdFor } = require('./pain');
 const { weightStep, weightText, targetWeightIn } = require('./units');
 
 const round1 = x => Math.round(x * 10) / 10;
@@ -188,13 +189,15 @@ function fitsCeiling(kind, best, ceiling, unit) { return ceiling === null || rou
      - the exercise was last done under BREAK_DAYS ago, and not yet today;
      - that session did every planned set: a weight at the best weight for the
        top of the range, reps or seconds at the bottom of the range or more;
+     - it is not on hold after a pain check (pain.holdFor; `current` is the session in
+       progress, whose answers count too);
      - one step up fits the plan: not above a weight it writes, not above the top
        of its range, and no weight step over MAX_WEIGHT_STEP of the best.
 
    -> null, or { kind, best, target, ceiling }: ceiling is the most the plan allows
    (null for a weight it does not write). It only words a line: nothing changes
    the plan or fills in a heavier weight. */
-function recordPrompt(item, { plan, workouts, exercises, unit, today }) {
+function recordPrompt(item, { plan, workouts, exercises, unit, today, current }) {
   const exercise = (exercises || []).find(e => sameName(e.name, item.exercise)) || null;
   if (!recordsOn(plan, exercise)) return null;
   const kind = classifyKind(entryShape(exercise, item.target));
@@ -204,6 +207,7 @@ function recordPrompt(item, { plan, workouts, exercises, unit, today }) {
   if (!range) return null;
 
   const day = today || todayISO();
+  if (holdFor(workouts, item.exercise, { current, today: day })) return null;
   if ((workouts || []).some(w => workoutDate(w) === day && (w.rows || []).some(r => sameName(r.exercise, item.exercise)))) return null;
   const last = lastSession(workouts, item.exercise, day);
   if (!last || daysBetween(last.date, day) >= BREAK_DAYS) return null;

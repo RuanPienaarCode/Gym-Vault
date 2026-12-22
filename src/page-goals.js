@@ -8,7 +8,8 @@ const { goalCurrent, goalIssue, goalProgress, newGoalDefaults, countLabel, sameN
 const { todayISO, daysBetween, fmtShort } = require('./dates');
 const { FormModal, ConfirmModal } = require('./modals');
 const ch = require('./challenge');
-const { openChallenge, openNewChallenge, statusFor } = require('./challenge-flow');
+const { lastLine } = require('./pain');
+const { openChallenge, openNewChallenge, statusFor, holdOn } = require('./challenge-flow');
 
 const METRIC_LABELS = {
   'exercise-reps': 'Best reps in a set',
@@ -120,6 +121,8 @@ function noteBtn(g, onClick) {
 
 /* Where a weekly challenge stands, in one line under the goal's numbers. */
 function challengeLine(ctx, g) {
+  const hold = holdOn(ctx, g);
+  if (hold) return el('div', { class: 'gv-goal-challenge gv-goal-onhold' }, ico('equal'), el('span', {}, lastLine(hold)));
   const s = statusFor(ctx, g);
   const sc = n => ch.fmtScore(n, s.kind);
   const wk = s.weekNo ? `Week ${s.weekNo} · ` : '';

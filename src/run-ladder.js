@@ -20,7 +20,8 @@
    written only when the lifter picks a week. */
 
 const { num, ladderWeek } = require('./stats');
-const { runRows } = require('./run-records');
+const { runRows, isRunExercise } = require('./run-records');
+const { holdFor, isStop } = require('./pain');
 const { todayISO, startOfWeek, daysBetween, addDays, fromISO, toISO } = require('./dates');
 
 /* Coaching choices, on the cautious side. */
@@ -60,6 +61,7 @@ function weekAtMost(ladder, cap) {
      manual         the lifter chose a week
      from           the date the runs count from
      done           this calendar week's long run is in the log
+     lastKm         the last distance of the ladder completed (or the chosen week's)
      calendarWeek   where the start date alone would put it (null without one) */
 function runWeek(plan, { workouts, exercises, today, weekStart }) {
   const ladder = ladderOf(plan);
@@ -96,7 +98,7 @@ function runWeek(plan, { workouts, exercises, today, weekStart }) {
   }
   settle(now);
   week = Math.min(week, latest(now));
-  return { week, km: ladder[week - 1], weeks, manual: !!chosen, from: base, done: !!doneIn, calendarWeek: start ? ladderWeek(start, now, weeks) : null };
+  return { week, km: ladder[week - 1], weeks, manual: !!chosen, from: base, done: !!doneIn, lastKm, calendarWeek: start ? ladderWeek(start, now, weeks) : null };
 }
 
 /* The same, for one planned day: null unless it is the plan's long run. */
@@ -110,6 +112,22 @@ function repeatFrom(state, today, weekStart) {
   return state.done ? addDays(startOfWeek(today, weekStart), 7) : today;
 }
 
+/* THE HOLD ON RUNNING after a pain check (pain.holdFor): one for every run, whichever run
+   it was marked on. A walk is not a run. null, or the hold. */
+function runHold({ workouts, exercises, current }) {
+  const names = runRows(workouts, exercises).map(r => r.exercise)
+    .concat((exercises || []).filter(isRunExercise).map(e => e.name)).filter(isRun).map(n => n.trim().toLowerCase());
+  return holdFor(workouts, n => names.includes(n.trim().toLowerCase()), { current });
+}
+/* What to run while on hold: { rest: true } at 6+ or a flag, else { km }, the most for this
+   week and never a target: the last completed distance, or this week's when the ladder (a
+   step down, a break) already asks for less. */
+function runLimit(state, hold) {
+  if (isStop(hold.level)) return { rest: true, km: null };
+  return { rest: false, km: state.lastKm === null || state.lastKm === undefined ? state.km : Math.min(state.km, state.lastKm) };
+}
+const limitText = l => (l.rest ? 'Resting' : `Up to ${l.km} km`);
+
 const weekText = s => `Week ${s.week} · ${s.km} km`;
 
-module.exports = { ladderOf, runWeek, runWeekOn, repeatFrom, weekText, isLongRunDay, FINISH_SHARE, STEP_BACKS };
+module.exports = { ladderOf, runWeek, runWeekOn, repeatFrom, weekText, isLongRunDay, runHold, runLimit, limitText, FINISH_SHARE, STEP_BACKS };

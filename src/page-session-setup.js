@@ -28,6 +28,28 @@ const { countLabel } = require('./stats');
 const { itemSets } = require('./plan-parse');
 const { startDraft, setsInDraft, exerciseFor } = require('./page-log');
 const sound = require('./sound');
+const { holdIn, isStop, setupLine } = require('./pain');
+
+const COUNT = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+/* What is on hold in this session after a pain check, and why: said before it starts,
+   because a circuit's clock never stops to ask. null when nothing is. Advice only: the
+   exercises stay in the session. */
+function holdsBox(ctx, day, mode) {
+  const seen = new Set();
+  const held = [];
+  for (const it of (day && day.items) || []) {
+    const key = it.exercise.trim().toLowerCase();
+    const hold = seen.has(key) ? null : holdIn(ctx, it.exercise);
+    seen.add(key);
+    if (hold) held.push({ name: it.exercise, hold });
+  }
+  if (!held.length) return null;
+  return el('section', { class: 'gv-holds' },
+    el('h3', {}, `${COUNT[held.length] || held.length} to go easy on`),
+    el('ul', {}, ...held.map(({ name, hold }) => el('li', { class: isStop(hold.level) ? 'is-stop' : '' },
+      ico(isStop(hold.level) ? 'octagon-x' : 'equal'), el('span', {}, el('b', {}, name), setupLine(hold))))),
+    mode === 'timed' ? el('p', {}, 'The clock won’t stop to ask. Pause or end when you like. If something hurts, you can say so at the end.') : '');
+}
 
 /* How many moves a warm-up / cool-down block is built from. timed-plan.js
    splits its seconds budget evenly across them, so these are really "how
@@ -358,6 +380,9 @@ function render(ctx, root) {
   if (ui.oneExercise && ui.mode === 'reps') {
     wrap.append(el('p', { class: 'gv-dial-note gv-setup-why' }, 'One exercise today, so this opens one set at a time.'));
   }
+
+  const holds = holdsBox(ctx, day, ui.mode);
+  if (holds) wrap.append(holds);
 
   /* NOT .gv-microcopy: the Editorial skin hides that class outright
      (styles.css), and this line is the only place the screen says how many

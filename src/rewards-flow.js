@@ -52,6 +52,7 @@ const R = require('./rewards');
 const { todayISO } = require('./dates');
 const stats = require('./stats');
 const { weightUnit } = require('./units');
+const { holdIn, recordsOffHold } = require('./pain');
 
 const enabled = ctx => R.rewardsEnabled(ctx && ctx.settings);
 
@@ -99,6 +100,7 @@ function questFor(ctx, ledger) {
   return R.questFor({
     daysOn: ctx.daysOn, exercises: ctx.data.exercises, workouts: ctx.data.workouts,
     today: todayISO(), weekStart: weekStartOf(ctx), ledger,
+    held: name => !!holdIn(ctx, name),
   });
 }
 function medalsFor(ctx, workouts, unit) {
@@ -115,7 +117,12 @@ function medalsFor(ctx, workouts, unit) {
    its records on `draft.live` (draft-store), and resuming it from Today's card goes
    straight to the log page with no session or carry, so that copy is the last
    source. */
+/* Records on an exercise that is on hold after a pain check are not paid (pain.js). */
 function sessionInputs(ctx, draft) {
+  const inp = allInputs(ctx, draft);
+  return { ...inp, records: recordsOffHold(ctx, inp.records, draft) };
+}
+function allInputs(ctx, draft) {
   /* A weekly-challenge go names its own record (challenge-flow.saveRun works out
      whether it beat the all-time best): there is no guided session behind it to
      read one from. */
@@ -132,7 +139,7 @@ function awardsFor(ctx, draft, rows, workoutKey, ledgerState, inputs, keySuffix)
   const inp = inputs || sessionInputs(ctx, draft);
   return R.awardsForSession({
     workoutKey, keySuffix, date: draft.date, sets: rows, records: inp.records, workouts: inp.workouts, kind: draft.kind,
-    daysOn: ctx.daysOn, exercises: ctx.data.exercises, weekStart: weekStartOf(ctx),
+    daysOn: ctx.daysOn, exercises: ctx.data.exercises, weekStart: weekStartOf(ctx), held: name => !!holdIn(ctx, name, draft),
     /* A record is in the unit its session was typed in, not a setting changed since. */
     settings: draft.weightUnit ? { ...ctx.settings, weightUnit: draft.weightUnit } : ctx.settings, ledgerState,
   });
@@ -152,7 +159,7 @@ function preview(ctx, draft, sess, rows) {
   const c = readLedger(ctx);
   /* What finishing would earn against ONE ledger state. */
   const compute = ledger => {
-    const inputs = { records: sess.records || [], workouts: sess.workoutsAtStart || ctx.data.workouts };
+    const inputs = { records: recordsOffHold(ctx, sess.records, draft), workouts: sess.workoutsAtStart || ctx.data.workouts };
     const awards = awardsFor(ctx, draft, rows, `pending:${draft.startedAt || 0}`, ledger, inputs);
     const totalBefore = summaryFor(ctx, ledger).totalXp;
     let medalsBefore = null, medalsAfter = null;

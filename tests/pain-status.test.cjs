@@ -94,4 +94,10 @@ t.check('the session in progress is the latest of its day, and a back-dated one 
 t.check('the area is remembered when the latest answer gave none', () => {
   assert.strictEqual(hold(w('2027-02-01', plank({ score: 7, area: 'left knee' })), w('2027-02-02', plank({ score: 4 }))).area, 'left knee');
 });
+t.check('a check with no session is before the sessions of its day; a session given up for pain is not', () => {
+  const day = (name, score, kind) => ({ name, fm: { date: '2026-03-02', day: name, ...(kind ? { kind } : {}) }, rows: [], pain: [{ exercise: 'Plank', score, area: '', sharp: false, nerve: false }] });
+  const at = list => P.holdFor(list, 'Plank', { today: '2026-03-03' });
+  assert.strictEqual(at([day('2026-03-02 Pain check', 0, 'pain-check'), day('2026-03-02 Legs', 7)]).score, 7, 'the session has the last word');
+  assert.strictEqual(at([day('2026-03-02 Arms', 1), day('2026-03-02 Legs', 7)]).score, 7);
+});
 t.run('pain-status');

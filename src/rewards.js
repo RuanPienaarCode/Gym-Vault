@@ -304,8 +304,11 @@ function questFor(o) {
 
   const subject = exNames.size === 1 ? [...exNames.values()][0] : (dayNames.size === 1 ? [...dayNames.values()][0] : null);
   const key = `quest:${start}`;
+  /* A week of one exercise that is on hold after a pain check (o.held) is not named: the
+     total stands, without asking for more of that one. */
+  const named = subject && !(exNames.size === 1 && o.held && o.held(subject));
   const title = kind === 'reps'
-    ? (subject ? `Do ${target} reps of ${subject}` : `Do ${target} reps this week`)
+    ? (named ? `Do ${target} reps of ${subject}` : `Do ${target} reps this week`)
     : `Do ${stats.countLabel(target, 'set')} this week`;
   return {
     key, kind, target, done,
@@ -380,7 +383,7 @@ function awardsForSession(o) {
   const streak = stats.weekStreak(stats.workoutDates(history.concat([mine])), o.weekStart, date);
   if (streak >= 2 && !paidInWeek(state, 'streak', date, o.weekStart)) add(`week-streak:${wk}`, 'streak', XP.streak, `${streak}-week streak kept`);
 
-  const common = { daysOn: o.daysOn, exercises: o.exercises, today: date, weekStart: o.weekStart };
+  const common = { daysOn: o.daysOn, exercises: o.exercises, today: date, weekStart: o.weekStart, held: o.held };
   const after = questFor({ ...common, workouts: history.concat([mine]) });
   if (after && after.complete && !paidInWeek(state, 'quest', date, o.weekStart)) {
     const before = questFor({ ...common, workouts: history });

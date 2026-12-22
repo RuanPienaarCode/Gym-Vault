@@ -55,6 +55,7 @@ const liftUnit = ctx => ((ctx && ctx.state && ctx.state.logDraft) || {}).weightU
 const historyOf = ctx => workoutsIn(ctx.data.workouts, readUnitOf(ctx), liftUnit(ctx));
 const chrome = require('./live-chrome');
 const lines = require('./session-lines');
+const { holdIn, recordsOffHold } = require('./pain');
 
 const FLASH_MS = 180;
 const NO_REPS_YET = 'No reps counted yet. Tap for each rep, or skip this set.';
@@ -2122,7 +2123,7 @@ function planLine(plan, draft, entry) {
    session's own best while a step above that still fits the plan. */
 function liveTarget(ctx, sess, entry, observed) {
   const base = liveBest(sess.workoutsAtStart, findExercise(ctx, entry.exercise), entry, observed);
-  if (base === null || base === undefined) return null;
+  if (base === null || base === undefined || holdIn(ctx, entry.exercise)) return null;
   const draft = ctx.state.logDraft || {};
   const plan = (ctx.data.plans || []).find(p => p.name === draft.plan) || null;
   const unit = liftUnit(ctx);
@@ -2152,6 +2153,8 @@ function checkGoalReached(ctx, sess, draft) {
   const after = { workouts: sess.workoutsAtStart.concat([syntheticWorkout]), body: ctx.data.body, weekStart: ctx.settings.weekStart, today, exercises };
   for (const goal of ctx.data.goals) {
     if (sess.metGoals.has(goal.name)) continue;
+    /* On hold after a pain check: a goal on that one exercise stays quiet (pain.js). */
+    if (goal.fm && goal.fm.exercise && holdIn(ctx, goal.fm.exercise, draft)) continue;
     /* These rows are in the session's unit, not the setting's. */
     const g = goal.readUnit ? { ...goal, readUnit: liftUnit(ctx) } : goal;
     const wasMet = goalProgress(g, goalCurrent(g, before)) === 1;
@@ -2244,7 +2247,9 @@ function applyCompletion(ctx, draft, sess, set, entry, values, opts) {
     /* Only an exercise WITH a note has a unit to gate on; a bare plan line has
        none, and keeps claiming what it observed, as it always did. */
     const claimable = !!kind && (!note || records.claimableKinds(note).indexOf(kind) !== -1);
-    if (kind && trustworthy && claimable) {
+    /* On hold after a pain check: the set is saved and Records will show it, but nothing
+       here cheers or pays for more (pain.js). */
+    if (kind && trustworthy && claimable && !holdIn(ctx, entry.exercise, draft)) {
       const prev = figureToBeat(sess, records.previousBest(sess.workoutsAtStart, entry.exercise, kind), entry, kind);
       const val = valueForKind(set, kind);
       if (records.isRecord(prev, val)) {
@@ -3041,10 +3046,14 @@ function renderComplete(ctx, root, draft, sess) {
   const hasSaveableRows = doneSets > 0;
   if (!hasSaveableRows) { renderNothingLogged(ctx, root, draft); return; }
 
-  const broken = sess.records || [];
+  /* Pain is marked after the sets, so a best or a goal already cheered is left out here
+     once its exercise is on hold. */
+  const broken = recordsOffHold(ctx, sess.records, draft);
+  const quietGoals = (ctx.data.goals || []).filter(g => sess.metGoals && sess.metGoals.has(g.name) && g.fm && g.fm.exercise && holdIn(ctx, g.fm.exercise, draft)).length;
+  const goalCount = Math.max(0, (sess.goalCount || 0) - quietGoals);
   const wins = [];
   if (broken.length) wins.push(`${broken.length} record${broken.length === 1 ? '' : 's'} broken`);
-  if (sess.goalCount) wins.push(`${sess.goalCount} goal${sess.goalCount === 1 ? '' : 's'} hit`);
+  if (goalCount) wins.push(`${goalCount} goal${goalCount === 1 ? '' : 's'} hit`);
 
   /* The records themselves, not just how many. Each row leads with the
      MARGIN — "+3 reps" is the thing you did; "21" is only the number it
