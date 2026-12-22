@@ -289,6 +289,7 @@ const WORKOUT_COLUMNS = [
 const EXERCISE_TYPES = ['strength', 'cardio', 'mobility', 'skill'];
 const GOAL_METRICS = [
   'exercise-reps',      // best reps in a single set of `exercise`
+  'exercise-reps-session', // most reps in one session, all its sets of `exercise` added up
   'exercise-duration',  // best seconds in a single set of `exercise`
   'exercise-weight',    // heaviest weight lifted in any set of `exercise`
   'exercise-distance',  // longest single distance of `exercise` (km)

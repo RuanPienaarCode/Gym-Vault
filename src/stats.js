@@ -254,6 +254,20 @@ function exerciseBests(workouts, exercise) {
   return { reps, weight, seconds, distance, totalDistance: Math.round(totalDistance * 10) / 10, lastDate };
 }
 
+/* The most reps of `exercise` in ONE session: all its sets in a workout note added
+   up, then the best note. Two notes on one day are two sessions. A weekly-challenge
+   go counts too: it is no session for "how many", but its rows feed every rep goal
+   (isChallengeRun, D1). Null when never logged, the same as exerciseBests. */
+function bestSessionReps(workouts, exercise) {
+  let best = null;
+  for (const w of workouts) {
+    let total = 0;
+    forEachExerciseRow([w], exercise, r => { total += positive(r.reps) || 0; });
+    if (total > 0 && (best === null || total > best)) best = total;
+  }
+  return best;
+}
+
 /* Estimated one-rep max (Epley). Only meaningful for weighted reps. */
 function epley1RM(weight, reps) {
   if (!weight || !reps) return null;
@@ -382,7 +396,7 @@ function claimableKinds(exercise) {
    exercise-distance is deliberately ABSENT: claimableKinds([km]) is [] because
    a distance is not a strength-record kind, so gating it would blank every
    run goal. */
-const GOAL_KIND = { 'exercise-reps': 'reps', 'exercise-duration': 'seconds', 'exercise-weight': 'weight' };
+const GOAL_KIND = { 'exercise-reps': 'reps', 'exercise-reps-session': 'reps', 'exercise-duration': 'seconds', 'exercise-weight': 'weight' };
 
 /* exerciseBests with the kinds the exercise cannot claim set to null - THE
    one reading of "this exercise's best" for a surface that prints a hold, a
@@ -428,6 +442,7 @@ function goalCurrent(goal, ctx) {
   }
   switch (fm.metric) {
     case 'exercise-reps':     return exerciseBests(ctx.workouts, fm.exercise).reps;
+    case 'exercise-reps-session': return bestSessionReps(ctx.workouts, fm.exercise);
     case 'exercise-duration': return exerciseBests(ctx.workouts, fm.exercise).seconds;
     /* In the goal's own unit (data.loadAll tags it), or switching to pounds would
        measure 220 against a target of 110 kg. */
@@ -578,7 +593,7 @@ function bmi(weightKg, heightCm) {
 }
 
 module.exports = {
-  num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionTotals, minutesInWeek, sessionsOf, sessionDates, isChallengeRun, weekStreak, exerciseBests, epley1RM, best1RM,
+  num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionTotals, minutesInWeek, sessionsOf, sessionDates, isChallengeRun, weekStreak, exerciseBests, bestSessionReps, epley1RM, best1RM,
   sessionVolume, sessionSets, countLabel, countNoun, setCounts, distanceInWeek, ladderWeek, ranOn,
   goalCurrent, goalIssue, goalProgress, goalCreatedISO, newGoalDefaults, weightSeries, bmi, claimableKinds, claimedBests, setWeight, liftedWeight, positive,
 };
