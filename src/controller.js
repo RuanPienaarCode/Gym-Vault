@@ -591,7 +591,7 @@ function mountApp(view) {
   const askOverlap = (plan, day, opts, go) => {
     const o = overlapAsk(plan, day, opts);
     if ((opts && opts.pickDate) || !overlapUi.prepare(ctx, plan, day, { ...o, choices: {} }).list.length) { go(day, opts); return; }
-    new overlapUi.OverlapSheet(app, { ...o, onCount, onStart: p => go(p.day, { ...opts, overlap: p.overlap }, () => overlapUi.countNow(ctx, p.count)) }).open();
+    new overlapUi.OverlapSheet(app, { ...o, onCount, onStart: p => go(p.day, { ...opts, overlap: p.overlap, both: p.both }, () => overlapUi.countNow(ctx, p.count)) }).open();
   };
   /* Guided asks on its setup screen, which comes after an open session is given up. So when
      nothing would be left to do, the sheet comes first here too. */

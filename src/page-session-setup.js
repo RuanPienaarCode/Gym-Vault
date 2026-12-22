@@ -828,7 +828,7 @@ function beginSession(ctx, plan, day, ui, both) {
       return;
     }
     /* The draft is built to the SCHEDULE's set counts, not the plan's. */
-    startDraft(ctx, plan, day, { setsPerEntry: schedule.setsPerEntry, overlap: both.overlap });
+    startDraft(ctx, plan, day, { setsPerEntry: schedule.setsPerEntry, overlap: both.overlap, both: both.both });
     /* The schedule rides on the DRAFT, not on session UI state: leaving
        guided mode for the log overview and coming back must resume the same
        timed session, and ctx.enterGuided() throws session state away by
@@ -838,7 +838,7 @@ function beginSession(ctx, plan, day, ui, both) {
     /* Today's overrides, resolved against the plan for anything untouched.
        An empty object still produces a full array rather than undefined, so
        startDraft takes one code path whether or not anything was changed. */
-    startDraft(ctx, plan, day, { setsPerEntry: setsPerEntryFor(day, ui), overlap: both.overlap });
+    startDraft(ctx, plan, day, { setsPerEntry: setsPerEntryFor(day, ui), overlap: both.overlap, both: both.both });
     /* THE REST THIS SCREEN SHOWED IS THE REST THE SESSION USES, from its first set:
        set in memory here, before the session draws (restSecondsFor reads ctx.settings),
        and written to disk by rememberSetup afterwards like the rest of the choices. */

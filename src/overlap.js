@@ -13,8 +13,12 @@
    A line counts only while the note holds a saved set of that exercise, so a set removed in
    an edit takes its mark with it. A note without the key reads as it always did.
 
-   IN THE DRAFT: draft.overlap = [{ exercise, lines: [coverText, ...] }], kept on the device
-   with the sets. What is saved from it is alsoDone(draft, rows).
+   And when the choice was "Do both", the lines that were not to be asked about again that day:
+
+     do_both: ["Example Add-on > Core > Plank"]
+
+   IN THE DRAFT: draft.both = [coverText, ...] and draft.overlap = [{ exercise, lines: [coverText, ...] }], kept on the device
+   with the sets. What is saved from them is noteLists(draft, rows).
 
    AN OVERLAP (findOverlaps gives one for each exercise, in the day's own order):
      { key, name, others: [{ plan, day, dose, line }], mine: 'the dose as my plan has it',
@@ -22,6 +26,10 @@
          sets, target      "Do it once"; target is null when the targets cannot be compared
          asWritten         every plan has the very same lines, so they stay as they are
          options: [target] then, the targets to pick from, mine first; else []
+         blocks: [{ plan, items, lines }]   only when a plan has the exercise on more than one
+                           line and they differ (a warm-up, then heavier sets). Then a pick is
+                           one plan's lines, kept whole and in order, and `options` names them
+         suggested         on hold, the block that is clearly easier than every other, or null
          why               one sentence for the card
          held              why it is on hold after a pain check ('pain 4'), or ''
        pending: false  the other plan's was logged earlier today
@@ -44,8 +52,8 @@ const same = (a, b) => squash(a) === squash(b);
 const coverText = (plan, day, exercise) => [plan, day, exercise].map(v => text(v).trim()).join(' > ');
 const setsOf = (w, exercise) => ((w && w.rows) || []).filter(r => same(r.exercise, exercise)).length;
 /* The note's own list. One line typed by hand with no brackets is a list of one. */
-const listOf = fm => { const v = fm && fm.also_done; return (Array.isArray(v) ? v : [v]).map(text).filter(s => s.trim()); };
-const says = (w, line) => listOf(w && w.fm).some(l => same(l, line));
+const listOf = (fm, key) => { const v = fm && fm[key || 'also_done']; return (Array.isArray(v) ? v : [v]).map(text).filter(s => s.trim()); };
+const says = (w, line, key) => listOf(w && w.fm, key).some(l => same(l, line));
 const covers = (w, plan, day, exercise) => setsOf(w, exercise) > 0 && says(w, coverText(plan, day, exercise));
 const isOwn = (w, plan, day) => same(w.fm && w.fm.plan, plan) && same(w.fm && w.fm.day, day);
 
@@ -93,6 +101,19 @@ function mergeTargets(targets, unit) {
   };
 }
 
+/* Is this block clearly easier than that one? Only when each of its sets can be set beside a
+   set of the other that asks for at least as much of everything, and something is less. The
+   sets are paired heaviest first; anything that cannot be read that way is not "clearly". */
+function clearlyEasier(a, b, unit) {
+  const sets = items => [].concat(...items.map(it => Array(countOf(it, unit)).fill(readTarget(it.target, unit))));
+  const x = sets(a), y = sets(b), all = x.concat(y);
+  if (x.length > y.length || !all.every(r => r && r.kind === all[0].kind && r.rest === all[0].rest && (r.kg === null) === (all[0].kg === null))) return false;
+  const order = (p, q) => q.kg - p.kg || q.high - p.high || q.low - p.low;
+  x.sort(order); y.sort(order);
+  const sum = r => r.kg + r.high + r.low;
+  return x.every((r, i) => r.kg <= y[i].kg && r.high <= y[i].high && r.low <= y[i].low) && (x.length < y.length || x.some((r, i) => sum(r) < sum(y[i])));
+}
+
 /* ---- finding them ---- */
 
 const dose = it => rxLabel(it) || rxLabel({ sets: itemSets(it), target: it.target });
@@ -102,6 +123,11 @@ const countOf = (it, unit) => (unit === 'km' ? it.sets || 1 : itemSets(it));
 const linesFor = (day, name) => ((day && day.items) || []).filter(it => same(it.exercise, name));
 const total = (items, unit) => items.reduce((n, it) => n + countOf(it, unit), 0);
 
+function whyBlocks(suggested, held, name) {
+  if (!held) return 'The sets are not all alike, so you pick one plan’s lines.';
+  return suggested !== null ? `${name} is on hold after ${held}, so the easier plan’s lines are suggested.`
+    : `${name} is on hold after ${held}. Neither plan is clearly easier, so none is picked for you.`;
+}
 function whyText(m, sets, held, name) {
   const two = sets.length === 2;
   if (m.target === null) return `These${two ? ' two' : ''} can’t be compared, so you pick the target.${held ? ` ${name} is on hold after ${held}, so none is picked for you.` : ''}`;
@@ -133,6 +159,7 @@ function findOverlaps(o) {
     const unit = o.unitOf(name), mine = linesFor(day, name);
     const base = { key, name, mine: mine.map(dose).join(' + ') };
     const line = coverText(plan.name, day.name, name);
+    if (notes.some(w => says(w, line, 'do_both'))) continue;
     const did = again ? [] : notes.filter(w => setsOf(w, name) && text(w.fm.plan).trim() && !same(w.fm.plan, plan.name) && !asleep(w.fm.plan));
     if (did.length) {
       const note = did.find(w => says(w, line)) || did[0];
@@ -149,11 +176,23 @@ function findOverlaps(o) {
     const asWritten = mine.length > 1 && blocks.every(b => written(b) === written(mine));
     const m = asWritten ? { target: base.mine, options: [], count: '', weight: false } : mergeTargets([].concat(...blocks).map(x => x.target), unit);
     const held = o.held(name) || '';
+    const lines = {};
+    if (!asWritten && blocks.some(b => b.some(x => !same(x.target, b[0].target)))) {
+      const all = blocks.map((items, i) => ({ plan: i ? open[i - 1].e.plan.name : plan.name, items, lines: items.map(dose) }))
+        .filter((b, i) => blocks.findIndex(x => written(x) === written(b.items)) === i);
+      const easy = all.findIndex(b => all.every(x => x === b || clearlyEasier(b.items, x.items, unit)));
+      lines.blocks = all;
+      lines.options = all.map(b => b.lines.join(' + '));
+      lines.suggested = held && easy >= 0 ? easy : null;
+      lines.target = null; lines.sets = null;
+      lines.why = whyBlocks(lines.suggested, held, name);
+    }
     out.push({
       ...base, pending: true, held, asWritten, target: m.target, options: m.options,
       sets: blocks.every(b => b.length === 1 && b[0].sets == null) ? null : Math.max(...counts),
       why: whyText(m, counts, held, name),
       others: open.map(({ e, items }) => ({ plan: e.plan.name, day: e.day.name, dose: items.map(dose).join(' + '), line: coverText(e.plan.name, e.day.name, items[0].exercise) })),
+      ...lines,
     });
   }
   return out;
@@ -162,8 +201,9 @@ function findOverlaps(o) {
 /* ---- the choice, and the session it makes ---- */
 
 /* Once, unless told otherwise. Targets that cannot be compared start on this plan's own;
-   on hold nobody can say that is not the harder one, so none is chosen. */
-const defaultChoice = x => ({ once: true, pick: x.pending && x.options.length && !x.held ? 0 : null });
+   on hold nobody can say that is not the harder one, so none is chosen, unless one plan's
+   lines are clearly the easier. */
+const defaultChoice = x => ({ once: true, pick: !x.pending || !x.options.length ? null : !x.held ? 0 : x.blocks ? x.suggested : null });
 const choiceOf = (x, choices) => (choices && choices[x.key]) || defaultChoice(x);
 const targetOf = (x, c) => (x.target === null ? x.options[c.pick] : x.target);
 const isReady = (list, choices) => list.every(x => { const c = choiceOf(x, choices); return !c.once || !x.pending || targetOf(x, c) !== undefined; });
@@ -174,14 +214,16 @@ function dayFor(day, list, choices) {
   for (const it of day.items || []) {
     const x = list.find(y => y.key === squash(it.exercise));
     const c = x && choiceOf(x, choices);
-    if (!x || !c.once || x.asWritten) { items.push(it); continue; }
+    if (!x || !c.once || x.asWritten || (x.blocks && c.pick === 0)) { items.push(it); continue; }
     if (!x.pending || put.has(x.key)) continue;
     put.add(x.key);
+    if (x.blocks) { items.push(...((x.blocks[c.pick] || x.blocks[0]).items).map(line => ({ ...line, exercise: it.exercise }))); continue; }
     items.push({ ...it, sets: x.sets, target: targetOf(x, c) || '' });
   }
   return { ...day, items };
 }
 const draftOverlap = (list, choices) => list.filter(x => x.pending && choiceOf(x, choices).once).map(x => ({ exercise: x.name, lines: x.others.map(y => y.line) }));
+const draftBoth = (list, choices) => [].concat(...list.filter(x => x.pending && !choiceOf(x, choices).once).map(x => x.others.map(y => y.line)));
 /* What today's notes still have to say: [{ note, lines }]. */
 function linesToCount(list, choices) {
   const out = [];
@@ -207,6 +249,13 @@ function plainOverlap(raw) {
 function alsoDone(draft, rows) {
   if (!draft || draft.pickedDate) return [];
   return [].concat(...plainOverlap(draft.overlap).filter(x => setsOf({ rows }, x.exercise)).map(x => x.lines));
+}
+/* draft.both from whatever the device holds. */
+const plainLines = raw => (Array.isArray(raw) ? raw : []).filter(l => typeof l === 'string' && l.trim());
+/* Both lists as saveWorkout takes them, only those that say something. */
+function noteLists(draft, rows) {
+  const also = alsoDone(draft, rows), both = draft && !draft.pickedDate ? plainLines(draft.both) : [];
+  return { ...(also.length ? { also_done: also } : {}), ...(both.length ? { do_both: both } : {}) };
 }
 /* A note's list with these lines on the end, or null when it says them all already. */
 function withLines(fm, lines) {
@@ -255,6 +304,6 @@ function questLines(lines, notes) {
 }
 
 module.exports = {
-  coverText, covers, mergeTargets, findOverlaps, defaultChoice, choiceOf, isReady, dayFor, draftOverlap, linesToCount,
-  plainOverlap, alsoDone, withLines, coveredIn, questLines,
+  coverText, covers, mergeTargets, findOverlaps, defaultChoice, choiceOf, isReady, dayFor, draftOverlap, draftBoth, linesToCount,
+  plainOverlap, plainLines, alsoDone, noteLists, withLines, coveredIn, questLines,
 };

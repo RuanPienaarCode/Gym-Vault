@@ -131,6 +131,21 @@ t.check('on hold after a pain check: none is picked, and Start waits for one', a
   await log({ plans: odd(), workouts: [old] });
   assert.strictEqual(btn(sheet().contentEl, /^Pick a target first$/).disabled, true);
 });
+const warm = () => [F.MAIN('- Plank | 1 x 20s\n- Plank | 3 x 45s'), F.ADDON('- Plank | 2 x 30s\n- Dead Bug | 2 x 8')];
+t.check('a warm-up line and heavier sets: both plans\' lines are on the card, and the picked ones start as written', async () => {
+  const b = await setup({ plans: warm() });
+  assert.deepStrictEqual(cards(page(b))[0].querySelectorAll('.gv-both-line').map(c => [c.textContent, c.getAttribute('aria-pressed')]), [['Example Plan1 × 20s3 × 45s', 'true'], ['Example Add-on2 × 30s', 'false']]);
+  tap(page(b), /^Start session$/); assert.deepStrictEqual(sets(b), [['Plank', 1, '20s'], ['Plank', 3, '45s']]);
+  assert.deepStrictEqual(draft(b).overlap, OVER);
+  const c = await setup({ plans: warm() });
+  tap(cards(page(c))[0], /^Example Add-on/); tap(page(c), /^Start session$/);
+  assert.deepStrictEqual(sets(c), [['Plank', 2, '30s']]);
+});
+t.check('on hold, the clearly easier plan\'s lines say Suggested', async () => {
+  const old = { ...F.note(addDays(todayISO(), -3), 'Example Plan', 'Lower A', F.rows('Plank', 1, { seconds: '30' })), pain: [{ exercise: 'Plank', score: 4, area: '', sharp: false, nerve: false }] };
+  const b = await setup({ plans: [F.MAIN('- Plank | 2 x 30s\n- Plank | 3 x 45s'), F.ADDON('- Plank | 2 x 30s')], workouts: [old] });
+  assert.deepStrictEqual(cards(page(b))[0].querySelectorAll('.gv-both-line').map(c => [/Suggested/.test(c.textContent), c.getAttribute('aria-pressed')]), [[false, 'false'], [true, 'true']]);
+});
 t.check('the set dial follows the choice', async () => {
   const b = await setup();
   tap(page(b), /One more set of every exercise/); tap(cards(page(b))[0], /^Do both$/); tap(cards(page(b))[0], /^Do it once$/);
@@ -230,6 +245,20 @@ t.check('the choice survives the app being closed in the middle', async () => {
   assert.deepStrictEqual(draft(c).overlap, OVER);
   c.ctx.nav('log'); await finish(c);
   assert.deepStrictEqual(c.saved[0].also_done, [F.LINE]);
+});
+
+t.check('"Do both" is saved with the session, also after the app was closed, and the second plan does not ask', async () => {
+  const storage = H.makeStorage();
+  const b = await setup({ storage }); tap(cards(page(b))[0], /^Do both$/); tap(page(b), /^Start session$/);
+  draft(b).entries[1].sets[0].done = true; b.ctx.persistDraft();
+  const c = await boot({ storage });
+  c.ctx.nav('log'); await finish(c);
+  assert.deepStrictEqual([c.saved[0].do_both, 'also_done' in c.saved[0]], [[F.LINE], false]);
+  const note = doneNote(); note.fm.do_both = c.saved[0].do_both;
+  const d = await setup({ workouts: [note] }, 1);
+  assert.strictEqual(cards(page(d)).length, 0);
+  tap(page(d), /^Start session$/); assert.deepStrictEqual(sets(d), [['Plank', 2, '30s'], ['Dead Bug', 2, '8']]);
+  await log({ workouts: [note] }, 1); assert.ok(!sheet(), 'nor before the log');
 });
 
 /* ---- afterwards ---- */

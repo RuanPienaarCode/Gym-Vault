@@ -10128,6 +10128,16 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-app .gv-both .gv-chip { min-height: 44px; max-width: 100%; white-space: normal; text-align: left; }
 .gv-both-why { margin: 0; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
 .gv-both-each { display: grid; gap: 2px; margin: 0; font-size: var(--gv-fs-13); line-height: 1.4; color: var(--gv-ink-dim); overflow-wrap: anywhere; }
+/* each plan's own lines, one block to a button */
+.gv-both-lines { display: grid; gap: var(--gv-sp-8); }
+.gv-app button.gv-both-line { position: relative; display: grid; justify-items: start; gap: 2px; width: 100%; height: auto; min-height: 56px; margin: 0; padding: 10px 40px 10px 12px; background: var(--gv-surface); border: 1px solid var(--gv-line-2); border-radius: 0; box-shadow: none; color: var(--gv-ink); font-family: var(--gv-body); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.gv-app.gv-skin-calm button.gv-both-line { border-radius: var(--gv-calm-radius); }
+.gv-app button.gv-both-line.on { border-color: var(--gv-ink); }
+.gv-both-linename { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: var(--gv-fs-15); font-weight: 400; line-height: 1.3; color: var(--gv-ink-dim); }
+.gv-both-dose { font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.gv-both-tag { padding: 2px 6px; border: 1px solid var(--gv-line-2); font-size: var(--gv-fs-13); font-weight: 700; line-height: 1.3; color: var(--gv-ink); }
+.gv-both-tick { position: absolute; right: 12px; top: 12px; }
+.gv-both-tick svg { width: 20px; height: 20px; }
 .gv-sheet-both .gv-both:first-child { margin-top: 0; }
 .gv-both-done { display: flex; align-items: center; gap: 6px; margin: var(--gv-sp-8) 0 0; font-size: var(--gv-fs-15); line-height: 1.35; color: var(--gv-ink); }
 /* on an "Also today" card: a row of its own, under the name and the buttons */
@@ -10140,6 +10150,7 @@ body .gv-app input.gv-wb-free { width: 100%; }
 
 @supports selector(:focus-visible) {
   .gv-app .gv-chip:focus-visible { outline: 2px solid var(--gv-lime-deep); outline-offset: 2px; }
+  .gv-app button.gv-both-line:focus-visible { outline: 3px solid var(--gv-ink); outline-offset: 2px; }
   .gv-app button.gv-pain-pt:focus-visible { outline: 3px solid var(--gv-ink); outline-offset: -2px; }
   .theme-dark .gv-app .gv-chip:focus-visible { outline-color: var(--gv-lime); }
 }

@@ -30,7 +30,7 @@ const { motionPref, setMotionPref } = require('./motion-count');
 const rewardsFlow = require('./rewards-flow');
 const { isOpenEnded } = require('./counter-target');
 const { recordedOnly, isRecorded, answerFor, setAnswer } = require('./pain');
-const { alsoDone } = require('./overlap');
+const { noteLists } = require('./overlap');
 const { askSlot } = require('./pain-ui');
 
 /* THE NOTE BEHIND A PLAN LINE, by the rule data.findMissingExercises uses: the name
@@ -87,6 +87,8 @@ function startDraft(ctx, plan, day, opts) {
     entries,
     /* "Do it once", chosen before the start: the other plans' lines (overlap.js). */
     ...(opts && opts.overlap && opts.overlap.length ? { overlap: opts.overlap } : {}),
+    /* "Do both": what the second plan is not asked about again today. */
+    ...(opts && opts.both && opts.both.length ? { both: opts.both } : {}),
   };
   /* Starting a session is the second chance for an award that failed to save (rewards-flow.js). */
   try { rewardsFlow.retryPending(ctx, 'start'); } catch (e) { /* never in the way of a session */ }
@@ -930,12 +932,12 @@ async function finishSession(ctx, draft) {
   if (draft.finishing) return;
   draft.finishing = true;
   const duration_min = savedMinutes(draft);
-  /* The other plans it counts for: only an exercise with a saved set (overlap.js). */
-  const also = alsoDone(draft, rows);
   let path;
   try {
     path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows, weightUnit: draft.weightUnit,
-      ...(pain.length ? { pain } : {}), ...(also.length ? { also_done: also } : {}) });
+      ...(pain.length ? { pain } : {}), 
+      /* What it says of the other plans of the day (overlap.js). */
+      ...noteLists(draft, rows) });
   } catch (e) {
     draft.finishing = false;
     ctx.notice(`could not save the session (${e.message || e})`);

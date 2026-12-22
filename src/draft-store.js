@@ -27,7 +27,7 @@
 
 const { setCounts } = require('./stats');
 const { recordedOnly } = require('./pain');
-const { plainOverlap } = require('./overlap');
+const { plainOverlap, plainLines } = require('./overlap');
 
 /* Under Obsidian's own API the stored key becomes `<appId>-gym-app-draft`. */
 const STORE_KEY = 'gym-app-draft';
@@ -242,8 +242,9 @@ function snapshotDraft(draft, now) {
   /* The pain answers given so far (pain.js). An answer with no set done is worth keeping. */
   if (pain.length) out.pain = pain;
   /* The other plans this session counts for (overlap.js). */
-  const overlap = plainOverlap(draft.overlap);
+  const overlap = plainOverlap(draft.overlap), both = plainLines(draft.both);
   if (overlap.length) out.overlap = overlap;
+  if (both.length) out.both = both;
   return { v: STORE_VERSION, savedAt: at, draft: out };
 }
 
@@ -272,8 +273,9 @@ function restoreDraft(raw, now) {
   if (isUnit(d.weightUnit)) out.weightUnit = d.weightUnit;
   if (live) out.live = live;
   if (pain.length) out.pain = pain;
-  const overlap = plainOverlap(d.overlap);
+  const overlap = plainOverlap(d.overlap), both = plainLines(d.both);
   if (overlap.length) out.overlap = overlap;
+  if (both.length) out.both = both;
   return out;
 }
 

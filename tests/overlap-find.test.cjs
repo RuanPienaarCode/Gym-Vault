@@ -123,11 +123,40 @@ t.check('targets that cannot be compared show both, mine first and chosen', () =
   assert.deepStrictEqual(O.defaultChoice(merged('- Push-ups | 3 x submax', '- Push-ups | 4 x 12')), { once: true, pick: 0 });
   assert.deepStrictEqual(once('- Push-ups | 3 x submax', '- Push-ups | 4 x Submax'), [4, 'submax'], 'the same words are the same target');
 });
-t.check('an exercise on two lines of one plan is one block', () => {
-  assert.deepStrictEqual(once('- Plank | 2 x 40s\n- Goblet Squat | 3 x 10\n- Plank | 2 x 20s', '- Plank | 3 x 30s'), [4, '20s']);
-  const main = F.MAIN('- Plank | 2 x 40s\n- Goblet Squat | 3 x 10\n- Plank | 2 x 20s'), add = F.ADDON();
-  const list = find([main, add], main);
-  assert.deepStrictEqual(O.dayFor(main.model.days[0], list, {}).items.map(i => [i.exercise, i.sets, i.target]), [['Plank', 4, '20s'], ['Goblet Squat', 3, '10']]);
+/* Health Bot's answer of 22 Dec 2026: one plan's lines, kept whole. Before that, the easiest
+   target was used for every set, warm-up or not. */
+const WARM = '- Goblet Squat | 1 x 5 @ 12kg\n- Goblet Squat | 3 x 8 @ 24kg';
+const linesOf = (day, list, c) => O.dayFor(day, list, c).items.map(i => [i.exercise, i.sets, i.target]);
+t.check('a plan with a warm-up line and heavier sets: both plans\' lines are shown, mine first and chosen', () => {
+  const x = merged(WARM, '- Goblet Squat | 3 x 10 @ 20kg');
+  assert.deepStrictEqual([x.target, x.options], [null, ['1 × 5 @ 12kg + 3 × 8 @ 24kg', '3 × 10 @ 20kg']]);
+  assert.deepStrictEqual(x.blocks.map(b => [b.plan, b.lines]), [['Example Plan', ['1 × 5 @ 12kg', '3 × 8 @ 24kg']], ['Example Add-on', ['3 × 10 @ 20kg']]]);
+  assert.deepStrictEqual(O.defaultChoice(x), { once: true, pick: 0 });
+  assert.strictEqual(x.why, 'The sets are not all alike, so you pick one plan’s lines.');
+  assert.strictEqual(merged('- Goblet Squat | 3 x 10 @ 20kg', WARM).blocks.length, 2, 'and when it is the other plan that has them');
+});
+t.check('one plan\'s lines are used as written: in order, never merged, wherever they stand', () => {
+  const main = F.MAIN('- Goblet Squat | 1 x 5 @ 12kg\n- Plank | 3 x 40s\n- Goblet Squat | 3 x 8 @ 24kg'), add = F.ADDON('- Goblet Squat | 1 x 6 @ 10kg\n- Goblet Squat | 2 x 10 @ 20kg');
+  const day = main.model.days[0], list = find([main, add], main), pick = i => ({ [list[0].key]: { once: true, pick: i } });
+  assert.deepStrictEqual(linesOf(day, list, pick(0)), [['Goblet Squat', 1, '5 @ 12kg'], ['Plank', 3, '40s'], ['Goblet Squat', 3, '8 @ 24kg']]);
+  assert.deepStrictEqual(linesOf(day, list, pick(1)), [['Goblet Squat', 1, '6 @ 10kg'], ['Goblet Squat', 2, '10 @ 20kg'], ['Plank', 3, '40s']]);
+  assert.strictEqual(O.draftOverlap(list, pick(1)).length, 1, 'and it counts for both');
+});
+t.check('two lines with the same target are still one block', () => {
+  assert.deepStrictEqual(once('- Plank | 2 x 40s\n- Goblet Squat | 3 x 10\n- Plank | 1 x 40s', '- Plank | 2 x 30s'), [3, '30s']);
+});
+t.check('on hold, one plan\'s lines are suggested only when they are clearly easier', () => {
+  const held = () => 'pain 4', at = (a, b) => { const x = merged(a, b, { held }); return [x.suggested, O.defaultChoice(x).pick, x.why]; };
+  const easier = 'Goblet Squat is on hold after pain 4, so the easier plan’s lines are suggested.';
+  const neither = 'Goblet Squat is on hold after pain 4. Neither plan is clearly easier, so none is picked for you.';
+  assert.deepStrictEqual(at(WARM, '- Goblet Squat | 1 x 5 @ 10kg\n- Goblet Squat | 2 x 8 @ 20kg'), [1, 1, easier]);
+  assert.deepStrictEqual(at('- Goblet Squat | 2 x 5 @ 12kg', WARM), [0, 0, easier], 'fewer sets, each no harder');
+  assert.deepStrictEqual(at(WARM, '- Goblet Squat | 3 x 10 @ 20kg'), [null, null, neither], 'lighter, but more reps');
+  assert.deepStrictEqual(at(WARM, '- Goblet Squat | 5 x 5 @ 12kg'), [null, null, neither], 'lighter, but more sets');
+  assert.deepStrictEqual(at(WARM, '- Goblet Squat | 1 x submax'), [null, null, neither], 'words nobody can weigh');
+  assert.deepStrictEqual(at(WARM, '- Goblet Squat | 1 x 5'), [null, null, neither], 'no weight written is not a light one');
+  assert.strictEqual(merged(WARM, '- Goblet Squat | 1 x 5 @ 10kg').suggested, null, 'not on hold: nothing to suggest');
+  assert.strictEqual(O.isReady([merged(WARM, '- Goblet Squat | 3 x 10 @ 20kg', { held })], {}), false, 'and the session waits for the pick');
 });
 t.check('the same lines in both plans are kept as they are written', () => {
   const lines = '- Goblet Squat | 1 x 5 @ 12kg\n- Goblet Squat | 3 x 8 @ 24kg';
@@ -185,5 +214,19 @@ t.check('what is already done is left out, unless it is done again', () => {
   assert.deepStrictEqual(O.linesToCount(list, again), []);
   w.fm.also_done = [F.LINE];
   assert.deepStrictEqual(O.linesToCount(find([main, add], add, { workouts: [w] }), {}), [], 'nothing to write twice');
+});
+t.check('"do both" is remembered for the day: the second plan does not ask again', () => {
+  const main = F.MAIN(), add = F.ADDON(), third = F.ADDON('- Plank | 4 x 20s', null, 'Second Add-on'), list = find([main, add], main);
+  const both = { [list[0].key]: { once: false, pick: null } };
+  assert.deepStrictEqual(O.draftBoth(list, both), [F.LINE]);
+  assert.deepStrictEqual(O.draftBoth(list, {}), []);
+  const w = F.note(T, 'Example Plan', 'Lower A', F.rows('Plank', 3, { seconds: '40' }));
+  assert.strictEqual(find([main, add], add, { workouts: [w] }).length, 1, 'without it, it asks');
+  w.fm.do_both = [F.LINE];
+  assert.deepStrictEqual(find([main, add], add, { workouts: [w] }), []);
+  w.fm.do_both = [F.LINE, 'Second Add-on > Core > Plank'];
+  assert.deepStrictEqual(find([main, add, third], add, { workouts: [w] }), [], 'nor about the third plan the answer was for');
+  w.fm.date = addDays(T, -1);
+  assert.strictEqual(find([main, add], add, { workouts: [w] }).length, 1, 'only for that day');
 });
 t.run('overlap-find');

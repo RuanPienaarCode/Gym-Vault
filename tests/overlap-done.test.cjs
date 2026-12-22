@@ -47,6 +47,14 @@ t.check('accepted overlap with no saved set marks nothing', async () => {
   assert.ok(!/also_done/.test(v._disk.get(NOTE)), 'and nothing is written');
   assert.strictEqual(week(F.ADDON('- Plank | 2 x 30s'), [F.note(T, 'Example Plan', 'Lower A', F.rows('Goblet Squat', 1), [F.LINE])]).doneCount, 0);
 });
+t.check('"do both" is written in the note only when it was chosen, and read back as it was', async () => {
+  const { v, io } = vault();
+  await io.saveWorkout({ ...SESSION, ...O.noteLists(draft({ overlap: [], both: [F.LINE] }), SESSION.rows) });
+  assert.deepStrictEqual((await read(io))[0].fm.do_both, [F.LINE]);
+  assert.ok(!/also_done/.test(v._disk.get(NOTE)));
+  assert.deepStrictEqual(O.noteLists(draft({ both: [F.LINE], pickedDate: true }), SESSION.rows), {}, 'a session moved to a past day says nothing');
+  assert.deepStrictEqual(O.noteLists(draft(), SESSION.rows), { also_done: [F.LINE] });
+});
 t.check('a set removed in an edit takes the mark with it, and the edit keeps the line', async () => {
   const { v, io } = vault();
   await io.saveWorkout({ ...SESSION, also_done: [F.LINE] });

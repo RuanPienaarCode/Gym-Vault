@@ -10,7 +10,7 @@ const { countLabel, sessionsOf, workoutDate } = require('./stats');
 const { rxLabel } = require('./plan-parse');
 const { todayISO, weekdayKey } = require('./dates');
 const { holdIn, why } = require('./pain');
-const { findOverlaps, choiceOf, isReady, dayFor, draftOverlap, linesToCount, withLines, coveredIn } = require('./overlap');
+const { findOverlaps, choiceOf, isReady, dayFor, draftOverlap, draftBoth, linesToCount, withLines, coveredIn } = require('./overlap');
 
 /* Everything a start needs, worked out from the choices made so far:
    { list      the cards, [] when there is nothing to say
@@ -18,7 +18,8 @@ const { findOverlaps, choiceOf, isReady, dayFor, draftOverlap, linesToCount, wit
      ready     every target is chosen
      nothing   all of it was done today, so there is no session to start
      count     what to add to today's notes when it starts
-     overlap   what the draft keeps }
+     overlap   what the draft keeps of "Do it once"
+     both      and of "Do both" }
    unitOf(name) is the exercise note's unit; `date` the day it is logged for, if chosen. */
 function prepare(ctx, plan, day, { choices, unitOf, date }) {
   const today = todayISO();
@@ -29,14 +30,14 @@ function prepare(ctx, plan, day, { choices, unitOf, date }) {
   const eff = list.length ? dayFor(day, list, choices) : day;
   return {
     list, day: eff, ready: isReady(list, choices), nothing: list.length > 0 && !eff.items.length,
-    count: linesToCount(list, choices), overlap: draftOverlap(list, choices),
+    count: linesToCount(list, choices), overlap: draftOverlap(list, choices), both: draftBoth(list, choices),
   };
 }
 
 const NOTHING_LEFT = 'Everything here is already done today.';
 /* The Start button in the cases of its own, or null: { label, off }. */
 function startState(o) {
-  if (!o.ready) return { label: 'Pick a target first', off: true };
+  if (!o.ready) return { label: o.list.some(x => x.blocks) ? 'Pick one first' : 'Pick a target first', off: true };
   if (!o.nothing) return null;
   return o.count.length ? { label: 'Count for both plans', off: false } : { label: 'All done for today', off: true };
 }
@@ -87,6 +88,19 @@ function card(x, o) {
   }
   const picking = x.target === null;
   const target = picking ? x.options[choice.pick] : x.target;
+  if (x.blocks) {
+    out.append(el('div', { class: 'gv-both-lines', role: 'group', 'aria-label': 'Whose lines' }, ...x.blocks.map((block, i) => {
+      const on = choice.pick === i;
+      const b = el('button', { class: `gv-both-line${on ? ' on' : ''}`, type: 'button', 'aria-pressed': String(on), ...key(`pick${i}`) },
+        el('span', { class: 'gv-both-linename' }, el('span', {}, block.plan), x.suggested === i ? el('span', { class: 'gv-both-tag' }, 'Suggested') : ''),
+        ...block.lines.map(l => el('span', { class: 'gv-both-dose' }, l)),
+        on ? el('span', { class: 'gv-both-tick', 'aria-hidden': 'true' }, ico('check')) : '');
+      b.addEventListener('click', () => o.set({ once: true, pick: i }));
+      return b;
+    })));
+    say(`${x.why} Counts for ${plans.length > 1 ? 'all of them' : 'both plans'}.`);
+    return out;
+  }
   out.append(el('div', { class: 'gv-both-do' }, el('span', { class: 'gv-both-big' }, x.asWritten ? x.mine :
     target === undefined ? countLabel(x.sets || 1, 'set') : rxLabel({ sets: x.sets, target }) || countLabel(x.sets || 1, 'set'))));
   if (picking) {
