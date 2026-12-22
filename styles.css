@@ -1292,7 +1292,7 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .gv-clip-on .gv-clip-wait { visibility: hidden; }
 .gv-clip-stage { position: relative; height: 300px; }
 .gv-clip-card { padding: 12px 14px 10px; }
-.gv-app .gv-clip-card .gv-clip-stage { border: 0; background: transparent; }
+.gv-app .gv-clip-card .gv-media-frame.gv-clip-stage { border: 0; background: transparent; }
 .gv-clip-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; visibility: hidden; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
 .gv-clip-on .gv-clip-legend { visibility: visible; }
 .gv-clip-key { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }

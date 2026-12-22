@@ -394,7 +394,7 @@ class GymSettingTab extends PluginSettingTab {
             const r = await downloadForOffline(this.plugin, makeIo(this.plugin));
             this.plugin.refreshViews();
             new Notice(r.saved || r.patched || r.clips
-              ? `Gym: ${r.saved} image${r.saved === 1 ? '' : 's'} downloaded, ${r.patched} note${r.patched === 1 ? '' : 's'} updated${r.clips ? `, ${r.clips} clip${r.clips === 1 ? '' : 's'} downloaded` : ''}${r.failed ? `, ${r.failed} failed (try again online)` : ''}.`
+              ? `Gym: ${r.saved} image${r.saved === 1 ? '' : 's'} downloaded, ${r.patched} note${r.patched === 1 ? '' : 's'} updated${r.clips ? `, ${r.clips} clip file${r.clips === 1 ? '' : 's'} downloaded` : ''}${r.failed ? `, ${r.failed} failed (try again online)` : ''}.`
               : r.failed ? `Gym: downloads failed (${r.failed}) — are you online?` : 'Gym: all images are already local.', 7000);
           } catch (e) {
             new Notice(`Gym: download failed (${e.message || e})`, 6000);

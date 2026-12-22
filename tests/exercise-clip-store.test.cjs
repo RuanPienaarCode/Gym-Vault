@@ -94,6 +94,16 @@ const check = async (name, fn) => {
     assert.strictEqual(sheets(p).length, 1);
     assert.strictEqual(S.keptSheet(p, dark), f);
   });
+  await check('K5b the folders may be there under another letter case: kept in them, and found again', async () => {
+    const p = plugin(), v = p.app.vault;
+    await v.createFolder('Gym/attachments');
+    const make = v.createFolder, save = v.createBinary, parent = q => { if (!v.files.has(q.slice(0, q.lastIndexOf('/')))) throw new Error('ENOENT ' + q); };
+    v.createFolder = async q => { parent(q); return make(q); }; v.createBinary = async (q, b) => { parent(q); return save(q, b); };
+    const f = await S.fetchSheet(p, dark);
+    assert.ok(/^Gym\/attachments\/Exercise clips\/deadbug/.test(f.path), f.path);
+    assert.ok(p._ownWrites.has(f.path)); assert.strictEqual(S.keptSheet(p, dark), f);
+    await S.fetchSheet(p, dark); assert.strictEqual(asked.length, 1);
+  });
   await check('K6 offline download: one body, both themes, only the exercises that show a clip', async () => {
     const p = plugin({ exerciseBody: 'female' });
     const was = C.LARGE.farmer; C.LARGE.farmer = { w: 434, h: 1028, bytes: { male: 2000, female: 2002 } };   // never the large ones

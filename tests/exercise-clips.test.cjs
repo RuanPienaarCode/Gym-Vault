@@ -102,6 +102,8 @@ check('R9 a starter picture that "Download images" stored is still a starter pic
   const kept = u => `[[Attachments/Dead Bug/${urlKey(u)}.jpg]]`;
   assert.ok(C.clipFor(ex('Dead Bug', [kept(FED + 'Dead_Bug/0.jpg'), kept(FED + 'Dead_Bug/1.jpg')])));
   assert.ok(C.clipFor(ex('Dead Bug', `Gym/Attachments/Dead Bug/${urlKey(FED + 'Dead_Bug/0.jpg')}.jpg`)), 'the older absolute path');
+  assert.ok(C.clipFor(ex('Dead Bug', `[[${urlKey(FED + 'Dead_Bug/0.jpg')}.jpg]]`)), 'the short link Obsidian may write after a move');
+  assert.strictEqual(C.clipFor(ex('Dead Bug', '[[me.jpg]]')), null);
   assert.strictEqual(C.clipFor(ex('Dead Bug', kept('https://example.test/mine.jpg'))), null, 'a downloaded picture from the user\'s own link is theirs');
 });
 

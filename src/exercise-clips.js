@@ -91,7 +91,7 @@ function largeSheetFor(clip, settings) {
 function isStock(clip, value, sizeOf) {
   const v = String(value).trim();
   if (/^https?:/i.test(v)) return isSeedMediaUrl(v) || clip.stock.some(([url]) => url === v);
-  const m = /([^/\\|\]]+)\.(?:jpe?g|png|webp|gif)(?:\|[^\]]*)?(?:\]\])?$/i.exec(v);
+  const m = /([^/\\|[\]]+)\.(?:jpe?g|png|webp|gif)(?:\|[^\]]*)?(?:\]\])?$/i.exec(v);
   if (!m) return false;
   if (clip.stock.some(([url]) => urlKey(url) === m[1])) return true;
   if (!/^\d$/.test(m[1]) || typeof sizeOf !== 'function') return false;

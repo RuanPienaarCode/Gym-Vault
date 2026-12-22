@@ -157,6 +157,15 @@ check('V2c viewer, the photos will not load: never a blank stage, and the clip i
   H.click(vlabel('Show the original photos')); assert.ok(says()); m.close();
 });
 
+check('V2d the Movement button goes grey while it has the focus: the focus moves to the viewer, so the keys still work', async () => {
+  net.mode = 'wait';
+  const m = viewer({ start: 'photos' }); let on = null; m.modalEl.focus = () => { on = 'viewer'; };
+  const n = vlabel('Show the movement');
+  try { H.document.activeElement = n; H.click(n); } finally { H.document.activeElement = null; }
+  assert.ok(n.disabled); assert.strictEqual(on, 'viewer');
+  m.close(); net.waiting.forEach(f => f()); await settle();
+});
+
 check('V3 viewer under reduced motion opens on the still frame; Play still works', async () => {
   X.reduceMotion();
   const m = viewer(); await settle(); H.advance(3000);
@@ -178,6 +187,13 @@ check('E1 exercise page: the clip with its key, photos one tap away, nothing lef
   b.ctx.nav('dashboard'); await settle(); assert.strictEqual(imgs.live.length, 0); assert.strictEqual(X.ios.filter(i => i.connected).length, 0);
 });
 
+check('E1b exercise page: no box inside the card, in any style', () => {
+  const cx = require('./css-cascade.js'), rules = cx.load();
+  for (const skin of ['apex', 'lockin', 'floor', 'editorial', 'calm']) for (const theme of ['theme-dark', 'theme-light']) {
+    const chain = cx.chainOf([`body.${theme}`, `div.gv-app.gv-skin-${skin}`, 'main.gv-page', 'div.gv-mm-block', 'div.gv-card.gv-clip-card', 'div.gv-media-frame.gv-clip-stage[role=button]']);
+    assert.strictEqual(cx.declarationsFor(chain, ['border'], rules)[0].decl.value, '0', `${skin} ${theme}`);
+  }
+});
 check('E2 exercise page: offline keeps the photos; own picture and no clip are today\'s page', async () => {
   net.mode = 'fail';
   let b = await boot(null, STOCK); b.ctx.nav('exercise', { exercise: 'Dead Bug' }); see(); await settle();

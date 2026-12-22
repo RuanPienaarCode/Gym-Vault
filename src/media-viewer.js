@@ -331,7 +331,9 @@ class MediaViewerModal extends Modal {
     if (!this.tagEl) return;
     this._syncMissing();
     if (this.modeBtn) {
-      this.modeBtn.disabled = this._waiting();
+      const wait = this._waiting();
+      if (wait && document.activeElement === this.modeBtn) this.modalEl.focus();   // a greyed button would swallow the keys
+      this.modeBtn.disabled = wait;
       clear(this.modeBtn);
       const toPhotos = this.mode === 'map';
       this.modeBtn.append(ico(toPhotos ? 'image' : 'person-standing'), el('span', {}, toPhotos ? 'Photos' : this.isClip ? 'Movement' : 'Muscle map'));

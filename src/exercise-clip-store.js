@@ -19,7 +19,8 @@ const failedAt = new Map();   // vault path -> when
 const inFlight = new Map();   // vault path -> the one download running
 
 const attachments = plugin => `${normalizePath((plugin.settings || {}).gymFolder || 'Gym')}/Attachments`;
-const sheetPath = (plugin, sheet) => `${attachments(plugin)}/${FOLDER}/${sheet.file.replace(/\.webp$/, `.${CLIPS_VERSION}.webp`)}`;
+const sheetName = sheet => sheet.file.replace(/\.webp$/, `.${CLIPS_VERSION}.webp`);
+const sheetPath = (plugin, sheet) => `${attachments(plugin)}/${FOLDER}/${sheetName(sheet)}`;
 
 /* The stored sheet's file, or null when it is missing or not whole. */
 function keptSheet(plugin, sheet) {
@@ -43,13 +44,14 @@ function isWholeSheet(res, sheet) {
   return v.getUint32(0) === 0x52494646 && v.getUint32(8) === 0x57454250 && v.getUint32(4, true) + 8 === buf.byteLength;
 }
 
-async function download(plugin, sheet, path) {
+async function download(plugin, sheet) {
   const vault = plugin.app.vault, own = p => markOwnWrite(plugin, p);
   const res = await requestUrl({ url: sheet.url, throw: true });
   if (!isWholeSheet(res, sheet)) throw new Error('the response was not the whole clip');
-  await ensureFolderAt(vault, normalizePath((plugin.settings || {}).gymFolder || 'Gym'), own);
-  await ensureFolderAt(vault, attachments(plugin), own);
-  await ensureFolderAt(vault, `${attachments(plugin)}/${FOLDER}`, own);
+  /* each folder may be there under another letter case: write into the one that is */
+  const root = await ensureFolderAt(vault, normalizePath((plugin.settings || {}).gymFolder || 'Gym'), own);
+  const kept = await ensureFolderAt(vault, `${root}/Attachments`, own);
+  const path = `${await ensureFolderAt(vault, `${kept}/${FOLDER}`, own)}/${sheetName(sheet)}`;
   own(path);
   const there = existingAtIn(vault, path);
   if (there) await vault.modifyBinary(there, res.arrayBuffer);
@@ -68,7 +70,7 @@ function fetchSheet(plugin, sheet, opts) {
   if (have) return Promise.resolve(have);
   if (inFlight.has(path)) return inFlight.get(path);
   if (!o.again && recentlyFailed(plugin, sheet)) return Promise.reject(new Error('the clip could not be downloaded a moment ago'));
-  const p = download(plugin, sheet, path).then(
+  const p = download(plugin, sheet).then(
     file => { inFlight.delete(path); failedAt.delete(path); return file; },
     e => { inFlight.delete(path); noteFailure(plugin, sheet); console.error('gym-vault clip', sheet.url, e); throw e; });
   inFlight.set(path, p);
