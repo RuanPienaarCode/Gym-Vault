@@ -16,7 +16,7 @@
    usually come from different sets, and "160 kg" glued to "14 reps" would be a
    lift nobody did (best1RM's rule). */
 
-const { forEachExerciseRow, num, workoutDate, setWeight, liftedWeight, claimableKinds } = require('./stats');
+const { forEachExerciseRow, num, workoutDate, setWeight, liftedWeight, positive, claimableKinds } = require('./stats');
 const { fmtShort } = require('./dates');
 const { fmtSeconds, el } = require('./dom');
 const { weightText } = require('./units');
@@ -40,7 +40,7 @@ function exerciseRecap(workouts, exercise) {
     any = true;
     /* 0 reps is no best, as 0 kg is no load (setWeight): a row of "0" reps never makes a
        Most reps line, and never prints as "0 × 60 kg" beside a weight (audit 5 Dec 2026). */
-    const rp = num(r.reps) > 0 ? num(r.reps) : null, wt = setWeight(r), sc = num(r.seconds);
+    const rp = num(r.reps) > 0 ? num(r.reps) : null, wt = setWeight(r), sc = positive(r.seconds);
     /* A weight tried for 0 reps never outranks one that was lifted (stats.liftedWeight). */
     const lifted = liftedWeight(r) !== null;
     if (wt !== null && (best === null || (lifted && !bestLifted) || (lifted === bestLifted && (wt > best.weight || (wt === best.weight && (rp || 0) > (best.reps || 0)))))) { best = { weight: wt, reps: rp }; bestLifted = lifted; }

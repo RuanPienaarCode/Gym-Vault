@@ -5,7 +5,7 @@
 
 const { el, ico, fmt, fmtSeconds, clickableCard, statTile, emptyLine } = require('./dom');
 const { WEEKDAYS, WEEKDAY_LABELS, startModes } = require('./constants');
-const { weightUnit } = require('./units');
+const { weightUnit, unitLabel } = require('./units');
 const { todayISO, weekdayKey, fmtShort, ISO_DATE } = require('./dates');
 const { sameName, workoutDates, sessionDates, workoutDate, weekStreak, sessionCount, sessionsInWeek, goalCurrent, goalProgress, sessionSets, countLabel, countNoun } = require('./stats');
 const { streakFlame } = require('./streak-flame');
@@ -600,7 +600,9 @@ function render(ctx, root) {
     for (const { g, current, p } of ranked) {
       const isDur = g.fm.metric === 'exercise-duration';
       const cur = isDur ? fmtSeconds(current) : fmt(current);
-      const tgt = isDur ? fmtSeconds(g.fm.target) : fmt(g.fm.target);
+      /* A weight goal in the other unit says which. */
+      const u = g.weightUnit && g.weightUnit !== weightUnit(settings) ? ` ${unitLabel(g.weightUnit)}` : '';
+      const tgt = isDur ? fmtSeconds(g.fm.target) : fmt(g.fm.target, u);
       wrap.append(clickableCard(
         { class: 'gv-goal-mini', 'aria-label': `${g.name}: ${cur} of ${tgt} — open Goals` },
         () => ctx.nav('goals'),

@@ -46,10 +46,12 @@ const timing = require('./timing');
 const { openTimingSheet, saveTimingDefaults } = require('./timing-sheet');
 const timerState = require('./timer-state');
 const { classifyKind, liveBest, recordPrompt, fitsCeiling, pbTarget, pbDelta, marginText, pctText } = require('./progress');
-const { weightUnit, unitLabel, unitWord, weightStep, aimText, lastWeight } = require('./units');
+const { weightUnit, unitLabel, unitWord, weightStep, aimText, lastWeight, workoutsIn } = require('./units');
 /* The lifter's weight unit (issue #29): what the weight box, its stepper and
    every weight on these screens are labelled in. Never a conversion. */
-const liftUnit = ctx => weightUnit(ctx && ctx.settings);
+const liftUnit = ctx => ((ctx && ctx.state && ctx.state.logDraft) || {}).weightUnit || weightUnit(ctx && ctx.settings);
+/* Saved history in that unit: ctx.data is read in the setting's. */
+const historyOf = ctx => workoutsIn(ctx.data.workouts, weightUnit(ctx.settings), liftUnit(ctx));
 const chrome = require('./live-chrome');
 const lines = require('./session-lines');
 
@@ -121,7 +123,7 @@ function render(ctx, root) {
          soft line shown when a remembered start could not begin. */
       motionOn: false, motionChoices: {}, motionKey: '', motionHint: '', stopMotion: null, motionStart: null,
       hold: null, holdFor: null,
-      workoutsAtStart: ctx.data.workouts, // snapshot: never includes THIS session's own rows (they aren't saved until Finish)
+      workoutsAtStart: historyOf(ctx), // snapshot: never includes THIS session's own rows (they aren't saved until Finish)
       metGoals: tally.metGoals,
       /* [{key, exercise, kind, val, prev}] — every best broken this session,
          with what it beat.
@@ -1627,12 +1629,13 @@ function focusMode(ctx) {
 }
 
 function lastWeightForExercise(ctx, name) {
-  for (let i = ctx.data.workouts.length - 1; i >= 0; i--) {
-    const rows = ctx.data.workouts[i].rows || [];
+  const workouts = historyOf(ctx);
+  for (let i = workouts.length - 1; i >= 0; i--) {
+    const rows = workouts[i].rows || [];
     for (let j = rows.length - 1; j >= 0; j--) {
       const r = rows[j];
       if (!sameName(r.exercise, name)) continue;
-      const wt = lastWeight(ctx.data.workouts[i], r);
+      const wt = lastWeight(workouts[i], r);
       if (wt) return wt;
     }
   }
@@ -2146,11 +2149,13 @@ function checkGoalReached(ctx, sess, draft) {
   const exercises = ctx.data.exercises;
   const before = { workouts: sess.workoutsAtStart, body: ctx.data.body, weekStart: ctx.settings.weekStart, today, exercises };
   const after = { workouts: sess.workoutsAtStart.concat([syntheticWorkout]), body: ctx.data.body, weekStart: ctx.settings.weekStart, today, exercises };
-  for (const g of ctx.data.goals) {
-    if (sess.metGoals.has(g.name)) continue;
+  for (const goal of ctx.data.goals) {
+    if (sess.metGoals.has(goal.name)) continue;
+    /* These rows are in the session's unit, not the setting's. */
+    const g = goal.readUnit ? { ...goal, readUnit: liftUnit(ctx) } : goal;
     const wasMet = goalProgress(g, goalCurrent(g, before)) === 1;
     const nowMet = goalProgress(g, goalCurrent(g, after)) === 1;
-    if (!wasMet && nowMet) { sess.metGoals.add(g.name); hits.push(g); }
+    if (!wasMet && nowMet) { sess.metGoals.add(g.name); hits.push(goal); }
   }
   return hits;
 }

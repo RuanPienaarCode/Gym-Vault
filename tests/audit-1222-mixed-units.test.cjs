@@ -95,4 +95,32 @@ check('a new weight goal says its unit in its note; editing one keeps it', () =>
   assert.strictEqual(goalFm(v, {}, [], 'lb').weight_unit, 'lb');
   assert.ok(!('weight_unit' in goalFm({ ...v, metric: 'exercise-reps' }, {}, [], 'lb')));
 });
+check('a session keeps the unit it started in when the setting changes under it', async () => {
+  const { v, io, plugin, data } = await load('kg');
+  const log = loadSrc('page-log.js'), { snapshotDraft, restoreDraft } = loadSrc('draft-store.js');
+  const ctx = { data, settings: plugin.settings, state: {} };
+  log.startDraft(ctx, { name: 'P' }, { name: 'Pull', items: [{ exercise: 'Bench Press', sets: 1, target: '5 @ 100kg' }] });
+  const set = ctx.state.logDraft.entries[0].sets[0]; set.done = set.touched = true;
+  const draft = restoreDraft(JSON.parse(JSON.stringify(snapshotDraft(ctx.state.logDraft))));
+  assert.strictEqual(draft.weightUnit, 'kg', 'also after the app was closed');
+  plugin.settings.weightUnit = 'lb';
+  const path = await io.saveWorkout({ date: '2026-12-01', plan: 'P', day: 'Pull', duration_min: 1, rows: log.buildRows(draft), weightUnit: draft.weightUnit });
+  assert.match(v._disk.get(path && path.path ? path.path : path), /Weight \(kg\)[^]*\| 100 \|/);
+});
+check('history re-read in the session\'s unit is the notes\' own numbers', async () => {
+  const { workoutsIn, lastWeight } = loadSrc('units.js');
+  const { data } = await load('lb');
+  const kg = workoutsIn(data.workouts, 'lb', 'kg');
+  assert.strictEqual(kg[0].rows[0].weight_kg, '100'); assert.strictEqual(lastWeight(kg[0], kg[0].rows[0]), '100');
+  assert.strictEqual(kg[1].rows[0].weight_kg, '90.7'); assert.strictEqual(lastWeight(kg[1], kg[1].rows[0]), '90');
+});
+check('the unit of a weight goal can be corrected in its form', () => {
+  const { goalFm, goalFields } = loadSrc('page-goals.js');
+  const g = { fm: { metric: 'exercise-weight', exercise: 'Bench Press', target: 225 }, weightUnit: 'kg' };
+  const f = goalFields({ data: { exercises: [] }, settings: { weightUnit: 'lb' } }, g).find(x => x.key === 'weight_unit');
+  assert.strictEqual(f.value, 'kg');
+  const v = { metric: 'exercise-weight', exercise: 'Bench Press', target: '225', start_value: '', direction: 'increase', weight_unit: 'lb' };
+  assert.strictEqual(goalFm(v, g.fm, undefined, 'kg').weight_unit, 'lb');
+  assert.ok(!goalFields({ data: { exercises: [] }, settings: {} }, { fm: { metric: 'exercise-reps' } }).some(x => x.key === 'weight_unit'));
+});
 run('audit-1222 mixed units');

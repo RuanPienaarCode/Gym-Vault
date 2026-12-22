@@ -258,8 +258,8 @@ pairs with the Olive accent, are also there).
   written in the other unit is converted for the weight box (see *Plan
   format*). Body weight, the Body Log and BMI stay metric.
 
-  You can switch at any time, but finish the session you are in first. Sets
-  logged in the other unit are converted when they are shown and compared
+  You can switch at any time. A session you are in keeps the unit it started in.
+  Sets logged in the other unit are converted when they are shown and compared
   (100 kg reads as 220.5 lb), so your bests, estimated 1RM, totals and
   last-time weights stay right. A weight goal stays in the unit you set it in.
 

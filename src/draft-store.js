@@ -81,6 +81,7 @@ function countedElapsedMs(draft, now) {
 const SET_FIELDS = ['reps', 'weight_kg', 'seconds', 'distance_km', 'minutes'];
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+const isUnit = u => u === 'kg' || u === 'lb';
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const str = v => (typeof v === 'string' ? v : '');
 /* A figure is a string the user typed or a number the plan prefilled. Anything
@@ -231,6 +232,8 @@ function snapshotDraft(draft, now) {
   const at = finite(now) ? now : Date.now();
   const idle = (finite(draft.idleMs) ? draft.idleMs : 0) + (finite(draft.activeAt) ? staleGapMs(draft.activeAt, at) : 0);
   if (idle > 0) out.idleMs = idle;
+  /* What the weights were typed in: the setting can change while the app is closed. */
+  if (isUnit(draft.weightUnit)) out.weightUnit = draft.weightUnit;
   if (live) out.live = live;
   return { v: STORE_VERSION, savedAt: at, draft: out };
 }
@@ -256,6 +259,7 @@ function restoreDraft(raw, now) {
   const out = { date: d.date, plan: str(d.plan), day: str(d.day), startedAt, entries };
   if (d.pickedDate === true) out.pickedDate = true;
   if (finite(d.idleMs) && d.idleMs > 0) out.idleMs = d.idleMs;
+  if (isUnit(d.weightUnit)) out.weightUnit = d.weightUnit;
   if (live) out.live = live;
   return out;
 }

@@ -76,6 +76,9 @@ function startDraft(ctx, plan, day, opts) {
     plan: plan ? plan.name : '',
     day: day ? day.name : '',
     startedAt: Date.now(),
+    /* The unit this session is typed in, to the end: a changed setting (it can sync in
+       from another device) must not relabel weights already in the boxes. */
+    weightUnit: weightUnit(ctx.settings),
     entries,
   };
   /* Starting a session is the second chance for an award that failed to save (rewards-flow.js). */
@@ -90,7 +93,7 @@ function growToSchedule(ctx, draft, setsPerEntry) {
   draft.entries.forEach((entry, i) => {
     const missing = (setsPerEntry[i] || 0) - entry.sets.length;
     if (entry.distance || missing <= 0) return;
-    entry.sets.push(...makeEntry(ctx, entry.exercise, missing, entry.target).sets);
+    entry.sets.push(...makeEntry(ctx, entry.exercise, missing, entry.target, liftUnitOf(ctx, draft)).sets);
   });
 }
 
@@ -334,7 +337,7 @@ function setsInDraft(ctx, exercise, sets) {
   return ex && ex.fm && ex.fm.unit === 'km' ? 1 : Math.max(1, sets);
 }
 
-function makeEntry(ctx, exercise, sets, target) {
+function makeEntry(ctx, exercise, sets, target, liftUnit) {
   const ex = exerciseFor(ctx.data.exercises, exercise);
   const unit = ex ? ex.fm.unit : null;
   const distance = unit === 'km';
@@ -362,7 +365,7 @@ function makeEntry(ctx, exercise, sets, target) {
      the box (Ruan, 13 Dec 2026), rounded to that unit's plate step; in the
      lifter's own unit it is the number as written. units.js is the one place
      that converts, and the aim text beside the box shows both figures. */
-  const prefW = targetWeightIn(target || '', weightUnit(ctx.settings)) ?? '';
+  const prefW = targetWeightIn(target || '', liftUnit || weightUnit(ctx.settings)) ?? '';
   return {
     exercise, target: target || '', duration, weighted, distance,
     /* touched: false marks these as PREFILLS — they don't count until the
@@ -894,7 +897,7 @@ async function finishSession(ctx, draft) {
   const duration_min = savedMinutes(draft);
   let path;
   try {
-    path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows });
+    path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows, weightUnit: draft.weightUnit });
   } catch (e) {
     draft.finishing = false;
     ctx.notice(`could not save the session (${e.message || e})`);

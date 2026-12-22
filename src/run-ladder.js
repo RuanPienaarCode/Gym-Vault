@@ -58,6 +58,7 @@ function weekAtMost(ladder, cap) {
      week, km       where the plan is
      weeks          rungs on the ladder
      manual         the lifter chose a week
+     from           the date the runs count from
      done           this calendar week's long run is in the log
      calendarWeek   where the start date alone would put it (null without one) */
 function runWeek(plan, { workouts, exercises, today, weekStart }) {
@@ -95,15 +96,17 @@ function runWeek(plan, { workouts, exercises, today, weekStart }) {
   }
   settle(now);
   week = Math.min(week, latest(now));
-  return { week, km: ladder[week - 1], weeks, manual: !!chosen, done: !!doneIn, calendarWeek: start ? ladderWeek(start, now, weeks) : null };
+  return { week, km: ladder[week - 1], weeks, manual: !!chosen, from: base, done: !!doneIn, calendarWeek: start ? ladderWeek(start, now, weeks) : null };
 }
 
 /* The same, for one planned day: null unless it is the plan's long run. */
 function runWeekOn(plan, day, o) { return isLongRunDay(day) ? runWeek(plan, o) : null; }
 
 /* The date "Repeat this week" counts from. Once this week's long run is in, the
-   repeat is next week's run; before that, it is this one. */
+   repeat is next week's run; before that, it is this one. A repeat already waiting
+   for next week stays there: counting from today would let the run just done end it. */
 function repeatFrom(state, today, weekStart) {
+  if (state.from > today) return state.from;
   return state.done ? addDays(startOfWeek(today, weekStart), 7) : today;
 }
 

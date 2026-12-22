@@ -103,6 +103,15 @@ const ask = (item, workouts, o) => P.recordPrompt(item, { plan: MAIN, workouts, 
     assert.strictEqual(on({ parallel: true }, { records: true }), false, 'an exercise note cannot switch an add-on on');
   });
 
+  await check('two notes on the last day are one session, and a weekly-challenge go is not one', () => {
+    const item = it('Push-ups', '8-15'), day = ago(3);
+    const extra = did(day, 'Push-ups', ...reps(9));
+    assert.ok(ask(item, [did(day, 'Push-ups', ...reps(10, 10, 10)), extra]));
+    const go = did(ago(1), 'Push-ups', ...reps(11)); go.fm.kind = 'challenge';
+    assert.ok(ask(item, [did(day, 'Push-ups', ...reps(10, 10, 10)), go]));
+    assert.strictEqual(ask(item, [go]), null, 'a go alone is no last session');
+  });
+
   /* ---- the live screen ---- */
   const live = async (planBody, workouts, fm, exercises) => {
     const b = await H.boot({ planBody, workouts, exercises, settings: { guideRestSeconds: 0, soundMode: 'silent' } });

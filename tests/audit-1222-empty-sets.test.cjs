@@ -75,6 +75,11 @@ const hint = b => H.page(b.ctx).querySelector('.gv-rc-hint').textContent;
     assert.deepStrictEqual(require('../src/recap').exerciseRecap(heavy, 'A').best, { weight: 60, reps: 5 }, 'the log card agrees');
   });
 
+  await check('the log card shows no Longest for a 0-second hold', () => {
+    const r = require('../src/recap').exerciseRecap([wo('2026-12-01', { exercise: 'A', seconds: '0' })], 'A');
+    assert.strictEqual(r.longest, null);
+  });
+
   let failed = 0;
   for (const [name, e] of results) { if (e) { failed++; console.log(`  FAIL ${name}\n       ${e.message}`); } else console.log(`  ok   ${name}`); }
   if (failed) { console.log(`audit-1222 empty sets: ${failed} FAILED`); process.exitCode = 1; } else console.log(`audit-1222 empty sets OK (${results.length})`);

@@ -88,6 +88,18 @@ check('updateWorkout leaves an undownloaded session note alone, and says so', as
   const r = await evicted(LOG, (io, d) => io.updateWorkout(d.workouts[0].file, { date: '2026-12-01', plan: 'A', day: 'Core', rows: [] }));
   assert.ok(r.error);
 });
+check('setActivePlan: only a main plan that stays on is named, and the switch is not called unsaved', async () => {
+  const run2 = async fm => {
+    const v = makeVault(files().map(([p, t]) => [p, p === A ? `---\n${fm}\n---\n## Core (mon)\n\n- Alpha Hold | 3 x 30s\n` : t]));
+    const io = makeIo(makePlugin(v)), d = await io.loadAll();
+    v.undownload(A); notices.length = 0;
+    assert.strictEqual(await io.setActivePlan(d.plans, d.plans.find(p => p.name === 'B')), true);
+    return notices.slice();
+  };
+  const main = await run2('active: true');
+  assert.strictEqual(main.length, 1); assert.match(main[0], /"A" hasn't downloaded.*still be switched on/); assert.doesNotMatch(main[0], /nothing was saved/);
+  assert.deepStrictEqual(await run2('parallel: true'), []);
+});
 check('a note that was never read (loaded while undownloaded) is not rebuilt from nothing', async () => {
   const v = makeVault(files(), { emptyRead: [A, EX] });
   const io = makeIo(makePlugin(v));

@@ -225,4 +225,9 @@ check('Today and the export say the same week', () => {
   assert.match(md, /Currently week 3 of 12 — target 6 km\./);
   assert.strictEqual(JSON.parse(exportMod.buildJson(r.ctx.data, { today, weekStart: 'mon', days: 0 })).plans[0].ladder_week_now, 3);
 });
+check('"Repeat this week" pressed again after the long run still repeats it', async () => {
+  const today = sat(1), from = addDays(START, 7), r = rig(through(1), { ladder_week: 1, ladder_week_from: from });
+  on(today, () => button(T.render(running, r.ctx), 'Repeat this week').click()); await null;
+  assert.deepStrictEqual(r.saved, [[1, from]]);
+});
 run('audit-1222 running ladder');

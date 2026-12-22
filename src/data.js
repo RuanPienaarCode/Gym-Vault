@@ -888,7 +888,13 @@ function makeIo(plugin) {
           return serializeFrontmatter(fm) + '\n' + body;
         });
         if (res.gone) { tell(`"${p.name}" was deleted or moved outside the app — nothing was saved.`); return; }
-        if (res.away) { away = true; tell(awayText(p.name)); return; }
+        if (res.away) {
+          away = true;
+          if (want) tell(awayText(p.name));
+          /* An add-on, or a plan already off, needed no write. */
+          else if (!p.fm || (mainPlansOf([p]).length && String(p.fm.active) === 'true')) tell(`"${p.name}" hasn't downloaded to this device yet, so it may still be switched on. Once it is here, make your main plan active again.`);
+          return;
+        }
         if (!p.fm) return;   // a note with no record here: nothing in memory to update
         if (ends !== null) p.fm.active = ends;
         if (res.text !== null) rememberLoaded(p.fm, undefined, res.text);
@@ -994,10 +1000,11 @@ function makeIo(plugin) {
        and so does a same-name note another phone synced in that the index
        has not listed yet (it used to fail every retry with "File already
        exists."). */
-    /* The weight header says the unit the sets were typed in (issue #29): a kg
-       note is exactly what it always was, a pounds note says "Weight (lb)". */
+    /* The weight header says the unit the sets were typed in (issue #29): the one the
+       session started in, when the caller names it (`session.weightUnit`). A kg note is
+       exactly what it always was, a pounds note says "Weight (lb)". */
     return createNumbered(`${paths.workouts()}/${base}`, 'md',
-      serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(weightUnit(plugin.settings)), session.rows) + '\n');
+      serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(session.weightUnit || weightUnit(plugin.settings)), session.rows) + '\n');
   }
 
   /* EDIT A SAVED WORKOUT IN PLACE (the in-app edit, lane L6 calls it as

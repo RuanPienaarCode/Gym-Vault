@@ -3,7 +3,7 @@
 
 const { el, ico, fmt, fmtSeconds, ring, clickableCard, emptyLine } = require('./dom');
 const { GOAL_METRICS } = require('./constants');
-const { weightUnit, unitLabel } = require('./units');
+const { weightUnit, unitLabel, WEIGHT_UNITS } = require('./units');
 const { goalCurrent, goalIssue, goalProgress, newGoalDefaults, countLabel, sameName } = require('./stats');
 const { todayISO, daysBetween, fmtShort } = require('./dates');
 const { FormModal, ConfirmModal } = require('./modals');
@@ -148,6 +148,9 @@ function goalFields(ctx, g) {
       ? { key: 'exercise', label: 'Exercise', kind: 'dropdown', options: [['', '—'], ...exOptions], value: fm.exercise || '', desc: 'For the exercise metrics' }
       : { key: 'exercise', label: 'Exercise', kind: 'text', value: fm.exercise || '' },
     { key: 'target', label: 'Target', kind: 'number', value: fm.target ?? '', desc: weightUnit(ctx.settings) === 'lb' ? 'Reps, lb, kg, seconds or minutes — whatever the metric measures' : 'Reps, kg, seconds or minutes — whatever the metric measures' },
+    /* A goal from before notes said their unit has it worked out from the log: correctable here. */
+    ...(fm.metric === 'exercise-weight'
+      ? [{ key: 'weight_unit', label: 'Weight unit', kind: 'dropdown', options: WEIGHT_UNITS, value: goalUnit(g, ctx.settings), desc: 'The unit this goal\'s target is in' }] : []),
     { key: 'start_value', label: 'Starting from (optional)', kind: 'number', value: fm.start_value ?? '' },
     /* A NEW goal opens on "Automatic": nobody has chosen yet, and goalFm then reads
        the direction off the target against the current weight (a body-weight goal
@@ -207,7 +210,7 @@ const goalFm = (v, prev, body, unit) => {
     deadline: v.deadline || '',
   };
   /* Which unit a weight target is in, so it still means that after a switch. */
-  if (v.metric === 'exercise-weight' && unit) fm.weight_unit = unit;
+  if (v.metric === 'exercise-weight' && unit) fm.weight_unit = v.weight_unit || unit;
   /* A goal being CREATED (the same `body !== undefined` signal as above) is
      stamped with its day: stats.goalCreatedISO reads it, so a body-weight
      goal's baseline is the same on every device. The file's ctime is when the

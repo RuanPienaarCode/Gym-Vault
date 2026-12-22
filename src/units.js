@@ -117,7 +117,11 @@ const ownRows = w => (w && (w.savedRows || w.rows)) || [];
    cells where they have them, so 135 lb is 135 and not 134.9. */
 function workoutsIn(workouts, from, to) {
   if (norm(from) === norm(to)) return workouts;
-  return (workouts || []).map(w => Object.assign({}, w, { rows: rowsInUnit(ownRows(w), w.savedRows ? w.weightUnit : from, to) }));
+  return (workouts || []).map(w => {
+    const own = Object.assign({}, w, { rows: ownRows(w) });
+    delete own.savedRows;
+    return readWorkout(own, w.savedRows ? w.weightUnit : norm(from), to);
+  });
 }
 
 /* The weight of `row` (one of w.rows) as a PREFILL, or '' for none. A converted one

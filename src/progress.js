@@ -17,7 +17,7 @@
    of the user. */
 
 const records = require('./records');
-const { num, sameName, sessionsInWeek, weekStreak, sessionTotals, workoutDate, liftedWeight } = require('./stats');
+const { num, sameName, sessionsInWeek, weekStreak, sessionTotals, workoutDate, liftedWeight, sessionsOf } = require('./stats');
 const { weekdayKey, addDays, startOfWeek, toISO, fromISO, todayISO, daysBetween } = require('./dates');
 const { weekRangeLabel, monthName } = require('./month-calendar');
 const { targetIsDuration, targetWeight, itemSets } = require('./plan-parse');
@@ -161,15 +161,15 @@ function recordsOn(plan, exercise) {
   return (flag(fm, 'parallel') !== 'true' && flag(fm, 'fallback') !== 'true') || flag(fm, 'records') === 'true';
 }
 
-/* The latest dated session up to `today` with this exercise in it: { date, rows
-   of that exercise }, or null. */
+/* The last day up to `today` with this exercise in a session: { date, rows of that
+   exercise, from every note of the day }, or null. A weekly-challenge go is not one. */
 function lastSession(workouts, name, today) {
   let last = null;
-  for (const w of workouts || []) {
+  for (const w of sessionsOf(workouts)) {
     const date = workoutDate(w);
     if (!date || date > today || (last && date < last.date)) continue;
     const rows = (w.rows || []).filter(r => sameName(r.exercise, name));
-    if (rows.length) last = { date, rows };
+    if (rows.length) last = { date, rows: last && last.date === date ? last.rows.concat(rows) : rows };
   }
   return last;
 }
