@@ -29,6 +29,12 @@ const { QUIET_CLASS, quietMotionOn } = require('./quiet-motion');
    starts on open and stops on close or on switching away, and while it is open
    every other map (the live set's thumbnail under this dialog) pauses.
 
+   A MOVING CLIP (exercise-clip-player.js) takes the map's place for an exercise
+   that has one: the same switch, called "Movement", and the same controls, which
+   step its frames. It stays on the photos' dark mat and is always the dark clip.
+   Until it can be drawn this IS the photo viewer (mode 'photos' with the clip
+   waiting in mapStop), and it stays so if the clip cannot be had.
+
    PINCH ZOOM: nothing here implements it. The stage declares
    `touch-action: pan-y pinch-zoom` (styles.css) so the browser's own zoom is not
    blocked while a horizontal swipe still reaches us as pointer events, and a
@@ -39,6 +45,7 @@ const { Modal } = require('obsidian');
 const { el, ico, clear } = require('./dom');
 const { skinClasses } = require('./constants');
 const { mountMuscleMap } = require('./muscle-map');
+const { mountClip } = require('./exercise-clip-player');
 const { visualPrefs, noteSteps } = require('./motion-library');
 const { prefersReducedMotion } = require('./confetti');
 const { nextFrameIndex, prevFrameIndex, firstFrameIndex, framePosition, frameLabel, swipeDirection, autoPlayMedia, MEDIA_CYCLE_MS } = require('./media-cycle');
@@ -49,13 +56,14 @@ let active = null;
 
 class MediaViewerModal extends Modal {
   /* opts: { name, frames: [{src, tag}], startIndex, skin, accent, settings,
-     returnFocus, cycleMs, muscleMap, start }. `settings` is the plugin's, read
+     returnFocus, cycleMs, muscleMap, clip, start }. `settings` is the plugin's, read
      for `animateMedia` (autoPlayMedia) and the map's body and detail.
      returnFocus is the element focus goes back to on close (default: whatever
      had focus when this was opened).
      muscleMap: { ex, motion, steps, startMs, onDetail } puts the exercise's
      Muscle Map in the dialog; `start: 'photos'` opens on the photos instead of
-     the map (the exercise page's "Photos" link). */
+     the map (the exercise page's "Photos" link).
+     clip: { plugin, clip } puts its moving clip there instead of a map. */
   constructor(app, opts) {
     super(app);
     opts = opts || {};
@@ -66,7 +74,8 @@ class MediaViewerModal extends Modal {
     this.settings = opts.settings || {};
     this.cycleMs = opts.cycleMs || MEDIA_CYCLE_MS;
     this.startIndex = opts.startIndex;
-    this.map = opts.muscleMap && opts.muscleMap.motion ? opts.muscleMap : null;
+    this.map = opts.muscleMap && opts.muscleMap.motion ? opts.muscleMap : opts.clip || null;
+    this.isClip = !!this.map && this.map === opts.clip;
     /* Which picture is showing. No photos at all means the map, and no map the photos. */
     this.mode = this.map && (opts.start !== 'photos' || !this.frames.length) ? 'map' : 'photos';
     this.mapStop = null;
@@ -174,8 +183,12 @@ class MediaViewerModal extends Modal {
     this._stopMap();
     if (this.mapHost) clear(this.mapHost);
     this.playing = false;
-    this.stage.classList.toggle('gv-mv-is-map', mode === 'map');
-    if (mode === 'map') {
+    this.stage.classList.remove('gv-mv-is-clip');
+    this.stage.classList.toggle('gv-mv-is-map', mode === 'map' && !this.isClip);
+    if (mode === 'map' && this.isClip) {
+      this.mode = 'photos';
+      this._startClip();
+    } else if (mode === 'map') {
       if (!this._startMap()) { this.mode = 'photos'; this.stage.classList.remove('gv-mv-is-map'); }
     }
     if (this.mode === 'photos') this._setPlaying(autoPlayMedia(this.settings, prefersReducedMotion()));
@@ -183,7 +196,7 @@ class MediaViewerModal extends Modal {
   }
 
   _setMode(mode) {
-    if (this.closed || mode === this.mode) return;
+    if (this.closed || mode === this.mode || this._waiting()) return;
     this._enter(mode);
   }
 
@@ -206,6 +219,42 @@ class MediaViewerModal extends Modal {
       clear(this.mapHost);
       return false;
     }
+  }
+
+  _startClip() {
+    this.mapStop = mountClip(this.mapHost, {
+      plugin: this.map.plugin, clip: this.map.clip, name: this.name, theme: 'dark', exclusive: true,
+      autoPlay: autoPlayMedia(this.settings, prefersReducedMotion()),
+      onReady: () => {
+        this._stopTimer();
+        this.playing = false;
+        this.mode = 'map';
+        this.stage.classList.add('gv-mv-is-clip');
+        this._sync();
+      },
+      onFail: () => this._clipFailed(),
+    });
+  }
+
+  /* The photos are up and the clip is on its way. */
+  _waiting() { return this.isClip && this.mode === 'photos' && !!this.mapStop; }
+
+  /* No clip after all: the photos, with nothing to switch to; or the line that says so. */
+  _clipFailed() {
+    if (this.closed) return;
+    if (this.modeBtn) { this.modeBtn.remove(); this.modeBtn = null; }
+    if (this.mode === 'photos') { this._stopMap(); this._sync(); } else this._enter('photos');
+  }
+
+  /* The line for "nothing to show": on the photos, with none left and no clip coming. */
+  _syncMissing() {
+    const none = this.mode === 'photos' && !this.mapStop && this._live() <= 0;
+    if (none === !!this.missing) return;
+    this.stage.classList.toggle('gv-mv-stage-empty', none);
+    if (none) {
+      this.missing = el('div', { class: 'gv-mv-missing' }, ico('dumbbell'), el('span', {}, 'Images unavailable offline'));
+      this.stage.append(this.missing);
+    } else { this.missing.remove(); this.missing = null; }
   }
 
   _stopMap() {
@@ -266,8 +315,6 @@ class MediaViewerModal extends Modal {
     if (this._live() <= 0) {
       this._stopTimer();
       this.playing = false;
-      this.stage.classList.add('gv-mv-stage-empty');
-      this.stage.append(el('div', { class: 'gv-mv-missing' }, ico('dumbbell'), el('span', {}, 'Images unavailable offline')));
       this._sync();
       return;
     }
@@ -282,19 +329,21 @@ class MediaViewerModal extends Modal {
   /* Everything that reads the state, in one place. */
   _sync() {
     if (!this.tagEl) return;
+    this._syncMissing();
     if (this.modeBtn) {
+      this.modeBtn.disabled = this._waiting();
       clear(this.modeBtn);
       const toPhotos = this.mode === 'map';
-      this.modeBtn.append(ico(toPhotos ? 'image' : 'person-standing'), el('span', {}, toPhotos ? 'Photos' : 'Muscle map'));
-      this.modeBtn.setAttribute('aria-label', toPhotos ? 'Show the original photos' : 'Show the muscle map');
+      this.modeBtn.append(ico(toPhotos ? 'image' : 'person-standing'), el('span', {}, toPhotos ? 'Photos' : this.isClip ? 'Movement' : 'Muscle map'));
+      this.modeBtn.setAttribute('aria-label', toPhotos ? 'Show the original photos' : this.isClip ? 'Show the movement' : 'Show the muscle map');
     }
     if (this.mode === 'map') {
       const on = !!(this.mapStop && this.mapStop.isPlaying());
-      this.tagEl.textContent = 'Muscle map';
+      this.tagEl.textContent = this.isClip ? 'Movement' : 'Muscle map';
       this.posEl.textContent = '';
       this.prevBtn.disabled = this.nextBtn.disabled = this.playBtn.disabled = !this.mapStop;
-      this.prevBtn.setAttribute('aria-label', 'Previous pose');
-      this.nextBtn.setAttribute('aria-label', 'Next pose');
+      this.prevBtn.setAttribute('aria-label', this.isClip ? 'Previous frame' : 'Previous pose');
+      this.nextBtn.setAttribute('aria-label', this.isClip ? 'Next frame' : 'Next pose');
       clear(this.playBtn);
       this.playBtn.append(ico(on ? 'pause' : 'play'), el('span', {}, on ? 'Pause' : 'Play'));
       this.playBtn.setAttribute('aria-label', on ? 'Pause animation' : 'Play animation');
@@ -346,11 +395,11 @@ class MediaViewerModal extends Modal {
 }
 
 /* opts: { name, frames: [{src, tag}], startIndex, skin, accent, returnFocus,
-   muscleMap, start }. Returns the open viewer, or null when there is nothing
-   to show (no photos and no muscle map). */
+   muscleMap, clip, start }. Returns the open viewer, or null when there is
+   nothing to show (no photos, no muscle map and no clip). */
 function openMediaViewer(app, opts) {
   const frames = ((opts && opts.frames) || []).filter(f => f && f.src);
-  if (!frames.length && !(opts && opts.muscleMap && opts.muscleMap.motion)) return null;
+  if (!frames.length && !(opts && ((opts.muscleMap && opts.muscleMap.motion) || opts.clip))) return null;
   if (active && !active.closed) active.close();
   const viewer = new MediaViewerModal(app, opts);
   active = viewer;

@@ -3,6 +3,14 @@
    divide the bar, how big the glyph box is), not lucide's artwork, and a
    24x24 stroke SVG occupies exactly what the real one does. */
 const PATHS = {
+  'maximize-2': 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+  x: 'M18 6L6 18M6 6l12 12',
+  'chevron-left': 'M15 18l-6-6 6-6',
+  'chevron-right': 'M9 18l6-6-6-6',
+  'arrow-left': 'M12 19l-7-7 7-7M19 12H5',
+  play: 'M6 3l14 9-14 9z',
+  pause: 'M7 4v16M17 4v16',
+  image: 'M3 3h18v18H3zM3 16l5-5 11 10M15 8h.01',
   flame: 'M12 2s5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 1-3s1 2 2 2 2-8 2-8z',
   dumbbell: 'M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12',
   'clipboard-list': 'M9 3h6v3H9zM6 6h12v15H6zM9 12h6M9 16h6',
@@ -72,4 +80,5 @@ export class Setting {}
 export class TFile {}
 export class TFolder {}
 export const normalizePath = p => p;
-export const requestUrl = () => {};
+/* A harness that needs downloads sets window.__requestUrl (clips.html). */
+export const requestUrl = o => (window.__requestUrl ? window.__requestUrl(o) : undefined);

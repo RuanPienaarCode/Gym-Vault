@@ -5,6 +5,7 @@
    position and the search stay exactly where they were underneath. It shows:
      - the exercise's own pictures, the first two frames side by side (start and finish) when it has them;
      - otherwise its Muscle Map, when the exercise is one of the moves the plugin can draw;
+     - otherwise its moving clip, when it has one (exercise-clip-ui.js);
      - otherwise a plain "No pictures yet";
    the name, the one grey line the row shows, and ONE button, "Open exercise", that goes to the exercise page (where
    Edit, Note, the bests and the how-to live). Nothing here writes anything.
@@ -84,6 +85,8 @@ class ExercisePreviewSheet extends Modal {
     }
     const map = this.mountMap(body);
     if (map) return;
+    this.stopMap = this.mountClip(body);
+    if (this.stopMap) return;
     body.append(el('p', { class: 'gv-pv-none' }, 'No pictures yet.'));
   }
 
@@ -113,6 +116,11 @@ class ExercisePreviewSheet extends Modal {
       this.stopMap = null;
       return false;
     }
+  }
+
+  /* Required at call time, as the map is. */
+  mountClip(body) {
+    try { return require('./exercise-clip-ui').previewClip(this.o.ctx, this.o.ex, body); } catch (e) { console.error('gym-vault preview clip', e); return null; }
   }
 
   onClose() {

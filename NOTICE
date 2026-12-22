@@ -19,6 +19,12 @@ the wger project (https://wger.de), licensed CC-BY-SA 4.0 — videos by
 Goulart, pull-up photo by Imobard. The media streams from wger.de and is
 credited in the exercise notes that use it.
 
+The moving exercise clips (src/exercise-clips.js lists them; they are downloaded,
+not bundled) are rendered from "Body Male - Realistic" and "Body Female -
+Realistic" by Dan Ulrich, in the Human Base Meshes asset bundle by the Blender
+community and Blender Studio (https://www.blender.org/download/demo-files/).
+Both are CC0 (public domain).
+
 
 ================================================================
 Anton — full licence notice (SIL Open Font License 1.1)

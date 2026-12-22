@@ -1235,6 +1235,30 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-svg,
 body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; }
 .gv-mv-map .gv-card { border: 0; padding: 0; background: transparent; }
 .gv-app .gv-mv-mode { flex: 0 0 auto; min-height: 44px; }
+
+/* ---------- moving exercise clips (src/exercise-clip-ui.js, exercise-clip-player.js) ----------
+   A canvas of one frame, over the picture the exercise already had, in a box whose size never changes: the set screen's own
+   frame at each style's height, and a 300px stage on the exercise page. The whole figure always fits (contain); it is never
+   cropped, however small the box. .gv-clip-on arrives with the first frame, and only then does the picture under it go.
+   No transition on purpose: a cross-fade would need a reduced-motion twin, and the swap is one frame. */
+.gv-clip { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.gv-clip-wait { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: var(--gv-ink-dim); font-size: var(--gv-fs-13); }
+.gv-clip-photo { flex: 1 1 0; width: 0; min-width: 0; height: 100%; object-fit: contain; }
+.gv-clip-on .gv-clip-wait { visibility: hidden; }
+.gv-clip-stage { position: relative; height: 300px; }
+.gv-clip-card { padding: 12px 14px 10px; }
+.gv-app .gv-clip-card .gv-clip-stage { border: 0; background: transparent; }
+.gv-clip-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; visibility: hidden; font-size: var(--gv-fs-13); color: var(--gv-ink-dim); }
+.gv-clip-on .gv-clip-legend { visibility: visible; }
+.gv-clip-key { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
+.gv-clip-key-main { background: #8fd400; }
+.gv-clip-key-help { background: #6b9a1c; }
+.theme-dark .gv-app .gv-clip-key-main { background: #c4f82a; }
+.theme-dark .gv-app .gv-clip-key-help { background: #6b8f2c; }
+/* in the viewer: on the photos' own dark mat */
+.gv-mv-is-clip .gv-mv-map { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.gv-mv-is-clip .gv-mv-img { display: none; }
+
 .gv-howto { line-height: 1.55; font-size: var(--gv-fs-15); border: 0; padding: 2px 0 0; background: transparent; }
 .gv-howto p { margin: 0 0 10px; }
 .gv-howto p:last-child { margin-bottom: 0; }
@@ -5690,6 +5714,9 @@ body.is-phone .gv-app.gv-skin-poster.gv-narrow:not(.gv-focus) .gv-plan-bar { --g
 }
 .gv-app.gv-skin-poster .gv-live-head .gv-session-media { margin: 0; }
 .gv-app.gv-skin-poster .gv-live-head .gv-session-frame { height: 72px; border-width: 1px; }
+/* a moving clip (exercise-clip-ui.js) in the 96x72 thumbnail: the full-size corner badge would sit on the figure's head or foot */
+.gv-app.gv-skin-poster .gv-live-head .gv-clip-on > .gv-media-expand { width: 14px; height: 14px; }
+.gv-app.gv-skin-poster .gv-live-head .gv-clip-on > .gv-media-expand .gv-ico svg { width: 9px; height: 9px; }
 .gv-app.gv-skin-poster .gv-live-rail { display: flex; align-items: center; grid-column: 1 / -1; gap: 6px; margin-top: 10px; }
 .gv-app.gv-skin-poster .gv-live-pip { flex: 0 1 36px; min-width: 10px; height: 12px; background-color: var(--gv-poster-track); transform: skewX(-24deg); }
 .gv-app.gv-skin-poster .gv-live-pip.is-done { background-color: var(--gv-lime); }
