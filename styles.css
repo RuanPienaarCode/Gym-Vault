@@ -10234,7 +10234,7 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .theme-dark .gv-log-card .gv-swap-now, .theme-dark .gv-log-card .gv-swap-hurt { border-color: var(--gv-line-2); }
 .gv-app.gv-skin-editorial .gv-log-card .gv-swap-now, .gv-app.gv-skin-editorial .gv-log-card .gv-swap-hurt { padding-left: 2px; border: 0; background: transparent; }
 .gv-app.gv-skin-calm .gv-log-card .gv-swap-now, .gv-app.gv-skin-calm .gv-log-card .gv-swap-hurt { padding-left: 4px; border: 0; background: transparent; }
-.gv-log-card .gv-swap-ask { margin: 0; padding: 0 var(--gv-sp-12) var(--gv-sp-8); }
+.gv-log-card .gv-swap-ask { margin: 0; padding: var(--gv-sp-8) 0; }
 
 @supports selector(:focus-visible) {
   .gv-app .gv-chip:focus-visible { outline: 2px solid var(--gv-lime-deep); outline-offset: 2px; }
