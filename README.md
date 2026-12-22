@@ -153,6 +153,25 @@ pick is kept the same way, as `motion_sensitivity`. On iPhone the first grant
 still comes from your tap on the button; if a remembered start can't begin
 without one, the button stays off and says so.
 
+**Pain check.** When you finish an exercise, in a guided session or on the
+log, tap *Felt pain?* if something hurt. Tap the spot on the body, front or
+back, then score it from 0 to 10. You can also mark sharp pain, or tingling,
+numbness or weakness. In a timed circuit the question waits until the end of
+the session. At 2 or less with neither mark, nothing changes. From 3 to 5, the
+exercise goes on hold: the app does not ask you for more until a check comes
+back at 2 or less with neither mark. At 6 or more, or with either mark, it also
+tells you to stop that exercise for today. Nothing is locked, your plan stays
+as it is, and you never have to answer. An answer is saved under *Pain check*
+in that workout's note. This is general guidance, not medical advice.
+Settings → *Muscle map body* picks a male or a female body.
+
+**The same exercise in two plans.** When another active plan also has one of
+today's exercises, a card asks about it before you start. *Do it once* counts
+it for both plans, with one target; when the two plans' targets or sets cannot
+be combined, you pick one. *Do both* keeps the sets of both plans. If you
+already did the exercise today with the other plan, *Count it* leaves it out
+here and counts it for both, and *Do it again* keeps it in.
+
 **Swap an exercise.** *See swaps* in a session or on the log offers two or
 three exercises of the same movement, the closest level first. The swap is for
 this session only: your plan stays as it is, sets already done stay under the
@@ -481,9 +500,10 @@ the vault syncs to. Delete them like any other file.
 
 **Exports.** Blood pressure, cholesterol and glucose are treated as clinical
 markers and are left out of every export format unless you explicitly switch
-them on for that export. The profile is exported as a fixed whitelist — a key
-you added to your profile note yourself is never exported, because the plugin
-cannot know it is safe to share.
+them on for that export. Pain scores are held back together with them, under
+the same *Health markers* switch. The profile is exported as a fixed whitelist
+— a key you added to your profile note yourself is never exported, because the
+plugin cannot know it is safe to share.
 
 **Camera and progress photos.** The camera is used only while the photo
 screen is open, and the stream is released the moment you leave it. Photos are
