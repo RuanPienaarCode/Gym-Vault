@@ -1006,9 +1006,9 @@ function makeIo(plugin) {
        lines it always had. Sits after `day` and before `duration_min`. */
     if (typeof session.kind === 'string' && session.kind.trim() !== '') fm.kind = session.kind.trim();
     fm.duration_min = session.duration_min;
-    /* The other plans' lines this session counts for too, and the ones to be done again there
-       (overlap.js). Only when there are any. */
-    for (const key of ['also_done', 'do_both']) if (Array.isArray(session[key]) && session[key].length) fm[key] = session[key];
+    /* The other plans' lines this session counts for too, the ones to be done again there
+       (overlap.js), and what was swapped for what (swap.js). Only when there are any. */
+    for (const key of ['also_done', 'do_both', 'swapped']) if (Array.isArray(session[key]) && session[key].length) fm[key] = session[key];
     /* A second session the same day gets a numbered file, not an overwrite —
        and so does a same-name note another phone synced in that the index
        has not listed yet (it used to fail every retry with "File already

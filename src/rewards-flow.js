@@ -54,6 +54,7 @@ const stats = require('./stats');
 const { weightUnit } = require('./units');
 const { holdIn, recordsOffHold } = require('./pain');
 const { alsoDone } = require('./overlap');
+const { noteList } = require('./swap');
 
 const enabled = ctx => R.rewardsEnabled(ctx && ctx.settings);
 
@@ -140,7 +141,7 @@ function awardsFor(ctx, draft, rows, workoutKey, ledgerState, inputs, keySuffix)
   const inp = inputs || sessionInputs(ctx, draft);
   return R.awardsForSession({
     workoutKey, keySuffix, date: draft.date, sets: rows, records: inp.records, workouts: inp.workouts, kind: draft.kind,
-    plan: draft.plan, day: draft.day, alsoDone: alsoDone(draft, rows),
+    plan: draft.plan, day: draft.day, alsoDone: alsoDone(draft, rows), swapped: draft.swapped || noteList(draft).swapped,
     daysOn: ctx.daysOn, exercises: ctx.data.exercises, weekStart: weekStartOf(ctx), held: name => !!holdIn(ctx, name, draft),
     /* A record is in the unit its session was typed in, not a setting changed since. */
     settings: draft.weightUnit ? { ...ctx.settings, weightUnit: draft.weightUnit } : ctx.settings, ledgerState,
@@ -224,7 +225,7 @@ async function awardFinished(ctx, draft, rows, path) {
   draft.rewardsAwarded = true;
   /* The session's own id (the key suffix, should its path already be paid), fixed here so a retry is the same session. */
   const job = { path, date: draft.date, rows, records: [], kind: draft.kind, weightUnit: draft.weightUnit, sessionId: draft.startedAt || Date.now(),
-    plan: draft.plan, day: draft.day, overlap: draft.overlap, pickedDate: draft.pickedDate };
+    plan: draft.plan, day: draft.day, overlap: draft.overlap, pickedDate: draft.pickedDate, swapped: noteList(draft).swapped };
   try {
     const inputs = sessionInputs(ctx, draft);
     job.records = (inputs.records || []).slice();

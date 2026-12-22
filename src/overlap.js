@@ -35,7 +35,12 @@
        pending: false  the other plan's was logged earlier today
          note              that workout; doneSets, how many sets it holds
          counted           it already says it counts for this plan
-         line              what it has to say for that }
+         line              what it has to say for that
+         swapped: true     the other plan swapped it for something else today before any set of
+                           it was saved: not done, so it is asked again. "Once" is then
+                           leaving it out here, and nothing is marked as done
+         into              what it was swapped for, as far as that was saved
+         stop              a pain check said to stop it }
    A CHOICE is { once: bool, pick: index into options or null }, by overlap key. */
 
 const { itemSets, rxLabel, isRestDay, isPaused, targetWeightOf, TARGET_WEIGHT } = require('./plan-parse');
@@ -43,6 +48,7 @@ const { sessionsOf, workoutDate } = require('./stats');
 const { isOpenEnded } = require('./counter-target');
 const { inKg } = require('./units');
 const { weekdayKey } = require('./dates');
+const { isSwap, swappedOut } = require('./swap');
 
 const text = v => String(v === null || v === undefined ? '' : v);
 const squash = v => text(v).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -144,7 +150,8 @@ function whyText(m, sets, held, name) {
         date?           the day it is logged for, when that was chosen: only today is asked about
         plans?          every plan, to leave out a session of one that has been paused since
         unitOf(name)    the exercise note's unit
-        held(name)      why it is on hold after a pain check, or '' } */
+        held(name)      why it is on hold after a pain check, or ''
+        stop?(name)     whether that check said to stop it } */
 function findOverlaps(o) {
   const { plan, day, today } = o;
   if (!plan || !day || isRestDay(day) || isPaused(plan) || (o.date && o.date !== today)) return [];
@@ -166,8 +173,13 @@ function findOverlaps(o) {
       out.push({ ...base, pending: false, note, doneSets: setsOf(note, name), counted: says(note, line), line, others: [{ plan: text(note.fm.plan).trim(), day: text(note.fm.day).trim(), dose: '', line: '' }] });
       continue;
     }
+    const gone = again ? null : notes.find(w => swappedOut(w.fm, name) && text(w.fm.plan).trim() && !same(w.fm.plan, plan.name) && !asleep(w.fm.plan));
     const open = others.map(e => ({ e, items: linesFor(e.day, name) })).filter(({ e, items }) => items.length
       && !notes.some(w => isOwn(w, e.plan.name, e.day.name) || covers(w, e.plan.name, e.day.name, name)));
+    if (!open.length && gone) {
+      const into = (gone.rows || []).map(r => r.exercise).filter((n, i, all) => isSwap(gone.fm, name, n) && all.findIndex(m => same(m, n)) === i);
+      out.push({ ...base, pending: false, swapped: true, into, held: o.held(name) || '', stop: !!(o.stop && o.stop(name)), others: [{ plan: text(gone.fm.plan).trim(), day: text(gone.fm.day).trim(), dose: '', line: '' }] });
+    }
     if (!open.length) continue;
     const blocks = [mine, ...open.map(x => x.items)];
     const counts = blocks.map(b => total(b, unit));
@@ -202,8 +214,8 @@ function findOverlaps(o) {
 
 /* Once, unless told otherwise. Targets that cannot be compared start on this plan's own;
    on hold nobody can say that is not the harder one, so none is chosen, unless one plan's
-   lines are clearly the easier. */
-const defaultChoice = x => ({ once: true, pick: !x.pending || !x.options.length ? null : !x.held ? 0 : x.blocks ? x.suggested : null });
+   lines are clearly the easier. One that was swapped away is done here, unless it has to stop. */
+const defaultChoice = x => ({ once: !x.swapped || x.stop, pick: !x.pending || !x.options.length ? null : !x.held ? 0 : x.blocks ? x.suggested : null });
 const choiceOf = (x, choices) => (choices && choices[x.key]) || defaultChoice(x);
 const targetOf = (x, c) => (x.target === null ? x.options[c.pick] : x.target);
 const isReady = (list, choices) => list.every(x => { const c = choiceOf(x, choices); return !c.once || !x.pending || targetOf(x, c) !== undefined; });
@@ -228,7 +240,7 @@ const draftBoth = (list, choices) => [].concat(...list.filter(x => x.pending && 
 function linesToCount(list, choices) {
   const out = [];
   for (const x of list) {
-    if (x.pending || x.counted || !choiceOf(x, choices).once) continue;
+    if (x.pending || x.counted || x.swapped || !choiceOf(x, choices).once) continue;
     const at = out.find(y => y.note === x.note);
     if (at) at.lines.push(x.line); else out.push({ note: x.note, lines: [x.line] });
   }
@@ -288,7 +300,8 @@ function questLines(lines, notes) {
     const wk = weekdayKey(workoutDate(w));
     const names = left.map(l => l.exercise).filter((n, i, all) => all.findIndex(x => same(x, n)) === i);
     for (const name of names) {
-      const mine = left.filter(l => !l.merged && same(l.exercise, name) && (isOwn(w, l.plan, l.day) || covers(w, l.plan, l.day, name)));
+      /* A line of its own that was swapped for this one stands with it. */
+      const mine = left.filter(l => !l.merged && (same(l.exercise, name) ? isOwn(w, l.plan, l.day) || covers(w, l.plan, l.day, name) : isOwn(w, l.plan, l.day) && isSwap(w.fm, l.exercise, name)));
       const group = mine.filter(l => {
         const alike = mine.filter(x => same(x.plan, l.plan) && same(x.day, l.day));
         return l.slot === (alike.find(x => x.weekday === wk) || alike[0]).slot;

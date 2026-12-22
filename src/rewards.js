@@ -88,6 +88,7 @@
          records     sess.records ([{key, exercise, kind, val, prev}]) - never a second detection path
          workouts    history WITHOUT this session (sess.workoutsAtStart); a workout whose file.path equals workoutKey is ignored
          plan, day, alsoDone   what the note says of them (overlap.js): the quest counts one log for two plans once
+         swapped     what was swapped for what, as the note says it (swap.js)
          ledgerState parseLedger() result (or entries)
        No saved rows -> []. Components, in this order, each its own ledger line:
          session:<workoutKey><keySuffix>      +100  'Session finished' (NOT for a weekly-challenge go: `kind: 'challenge'`
@@ -116,6 +117,7 @@ const { itemSets, targetFirstNumber, targetIsDuration, isRestDay } = require('./
 const ledger = require('./rewards-ledger');
 const { weightUnit, unitLabel } = require('./units');
 const { questLines } = require('./overlap');
+const { isSwap } = require('./swap');
 
 const XP = { session: 100, set: 5, pb: 50, streak: 20, quest: 120 };
 const LEVEL = { base: 150, step: 50 };
@@ -294,13 +296,19 @@ function questFor(o) {
 
   /* Only what the week's plan asked for counts: a row of an exercise that is not on
      any planned line (stats.sameName, the one name rule) is not progress on this
-     quest - a week of squats must not complete "Do 100 reps of Push-ups". */
+     quest - a week of squats must not complete "Do 100 reps of Push-ups". A set of an
+     exercise swapped in for a planned one (swap.js) counts for the one it replaced; when it
+     has no reps of its own (a hold), as many as the plan asked of that set. */
   const planned = row => items.some(it => stats.sameName(it.exercise, row.exercise));
+  const stoodIn = (w, row) => items.find(it => isSwap(w.fm, it.exercise, row.exercise));
   let done = 0;
   for (const w of notes) {
-    const rows = (w.rows || []).filter(planned);
+    const rows = (w.rows || []).filter(r => planned(r) || stoodIn(w, r));
     if (kind === 'sets') done += stats.sessionSets(rows);
-    else for (const r of rows) { const n = num(r.reps); if (n !== null) done += n; }
+    else for (const r of rows) {
+      const n = num(r.reps), it = n === null && !planned(r) ? stoodIn(w, r) : null;
+      if (n !== null) done += n; else if (it && stats.sessionSets([r])) done += it.per;
+    }
   }
 
   const subject = exNames.size === 1 ? [...exNames.values()][0] : (dayNames.size === 1 ? [...dayNames.values()][0] : null);
@@ -366,7 +374,7 @@ function awardsForSession(o) {
      by path rather than count it twice. `kind` is how a weekly-challenge go
      says what it is (the saved note carries it too). */
   const history = (o.workouts || []).filter(w => !(w && w.file && w.file.path === wkey));
-  const mine = { name: wkey, fm: { date, kind: o.kind, plan: o.plan, day: o.day, also_done: o.alsoDone }, rows: o.sets, file: { path: wkey } };
+  const mine = { name: wkey, fm: { date, kind: o.kind, plan: o.plan, day: o.day, also_done: o.alsoDone, swapped: o.swapped }, rows: o.sets, file: { path: wkey } };
   const isRun = stats.isChallengeRun(mine);
 
   /* A go is not a session: no +100. Its sets and PBs are paid like any other. */

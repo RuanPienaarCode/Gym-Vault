@@ -89,4 +89,82 @@ function offers(o) {
   return out.slice(0, MOST).map(({ by, ...x }) => x);
 }
 
-module.exports = { PATTERNS, traits, ownTraits, hasKit, kitChoices, kitFor, offers };
+/* ---- the swap on the draft ---- */
+
+const kindOf = e => (e.distance ? 'distance' : e.duration ? 'hold' : 'reps');
+/* A set nobody has done or skipped. Those move to the new exercise; the rest stay. */
+const isOpen = s => !setCounts(s) && !s.skipped;
+const openSets = entry => ((entry && entry.sets) || []).filter(isOpen).length;
+/* No swap inside a circuit on the clock (its schedule is built from the entries), nor in a
+   saved workout being edited, nor with nothing left to do. */
+const canSwap = (draft, ei) => !!draft && !draft.timed && !draft.editing && openSets(draft.entries[ei]) > 0;
+
+/* What the new exercise is asked for: the old target without its weight, or nothing at all
+   when the two are not counted the same way (reps to a hold). `make(name, sets, target)` is
+   page-log.makeEntry. */
+function targetFor(entry, name, make) {
+  if (kindOf(make(name, 1, '')) !== kindOf(entry)) return '';
+  const target = entry.target.replace(TARGET_WEIGHT, '').replace(/\s+/g, ' ').trim();
+  return kindOf(make(name, 1, target)) === kindOf(entry) ? target : '';
+}
+
+/* Put `name` in for what is left of entry `ei`. o: { name, because, make, sets?, target? }.
+   Returns the new entry's index, or -1 when there is nothing to swap. */
+function applySwap(draft, ei, o) {
+  if (!canSwap(draft, ei)) return -1;
+  const entry = draft.entries[ei];
+  const { swap: earlier, later, ...old } = entry;
+  const kept = entry.sets.filter(s => !isOpen(s)), moved = entry.sets.filter(isOpen);
+  const split = kept.some(s => setCounts(s));
+  const fresh = o.make(o.name, o.sets || moved.length, o.target === undefined ? targetFor(entry, o.name, o.make) : o.target);
+  /* A second swap with nothing done in between goes back to where the first one started. */
+  const was = !split && earlier && earlier.was ? { was: earlier.was, ...(earlier.split ? { split: true } : {}) } : { was: { ...old, sets: split ? moved : entry.sets }, ...(split ? { split: true } : {}) };
+  fresh.swap = { for: earlier ? earlier.for : entry.exercise, because: o.because === 'pain' || (earlier && earlier.because === 'pain') ? 'pain' : 'other', ...was };
+  if (!split) { draft.entries[ei] = fresh; return ei; }
+  entry.sets = kept;
+  draft.entries.splice(ei + 1, 0, fresh);
+  return ei + 1;
+}
+
+/* Until a set of the new exercise is done, it can be taken back. */
+const canUndo = entry => !!(entry && entry.swap && entry.swap.was && !entry.sets.some(s => setCounts(s) || s.parked));
+/* Returns the index of the entry that has its sets back, or -1. */
+function undoSwap(draft, ei) {
+  const entry = draft.entries[ei];
+  if (!canUndo(entry)) return -1;
+  const { was, split } = entry.swap, before = draft.entries[ei - 1];
+  /* What the swap said about other plans goes with it. */
+  if (draft.overlap) draft.overlap = draft.overlap.filter(x => !same(x.exercise, entry.exercise));
+  if (draft.both) draft.both = draft.both.filter(l => !squash(l).endsWith(` > ${squash(entry.exercise)}`));
+  if (split && before && same(before.exercise, was.exercise)) {
+    before.sets.push(...was.sets);
+    draft.entries.splice(ei, 1);
+    return ei - 1;
+  }
+  draft.entries[ei] = was;
+  return ei;
+}
+
+/* entry.swap from whatever the device holds; null when it is not one. `plain` is the draft
+   store's own reading of an entry. */
+function plainSwap(raw, plain) {
+  if (!raw || typeof raw !== 'object' || typeof raw.for !== 'string' || !raw.for.trim()) return null;
+  const was = plain(raw.was);
+  return { for: raw.for, because: raw.because === 'pain' ? 'pain' : 'other', ...(was ? { was, ...(raw.split === true ? { split: true } : {}) } : {}) };
+}
+
+/* ---- the note ---- */
+const swapText = (from, to) => `${String(from).trim()} > ${String(to).trim()}`;
+const swapsOf = fm => { const v = fm && fm.swapped; return (Array.isArray(v) ? v : [v]).map(squash).filter(Boolean); };
+const isSwap = (fm, from, to) => swapsOf(fm).includes(squash(swapText(from, to)));
+/* Was this exercise swapped for anything in that session? */
+const swappedOut = (fm, from) => swapsOf(fm).some(l => l.startsWith(squash(from) + ' > '));
+/* { swapped: [...] } as saveWorkout takes it, or {} when nothing was swapped. */
+function noteList(draft) {
+  const list = [];
+  for (const e of (draft && draft.entries) || []) if (e.swap && !list.includes(swapText(e.swap.for, e.exercise))) list.push(swapText(e.swap.for, e.exercise));
+  return list.length ? { swapped: list } : {};
+}
+
+module.exports = { PATTERNS, traits, ownTraits, hasKit, kitChoices, kitFor, offers,
+  openSets, canSwap, targetFor, applySwap, canUndo, undoSwap, plainSwap, noteList, swapText, isSwap, swappedOut };
