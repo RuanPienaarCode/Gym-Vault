@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercise clips harness</title>
+<link rel="stylesheet" href="gym.css">
+<style>
+  html,body{margin:0;height:100%}
+  body{--background-primary:#fff;--text-normal:#1b1e22;background:#fff}
+  body.theme-dark{--background-primary:#101113;--text-normal:#eef0f2;background:#101113}
+  #view{height:100%;overflow:hidden;display:flex;flex-direction:column}
+  :focus{outline:none}   /* Obsidian's own app.css has this rule: without it a page title the app focuses shows the browser's ring */
+  .modal{position:fixed;inset:0;z-index:10}
+</style></head>
+<body class="is-phone">
+<div id="view"></div>
+<script src="bundle.js"></script>
+<script>
+/* The real app on a small made-up library, with the clips coming from a LOCAL folder: they are not in this repo.
+     ?view=set|page|viewer|preview  &ex=Dead Bug  &skin=apex|lockin|floor|editorial|calm  &theme=dark|light  &body=male|female
+     &still=1 (Animate exercise images off)  &offline=1 (every download fails)  &photos=1 (give it the starter photos)
+     &clips=/clips (where the sheets are served; nothing is ever asked of the real address) */
+const P = new URLSearchParams(location.search), get = (k, d) => P.get(k) || d;
+const C = window.__clips;
+document.body.classList.toggle('theme-dark', get('theme', 'dark') === 'dark');
+window.__asked = [];
+window.__requestUrl = async o => {
+  window.__asked.push(o.url);
+  if (P.get('offline') || o.url.indexOf(C.list.CLIPS_BASE) !== 0) throw new Error('offline');
+  const r = await fetch(o.url.replace(C.list.CLIPS_BASE, get('clips', '/clips')));
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return { status: r.status, headers: { 'content-type': r.headers.get('content-type') }, arrayBuffer: await r.arrayBuffer() };
+};
+
+const files = new Map([['Gym', { path: 'Gym', children: [] }]]);
+const vault = {
+  files, on: () => ({}),
+  getAbstractFileByPath: p => files.get(p) || null, getFileByPath: p => files.get(p) || null, getFolderByPath: () => null, getMarkdownFiles: () => [], getFiles: () => [],
+  createFolder: async p => { files.set(p, { path: p, children: [] }); },
+  createBinary: async (p, buf) => { const f = { path: p, stat: { size: buf.byteLength }, url: URL.createObjectURL(new Blob([buf], { type: 'image/webp' })) }; files.set(p, f); return f; },
+  modifyBinary: async (f, buf) => { f.stat = { size: buf.byteLength }; f.url = URL.createObjectURL(new Blob([buf], { type: 'image/webp' })); },
+  getResourcePath: f => f.url,
+};
+const app = { vault, metadataCache: { on: () => ({}), getFirstLinkpathDest: () => null }, workspace: { getLeaf: () => ({ openFile() {} }), on: () => ({}) }, saveLocalStorage() {}, loadLocalStorage: () => null };
+const settings = Object.assign({}, window.__constants.DEFAULT_SETTINGS, {
+  onboarded: true, soundMode: 'off', musicApp: 'none', skin: get('skin', 'apex'), exerciseBody: get('body', 'male'), animateMedia: !P.get('still'),
+});
+const plugin = { app, settings, manifest: { id: 'gym-app' }, saveSettings: async () => {}, forEachView() {} };
+const contentEl = document.getElementById('view');
+contentEl.addClass = c => contentEl.classList.add(c); contentEl.empty = () => { contentEl.textContent = ''; };
+
+const name = get('ex', 'Dead Bug'), clip = C.list.clipNamed(name);
+const image = P.get('photos') && clip ? clip.stock.map(s => s[0]) : null;
+const ex = (n, fm) => ({ name: n, body: '1. Set up.\n2. Move slowly.\n3. Come back.', fm: Object.assign({ unit: 'reps', type: 'strength', muscles: ['core'], equipment: 'bodyweight' }, fm), file: { path: 'Gym/Exercises/' + n + '.md' } });
+const plan = '## Day A (any)\n\n- ' + name + ' | 3 x 10\n- Plank | 2 x 30s\n';
+
+(async () => {
+  const ctl = C.mountApp({ plugin, contentEl, registerEvent() {}, registerDomEvent() {} });
+  await ctl.start();
+  const ctx = window.__ctx = ctl.ctx;
+  ctx.data = { profile: { fm: {}, body: '' }, body: [], present: true, unreadable: 0, unreadablePaths: [], duplicateExercises: [], rootExists: true,
+    exercises: [ex(name, image ? { image } : {}), ex('Plank', { unit: 'seconds' })], goals: [], workouts: [],
+    plans: [{ name: 'Sample plan', fm: { active: 'true' }, file: { path: 'Gym/Plans/Sample plan.md' }, model: C.parsePlanBody(plan) }] };
+  ctx.loadError = null;
+  const view = get('view', 'set');
+  if (view === 'set') {
+    const p = ctx.activePlan(); ctx.startGuided(p, p.model.days[0]);
+    [...contentEl.querySelectorAll('button')].find(b => /Start/.test(b.textContent)).click();
+  } else {
+    ctx.nav('exercise', { exercise: name });
+    if (view === 'viewer') contentEl.querySelector('.gv-clip-stage').click();
+    if (view === 'preview') C.openPreview(app, { ctx, ex: ctx.data.exercises[0], line: 'Core', onOpenExercise() {} });
+  }
+  window.__up = true;
+})();
+</script>
+</body></html>

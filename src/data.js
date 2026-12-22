@@ -16,6 +16,7 @@ const { parseFrontmatter, serializeFrontmatter, tableToObjects, parseMdTable, un
 const { parsePlanBody, serializePlanBody, isPaused, withRole, mainPlansOf } = require('./plan-parse');
 const { BODY_COLUMNS, WORKOUT_COLUMNS } = require('./constants');
 const { weightUnit, weightHeader, workoutColumns, tableWeightUnit, readWorkout, goalWeightUnit } = require('./units');
+const { urlKey } = require('./url-key');
 const { SEED_EXERCISES, SEED_PLAN, SEED_RUN_PLAN, SEED_REST_PLAN, SEED_GOALS, SEED_PROFILE, isSeedMediaUrl } = require('./seed');
 const { photosRoot, poseFolder, photoPath, parsePhotoPath, IMAGE_EXT } = require('./progress-photos');
 const { clipFileName, keyFromFileName } = require('./voice-pack');
@@ -1517,19 +1518,6 @@ function makeIo(plugin) {
       const m = (u || '').match(/\.(jpe?g|png|webp|gif)(\?|#|$)/i);
       return m ? m[1].toLowerCase().replace('jpeg', 'jpg') : 'jpg';
     };
-    /* A short, stable, filename-safe digest of the source URL. Plain FNV-1a
-       — no crypto (not on the iOS WebView's sync API surface) and none
-       needed: this only has to be collision-resistant across one exercise's
-       handful of images. */
-    const urlKey = u => {
-      let h = 0x811c9dc5;
-      const str = (u || '').toString();
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
-      }
-      return h.toString(36);
-    };
     const out = { saved: 0, patched: 0, failed: 0 };
     for (const f of await readNotesIn(paths.exercises())) {
       const { fm } = parseFrontmatter(await v.cachedRead(f));
@@ -1601,4 +1589,4 @@ function makeIo(plugin) {
   };
 }
 
-module.exports = { makeIo, safeName, findMissingExercises, tableByHeader, compareBodyRows, existingAtIn, ensureFolderAt, createNumberedAt, markOwnWrite };
+module.exports = { makeIo, safeName, findMissingExercises, tableByHeader, compareBodyRows, existingAtIn, ensureFolderAt, createNumberedAt, markOwnWrite, isImageResponse };

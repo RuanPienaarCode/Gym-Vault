@@ -25,7 +25,7 @@ const full = () => F.render({
   settings: { weekStart: 'mon' },
   workouts: [wk('2026-12-02', 30, reps('Pull-ups', 8)), wk('2026-12-07', 25, reps('Pull-ups', 9))],
   exercises: [pull, dips],
-  body: [{ date: '2026-11-18', weight_kg: '83.1' }, { date: '2026-12-05', weight_kg: '82.4' }],
+  body: [{ date: '2026-11-18', weight_kg: '111.1' }, { date: '2026-12-05', weight_kg: '110.4' }],
   bodyFile: { path: 'Gym/Body Log.md' },
   goals: [F.goal('workouts-per-week', 3)],
 });

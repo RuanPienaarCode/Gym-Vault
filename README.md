@@ -26,7 +26,7 @@ desktop and mobile.
   frames play by themselves; off keeps them still and you can still step
   through them. Reduced motion always starts paused. Push-ups, the bodyweight
   squat and pull-ups also have an animated *muscle map* — see *Muscle map*
-  below.
+  below, and thirteen others a moving 3D body — see *Moving exercise clips*.
 - **Plans** — weekly training plans as readable notes (`## Day (mon)` +
   `- Exercise | 4 x 8-12 @ 20kg`); one plan is *active* and drives the
   dashboard. Star the ones you like and they move up the Plans list. The full
@@ -440,6 +440,34 @@ Photos** button switches between the map and the photos.
   that this movement uses as prime movers (`chest, triceps`, or a list). If none
   of them match, it shows the movement's own prime movers.
 
+## Moving exercise clips
+
+Thirteen exercises show a moving 3D body doing the exercise, with the main
+muscles in bright green and the helping ones in a darker green: Kettlebell
+Deadlift, Reverse Lunge, Single-leg Glute Bridge, Band Lateral Walk, Dead Bug,
+Kettlebell Suitcase Carry, Kettlebell Box Squat, Box Step-ups, Single-leg
+Sit-to-Stand, Single-leg Calf Raise, Side Plank, Bird Dog and Farmer's Carry.
+You see it on the live set, on the exercise page and full screen, where a
+**Movement / Photos** button switches between the clip and the photos.
+
+- **Your own picture comes first.** The clip takes the place of the starter
+  pictures only. Set your own `image:` on the note and that is what you see. (A
+  picture linked from free-exercise-db or wger.de, where the starter pictures come
+  from, counts as a starter picture.)
+- Settings → **Muscle map body** picks the male or the female body. The clip
+  follows Obsidian's light or dark theme; full screen is always dark.
+- Settings → **Animate exercise images** off, *Calm motion* and reduced motion
+  show one still frame. You can still press Play full screen.
+- The clips are not part of the plugin's own files. Each one is downloaded the
+  first time it is needed (about 100 to 200 KB) and kept in
+  `Gym/Attachments/Exercise clips/`. Until it arrives, or with no connection,
+  the exercise shows its usual pictures. No note is changed. You can delete the
+  folder at any time; a clip is downloaded again when next needed.
+- Some of the standing exercises also have a larger, sharper clip (about
+  200 to 290 KB) for full screen only. It is downloaded and kept the first time you open that
+  exercise full screen. The usual clip plays until it arrives, and carries on with
+  no connection.
+
 ## Privacy and network use
 
 Your training data never leaves your vault. There is no account, no
@@ -453,7 +481,10 @@ reasons only, and to these hosts:
   the repository set under Settings → *Plan library*. The default is
   `RuanPienaarCode/gym_plans`; point it at your own repository, or any https
   host that serves the same files, to change that (plain http is refused). Some starter exercise images
-  also come from this host (the free-exercise-db project).
+  also come from this host (the free-exercise-db project), and so do the *moving
+  exercise clips*: when an exercise that has one is first shown, the plugin
+  downloads that clip from `RuanPienaarCode/gym-vault-clips` and keeps it. For
+  some exercises, opening it full screen downloads a larger one the same way.
 - **wger.de**, for some starter exercises' demonstration photos and videos
   (CC-BY-SA, credited in the exercise notes).
 - **Anything else** an exercise note's `image:` / `video:` points to, if you
@@ -464,7 +495,10 @@ video. That is an ordinary web request, so the host sees your IP address and the
 file you asked for. To stop that, use Settings → *Download images for offline*
 (the *Download images* button): it fetches every remote image once, stores it
 in `Gym/Attachments/` and points the notes at the local copies, so nothing is
-fetched for images afterwards. Videos keep streaming because they are large.
+fetched for images afterwards. It also downloads the moving clips your exercises
+use, for the body you chose, for both the light and the dark theme (about 4 MB if
+you have all thirteen). It does not fetch the larger full-screen clips, so opening
+an exercise full screen can still download one of those. Videos keep streaming because they are large.
 
 The music button opens Spotify or Apple Music in a new window only when you tap
 it, and the plugin does not itself send any request to either. The link you
@@ -542,6 +576,7 @@ Gym/
                         # (a saved challenge run has kind: challenge; a
                         #  swap is noted as swapped: ["Planned > Done"])
   Attachments/<exercise>/   # exercise images saved by "Download images for offline"
+  Attachments/Exercise clips/   # moving clips, kept after their first download
   Exports/              # exports you save from the Export page (.md, .csv, .json)
   Progress Photos/<pose>/<date>.jpg   # the folder IS the record — no index note
   Voice/<cue>.wav       # your own recordings: count-5 … count-1, go, rep-1 … rep-30,
@@ -597,6 +632,9 @@ own register. Award keys look like `session:<workout file>`,
 - **Exercise photos and videos.** Some starter exercises link media from
   [wger.de](https://wger.de), licensed CC-BY-SA 4.0. The exercise notes that
   use it credit the authors.
+- **Moving exercise clips.** Rendered from *Body Male - Realistic* and *Body
+  Female - Realistic* by Dan Ulrich, in Blender's Human Base Meshes bundle,
+  released under CC0 (public domain).
 - **Downloaded plans.** Plans you download through Plans → Browse come from
   the plan library repository and are licensed CC BY 4.0.
 

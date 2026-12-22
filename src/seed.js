@@ -1,10 +1,11 @@
 'use strict';
 /* First-run starter files. Pure data — no DOM, no obsidian import.
 
-   Seeded from Ruan's real "Get Over The Bar" program (at-home strength,
-   4 days/week, one hard goal — the muscle-up) rather than a generic library,
-   so the plugin is useful the moment it's set up. Every file here is written
-   with writeIfAbsent: a re-run never overwrites real data. */
+   Seeded with a complete starter program, "Get Over The Bar" (at-home
+   strength, 4 days/week, one hard goal — the muscle-up), rather than a loose
+   exercise library, so the plugin is useful the moment it's set up. Every
+   file here is written with writeIfAbsent: a re-run never overwrites real
+   data. */
 
 /* Demonstration media, two open sources:
      - yuhonas/free-exercise-db (Unlicense — public domain): start/finish
@@ -293,7 +294,7 @@ const SEED_EXERCISES = [
       '2. Drive through the planted heel to lift the hips until the body is a straight line.',
       '3. Squeeze the glute at the top, lower slowly, then swap legs.',
       '',
-      '**Cue:** glute strength without loading the spine — the accessory that helps keep the ITB quiet.',
+      '**Cue:** glute strength without loading the spine — a useful accessory if your outer thighs get tight from running.',
     ].join('\n') },
   { name: 'Reverse Lunge', type: 'strength', muscles: ['quads', 'glutes'], equipment: 'dumbbells', unit: 'kg',
     pattern: 'lunge', difficulty: 3, explosive: false,
@@ -324,7 +325,7 @@ const SEED_EXERCISES = [
       '2. Lift the hips so head, hips and heels make one straight line.',
       '3. Hold, then swap sides — time each side separately.',
       '',
-      '**Cue:** the lateral half of the plank; your plank note already says to sub these in. Good for the hips and the ITB.',
+      '**Cue:** the lateral half of the plank; sub these in for planks now and then. Good for the hips and outer thighs.',
     ].join('\n') },
   { name: 'Hanging Knee Raise', type: 'skill', muscles: ['core', 'forearms'], equipment: 'bar', unit: 'reps',
     pattern: 'trunk', difficulty: 3, explosive: false, motion_sensitivity: 'low',
@@ -367,9 +368,9 @@ const SEED_EXERCISES = [
       '2. Settle into a pace you could hold a conversation at — nose-breathing easy, not "steady".',
       '3. Finish feeling like you could have done another 10 minutes.',
       '',
-      '**Cue:** this is the bread and butter — roughly 80% of your running should feel this easy. The gym 30-minute midweek runs are these.',
+      '**Cue:** this is the bread and butter — roughly 80% of your running should feel this easy. An easy 30-minute midweek run is one of these.',
       '',
-      'If you have been ill, easy means EASIER than usual for the first week or two back.',
+      'After a break from running, easy means EASIER than usual for the first week or two back.',
     ].join('\n') },
   { name: 'Long Trail Run', type: 'cardio', muscles: ['quads', 'hamstrings', 'calves', 'glutes', 'core'], equipment: 'trail', unit: 'km',
     pattern: 'none', explosive: false,
@@ -388,7 +389,7 @@ const SEED_EXERCISES = [
       '2. Keep the run portions genuinely easy — the walk is a reset, not a rescue.',
       '3. As it gets easier, stretch the run block (5:1, 8:1, 9:1) before dropping the walk entirely.',
       '',
-      '**Cue:** the honest way back after illness or a layoff, and the way to make a long run longer before your legs are ready for it continuously. There is no shame in it — plenty of trail runners use it at distance.',
+      '**Cue:** the honest way back after any time off, and the way to make a long run longer before your legs are ready for it continuously. There is no shame in it — plenty of trail runners use it at distance.',
     ].join('\n') },
   { name: 'Hill Repeats', type: 'cardio', muscles: ['quads', 'glutes', 'calves'], equipment: 'trail or road', unit: 'km',
     pattern: 'none', explosive: false,
@@ -531,7 +532,7 @@ const SEED_EXERCISES = [
       '2. Push the hip under the bell out to the side and hinge down, sliding your free hand down the inside of your leg.',
       '3. Keep your eyes on the bell the whole time; stand back up under control.',
       '',
-      '**Cue:** thoracic and hamstring mobility under load. Light bell, no rushing — this is the one that keeps a long spine moving well.',
+      '**Cue:** thoracic and hamstring mobility under load. Light bell, no rushing — this is the one that keeps the spine moving well.',
     ].join('\n') },
   { name: 'Kettlebell Halo', type: 'mobility', muscles: ['shoulders', 'core'], equipment: 'kettlebell', unit: 'reps',
     pattern: 'none', explosive: false, motion_sensitivity: 'high',
@@ -595,7 +596,7 @@ const SEED_EXERCISES = [
       '2. Chest to the floor (or a push-up), then jump the feet back in.',
       '3. Stand and jump with the hands overhead.',
       '',
-      '**Cue:** conditioning with no equipment and nowhere to hide. Sets of 10 at an easy pace beat one all-out set — and go easy on these if you have been ill or out of training.',
+      '**Cue:** conditioning with no equipment and nowhere to hide. Sets of 10 at an easy pace beat one all-out set — and go easy on these if you are coming back after time off.',
     ].join('\n') },
   { name: 'Wall Sit', type: 'skill', muscles: ['quads'], equipment: 'bodyweight', unit: 'seconds',
     pattern: 'squat', difficulty: 2, explosive: false,
@@ -617,7 +618,7 @@ const SEED_EXERCISES = [
       '2. Hug the raised knee across your body and rotate gently toward it.',
       '3. Breathe out into the stretch. 30–60 seconds a side.',
       '',
-      '**Cue:** the direct answer to a grumbling ITB. Do this one on rest days and after every long trail run — the band itself does not stretch, but the glute and TFL feeding it do.',
+      '**Cue:** a good choice when the outside of the hip or thigh feels tight. Do this one on rest days and after every long trail run — the band itself does not stretch, but the glute and TFL feeding it do.',
     ].join('\n') },
   { name: "World's Greatest Stretch", type: 'mobility', muscles: ['full body', 'quads', 'core'], equipment: 'bodyweight', unit: 'reps',
     pattern: 'none', explosive: false,
@@ -677,7 +678,7 @@ const SEED_EXERCISES = [
       '2. Hinge from the HIP with a flat back — a rounded spine stretches the back, not the hamstring.',
       '3. 30–60 seconds a side.',
       '',
-      '**Cue:** flat back is the whole instruction. Especially so with a lower-back history.',
+      '**Cue:** flat back is the whole instruction. Take extra care if your lower back is sensitive.',
     ].join('\n') },
   { name: 'Piriformis Stretch', type: 'mobility', muscles: ['glutes'], equipment: 'bodyweight', unit: 'seconds',
     pattern: 'none', explosive: false,
@@ -706,7 +707,7 @@ const SEED_EXERCISES = [
       '1. Arms out to the sides, draw slow full circles — small building to large.',
       '2. 10 forward, 10 back, unhurried.',
       '',
-      '**Cue:** keeps the shoulder moving through its whole range on the days you are not loading it. Gentle and controlled beats aggressive every time, especially if you have any shoulder or nerve history.',
+      '**Cue:** keeps the shoulder moving through its whole range on the days you are not loading it. Gentle and controlled beats aggressive every time, especially if you have ever had shoulder or nerve trouble.',
     ].join('\n') },
   { name: 'Recovery Walk', type: 'cardio', muscles: ['full body'], equipment: 'outdoors', unit: 'km',
     pattern: 'none', explosive: false,
@@ -731,8 +732,8 @@ const SEED_PLAN = {
     'plan on the Plans page and it fills Tue and Sat; switch on Rest &',
     'Recovery and it fills whatever is left. Five sessions and two rest days.',
     'Legs sit on Thursday so there is a clear day between them and the',
-    'Saturday trail run; a leg session the day before a long run is how ITBs',
-    'and knees get angry. Adding running means no second pull day — recovery',
+    'Saturday trail run; a leg session the day before a long run is hard on',
+    'the hips and knees. Adding running means no second pull day — recovery',
     'is the ceiling, and the fix for a stalled muscle-up is less volume, not',
     'more days.',
     '',
@@ -792,12 +793,12 @@ const SEED_RUN_PLAN = {
     start_date: '',          // set on setup to the Monday of the current week
   },
   body: [
-    'Rebuilding to a comfortable 15km on trail. An easy 30-minute run on',
+    'Building to a comfortable 15km on trail. An easy 30-minute run on',
     'Tuesday and the long trail run on Saturday. Want a second easy run?',
     'Friday is the place for it — never the day after legs.',
     '',
     'The long-run ladder steps DOWN in weeks 4 and 8 on purpose — that is',
-    'where the adaptation lands. If you have been ill or out of training,',
+    'where the adaptation lands. If you are coming back after time off,',
     'walk-run the first week or two rather than forcing it, and repeat a',
     'week whenever it felt hard. The ladder is a guide, not a contract.',
     '',

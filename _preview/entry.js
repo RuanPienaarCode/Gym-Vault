@@ -129,3 +129,6 @@ window.__ChallengeModal = require('../src/challenge-modal').ChallengeModal;
 window.__pageGoals = require('../src/page-goals');
 window.__paintLeaf = require('../src/leaf-paper').paintLeaf;
 window.__accentFor = require('../src/constants').accentFor;
+
+/* The whole app and the clip list, for _preview/clips.html: the moving clips on the real pages, downloaded by the real code. */
+window.__clips = { mountApp: require('../src/controller').mountApp, list: require('../src/exercise-clips'), parsePlanBody: require('../src/plan-parse').parsePlanBody, openPreview: require('../src/exercise-preview-sheet').openPreview };

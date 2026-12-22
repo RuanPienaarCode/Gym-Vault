@@ -4,6 +4,7 @@ const { PluginSettingTab, Setting, Notice } = require('obsidian');
 const { SKINS, WEEK_STARTS, START_OPENS, ACCENTS, CALM_PALETTES, calmPaletteOf, MUSIC_APPS, SOUND_MODES, GUIDE_REST } = require('./constants');
 const { isMusicUrl, parseMusicTarget, appLabel } = require('./music-link');
 const { makeIo } = require('./data');
+const { downloadForOffline } = require('./exercise-clip-store');
 const sound = require('./sound');
 const { progressOf } = require('./voice-pack');
 const { visualPrefs } = require('./motion-library');
@@ -199,7 +200,7 @@ class GymSettingTab extends PluginSettingTab {
 
     new Setting(c)
       .setName('Muscle map body')
-      .setDesc('Which body the muscle map draws.')
+      .setDesc('Which body the muscle map and the exercise clips show.')
       .addDropdown(d => d
         .addOption('male', 'Male')
         .addOption('female', 'Female')
@@ -384,16 +385,16 @@ class GymSettingTab extends PluginSettingTab {
 
     new Setting(c)
       .setName('Download images for offline')
-      .setDesc('Fetch every remote exercise image into Gym/Attachments and point the notes at the local files, so the library works with no connection. Videos keep streaming (they are large).')
+      .setDesc('Fetch every remote exercise image into Gym/Attachments and point the notes at the local files, so the library works with no connection. Also fetches the moving clips your exercises use, for the body chosen above. Videos keep streaming (they are large).')
       .addButton(b => b
         .setButtonText('Download images')
         .onClick(async () => {
           b.setDisabled(true).setButtonText('Downloading…');
           try {
-            const r = await makeIo(this.plugin).downloadMedia();
+            const r = await downloadForOffline(this.plugin, makeIo(this.plugin));
             this.plugin.refreshViews();
-            new Notice(r.saved || r.patched
-              ? `Gym: ${r.saved} image${r.saved === 1 ? '' : 's'} downloaded, ${r.patched} note${r.patched === 1 ? '' : 's'} updated${r.failed ? `, ${r.failed} failed (try again online)` : ''}.`
+            new Notice(r.saved || r.patched || r.clips
+              ? `Gym: ${r.saved} image${r.saved === 1 ? '' : 's'} downloaded, ${r.patched} note${r.patched === 1 ? '' : 's'} updated${r.clips ? `, ${r.clips} clip file${r.clips === 1 ? '' : 's'} downloaded` : ''}${r.failed ? `, ${r.failed} failed (try again online)` : ''}.`
               : r.failed ? `Gym: downloads failed (${r.failed}) — are you online?` : 'Gym: all images are already local.', 7000);
           } catch (e) {
             new Notice(`Gym: download failed (${e.message || e})`, 6000);

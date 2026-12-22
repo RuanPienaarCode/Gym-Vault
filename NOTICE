@@ -28,6 +28,12 @@ Blender Studio (https://www.blender.org/download/demo-files/). Both are CC0
 top, the reshaped head, the softened face and the lighting were made for this
 plugin.
 
+The moving exercise clips (src/exercise-clips.js lists them; they are downloaded,
+not bundled) are rendered from "Body Male - Realistic" and "Body Female -
+Realistic" by Dan Ulrich, in the Human Base Meshes asset bundle by the Blender
+community and Blender Studio (https://www.blender.org/download/demo-files/).
+Both are CC0 (public domain).
+
 
 ================================================================
 Anton — full licence notice (SIL Open Font License 1.1)

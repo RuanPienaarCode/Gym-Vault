@@ -1,7 +1,7 @@
 'use strict';
 /* S-03: the starter content ships to every new vault, so no string in it may
-   speak about one person's age, history or old plans ("recovery is the ceiling
-   at 40", "the old Sat A*"). Every text the seed can write is walked here -
+   speak about one person's age, history or old plans (a stated age, "the old
+   Sat A*"). Every text the seed can write is walked here -
    exercise notes, the three plans, the goals and the profile prompts. */
 const assert = require('node:assert');
 const seed = require('../src/seed');
@@ -22,7 +22,7 @@ const RULES = [
   [/\b\d{2}\s*(?:yrs?|years?)[ -]old\b/i, 'a specific age'],
   [/\bold\s+(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b/i, 'an "old <weekday>" plan'],
   [/\b(?:Sat|Saturday)\s+(?:A\b|repeat\b)/, 'the old Saturday session'],
-  [/\boff sick\b|\b(?:rebuilding after|coming back from) illness\b/i, 'the author\'s illness'],
+  [/\boff sick\b|\b(?:rebuilding after|coming back from) illness\b/i, 'one person\'s illness'],
   [/\bPhase \d\b/, 'a phase of a programme that is not in the starter'],
 ];
 
@@ -34,9 +34,9 @@ for (const [path, text] of strings) {
     if (m) failures.push(`${path}: "${m[0]}" - ${why}`);
   }
 }
-/* Negative control on the rules themselves: they must catch the original
-   sentences, or a passing run proves nothing. */
-const SAMPLES = ['recovery is the ceiling at 40', '(the old\nSat A*)', 'prehab gold at 40.', 'the Saturday repeat', 'while you are rebuilding after illness', 'Phase 2 (muscle-up skill work) opens'];
+/* Negative control on the rules themselves: they must catch made-up
+   sentences of each kind, or a passing run proves nothing. */
+const SAMPLES = ['recovery is the ceiling at 55', '(the old\nSat A*)', 'prehab gold at 55.', 'the Saturday repeat', 'while you are rebuilding after illness', 'Phase 2 (muscle-up skill work) opens'];
 for (const s of SAMPLES) {
   const flat = s.replace(/\s*\n\s*/g, ' ');
   assert.ok(RULES.some(([re]) => re.test(flat)), `the guard must recognise: ${s}`);

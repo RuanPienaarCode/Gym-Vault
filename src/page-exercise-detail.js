@@ -26,6 +26,7 @@ const { prefersReducedMotion } = require('./confetti');
 const { editExercise } = require('./page-exercises');
 const { mountMuscleMap, canDraw } = require('./muscle-map');
 const { motionFor, noteSteps, visualPrefs, rememberDetail } = require('./motion-library');
+const { pageClip } = require('./exercise-clip-ui');
 
 /* The live Muscle Map on this page, if any. A re-render of this page (or a
    move to another exercise, which is the same page) stops it before drawing
@@ -100,13 +101,18 @@ function render(ctx, root) {
     ...equipmentTags(ex.fm.equipment).map(k => el('span', { class: 'gv-tag' }, k)),
     el('span', { class: 'gv-tag' }, `tracked in ${ex.fm.unit || 'reps'}`)));
 
-  /* Media: the Muscle Map for an exercise that has a motion (its photos one
-     tap away), the photos and video for everything else. */
+  /* Media: the Muscle Map for an exercise that has a motion, or its moving clip
+     (exercise-clip-ui.js), with its photos one tap away; the photos and video for everything else. */
   stopMap();
   const motion = canDraw() ? motionFor(ex) : null;
   const map = motion ? motionBlock(ctx, ex, motion) : null;
+  const clip = map ? null : pageClip(ctx, ex, resolveExerciseImages(ctx, ex), () => mediaBlock(ctx, ex, { videoOnly: true }));
   if (map) root.append(map);
-  else {
+  else if (clip) {
+    stopDetailMap = clip.stop;
+    ctx.state.pageCleanup = stopMap;
+    root.append(clip.block);
+  } else {
     const media = mediaBlock(ctx, ex);
     if (media) root.append(media);
   }
@@ -379,4 +385,4 @@ function recentSessions(workouts, exercise, n, unit) {
   return out;
 }
 
-module.exports = { render, resolveExerciseImages, recentSessions };
+module.exports = { render, resolveExerciseImages, recentSessions, vaultFile };

@@ -74,36 +74,36 @@ cssclasses:
 ---
 # My body log
 
-I started tracking on the 1st. Doctor said watch the BP.
+I started this sample on the 1st. The robot said hello.
 
 | Date | Weight (kg) |
 |---|---|
-| 2026-08-01 | 84.2 |
+| 2026-08-01 | 222.2 |
 
-## Blood test results (Aug)
+## Paint test results (Aug)
 
-Cholesterol trending down. Next check-up 2026-11-02.
+Blue paint drying well. Next coat 2026-11-02.
 `;
 
 /* --- the regression: everything but the table must survive --- */
 (async () => {
   {
     const { v, read } = makeVault(HAND_WRITTEN);
-    await makeIoFor(v).appendBodyRow({ date: '2026-08-29', weight_kg: '83.1' });
+    await makeIoFor(v).appendBodyRow({ date: '2026-08-29', weight_kg: '111.1' });
     const out = read();
 
     assert.match(out, /# My body log/, `heading destroyed:\n${out}`);
-    assert.match(out, /Doctor said watch the BP\./, `user prose destroyed:\n${out}`);
-    assert.match(out, /## Blood test results \(Aug\)/, `second section destroyed:\n${out}`);
-    assert.match(out, /Cholesterol trending down\./, `trailing prose destroyed:\n${out}`);
+    assert.match(out, /The robot said hello\./, `user prose destroyed:\n${out}`);
+    assert.match(out, /## Paint test results \(Aug\)/, `second section destroyed:\n${out}`);
+    assert.match(out, /Blue paint drying well\./, `trailing prose destroyed:\n${out}`);
     assert.match(out, /cssclasses:\n {2}- wide-table/, `frontmatter property destroyed:\n${out}`);
 
     // and the row it was actually asked to add is there, with the old one kept
-    assert.match(out, /\| 2026-08-01 \| 84\.2 \|/, 'existing row lost');
-    assert.match(out, /\| 2026-08-29 \| 83\.1 \|/, 'new row not written');
+    assert.match(out, /\| 2026-08-01 \| 222\.2 \|/, 'existing row lost');
+    assert.match(out, /\| 2026-08-29 \| 111\.1 \|/, 'new row not written');
 
     // the table stays where the user had it — above the second section
-    assert.ok(out.indexOf('2026-08-29') < out.indexOf('## Blood test results'),
+    assert.ok(out.indexOf('2026-08-29') < out.indexOf('## Paint test results'),
       `table moved out of position:\n${out}`);
   }
 
@@ -111,22 +111,22 @@ Cholesterol trending down. Next check-up 2026-11-02.
   {
     const { v, read } = makeVault(HAND_WRITTEN);
     const io = makeIoFor(v);
-    await io.appendBodyRow({ date: '2026-08-29', weight_kg: '83.1' });
-    await io.appendBodyRow({ date: '2026-08-29', resting_hr: '58' });
+    await io.appendBodyRow({ date: '2026-08-29', weight_kg: '111.1' });
+    await io.appendBodyRow({ date: '2026-08-29', resting_hr: '77' });
     const out = read();
     assert.strictEqual((out.match(/2026-08-29/g) || []).length, 1, `date duplicated:\n${out}`);
-    assert.match(out, /83\.1/, 'earlier value in the same row was erased by the second write');
-    assert.match(out, /58/, 'second value not merged');
+    assert.match(out, /111\.1/, 'earlier value in the same row was erased by the second write');
+    assert.match(out, /77/, 'second value not merged');
   }
 
   /* --- a column the plugin's schema doesn't know is not deleted --- */
   {
     const withExtra = `| Date | Weight (kg) | Body fat % | Chest (cm) | Waist (cm) | Hips (cm) | Arm (cm) | Thigh (cm) | Resting HR | Note | Systolic (mmHg) | Diastolic (mmHg) | Cholesterol (mmol/L) | Glucose (mmol/L) | Sleep hrs |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-08-01 | 84.2 |  |  |  |  |  |  |  |  |  |  |  |  | 7.5 |
+| 2026-08-01 | 222.2 |  |  |  |  |  |  |  |  |  |  |  |  | 7.5 |
 `;
     const { v, read } = makeVault(withExtra);
-    await makeIoFor(v).appendBodyRow({ date: '2026-08-29', weight_kg: '83.1' });
+    await makeIoFor(v).appendBodyRow({ date: '2026-08-29', weight_kg: '111.1' });
     const out = read();
     assert.match(out, /Sleep hrs/, `user-added column header deleted:\n${out}`);
     assert.match(out, /7\.5/, `user-added column data deleted:\n${out}`);
@@ -144,12 +144,12 @@ Cholesterol trending down. Next check-up 2026-11-02.
 
 | Date | Weight (kg) |
 |---|---|
-| 2026-08-01 | 84.2 |
+| 2026-08-01 | 222.2 |
 `;
     const { v, read } = makeVault(foreignFirst);
     const before = read();
     let threw = null;
-    try { await makeIoFor(v).appendBodyRow({ date: '2026-08-29', weight_kg: '83.1' }); }
+    try { await makeIoFor(v).appendBodyRow({ date: '2026-08-29', weight_kg: '111.1' }); }
     catch (e) { threw = e; }
 
     assert.ok(threw, 'a foreign first table was accepted as the body log — it should refuse');
@@ -160,8 +160,8 @@ Cholesterol trending down. Next check-up 2026-11-02.
   /* --- a fresh file is still created normally --- */
   {
     const { v, read } = makeVault(null);
-    await makeIoFor(v).appendBodyRow({ date: '2026-08-29', weight_kg: '83.1' });
-    assert.match(read(), /\| 2026-08-29 \| 83\.1 \|/, 'new body log not created');
+    await makeIoFor(v).appendBodyRow({ date: '2026-08-29', weight_kg: '111.1' });
+    assert.match(read(), /\| 2026-08-29 \| 111\.1 \|/, 'new body log not created');
   }
 
   console.log('body log OK (prose, headings, extra columns and foreign tables all survive a measurement)');

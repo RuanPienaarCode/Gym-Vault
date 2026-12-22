@@ -28,8 +28,8 @@ test('B-prose-rows e.g. / i.e. / decimals do not end the sentence early', () => 
     'Use a light load, e.g. a 6kg bell…', 'a long sentence cuts at a word boundary, not at "e.g."');
 });
 test('B-prose-rows a long sentence stops at a word boundary with an ellipsis, no dangling punctuation', () => {
-  assert.strictEqual(label('Leaking or dragging during a run, which can happen when you progress too quickly, means go back a step and get it looked at.'),
-    'Leaking or dragging during a run, which can…');
+  assert.strictEqual(label('Wobbling or slipping during a step, which can happen when you progress too quickly, means go back a step and get it looked at.'),
+    'Wobbling or slipping during a step, which can…');
   assert.strictEqual(label('Warm up properly before every single session you do this week no matter what.'),
     'Warm up properly before every single session you…');
   assert.strictEqual(label('Stand tall at the top of every rep, and squeeze your glutes hard.'),
