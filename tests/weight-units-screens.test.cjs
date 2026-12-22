@@ -6,8 +6,8 @@
    the weight box, its stepper (5 lb a step), the aim text, the recap, History,
    Records and the exercise page. A plan target written in kg pre-fills the box
    converted (20 kg -> 45 lb), and the aim text beside it shows both figures.
-   A logged number is never converted: the same history reads "100" on both
-   settings, only the label moves. Kilograms is exactly what it always was. */
+   The screens print the rows they are given with the setting's label; reading a
+   note of the other unit is loadAll's job (audit-1222-mixed-units). Kilograms is exactly what it always was. */
 const assert = require('node:assert');
 const H = require('./live-session-harness.js');
 
@@ -126,7 +126,7 @@ const text = b => H.page(b.ctx).textContent;
     assert.strictEqual(String(row.reps), '8');
   });
 
-  await check('the same history reads the same numbers on both settings; only the label moves', async () => {
+  await check('rows already in the unit of the setting are printed as they are, with its label', async () => {
     const seen = {};
     for (const unit of ['kg', 'lb']) {
       const b = await H.boot({ exercises: [BENCH], workouts: HISTORY, settings: { weightUnit: unit } });

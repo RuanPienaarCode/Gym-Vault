@@ -76,7 +76,7 @@ const DEFAULT_SETTINGS = {
   exerciseVisual: 'basic',  // 'basic' | 'detailed'
   exerciseBody: 'male',     // 'male' | 'female'
   /* The unit LIFTED weights are entered and shown in (issue #29; units.js owns
-     it): 'kg' | 'lb'. Relabels only — a logged number is never converted. Body
+     it): 'kg' | 'lb'. A saved note is never rewritten, only read in it. Body
      weight stays in kg. Anything else reads as kg (units.weightUnit). */
   weightUnit: 'kg',
 };

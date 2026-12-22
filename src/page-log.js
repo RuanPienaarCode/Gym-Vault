@@ -12,7 +12,10 @@ const { recapEl } = require('./recap');
 const { todayISO, fmtShort, fromISO, toISO } = require('./dates');
 const { setCounts, sameName, workoutDate, countLabel } = require('./stats');
 const { targetFirstNumber, targetWeight, targetIsDuration, targetDurationSeconds, itemSets } = require('./plan-parse');
-const { weightUnit, unitLabel, unitWord, targetWeightIn, aimText } = require('./units');
+const { weightUnit, unitLabel, unitWord, targetWeightIn, aimText, ownRows } = require('./units');
+/* An edit is in its note's own unit (it is saved back under that header); a live
+   draft is in the unit of the setting. */
+const liftUnitOf = (ctx, draft) => (draft && draft.weightUnit) || weightUnit(ctx.settings);
 
 const { FormModal, ConfirmModal, EndSessionModal } = require('./modals');
 const { RepCounterModal } = require('./rep-counter-modal');
@@ -178,7 +181,8 @@ function editDraftFrom(ctx, w) {
   if (!w || !w.file || !w.file.path || !date) return null;
   const fm = w.fm || {};
   const groups = [];
-  for (const r of w.rows || []) {
+  const rows = ownRows(w); // the note's own cells: what is edited is what is saved back
+  for (const r of rows) {
     const name = cell(r && r.exercise);
     if (!name) continue;
     const last = groups[groups.length - 1];
@@ -222,7 +226,8 @@ function editDraftFrom(ctx, w) {
        Copied: ctx.data is replaced by a reload and its rows must not move under
        the edit. Not in draft-store's whitelist: an edit is never kept on the
        device (see the note above). */
-    baseRows: (w.rows || []).map(copyRow),
+    baseRows: rows.map(copyRow),
+    weightUnit: w.weightUnit || null,
     entries,
   };
   if (typeof fm.kind === 'string' && fm.kind.trim()) draft.kind = fm.kind.trim();
@@ -520,7 +525,7 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
      "target 8 @ 20kg ≈ 45 lb". That is too long to share the one nowrap line
      with "not logged yet" at 375px, so it gets a line of its own; any other
      target is the one line it always was. */
-  const aim = entry.target ? aimText(entry.target, weightUnit(ctx.settings)) : '';
+  const aim = entry.target ? aimText(entry.target, liftUnitOf(ctx, draft)) : '';
   const targetLines = aim !== entry.target
     ? [`target ${aim}`, logged ? '' : 'not logged yet']
     : [[entry.target ? `target ${entry.target}` : '', logged ? '' : 'not logged yet'].filter(Boolean).join(' · ')];
@@ -537,7 +542,7 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
   if (recap) card.append(recap);
 
   const rows = el('div', { class: 'gv-log-sets' });
-  entry.sets.forEach((set, si) => rows.append(setRow(ctx, entry, set, si, onFigure)));
+  entry.sets.forEach((set, si) => rows.append(setRow(ctx, draft, entry, set, si, onFigure)));
   card.append(rows);
 
   const addSet = el('button', { class: 'gv-add-line gv-add-set', type: 'button' }, ico('plus'), el('span', {}, 'Set'));
@@ -566,7 +571,7 @@ const INPUT_LABELS = {
 /* The weight's name says the lifter's unit (issue #29): "Weight in pounds". */
 const inputLabel = (key, unit) => (key === 'weight_kg' ? `Weight in ${unitWord(unit)}` : INPUT_LABELS[key]);
 
-function setRow(ctx, entry, set, si, onFigure) {
+function setRow(ctx, draft, entry, set, si, onFigure) {
   /* A PREFILL IS THE PLAN TALKING, NOT YOU. These boxes are seeded from the
      day's prescription and marked `touched: false`; until you type or tick,
      nothing here has happened. They rendered identically to a figure you had
@@ -590,7 +595,7 @@ function setRow(ctx, entry, set, si, onFigure) {
     placeholder, value: set[key] ?? '',
     /* A screen reader gets told it is a suggestion too — dimming it says
        nothing to anyone not looking at the colour. */
-    'aria-label': `${inputLabel(key, weightUnit(ctx.settings)) || placeholder} — ${entry.exercise}, set ${si + 1}`
+    'aria-label': `${inputLabel(key, liftUnitOf(ctx, draft)) || placeholder} — ${entry.exercise}, set ${si + 1}`
       + (isPrefill && String(set[key] ?? '').trim() ? ', from the plan, not yet logged' : ''),
   }, v => { set[key] = v; set.touched = true; markTyped(set, key); keepDraft(ctx); if (onFigure) onFigure(); });
 
@@ -607,7 +612,7 @@ function setRow(ctx, entry, set, si, onFigure) {
        narrow-input rule as the distance branch, or they overflow 390px. */
     const repsCls = entry.weighted ? 'gv-set-input-narrow' : '';
     row.append(numInput('reps', 'reps', repsCls), el('span', { class: 'gv-set-unit' }, '×'));
-    const u = unitLabel(weightUnit(ctx.settings));
+    const u = unitLabel(liftUnitOf(ctx, draft));
     /* gv-set-input-weight: the box that must hold five characters ("102.5") on a 320px phone (styles.css, fix/log-320). */
     if (entry.weighted) row.append(numInput('weight_kg', u, 'gv-set-input-narrow gv-set-input-weight'), el('span', { class: 'gv-set-unit' }, u));
     row.append(counterBtn(ctx, entry, set));

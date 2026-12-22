@@ -3,10 +3,10 @@
    Setting stub, the same one audit-1125-settings-layout uses).
 
    Under Workouts, right after "Week starts on": two choices, Kilograms (the
-   default) and Pounds. Its description says plainly that a logged number is
-   never converted, that a plan target in the other unit is converted for the
-   weight box, and that body measurements stay metric, so nobody expects their
-   history to be multiplied. Choosing writes `weightUnit`, saves and redraws. */
+   default) and Pounds. Its description says plainly that a saved
+   note is never changed but is shown converted, that a plan target in the other unit is converted for the
+   weight box, and that body measurements stay metric, so nobody fears for
+   their notes. Choosing writes `weightUnit`, saves and redraws. */
 const assert = require('node:assert');
 const Module = require('node:module');
 const { DEFAULT_SETTINGS } = require('../src/constants');
@@ -68,10 +68,10 @@ const check = async (name, fn) => { await fn(); n++; console.log(`  ok   ${name}
     assert.strictEqual(open({ weightUnit: 'lb' }).rows.find(r => r.name === 'Weight unit').value, 'lb');
     assert.strictEqual(open({ weightUnit: 'stone' }).rows.find(r => r.name === 'Weight unit').value, 'kg', 'a hand-edited value shows as kg');
   });
-  await check('the description says nothing logged is converted, targets are, and body stays metric', () => {
+  await check('the description says saved notes never change but are shown converted, targets are converted, and body stays metric', () => {
     const { desc } = open({}).rows.find(r => r.name === 'Weight unit');
-    assert.ok(/never converted/i.test(desc), desc);
-    assert.ok(/100 stays 100/.test(desc), desc);
+    assert.ok(/saved notes are never changed/i.test(desc), desc);
+    assert.ok(/logged in the other unit is shown converted/i.test(desc), desc);
     assert.ok(/plan targets/i.test(desc) && /converted for the weight box/i.test(desc), desc);
     assert.ok(/body measurements stay metric/i.test(desc), desc);
   });

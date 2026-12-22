@@ -156,7 +156,9 @@ function buildSummary(data, options) {
       const hide = !o.includeBody && g.fm.metric === 'body-weight';
       const cur = hide ? null : goalCurrent(g, sctx);
       const p = hide ? null : goalProgress(g, cur, sctx);
-      L.push(`| ${escMd(g.name)} | ${g.fm.metric}${g.fm.exercise ? ` (${escMd(g.fm.exercise)})` : ''} | ${cur ?? '—'} | ${g.fm.target ?? '—'} | ${p === null ? '—' : Math.round(p * 100) + '%'} |`);
+      /* Named only when it is not the unit the rest of the export is in. */
+      const u = g.weightUnit && g.weightUnit !== unitLabel(o.unit) ? ` ${g.weightUnit}` : '';
+      L.push(`| ${escMd(g.name)} | ${g.fm.metric}${g.fm.exercise ? ` (${escMd(g.fm.exercise)})` : ''} | ${cur === null || cur === undefined ? '—' : `${cur}${u}`} | ${g.fm.target === null || g.fm.target === undefined ? '—' : `${g.fm.target}${u}`} | ${p === null ? '—' : Math.round(p * 100) + '%'} |`);
     }
     L.push('');
   }
@@ -258,7 +260,7 @@ function buildCsv(data, options) {
   const o = { ...DEFAULTS, today: todayISO(), ...options };
   const cols = ['date', 'plan', 'day', ...WORKOUT_COLUMNS.map(c => c.key)];
   /* The header names the weight column in the lifter's unit (issue #29): the
-     numbers are as logged, so a pounds export says weight_lb. The row key is
+     numbers are in the unit exported, so a pounds export says weight_lb. The row key is
      still weight_kg - a name inside the app, not a unit. */
   const head = cols.map(k => (k === 'weight_kg' ? `weight_${unitLabel(o.unit)}` : k));
   const lines = [head.join(',')];
@@ -309,6 +311,7 @@ function buildJson(data, options) {
          decrease goal with no start_value exported 0% while Goals showed 43%. */
       const fm = { ...g.fm };
       if (hide) delete fm.start_value;
+      if (g.weightUnit && g.weightUnit !== unitLabel(o.unit)) fm.weight_unit = g.weightUnit;
       return { name: g.name, ...fm, current: cur, progress: hide ? null : goalProgress(g, cur, sctx) };
     }),
     exercises: data.exercises.map(e => ({ name: e.name, ...e.fm, bests: claimedBests(data.workouts, e) })),

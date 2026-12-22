@@ -46,7 +46,7 @@ const timing = require('./timing');
 const { openTimingSheet, saveTimingDefaults } = require('./timing-sheet');
 const timerState = require('./timer-state');
 const { classifyKind, liveBest, pbTarget, pbDelta, marginText, pctText } = require('./progress');
-const { weightUnit, unitLabel, unitWord, weightStep, aimText } = require('./units');
+const { weightUnit, unitLabel, unitWord, weightStep, aimText, lastWeight } = require('./units');
 /* The lifter's weight unit (issue #29): what the weight box, its stepper and
    every weight on these screens are labelled in. Never a conversion. */
 const liftUnit = ctx => weightUnit(ctx && ctx.settings);
@@ -1632,7 +1632,7 @@ function lastWeightForExercise(ctx, name) {
     for (let j = rows.length - 1; j >= 0; j--) {
       const r = rows[j];
       if (!sameName(r.exercise, name)) continue;
-      const wt = String(r.weight_kg ?? '').trim();
+      const wt = lastWeight(ctx.data.workouts[i], r);
       if (wt) return wt;
     }
   }

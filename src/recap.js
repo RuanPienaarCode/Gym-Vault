@@ -56,7 +56,7 @@ function exerciseRecap(workouts, exercise) {
 }
 
 /* One set as the log writes it: reps × weight, bare reps, or a time. The weight
-   is in the lifter's unit (`unit`, units.js; none is kg), as logged. */
+   is in the lifter's unit (`unit`, units.js; none is kg). */
 function setText(reps, weight, seconds, unit) {
   if (reps !== null && reps !== undefined) return weight ? `${reps} × ${weightText(weight, unit)}` : String(reps);
   if (seconds !== null && seconds !== undefined) return fmtSeconds(seconds);

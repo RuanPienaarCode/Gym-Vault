@@ -15,11 +15,11 @@ const { normalizePath, TFile, TFolder, requestUrl, Notice } = require('obsidian'
 const { parseFrontmatter, serializeFrontmatter, tableToObjects, parseMdTable, unescMd, ROW_EXTRA, buildMdTable, replaceFirstTable, tableHeaderLabels } = require('./markdown');
 const { parsePlanBody, serializePlanBody, isPaused, withRole, mainPlansOf } = require('./plan-parse');
 const { BODY_COLUMNS, WORKOUT_COLUMNS } = require('./constants');
-const { weightUnit, weightHeader, workoutColumns, tableWeightUnit } = require('./units');
+const { weightUnit, weightHeader, workoutColumns, tableWeightUnit, readWorkout, goalWeightUnit } = require('./units');
 const { SEED_EXERCISES, SEED_PLAN, SEED_RUN_PLAN, SEED_REST_PLAN, SEED_GOALS, SEED_PROFILE, isSeedMediaUrl } = require('./seed');
 const { photosRoot, poseFolder, photoPath, parsePhotoPath, IMAGE_EXT } = require('./progress-photos');
 const { clipFileName, keyFromFileName } = require('./voice-pack');
-const { sameName, compareWorkouts, workoutDate } = require('./stats');
+const { sameName, compareWorkouts, workoutDate, goalCreatedISO } = require('./stats');
 const rewardsLedger = require('./rewards-ledger');
 const { rewardsEnabled } = require('./rewards');
 
@@ -490,7 +490,9 @@ function makeIo(plugin) {
       const text = await read(f);
       if (text === null) continue;
       const { fm, body } = parseFrontmatter(text);
-      data.workouts.push({ name: f.basename, file: f, fm, rows: tableByHeader(body, WORKOUT_COLUMNS) });
+      /* In the unit of the setting, whatever unit the note was written in (units.readWorkout). */
+      data.workouts.push(readWorkout({ name: f.basename, file: f, fm, rows: tableByHeader(body, WORKOUT_COLUMNS) },
+        tableWeightUnit(tableHeaderLabels(body)), weightUnit(plugin.settings)));
       data.present = true;
     }
     /* Sorted by stats.compareWorkouts, the one order for workout notes: by
@@ -501,6 +503,13 @@ function makeIo(plugin) {
        one. Two sessions on the SAME day (saveWorkout supports that) used to be
        left in file-name order, so "last" was whichever name sorted last. */
     data.workouts.sort(compareWorkouts);
+    /* A weight goal keeps the unit it was set in: stats.goalCurrent reads the
+       history in `weightUnit`; `readUnit` is what the rows above are in. */
+    for (const g of data.goals) {
+      if (g.fm.metric !== 'exercise-weight') continue;
+      g.readUnit = weightUnit(plugin.settings);
+      g.weightUnit = goalWeightUnit(g.fm, goalCreatedISO(g), data.workouts, g.readUnit);
+    }
     /* Plans and goals name exercises; a renamed or deleted note leaves the
        name pointing at nothing. Said out loud on the Exercises page. */
     data.missingExercises = findMissingExercises(data);

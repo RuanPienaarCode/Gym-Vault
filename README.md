@@ -251,22 +251,21 @@ pairs with the Olive accent, are also there).
 - **Week starts on** — Monday, Saturday or Sunday. The week strip, the week
   streak, the weekly goal and the weekly challenge all follow it.
 - **Weight unit** — kilograms (the default) or pounds: the unit you enter and
-  see lifted weights in. Numbers you log are never converted, so a set logged
-  as 100 stays 100 and switching only changes the label. New session notes
-  say `Weight (lb)` or `Weight (kg)` in their table; notes you already have
-  keep the unit they were written in, even when you edit them. A plan target
+  see lifted weights in. New session notes say `Weight (lb)` or `Weight (kg)` in
+  their table, and a saved note always keeps the unit and the numbers it was
+  written with, even when you edit it. A plan target
   written in the other unit is converted for the weight box (see *Plan
   format*). Body weight, the Body Log and BMI stay metric.
 
-  Pick one unit and stay on it. Switching part-way converts nothing, so
-  sets you logged in kg and sets you log later in lb end up under one label
-  in History, Records, charts and totals, and the figures stop adding up. If
-  you must switch, start fresh or fix the old numbers in your notes by hand.
+  You can switch at any time, but finish the session you are in first. Sets
+  logged in the other unit are converted when they are shown and compared
+  (100 kg reads as 220.5 lb), so your bests, estimated 1RM, totals and
+  last-time weights stay right. A weight goal stays in the unit you set it in.
 
   Exports follow the setting too. In pounds the CSV's weight column is called
   `weight_lb` instead of `weight_kg`, the JSON export carries
   `"weight_unit": "lb"` at the top (its set rows still use the `weight_kg`
-  key, with the numbers as you logged them), and the Markdown summary shows
+  key, with the numbers in pounds), and the Markdown summary shows
   `lb` after each lifted weight. Body weight is exported in kg either way.
 - **Rest between sets** — how long the guided rest screen runs before it moves
   on to the next set by itself. *No rest* goes straight there; **Next** is

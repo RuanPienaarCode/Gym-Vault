@@ -429,7 +429,9 @@ function goalCurrent(goal, ctx) {
   switch (fm.metric) {
     case 'exercise-reps':     return exerciseBests(ctx.workouts, fm.exercise).reps;
     case 'exercise-duration': return exerciseBests(ctx.workouts, fm.exercise).seconds;
-    case 'exercise-weight':   return exerciseBests(ctx.workouts, fm.exercise).weight;
+    /* In the goal's own unit (data.loadAll tags it), or switching to pounds would
+       measure 220 against a target of 110 kg. */
+    case 'exercise-weight':   return exerciseBests(goal.weightUnit ? require('./units').workoutsIn(ctx.workouts, goal.readUnit, goal.weightUnit) : ctx.workouts, fm.exercise).weight;
     case 'exercise-distance': return exerciseBests(ctx.workouts, fm.exercise).distance;
     case 'body-weight': {
       const rows = (ctx.body || []).filter(r => num(r.weight_kg) !== null);
@@ -578,5 +580,5 @@ function bmi(weightKg, heightCm) {
 module.exports = {
   num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionTotals, minutesInWeek, sessionsOf, sessionDates, isChallengeRun, weekStreak, exerciseBests, epley1RM, best1RM,
   sessionVolume, sessionSets, countLabel, countNoun, setCounts, distanceInWeek, ladderWeek, ranOn,
-  goalCurrent, goalIssue, goalProgress, newGoalDefaults, weightSeries, bmi, claimableKinds, claimedBests, setWeight, liftedWeight, positive,
+  goalCurrent, goalIssue, goalProgress, goalCreatedISO, newGoalDefaults, weightSeries, bmi, claimableKinds, claimedBests, setWeight, liftedWeight, positive,
 };

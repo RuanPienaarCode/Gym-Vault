@@ -21,7 +21,9 @@ const METRIC_LABELS = {
 };
 /* The lifted-weight metric reads in the lifter's unit (issue #29). Body weight
    stays kg: the Body Log is kilograms whatever this setting says. */
-const metricLabels = settings => ({ ...METRIC_LABELS, 'exercise-weight': `Heaviest weight (${unitLabel(weightUnit(settings))})` });
+const metricLabels = unit => ({ ...METRIC_LABELS, 'exercise-weight': `Heaviest weight (${unitLabel(unit)})` });
+/* A weight goal stays in the unit its target was typed in; anything else reads the setting. */
+const goalUnit = (g, settings) => (g && g.weightUnit) || weightUnit(settings);
 
 function render(ctx, root) {
   const { data, settings } = ctx;
@@ -80,7 +82,7 @@ function render(ctx, root) {
       el('div', { class: 'gv-goal-main' },
         el('div', { class: 'gv-goal-name' }, g.name),
         el('div', { class: 'gv-goal-metric' },
-          `${metricLabels(settings)[g.fm.metric] || g.fm.metric || 'No metric set'}${g.fm.exercise ? ` · ${g.fm.exercise}` : ''}`),
+          `${metricLabels(goalUnit(g, settings))[g.fm.metric] || g.fm.metric || 'No metric set'}${g.fm.exercise ? ` · ${g.fm.exercise}` : ''}`),
         el('div', { class: 'gv-goal-nums' },
           el('b', {}, cur), ` of ${tgt}`,
           p === null ? el('span', { class: 'gv-dim' }, issue ? ` — ${issue}` : ' — log a workout to start tracking') : ''),
@@ -141,7 +143,7 @@ function goalFields(ctx, g) {
   const exOptions = ctx.data.exercises.map(e => [e.name, e.name]);
   return [
     ...(g ? [] : [{ key: 'name', label: 'Name', kind: 'text', placeholder: 'e.g. 10 Pull-ups' }]),
-    { key: 'metric', label: 'Measured by', kind: 'dropdown', options: GOAL_METRICS.map(m => [m, metricLabels(ctx.settings)[m]]), value: fm.metric || 'exercise-reps' },
+    { key: 'metric', label: 'Measured by', kind: 'dropdown', options: GOAL_METRICS.map(m => [m, metricLabels(goalUnit(g, ctx.settings))[m]]), value: fm.metric || 'exercise-reps' },
     exOptions.length
       ? { key: 'exercise', label: 'Exercise', kind: 'dropdown', options: [['', '—'], ...exOptions], value: fm.exercise || '', desc: 'For the exercise metrics' }
       : { key: 'exercise', label: 'Exercise', kind: 'text', value: fm.exercise || '' },
@@ -187,7 +189,7 @@ const validateGoal = v => {
    when it is turned off - a plain goal never grows empty challenge keys.
    `started` is kept from the first time it was switched on: turning the
    switch off and on again must not quietly restart the weeks. */
-const goalFm = (v, prev, body) => {
+const goalFm = (v, prev, body, unit) => {
   const p = prev || {};
   /* `body` is given only when a goal is being CREATED (openAdd): stats.newGoalDefaults
      then resolves an unchosen Direction and a blank body-weight "Starting from"
@@ -204,6 +206,8 @@ const goalFm = (v, prev, body) => {
     direction: given.direction,
     deadline: v.deadline || '',
   };
+  /* Which unit a weight target is in, so it still means that after a switch. */
+  if (v.metric === 'exercise-weight' && unit) fm.weight_unit = unit;
   /* A goal being CREATED (the same `body !== undefined` signal as above) is
      stamped with its day: stats.goalCreatedISO reads it, so a body-weight
      goal's baseline is the same on every device. The file's ctime is when the
@@ -226,7 +230,7 @@ function openAdd(ctx) {
     submitLabel: 'Add',
     validate: validateGoal,
     onSubmit: async v => {
-      const created = await ctx.io.createGoal({ name: v.name.trim(), fm: goalFm(v, {}, ctx.data.body || []) });
+      const created = await ctx.io.createGoal({ name: v.name.trim(), fm: goalFm(v, {}, ctx.data.body || [], weightUnit(ctx.settings)) });
       if (!created) ctx.notice('A goal with that name already exists.');
       ctx.reload();
     },
@@ -239,7 +243,7 @@ function openEdit(ctx, g) {
     fields: goalFields(ctx, g),
     validate: validateGoal,
     onSubmit: async v => {
-      g.fm = { ...g.fm, ...goalFm(v, g.fm) };
+      g.fm = { ...g.fm, ...goalFm(v, g.fm, undefined, goalUnit(g, ctx.settings)) };
       await ctx.io.saveGoal(g);
       ctx.reload();
     },
