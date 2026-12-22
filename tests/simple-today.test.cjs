@@ -126,8 +126,8 @@ check('S3 Calm: summary line, then Start, then a closed disclosure holding the d
 });
 
 check('S3 the PB-in-reach row survives inside the disclosure', () => {
-  const w = (date, reps) => ({ name: date, fm: { date }, rows: [{ exercise: 'Pull-ups', reps: String(reps) }] });
-  const { root } = render({ settings: calm, workouts: [w(addDays(TODAY, -7), 6)] });
+  const w = (date, reps) => ({ name: date, fm: { date }, rows: [1, 2, 3].map(() => ({ exercise: 'Pull-ups', reps: String(reps) })) });
+  const { root } = render({ settings: calm, workouts: [w(addDays(TODAY, -7), 4)] });
   assert.ok(first(first(root, 'gv-today-more'), 'gv-rx-reach'), 'the reach row is in the folded list');
 });
 

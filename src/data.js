@@ -15,11 +15,11 @@ const { normalizePath, TFile, TFolder, requestUrl, Notice } = require('obsidian'
 const { parseFrontmatter, serializeFrontmatter, tableToObjects, parseMdTable, unescMd, ROW_EXTRA, buildMdTable, replaceFirstTable, tableHeaderLabels } = require('./markdown');
 const { parsePlanBody, serializePlanBody, isPaused, withRole, mainPlansOf } = require('./plan-parse');
 const { BODY_COLUMNS, WORKOUT_COLUMNS } = require('./constants');
-const { weightUnit, weightHeader, workoutColumns, tableWeightUnit } = require('./units');
+const { weightUnit, weightHeader, workoutColumns, tableWeightUnit, readWorkout, goalWeightUnit } = require('./units');
 const { SEED_EXERCISES, SEED_PLAN, SEED_RUN_PLAN, SEED_REST_PLAN, SEED_GOALS, SEED_PROFILE, isSeedMediaUrl } = require('./seed');
 const { photosRoot, poseFolder, photoPath, parsePhotoPath, IMAGE_EXT } = require('./progress-photos');
 const { clipFileName, keyFromFileName } = require('./voice-pack');
-const { sameName, compareWorkouts, workoutDate } = require('./stats');
+const { sameName, compareWorkouts, workoutDate, goalCreatedISO } = require('./stats');
 const rewardsLedger = require('./rewards-ledger');
 const { rewardsEnabled } = require('./rewards');
 
@@ -346,22 +346,41 @@ function makeIo(plugin) {
     try { new Notice(`Gym: ${msg}`, 8000); } catch (e) { /* no host Notice (headless tests) */ }
   };
 
+  /* A NOTE THAT IS NOT READABLE MUST NEVER BE REPLACED. On iCloud a file can be
+     known (size > 0) before its text has arrived, and it can be on disk before
+     the vault index lists it. Reading '' from a file with bytes is therefore "not
+     here yet", never "an empty note": saving over it would discard everything it
+     holds. A file that is truly empty (size 0) is empty. `bytes` is the size the
+     platform reported for it. */
+  const notHereYet = (text, bytes) => text === '' && bytes > 0;
+  /* Thrown from inside a process() callback to ABORT the write: returning the text
+     unchanged would write '' back over a file whose text had not arrived. */
+  const NOT_HERE_YET = new Error('The note is not readable yet');
+  const awayText = name => `"${name}" hasn't downloaded to this device yet — nothing was saved. Open it in Obsidian, then try again.`;
+
   /* Apply `change(currentText)` to the file's CURRENT text on disk
      (vault.process), never to a copy read earlier. `change` returns the new
      text, or null to leave the file alone. Never creates: a note deleted
      outside the app resolves { gone: true } instead of coming back from the
      dead (a path that vanishes between the lookup and the write rejects out of
-     process() and is read the same way). */
+     process() and is read the same way).
+
+     A note whose text has not arrived (notHereYet) resolves { away: true } and
+     is not written at all: `change` would work from '' and replace the whole
+     note. Thrown from inside process(), so not even '' is written back. Every
+     caller must handle `away` as well as `gone`. */
   async function applyToFile(path, change) {
     const f = path ? v.getFileByPath(path) : null;
     if (!f) return { gone: true };
     let text = null;
     try {
       await tracked(path, () => v.process(f, current => {
+        if (notHereYet(current, f.stat && f.stat.size)) throw NOT_HERE_YET;
         text = change(current);
         return text === null ? current : text;
       }));
     } catch (e) {
+      if (e === NOT_HERE_YET) return { gone: false, away: true, text: null };
       if (!v.getFileByPath(path)) return { gone: true };
       throw e;
     }
@@ -398,8 +417,13 @@ function makeIo(plugin) {
 
   /* ---- load everything ------------------------------------------------ */
 
+  /* The plans of the last load: what setActivePlan knows of a note it cannot read now. */
+  let loadedPlans = [];
+
   async function loadAll() {
-    const data = { profile: { fm: {}, body: '' }, body: [], exercises: [], plans: [], goals: [], workouts: [], present: false, unreadable: 0, unreadablePaths: [], duplicateExercises: [], missingExercises: [], foldedHeadings: [], rootExists: false };
+    /* The one unit this load reads weights in: the setting can change while it runs. */
+    const unit = weightUnit(plugin.settings);
+    const data = { weightUnit: unit, profile: { fm: {}, body: '' }, body: [], exercises: [], plans: [], goals: [], workouts: [], present: false, unreadable: 0, unreadablePaths: [], duplicateExercises: [], missingExercises: [], foldedHeadings: [], rootExists: false };
     /* Mid-index (a fresh device, a big iCloud sync) an individual read can
        fail while the rest are fine. Skipping the file that failed and
        counting it beats losing the entire load to one bad read. */
@@ -471,7 +495,9 @@ function makeIo(plugin) {
       const text = await read(f);
       if (text === null) continue;
       const { fm, body } = parseFrontmatter(text);
-      data.workouts.push({ name: f.basename, file: f, fm, rows: tableByHeader(body, WORKOUT_COLUMNS) });
+      /* In the unit of the setting, whatever unit the note was written in (units.readWorkout). */
+      data.workouts.push(readWorkout({ name: f.basename, file: f, fm, rows: tableByHeader(body, WORKOUT_COLUMNS) },
+        tableWeightUnit(tableHeaderLabels(body)), unit));
       data.present = true;
     }
     /* Sorted by stats.compareWorkouts, the one order for workout notes: by
@@ -482,6 +508,14 @@ function makeIo(plugin) {
        one. Two sessions on the SAME day (saveWorkout supports that) used to be
        left in file-name order, so "last" was whichever name sorted last. */
     data.workouts.sort(compareWorkouts);
+    /* A weight goal keeps the unit it was set in: stats.goalCurrent reads the
+       history in `weightUnit`; `readUnit` is what the rows above are in. */
+    for (const g of data.goals) {
+      if (g.fm.metric !== 'exercise-weight') continue;
+      g.readUnit = unit;
+      g.weightUnit = goalWeightUnit(g.fm, goalCreatedISO(g), data.workouts, g.readUnit);
+    }
+    loadedPlans = data.plans;
     /* Plans and goals name exercises; a renamed or deleted note leaves the
        name pointing at nothing. Said out loud on the Exercises page. */
     data.missingExercises = findMissingExercises(data);
@@ -522,6 +556,7 @@ function makeIo(plugin) {
         return serializeFrontmatter(mergeFrontmatter(cur.fm, fm)) + '\n' + nextBody;
       });
       if (res.gone) { tell('your profile note was deleted or moved outside the app — nothing was saved.'); return false; }
+      if (res.away) { tell(awayText('Profile')); return false; }
       rememberLoaded(fm, body);
       return true;
     });
@@ -579,6 +614,8 @@ function makeIo(plugin) {
           }
         }
         const res = await applyToFile(path, merged);
+        /* Thrown, like the refusal in merged(): the form says why it failed. */
+        if (res.away) throw new Error(awayText('Body Log'));
         if (!res.gone) return;
       }
       throw new Error(`Body Log: could not write "${path}".`);
@@ -617,17 +654,6 @@ function makeIo(plugin) {
     const lower = path.toLowerCase();
     return (dir && (dir.children || []).find(c => c instanceof TFile && (c.path || '').toLowerCase() === lower)) || null;
   }
-
-  /* WHEN A LEDGER IS NOT READABLE, IT MUST NEVER BE REPLACED. On iCloud a file can
-     be known (size > 0) before its text has arrived, and it can be on disk before
-     the vault index lists it. Reading '' from a file with bytes is therefore "not
-     here yet", never "an empty ledger": appending a fresh header over it would
-     discard every award the file holds. A file that is truly empty (size 0) is a
-     fresh ledger. `bytes` is the size the platform reported for it. */
-  const notHereYet = (text, bytes) => text === '' && bytes > 0;
-  /* Thrown from inside a process() callback to ABORT the write: returning the text
-     unchanged would write '' back over a file whose text had not arrived. */
-  const NOT_HERE_YET = new Error('Rewards ledger is not readable yet');
 
   /* The ledger when the vault index has no entry for it but the disk may: Obsidian's
      adapter reads the disk directly. Resolves null when no such file exists (or the
@@ -688,18 +714,12 @@ function makeIo(plugin) {
           if (notHereYet(had, f.stat && f.stat.size)) return none({ unreadable: true });
           const pre = rewardsLedger.appendToText(had, list);
           if (!pre.appended.length) return none({ skipped: pre.skipped });
-          let result = null, res;
-          try {
-            res = await applyToFile(f.path, current => {
-              /* The file may have gone back to "not here yet" since the read above. */
-              if (notHereYet(current, f.stat && f.stat.size)) throw NOT_HERE_YET;
-              result = rewardsLedger.appendToText(current, list);
-              return result.appended.length ? result.text : null;
-            });
-          } catch (e) {
-            if (e === NOT_HERE_YET) return none({ unreadable: true });
-            throw e;
-          }
+          let result = null;
+          const res = await applyToFile(f.path, current => {
+            result = rewardsLedger.appendToText(current, list);
+            return result.appended.length ? result.text : null;
+          });
+          if (res.away) return none({ unreadable: true });   // went back to "not here yet" since the read above
           if (res.gone) continue;                      // deleted under us: create it next round
           return { appended: result.appended, skipped: result.skipped, created: false, disabled: false };
         }
@@ -774,6 +794,7 @@ function makeIo(plugin) {
         return serializeFrontmatter(mergeFrontmatter(cur.fm, rec.fm)) + '\n' + nextBody;
       });
       if (res.gone) { tell(`"${rec.name}" was deleted or moved outside the app — nothing was saved.`); return false; }
+      if (res.away) { tell(awayText(rec.name)); return false; }
       rememberLoaded(rec.fm, rec.body);
       return true;
     });
@@ -809,6 +830,7 @@ function makeIo(plugin) {
         return serializeFrontmatter(planRec.fm) + '\n' + serializePlanBody(planRec.model);
       });
       if (res.gone) { tell(`"${planRec.name}" was deleted or moved outside the app — nothing was saved.`); return false; }
+      if (res.away) { tell(awayText(planRec.name)); return false; }
       if (outside) { tell(`"${planRec.name}" changed outside the app — reloaded. Make your edit again.`); return false; }
       rememberLoaded(planRec.fm, undefined, res.text);
       return true;
@@ -847,8 +869,14 @@ function makeIo(plugin) {
         if (!known.has(f.path)) extra.push({ name: f.basename, file: f, fm: null });
       }
     } catch (e) { /* only the known plans */ }
-    for (const p of plans.concat(extra)) {
+    /* The target first: when its note has not downloaded it cannot be switched
+       on, and then nothing else may be switched off either (Today would be left
+       with no plan). Resolves false in that case, true otherwise. */
+    const all = plans.concat(extra);
+    const ordered = target ? [target].concat(all.filter(p => p !== target)) : all;
+    for (const p of ordered) {
       const want = p === target;
+      let away = false;
       /* Patch the FRONTMATTER only. savePlan re-serializes the body from the
          parsed model, so flipping a flag used to rewrite every other plan's
          prose and list formatting too — a plan switch has no business
@@ -866,11 +894,21 @@ function makeIo(plugin) {
           return serializeFrontmatter(fm) + '\n' + body;
         });
         if (res.gone) { tell(`"${p.name}" was deleted or moved outside the app — nothing was saved.`); return; }
+        if (res.away) {
+          away = true;
+          if (want) tell(awayText(p.name));
+          /* An add-on, or a plan already off, needed no write. */
+          const known = p.fm ? p : loadedPlans.find(l => l.file.path === p.file.path);
+          if (!want && (!known || (mainPlansOf([known]).length && String(known.fm.active) === 'true'))) tell(`"${p.name}" hasn't downloaded to this device yet, so it may still be switched on. Once it is here, check it on the Plans page.`);
+          return;
+        }
         if (!p.fm) return;   // a note with no record here: nothing in memory to update
         if (ends !== null) p.fm.active = ends;
         if (res.text !== null) rememberLoaded(p.fm, undefined, res.text);
       });
+      if (away && want) return false;
     }
+    return true;
   }
 
   /* Pause or resume a plan that runs alongside the active one (plan-parse.js
@@ -905,6 +943,7 @@ function makeIo(plugin) {
         return nextFm ? serializeFrontmatter(nextFm) + '\n' + body : null;
       });
       if (res.gone) { tell(`"${plan.name}" was deleted or moved outside the app — nothing was saved.`); return false; }
+      if (res.away) { tell(awayText(plan.name)); return false; }
       if (res.text !== null && nextFm) {
         for (const k of Object.keys(plan.fm)) delete plan.fm[k];
         Object.assign(plan.fm, nextFm);
@@ -915,18 +954,33 @@ function makeIo(plugin) {
   }
 
   async function setPlanFlag(plan, key, on) {
+    return patchPlan(plan, fm => {
+      const is = String(fm[key]) === 'true';
+      if (on === is && (on || !(key in fm))) return false;
+      if (on) fm[key] = true; else delete fm[key];
+      return true;
+    });
+  }
+
+  /* The running-ladder week the lifter picked and the date it counts from
+     (run-ladder.js reads them). The only thing that writes either key. */
+  async function setRunWeek(plan, week, from) {
+    return patchPlan(plan, fm => { fm.ladder_week = week; fm.ladder_week_from = from; return true; });
+  }
+
+  /* `change(fm)` edits a frontmatter object in place and says whether it did:
+     run on the note's current text, then on the record in memory. */
+  async function patchPlan(plan, change) {
     const path = plan.file && plan.file.path;
     return exclusive(path, async () => {
       const res = await applyToFile(path, current => {
         const { fm, body } = parseFrontmatter(current);
-        const is = String(fm[key]) === 'true';
-        if (on === is && (on || !(key in fm))) return null;
-        if (on) fm[key] = true; else delete fm[key];
-        return serializeFrontmatter(fm) + '\n' + body;
+        return change(fm) ? serializeFrontmatter(fm) + '\n' + body : null;
       });
       if (res.gone) { tell(`"${plan.name}" was deleted or moved outside the app — nothing was saved.`); return false; }
+      if (res.away) { tell(awayText(plan.name)); return false; }
       if (res.text !== null) {
-        if (on) plan.fm[key] = true; else delete plan.fm[key];
+        change(plan.fm);
         rememberLoaded(plan.fm, undefined, res.text);
       }
       return true;
@@ -953,10 +1007,11 @@ function makeIo(plugin) {
        and so does a same-name note another phone synced in that the index
        has not listed yet (it used to fail every retry with "File already
        exists."). */
-    /* The weight header says the unit the sets were typed in (issue #29): a kg
-       note is exactly what it always was, a pounds note says "Weight (lb)". */
+    /* The weight header says the unit the sets were typed in (issue #29): the one the
+       session started in, when the caller names it (`session.weightUnit`). A kg note is
+       exactly what it always was, a pounds note says "Weight (lb)". */
     return createNumbered(`${paths.workouts()}/${base}`, 'md',
-      serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(weightUnit(plugin.settings)), session.rows) + '\n');
+      serializeFrontmatter(fm) + '\n' + buildMdTable(workoutColumns(session.weightUnit || weightUnit(plugin.settings)), session.rows) + '\n');
   }
 
   /* EDIT A SAVED WORKOUT IN PLACE (the in-app edit, lane L6 calls it as
@@ -1030,6 +1085,7 @@ function makeIo(plugin) {
         return (gap ? block.slice(0, -1) + gap : block + '\n') + nextBody;
       });
       if (res.gone) throw new Error(`"${path}" was deleted or moved outside the app — nothing was saved.`);
+      if (res.away) throw new Error(awayText(path.split('/').pop().replace(/\.[^.]+$/, '')));
       if (stale) throw new Error(`"${file.basename || path.split('/').pop().replace(/\.[^.]+$/, '')}" changed outside the app — reopen it and make your edit again.`);
       return path;
     });
@@ -1334,8 +1390,8 @@ function makeIo(plugin) {
        existing starter is never touched: createPlan is write-if-absent.) */
     const starterActive = !(await vaultHasTodaysPlan());
     await createPlan(SEED_PLAN.name, { ...SEED_PLAN.fm, active: starterActive }, SEED_PLAN.body);
-    /* The running plan starts its ladder from the Monday of the current
-       week, so week 1 is the week you set the plugin up. */
+    /* The Monday of the current week. The ladder then waits on week 1 until a
+       long run is logged (run-ladder.js). */
     const { todayISO, startOfWeek } = require('./dates');
     await createPlan(SEED_RUN_PLAN.name,
       { ...SEED_RUN_PLAN.fm, start_date: startOfWeek(todayISO(), 'mon') },
@@ -1489,7 +1545,7 @@ function makeIo(plugin) {
     paths, loadAll, scaffold, refreshSeedMedia, downloadMedia, saveExport, saveProfile, appendBodyRow, readRewards, appendRewards,
     fetchPlanIndex, installPlan,
     createExercise, saveExercise, createGoal, saveGoal,
-    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, saveWorkout, updateWorkout, trash, safeName,
+    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, setRunWeek, saveWorkout, updateWorkout, trash, safeName,
     listPhotos, savePhoto, photoSrc,
     listVoiceClips, saveVoiceClip, readVoiceClip,
   };

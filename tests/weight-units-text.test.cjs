@@ -34,14 +34,15 @@ check('progress.marginText: "+5 lb" in pounds, "+2.5 kg" as before', () => {
 
 check('progress PB in reach: the weight step is the unit\'s (5 lb, 2.5 kg) and the text says the unit', () => {
   const items = [{ exercise: 'Bench', sets: 3, target: '5' }];
-  const lb = progress.pbInReach(items, history, [bench], 'lb');
+  const o = { plan: { name: 'P', fm: { active: true } }, workouts: [workout('2026-12-01', [1, 2, 3].map(set => ({ exercise: 'Bench', set, reps: '5', weight_kg: '100' })))], exercises: [bench], today: '2026-12-05' };
+  const lb = progress.pbInReach(items, { ...o, unit: 'lb' });
   assert.strictEqual(lb.kind, 'weight');
   assert.strictEqual(lb.best, 100);
   assert.strictEqual(lb.target, 105);
-  assert.strictEqual(progress.reachText(lb, 'lb'), 'PB in reach · best 100 lb, hit 105 lb');
-  const kg = progress.pbInReach(items, history, [bench]);
+  assert.strictEqual(progress.reachText(lb, 'lb'), 'PB in reach if it feels good · best 100 lb, next 105 lb');
+  const kg = progress.pbInReach(items, o);
   assert.strictEqual(kg.target, 102.5);
-  assert.strictEqual(progress.reachText(kg), 'PB in reach · best 100 kg, hit 102.5 kg');
+  assert.strictEqual(progress.reachText(kg), 'PB in reach if it feels good · best 100 kg, next 102.5 kg');
 });
 
 check('recap: a set reads "8 × 90 lb" in pounds and "8 × 90 kg" as before', () => {

@@ -17,14 +17,15 @@
    of the user. */
 
 const records = require('./records');
-const { num, sameName, sessionsInWeek, weekStreak, sessionTotals } = require('./stats');
-const { weekdayKey, addDays, startOfWeek, toISO, fromISO } = require('./dates');
+const { num, sameName, sessionsInWeek, weekStreak, sessionTotals, workoutDate, liftedWeight, sessionsOf } = require('./stats');
+const { weekdayKey, addDays, startOfWeek, toISO, fromISO, todayISO, daysBetween } = require('./dates');
 const { weekRangeLabel, monthName } = require('./month-calendar');
-const { targetIsDuration, targetWeight } = require('./plan-parse');
+const { targetIsDuration, targetWeight, itemSets } = require('./plan-parse');
+const { targetRange } = require('./counter-target');
 const { weekSchedule } = require('./rewards');
 const { WEEKDAY_LABELS } = require('./constants');
 const { fmtSeconds } = require('./dom');
-const { weightStep, weightText } = require('./units');
+const { weightStep, weightText, targetWeightIn } = require('./units');
 
 const round1 = x => Math.round(x * 10) / 10;
 
@@ -142,27 +143,98 @@ function pctText(pct) { return `+${pct}%`; }
    stepper's own jump). */
 const REACH_STEP = { reps: 1, seconds: 5, weight: 2.5 };
 
-/* THE ONE EXERCISE TODAY NUDGES. Walk today's plan day in order and take the
-   first item whose session kind (classifyKind of the entry the session will
-   build from it) has a prior best in a kind its exercise may claim. The kind
-   is the SESSION's, not a preference order: a weighted lift's record is its
-   weight, which is what a session would celebrate, so a bench press is never
-   offered a reps best the session would not count. Target = best + REACH_STEP
-   of that kind. `index` is the item's position, so the caller marks that ROW
-   (a plan may list one exercise twice). null when nothing on the day has a
-   figure to chase. */
-function pbInReach(items, workouts, exercises, unit) {
+/* Coaching choices, on the cautious side. */
+const BREAK_DAYS = 14;            // this long since an exercise is a break, not a run-up
+const MAX_WEIGHT_STEP = 0.1;      // a plate step over 10% of the best is too big a jump
+const BREAK_TEXT = 'Back after a break: start lighter than last time.';
+
+const flag = (fm, key) => String(fm && fm[key]).toLowerCase();
+
+/* May this plan's exercise be prompted for a record at all? Never a mobility
+   exercise. An add-on or gap-filling plan only when its note says `records:
+   true`; a `records: false` on the plan or the exercise beats any true. Read from
+   the plan the session came from: no plan, no prompt. */
+function recordsOn(plan, exercise) {
+  const fm = plan && plan.fm, exFm = exercise && exercise.fm;
+  if (!fm || flag(exFm, 'type') === 'mobility') return false;
+  if (flag(fm, 'records') === 'false' || flag(exFm, 'records') === 'false') return false;
+  return (flag(fm, 'parallel') !== 'true' && flag(fm, 'fallback') !== 'true') || flag(fm, 'records') === 'true';
+}
+
+/* The last day up to `today` with this exercise in a session: { date, rows of that
+   exercise, from every note of the day }, or null. A weekly-challenge go is not one. */
+function lastSession(workouts, name, today) {
+  let last = null;
+  for (const w of sessionsOf(workouts)) {
+    const date = workoutDate(w);
+    if (!date || date > today || (last && date < last.date)) continue;
+    const rows = (w.rows || []).filter(r => sameName(r.exercise, name));
+    if (rows.length) last = { date, rows: last && last.date === date ? last.rows.concat(rows) : rows };
+  }
+  return last;
+}
+
+const stepOf = (kind, unit) => (kind === 'weight' ? weightStep(unit) : REACH_STEP[kind]);
+
+/* Is one step above `best` still inside what the plan asks for today? */
+function fitsCeiling(kind, best, ceiling, unit) { return ceiling === null || round1(best + stepOf(kind, unit)) <= ceiling; }
+
+/* THE ONE RULE FOR "ASK FOR A RECORD ON THIS EXERCISE TODAY" (22 Dec 2026).
+   Today's line and the live "Beat n" target both ask it. `item` is a plan line;
+   `workouts` is history before this session. Every condition must hold:
+
+     - records are on for the plan and the exercise (recordsOn);
+     - the plan's target has a number;
+     - the exercise was last done under BREAK_DAYS ago, and not yet today;
+     - that session did every planned set: a weight at the best weight for the
+       top of the range, reps or seconds at the bottom of the range or more;
+     - one step up fits the plan: not above a weight it writes, not above the top
+       of its range, and no weight step over MAX_WEIGHT_STEP of the best.
+
+   -> null, or { kind, best, target, ceiling }: ceiling is the most the plan allows
+   (null for a weight it does not write). It only words a line: nothing changes
+   the plan or fills in a heavier weight. */
+function recordPrompt(item, { plan, workouts, exercises, unit, today }) {
+  const exercise = (exercises || []).find(e => sameName(e.name, item.exercise)) || null;
+  if (!recordsOn(plan, exercise)) return null;
+  const kind = classifyKind(entryShape(exercise, item.target));
+  const best = claimableBest(workouts || [], exercise, item.exercise, kind);
+  if (best === null) return null;
+  const range = targetRange(item.target, kind === 'seconds' ? 'seconds' : 'reps');
+  if (!range) return null;
+
+  const day = today || todayISO();
+  if ((workouts || []).some(w => workoutDate(w) === day && (w.rows || []).some(r => sameName(r.exercise, item.exercise)))) return null;
+  const last = lastSession(workouts, item.exercise, day);
+  if (!last || daysBetween(last.date, day) >= BREAK_DAYS) return null;
+  const hit = kind === 'weight' ? r => liftedWeight(r) >= best && num(r.reps) >= range.high : r => num(r[kind]) >= range.low;
+  if (last.rows.filter(hit).length < itemSets(item)) return null;
+
+  const step = stepOf(kind, unit);
+  if (kind === 'weight' && step > best * MAX_WEIGHT_STEP + 1e-9) return null;
+  const ceiling = kind === 'weight' ? targetWeightIn(item.target, unit) : range.high;
+  return fitsCeiling(kind, best, ceiling, unit) ? { kind, best, target: round1(best + step), ceiling } : null;
+}
+
+/* The one exercise Today nudges: the first on the day with a prompt. `index` is
+   its position, so the caller marks that ROW (a plan may list one twice). */
+function pbInReach(items, o) {
   const list = items || [];
   for (let index = 0; index < list.length; index++) {
-    const it = list[index];
-    const exercise = (exercises || []).find(e => sameName(e.name, it.exercise)) || null;
-    const kind = classifyKind(entryShape(exercise, it.target));
-    const best = claimableBest(workouts, exercise, it.exercise, kind);
-    if (best === null) continue;
-    const step = kind === 'weight' ? weightStep(unit) : REACH_STEP[kind];
-    return { index, exercise: it.exercise, kind, best, target: round1(best + step) };
+    const p = recordPrompt(list[index], o);
+    if (p) return { index, exercise: list[index].exercise, kind: p.kind, best: p.best, target: p.target };
   }
   return null;
+}
+
+/* After a break, a weighted exercise whose plan names no weight says so: the last
+   weight is the only one the lifter has to go by. '' otherwise. */
+function breakNote(item, { workouts, exercises, today }) {
+  const exercise = (exercises || []).find(e => sameName(e.name, item.exercise)) || null;
+  if (classifyKind(entryShape(exercise, item.target)) !== 'weight' || targetWeight(item.target) !== null) return '';
+  const day = today || todayISO();
+  const last = lastSession(workouts, item.exercise, day);
+  return last && daysBetween(last.date, day) >= BREAK_DAYS ? BREAK_TEXT : '';
 }
 
 function figureText(kind, v, unit) {
@@ -172,7 +244,7 @@ function figureText(kind, v, unit) {
 }
 
 function reachText(r, unit) {
-  return `PB in reach · best ${figureText(r.kind, r.best, unit)}, hit ${figureText(r.kind, r.target, unit)}`;
+  return `PB in reach if it feels good · best ${figureText(r.kind, r.best, unit)}, next ${figureText(r.kind, r.target, unit)}`;
 }
 
 /* ---------- Today: this week ---------- */
@@ -336,5 +408,5 @@ function streakRiskText(r) {
 
 module.exports = {
   classifyKind, entryShape, claimableBest, liveBest, pbTarget, pbDelta, marginText, pctText,
-  pbInReach, reachText, figureText, weekPlan, weekProgress, weekCard, goalTargetOf, pbEvents, monthSoFar, weekWords, weekKept, streakRisk, streakRiskText, REACH_STEP,
+  recordsOn, recordPrompt, fitsCeiling, breakNote, pbInReach, reachText, figureText, weekPlan, weekProgress, weekCard, goalTargetOf, pbEvents, monthSoFar, weekWords, weekKept, streakRisk, streakRiskText, REACH_STEP,
 };

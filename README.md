@@ -38,7 +38,8 @@ desktop and mobile.
   page of every personal best. **Edit** reopens a saved session in the log
   and **Save changes** rewrites that note (no extra XP). **Log a past
   session** logs a workout for an earlier day.
-- **Running** — the week's runs from your running plan, the long-run ladder,
+- **Running** — the week's runs from your running plan, the long-run ladder
+  (it follows the runs you log: see *A running plan* below),
   and a Running records page of its own: longest run, best pace over 1, 5,
   10, 15 and 21.1 km+, longest time on feet, biggest week, and every time
   the longest run moved. A pace is always one run's own time over its own
@@ -92,7 +93,7 @@ the command palette (it appears as *Gym Vault: Open gym*).
   It is set as your active plan unless you already have a plan that drives
   Today, in which case yours stays in charge;
 - a running plan, **Trail Base — Road to 15km**, with a 12-week long-run ladder
-  starting from the Monday of the current week, and a **Rest & Recovery** plan
+  that moves on as you log its long runs, and a **Rest & Recovery** plan
   for days with no workout. Both arrive switched off: turn them on with the
   **Active** switch on the Plans page if you want them;
 - seven goals (pull-ups, dips, box jumps, a plank, pistol squats, a dead hang
@@ -251,22 +252,21 @@ pairs with the Olive accent, are also there).
 - **Week starts on** — Monday, Saturday or Sunday. The week strip, the week
   streak, the weekly goal and the weekly challenge all follow it.
 - **Weight unit** — kilograms (the default) or pounds: the unit you enter and
-  see lifted weights in. Numbers you log are never converted, so a set logged
-  as 100 stays 100 and switching only changes the label. New session notes
-  say `Weight (lb)` or `Weight (kg)` in their table; notes you already have
-  keep the unit they were written in, even when you edit them. A plan target
+  see lifted weights in. New session notes say `Weight (lb)` or `Weight (kg)` in
+  their table, and a saved note always keeps the unit and the numbers it was
+  written with, even when you edit it. A plan target
   written in the other unit is converted for the weight box (see *Plan
   format*). Body weight, the Body Log and BMI stay metric.
 
-  Pick one unit and stay on it. Switching part-way converts nothing, so
-  sets you logged in kg and sets you log later in lb end up under one label
-  in History, Records, charts and totals, and the figures stop adding up. If
-  you must switch, start fresh or fix the old numbers in your notes by hand.
+  You can switch at any time. A session you are in keeps the unit it started in.
+  Sets logged in the other unit are converted when they are shown and compared
+  (100 kg reads as 220.5 lb), so your bests, estimated 1RM, totals and
+  last-time weights stay right. A weight goal stays in the unit you set it in.
 
   Exports follow the setting too. In pounds the CSV's weight column is called
   `weight_lb` instead of `weight_kg`, the JSON export carries
   `"weight_unit": "lb"` at the top (its set rows still use the `weight_kg`
-  key, with the numbers as you logged them), and the Markdown summary shows
+  key, with the numbers in pounds), and the Markdown summary shows
   `lb` after each lifted weight. Body weight is exported in kg either way.
 - **Rest between sets** — how long the guided rest screen runs before it moves
   on to the next set by itself. *No rest* goes straight there; **Next** is
@@ -351,6 +351,9 @@ Keep the elbows tucked on this one.
   flagged. `parallel: true` makes it run alongside, `fallback: true` makes it
   fill gaps, and `paused: true` takes either of those off Today without
   deleting it; on a main plan `paused` means nothing.
+  `records: true` lets an add-on or a backup plan ask for personal bests (off
+  for those unless you add it); `records: false`, on a plan or on an exercise
+  note, turns the prompts off. A mobility exercise never gets one.
   `favourite: true` is the star on the Plans list; it only moves the plan up
   the list.
 
@@ -364,11 +367,20 @@ carries the long-run ladder that the Running page reads:
 parallel: true
 ladder: [4, 5, 6, 5, 7, 8]   # kilometres for the weekend long run, week by week
 start_date: 2026-01-05       # the Monday that week 1 begins
+ladder_week: 3               # optional, written by "Set my week" and "Repeat this week"
+ladder_week_from: 2026-02-02 # the date that week counts from
 ---
 ## Long Run (sat)
 
 - Long Trail Run | 1 x per the ladder
 ```
+
+The week follows your log, not the calendar. One run of at least 90% of the
+week's distance finishes the week, and the next calendar week moves on by one;
+shorter runs are not added together and walks do not count. After 14 days with
+no run the plan steps back to a distance at most 80% of the last one you
+finished, and after 28 days to at most 50%. **Repeat this week** and **Set my
+week** on the Running page change it by hand.
 
 A plan with `fallback: true` (the starter *Rest & Recovery*) does not compete
 with the others: it fills any weekday they leave empty.

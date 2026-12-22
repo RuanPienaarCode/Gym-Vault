@@ -4,7 +4,8 @@
    The unit is written into every session note, in the weight column's header.
    So: a new note takes the chosen unit's header; an old note reads back exactly
    as before; a `Weight (lb)` note reads back into the same `weight_kg` key (the
-   key is a name, the numbers are never converted); and an in-app edit keeps the
+   key is a name), converted when the setting is the other unit, with the note's own
+   cells kept beside them (units.ownRows); and an in-app edit starts from those and keeps the
    note's OWN header, so editing an old kg note while set to pounds never
    relabels it. No saved note is rewritten by the setting itself. The Body Log
    is untouched: body weight stays in kg. Everything is synthetic. */
@@ -13,6 +14,7 @@ const { loadSrc, makeVault, makePlugin, makeRunner } = require('./gym-fake-vault
 
 const { makeIo } = loadSrc('data.js');
 const { BODY_COLUMNS } = loadSrc('constants.js');
+const { ownRows } = loadSrc('units.js');
 const { check, run } = makeRunner();
 
 const KG_HEAD = '| Exercise | Set | Reps | Weight (kg) | Time (s) | Note | Distance (km) |';
@@ -43,13 +45,15 @@ check('lb: a new session note says Weight (lb), and the number is the one typed'
   assert.ok(text.includes('| Bench | 1 | 8 | 100 |'), 'the number was converted');
 });
 
-check('a Weight (lb) note reads back into weight_kg, with no extra column', async () => {
+check('a Weight (lb) note reads back into weight_kg in the unit of the setting, its own cells kept, with no extra column', async () => {
   const P = 'Gym/Workouts/2026-12-13 Upper.md';
   const text = `---\ndate: 2026-12-13\n---\n\n${LB_HEAD}\n|---|---|---|---|---|---|---|\n| Bench | 1 | 8 | 135 |  |  |  |\n`;
   for (const unit of ['kg', 'lb']) {
     const { io } = await rig([[P, text]], { weightUnit: unit });
     const w = (await io.loadAll()).workouts.find(x => x.file.path === P);
-    assert.strictEqual(w.rows[0].weight_kg, '135', `setting ${unit}`);
+    assert.strictEqual(w.rows[0].weight_kg, unit === 'lb' ? '135' : '61.2', `setting ${unit}`);
+    assert.strictEqual(ownRows(w)[0].weight_kg, '135', `setting ${unit}: the note's own cell`);
+    assert.strictEqual(w.weightUnit, 'lb');
     assert.ok(!w.rows[0][Symbol.for('gv.rowExtra')] && !Object.getOwnPropertySymbols(w.rows[0]).length, 'the lb column was read as a column of the user\'s own');
   }
 });
@@ -68,7 +72,7 @@ check('editing an OLD kg note while set to lb keeps Weight (kg): the setting nev
   const text = `---\ndate: 2026-11-20\nplan: Lunch\nday: Upper\nduration_min: 30\n---\n\n${KG_HEAD}\n|---|---|---|---|---|---|---|\n| Bench | 1 | 8 | 60 |  |  |  |\n`;
   const { v, io } = await rig([[P, text]], { weightUnit: 'lb' });
   const w = (await io.loadAll()).workouts.find(x => x.file.path === P);
-  await io.updateWorkout(w.file, { date: '2026-11-20', plan: 'Lunch', day: 'Upper', duration_min: 30, rows: w.rows.map(r => ({ ...r, reps: '10' })) });
+  await io.updateWorkout(w.file, { date: '2026-11-20', plan: 'Lunch', day: 'Upper', duration_min: 30, rows: ownRows(w).map(r => ({ ...r, reps: '10' })) });
   const out = v._disk.get(P);
   assert.ok(out.includes(KG_HEAD), out);
   assert.ok(!out.includes('Weight (lb)'), out);
@@ -80,7 +84,7 @@ check('editing an lb note while set back to kg keeps Weight (lb)', async () => {
   const text = `---\ndate: 2026-12-13\nplan: Lunch\nday: Upper\nduration_min: 30\n---\n\n${LB_HEAD}\n|---|---|---|---|---|---|---|\n| Bench | 1 | 8 | 135 |  |  |  |\n`;
   const { v, io } = await rig([[P, text]], { weightUnit: 'kg' });
   const w = (await io.loadAll()).workouts.find(x => x.file.path === P);
-  await io.updateWorkout(w.file, { date: '2026-12-13', plan: 'Lunch', day: 'Upper', duration_min: 30, rows: w.rows });
+  await io.updateWorkout(w.file, { date: '2026-12-13', plan: 'Lunch', day: 'Upper', duration_min: 30, rows: ownRows(w) });
   const out = v._disk.get(P);
   assert.ok(out.includes(LB_HEAD), out);
   assert.ok(out.includes('| Bench | 1 | 8 | 135 |'), out);

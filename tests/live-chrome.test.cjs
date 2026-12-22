@@ -74,7 +74,7 @@ const inside = (b, outer, inner) => { const o = q(b, outer); return o ? o.queryS
 const tapN = (b, k) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i < k; i++) { H.tapZone(z); H.advance(800); } };
 const everyClass = b => { const s = new Set(); const walk = el => { for (const c of el.childNodes) if (c.nodeType === 1) { for (const k of c.classList) s.add(k); walk(c); } }; walk(H.page(b.ctx)); return [...s]; };
 const POSTER_CLASS = /^(gv-live|gv-rc-tapchip|gv-pb-target-kicker|gv-pb-target-marks)/;
-const PLAN = '## D (any)\n\n- Push-ups | 3 x 10\n- Goblet Squat | 1 x 8 @ 20kg\n- Plank | 1 x 45s\n';
+const PLAN = '## D (any)\n\n- Push-ups | 3 x 10-20\n- Goblet Squat | 1 x 8 @ 20kg\n- Plank | 1 x 45s\n';
 
 (async () => {
   for (const skin of ['apex', 'lockin']) {
@@ -87,7 +87,7 @@ const PLAN = '## D (any)\n\n- Push-ups | 3 x 10\n- Goblet Squat | 1 x 8 @ 20kg\n
       const rail = q(b, '.gv-live-rail');
       eq(rail.getAttribute('aria-label'), 'Set 1 of 3');
       eq(qa(b, '.gv-live-pip').map(p => ['is-done', 'is-cur', 'is-todo'].find(c => p.classList.contains(c))), ['is-cur', 'is-todo', 'is-todo'], 'one pip per set, the first is current');
-      eq(q(b, '.gv-live-sub').textContent, 'Aim 10', 'the plan target, with what it is');
+      eq(q(b, '.gv-live-sub').textContent, 'Aim 10-20', 'the plan target, with what it is');
       const tick = q(b, '.gv-live-tick');
       eq(tick.textContent.trim(), 'Tick set', 'the primary slab copy');
       ok(tick.classList.contains('gv-btn-go'), 'it is the app\'s own slab button');

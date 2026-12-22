@@ -43,6 +43,10 @@ const exercises = [{ name: 'Long Trail Run', fm: { unit: 'km' } }, { name: 'Easy
 const mkCtx = (weekStart, workouts) => ({
   app: {}, data: { workouts: workouts || [], exercises }, settings: { weekStart }, state: {}, nav() {}, startLog() {}, runPlan: () => plan,
 });
+/* Since 22 Dec 2026 the ladder follows the logged long runs, not the calendar (run-ladder.js). */
+const ranLong = (date, km) => ({ name: date, file: { path: `${date}.md` }, fm: { date }, rows: [{ exercise: 'Long Trail Run', distance_km: String(km) }] });
+const TWO_DONE = [ranLong('2026-11-07', 4), ranLong('2026-11-14', 5)];   // weeks 1 and 2
+const MANY = LADDER.map((km, i) => ranLong(addDays('2026-11-07', i * 7), km));
 const norm = s => s.replace(/\s+/g, ' ').trim();
 
 test('control: the seed plan parses to a Saturday long run named "Long Trail Run"', () => {
@@ -53,10 +57,11 @@ test('#21 headline long run == the long run in the "This week" list, every weekd
   for (const weekStart of ['mon', 'sat', 'sun']) {
     for (let i = 0; i < 28; i++) {
       const today = addDays('2026-11-09', i);                  // four weeks, all 7 weekdays four times
-      const root = at(today, () => T.render(running, mkCtx(weekStart)));
+      const root = at(today, () => T.render(running, mkCtx(weekStart, MANY)));
       const mark = T.findAll(root, 'gv-mark')[0];
       const sub = T.findAll(root, 'gv-hero-sub')[0];
-      const rows = T.findAll(root, 'gv-runday').filter(n => /Long Trail Run/.test(n.textContent));
+      /* Not the "Recent runs" rows, which print a date where this list prints km. */
+      const rows = T.findAll(root, 'gv-runday').filter(n => /Long Trail Run/.test(n.textContent) && / km$/.test(norm(T.findAll(n, 'gv-runday-rx')[0].textContent)));
       const why = `today ${today} (${weekdayKey(today)}), week starts ${weekStart}`;
       assert.strictEqual(rows.length, 1, `one long run in the list, ${why}`);
       const listKm = norm(T.findAll(rows[0], 'gv-runday-rx')[0].textContent);
@@ -69,27 +74,27 @@ test('#21 headline long run == the long run in the "This week" list, every weekd
   }
   assert.strictEqual(checked, 84);
 });
-test('#21 the issue\'s example: seed ladder, start Mon 2 Nov, week starts Saturday, Mon 16 Nov -> headline 5 km, Week 2', () => {
-  const root = at('2026-11-16', () => T.render(running, mkCtx('sat')));
+test('#21 the issue\'s example: week starts Saturday, Mon 16 Nov, this week\'s Saturday long run was 5 km -> headline 5 km, Week 2', () => {
+  const root = at('2026-11-16', () => T.render(running, mkCtx('sat', TWO_DONE)));
   assert.strictEqual(norm(T.findAll(root, 'gv-mark')[0].textContent), '5 km');
   assert.ok(/^Week 2 of 12/.test(norm(T.findAll(root, 'gv-hero-sub')[0].textContent)));
 });
-test('#21 a Monday week start is unchanged: Mon 16 Nov is week 3, 6 km, both places', () => {
-  const root = at('2026-11-16', () => T.render(running, mkCtx('mon')));
+test('#21 a Monday week start: Mon 16 Nov is week 3, 6 km, both places', () => {
+  const root = at('2026-11-16', () => T.render(running, mkCtx('mon', TWO_DONE)));
   assert.strictEqual(norm(T.findAll(root, 'gv-mark')[0].textContent), '6 km');
 });
 test('#21 the ladder strip marks the same rung the headline names', () => {
   for (const weekStart of ['mon', 'sat', 'sun']) {
-    const root = at('2026-11-16', () => T.render(running, mkCtx(weekStart)));
+    const root = at('2026-11-16', () => T.render(running, mkCtx(weekStart, TWO_DONE)));
     const now = T.findAll(root, 'gv-rung').filter(n => /\bnow\b/.test(n.className));
     const m = norm(T.findAll(root, 'gv-hero-sub')[0].textContent).match(/^Week (\d+)/);
     assert.strictEqual(now.length, 1, weekStart);
     assert.ok(new RegExp(`w${m[1]}$`).test(norm(now[0].textContent)), `${weekStart}: strip says ${norm(now[0].textContent)}, headline week ${m[1]}`);
   }
 });
-test('#21 a week with no long-run day still gets the old headline (today\'s rung)', () => {
+test('#21 a week with no long-run day still gets the headline', () => {
   const noLong = { ...plan, model: { ...plan.model, days: plan.model.days.filter(d => !/long/i.test(d.name)) } };
-  const ctx = { ...mkCtx('mon'), runPlan: () => noLong };
+  const ctx = { ...mkCtx('mon', TWO_DONE), runPlan: () => noLong };
   const root = at('2026-11-16', () => T.render(running, ctx));
   assert.strictEqual(norm(T.findAll(root, 'gv-mark')[0].textContent), '6 km');
 });

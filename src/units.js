@@ -6,18 +6,22 @@
    shown in. Body weight, BMI and the Body Log stay in kilograms (Ruan, 13 Dec
    2026: "Lifted weights only").
 
-   Logged numbers are NEVER converted. A set logged as 100 stays 100; switching
-   the setting relabels, it does not multiply. The internal key stays
-   `weight_kg` everywhere (draft store, records, the table's column key): it is
-   a name, not a promise about the unit.
+   A SAVED NOTE IS NEVER REWRITTEN: its table header says which unit its weights
+   were written in, and it keeps both. But 200 lb is not more than 100 kg, so the
+   notes are READ into the unit of the setting (readWorkout, once, in
+   data.loadAll) and every best, total, recap and record downstream compares one
+   unit with itself (audit 22 Dec 2026). Up to then switching only relabelled.
+   The internal key stays `weight_kg` everywhere (draft store, records, the
+   table's column key): it is a name, not a promise about the unit.
 
-   The ONE conversion in the plugin is here: a plan target written in the other
-   unit ("@ 20kg" for a pounds lifter) pre-fills the weight box converted to the
-   lifter's unit (Ruan: "Convert it to my unit"), and the aim text beside it
+   Every conversion in the plugin is here. The other one: a plan target written in
+   the other unit ("@ 20kg" for a pounds lifter) pre-fills the weight box converted
+   to the lifter's unit (Ruan: "Convert it to my unit"), and the aim text beside it
    shows both, so it is never silent. The plan itself is never rewritten. */
 
 const { WORKOUT_COLUMNS } = require('./constants');
 const { targetWeightOf, TARGET_WEIGHT } = require('./plan-parse');
+const { num, workoutDate } = require('./stats');
 
 /* Pounds in one kilogram. The only place the factor is written. */
 const LB_PER_KG = 2.2046226218;
@@ -84,6 +88,69 @@ function convertWeight(value, from, to) {
   return Math.max(0.5, roundTo(raw, 0.5));
 }
 
+/* ---- saved notes, read in one unit ---- */
+
+/* Rows with their weight in `to`: copies, to one decimal, so the figure shown is
+   the figure compared. A cell that is not a number is left as it is. */
+function rowsInUnit(rows, from, to) {
+  const a = norm(from), b = norm(to);
+  if (a === b) return rows || [];
+  return (rows || []).map(r => {
+    const w = num(r && r.weight_kg);
+    if (w === null) return r;
+    return Object.assign({}, r, { weight_kg: String(Math.round((a === 'kg' ? w * LB_PER_KG : w / LB_PER_KG) * 10) / 10) });
+  });
+}
+
+/* A loaded workout, tagged and read in `unit`. `weightUnit` is what its header
+   says (null when it names none: then its numbers are taken as they are).
+   `savedRows` - the note's own cells - is there only when `rows` are converted;
+   anything that writes the note back must start from ownRows. */
+function readWorkout(w, noteUnit, unit) {
+  const out = Object.assign({}, w, { weightUnit: noteUnit || null });
+  if (!noteUnit || noteUnit === norm(unit)) return out;
+  return Object.assign(out, { rows: rowsInUnit(w.rows, noteUnit, unit), savedRows: w.rows || [] });
+}
+const ownRows = w => (w && (w.savedRows || w.rows)) || [];
+
+/* Workouts already read in `from`, read in `to` instead - from the notes' own
+   cells where they have them, so 135 lb is 135 and not 134.9. A note whose header
+   names no unit (weightUnit null) is taken as it is, as readWorkout does. */
+function workoutsIn(workouts, from, to) {
+  if (norm(from) === norm(to)) return workouts;
+  return (workouts || []).map(w => {
+    const own = Object.assign({}, w, { rows: ownRows(w) });
+    delete own.savedRows;
+    return readWorkout(own, w.weightUnit === undefined ? norm(from) : w.weightUnit, to);
+  });
+}
+
+/* The weight of `row` (one of w.rows) as a PREFILL, or '' for none. A converted one
+   is rounded to the plate step (convertWeight): 220 lb can be loaded, 220.5 cannot. */
+function lastWeight(w, row) {
+  const shown = String((row && row.weight_kg) ?? '').trim();
+  if (!shown || !w.savedRows) return shown;
+  const own = num((w.savedRows[w.rows.indexOf(row)] || {}).weight_kg);
+  return own === null ? shown : String(convertWeight(own, w.weightUnit, w.weightUnit === 'kg' ? 'lb' : 'kg'));
+}
+
+/* The unit a weight goal's target is in. `weight_unit` in the note says; a goal
+   made before that key existed was typed in the unit in use when it was created:
+   the last session on or before that day says which, else the first one after, else
+   the setting. `workouts` are in date order (loadAll). */
+function goalWeightUnit(fm, created, workouts, unit) {
+  const said = String((fm && fm.weight_unit) || '').trim().toLowerCase();
+  if (said === 'kg' || said === 'lb') return said;
+  let found = null;
+  for (const w of workouts || []) {
+    const d = workoutDate(w);
+    if (!w.weightUnit || !d || !(w.rows || []).some(r => num(r.weight_kg) !== null)) continue;
+    if (found && created && d > created) break;
+    if (!found || created) found = w.weightUnit;
+  }
+  return found || norm(unit);
+}
+
 /* What a plan target puts in the weight box, in the lifter's unit, or null
    when the target names no weight. */
 function targetWeightIn(target, unit) {
@@ -107,5 +174,5 @@ function aimText(target, unit) {
 
 module.exports = {
   LB_PER_KG, WEIGHT_UNITS, weightUnit, unitLabel, unitWord, weightStep, weightHeader, weightText,
-  workoutColumns, tableWeightUnit, convertWeight, targetWeightIn, aimText,
+  workoutColumns, tableWeightUnit, convertWeight, targetWeightIn, aimText, readWorkout, ownRows, workoutsIn, lastWeight, goalWeightUnit,
 };

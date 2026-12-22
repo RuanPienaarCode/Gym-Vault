@@ -17,7 +17,9 @@
        (its record is weight, which the tap counter never observes), an exercise
        with no history, a run.
 
-   History (harness default): Push-ups best 12 reps, Plank best 40 s. */
+   History (harness default): Push-ups best 12 reps, Plank best 40 s, one set each.
+   The plan lines are ranges with room above those bests: since 22 Dec 2026 a
+   target is shown only when progress.recordPrompt would prompt for it. */
 const assert = require('node:assert');
 const H = require('./live-session-harness.js');
 
@@ -41,7 +43,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
 
 (async () => {
   await check('1. reps screen shows the contract elements against the starting best (12)', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n');
+    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n');
     H.advance(6000);
     const t = q(b, '.gv-pb-target');
     assert.ok(t, 'a .gv-pb-target is on the reps screen');
@@ -53,7 +55,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   });
 
   await check('2. six reps: "You\'re on 6", "7 to go", 50% - and the SAME node, not a re-render', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n');
+    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n');
     H.advance(6000);
     const before = q(b, '.gv-pb-target');
     const zoneBefore = q(b, '.gv-session-zone');
@@ -68,7 +70,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   });
 
   await check('3. twelve reps TIES the best: not beaten, 1 to go, bar full', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n');
+    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n');
     H.advance(6000); tapN(b, 12);
     assert.ok(!q(b, '.gv-pb-target').classList.contains('is-beaten'));
     assert.strictEqual(text(b, '.gv-pb-target-togo'), '1 to go');
@@ -76,7 +78,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   });
 
   await check('4. thirteen reps beats it: .is-beaten, label "New PB", bar capped at 100', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n');
+    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n');
     H.advance(6000); tapN(b, 15);
     const t = q(b, '.gv-pb-target');
     assert.ok(t.classList.contains('is-beaten'));
@@ -88,7 +90,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   await check('5. ONE RULE: .is-beaten at the moment Done would record it (12 -> no record, 13 -> record)', async () => {
     for (const [n, expectBeaten] of [[12, false], [13, true]]) {
       H.killProcess();
-      const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n');
+      const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n');
       H.advance(6000); tapN(b, n);
       assert.strictEqual(q(b, '.gv-pb-target').classList.contains('is-beaten'), expectBeaten, `${n} reps: beaten flag`);
       H.click(H.byText(H.page(b.ctx), 'Done'));
@@ -99,7 +101,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   });
 
   await check('6. the target moves up when this session logs a better set (fix wave F2, R2-09: max of the start best and this session\'s own)', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 2 x 10\n');
+    const b = await guided('## D (any)\n\n- Push-ups | 2 x 10-20\n');
     H.advance(6000); tapN(b, 14);
     H.click(H.byText(H.page(b.ctx), 'Done'));
     H.advance(6000);
@@ -116,14 +118,14 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   });
 
   await check('8. an exercise never logged gets no target', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n', { workouts: [] });
+    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n', { workouts: [] });
     H.advance(6000);
     assert.ok(q(b, '.gv-session-zone'));
     assert.strictEqual(q(b, '.gv-pb-target'), null);
   });
 
   await check('9. hold screen: Beat 40s, counts up with the clock, beaten past it', async () => {
-    const b = await guided('## D (any)\n\n- Plank | 1 x 60s\n');
+    const b = await guided('## D (any)\n\n- Plank | 1 x 30-60s\n');
     const t = q(b, '.gv-pb-target');
     assert.ok(t, 'the hold screen carries the target too');
     assert.strictEqual(text(b, '.gv-pb-target-label'), 'Beat 40s');
@@ -153,7 +155,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   };
 
   await check('10. VoiceOver: a polite status region exists, empty until the record falls', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n');
+    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n');
     H.advance(6000); tapN(b, 5);
     const live = liveOf(b);
     assert.strictEqual(live.getAttribute('aria-live'), 'polite', 'polite: it must not cut off the rep count being spoken');
@@ -162,7 +164,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   });
 
   await check('11. "New personal best" is announced ONCE, when the target is first beaten - not on each later rep', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n');
+    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n');
     H.advance(6000); tapN(b, 12);                       // ties the best: not beaten
     const live = liveOf(b); const writes = spy(live);
     assert.strictEqual(live.textContent, '');
@@ -176,7 +178,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   });
 
   await check('12. the announcement fires on the way UP only: undo below the record clears it, crossing again speaks again', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n');
+    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n');
     H.advance(6000); tapN(b, 13);
     const live = liveOf(b);
     assert.strictEqual(live.textContent, 'New personal best');
@@ -189,7 +191,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   });
 
   await check('13. a re-render that finds the set already past the record does not re-announce it', async () => {
-    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10\n');
+    const b = await guided('## D (any)\n\n- Push-ups | 1 x 10-20\n');
     H.advance(6000); tapN(b, 14);
     b.ctx.rerender();
     assert.ok(q(b, '.gv-pb-target').classList.contains('is-beaten'), 'fixture: still beaten after the re-render');
@@ -197,7 +199,7 @@ const tapN = (b, n) => { const z = q(b, '.gv-session-zone'); for (let i = 0; i <
   });
 
   await check('14. hold screen: announced once as the clock passes the best, not on every tick after', async () => {
-    const b = await guided('## D (any)\n\n- Plank | 1 x 60s\n');
+    const b = await guided('## D (any)\n\n- Plank | 1 x 30-60s\n');
     H.advance(5420 + 20000);
     const live = liveOf(b); const writes = spy(live);
     H.advance(21000);                                    // 41 s > 40 s best

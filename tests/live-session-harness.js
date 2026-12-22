@@ -220,14 +220,16 @@ function workout(date, rows) { return { name: date, fm: { date, day: 'Old day', 
 function makeData(opts) {
   const o = opts || {};
   const { parsePlanBody } = require(path.join(SRC, 'plan-parse'));
+  const { addDays, todayISO } = require(path.join(SRC, 'dates'));
   const planBody = o.planBody || '## Day A (any)\n\n- Push-ups | 2 x 10\n- Plank | 2 x 30s\n';
   return {
     profile: { fm: {}, body: '' }, body: [], present: true, unreadable: 0, unreadablePaths: [], duplicateExercises: [], rootExists: true,
     exercises: o.exercises || [ex('Push-ups'), ex('Plank', { unit: 'seconds' }), ex('Goblet Squat', { unit: 'kg' })],
     plans: [{ name: 'Synthetic Plan', fm: { active: 'true' }, file: { path: 'Gym/Plans/Synthetic Plan.md' }, model: parsePlanBody(planBody) }],
     goals: o.goals || [],
-    workouts: o.workouts || [workout('2026-01-01', [
-      { exercise: 'Push-ups', set: 1, reps: '12', weight_kg: '', seconds: '', note: '', distance_km: '' },
+    /* Eight days ago: recent enough for a record prompt (progress.recordPrompt). */
+    workouts: o.workouts || [workout(addDays(todayISO(), -8), [
+      ...[1, 2, 3].map(set => ({ exercise: 'Push-ups', set, reps: '12', weight_kg: '', seconds: '', note: '', distance_km: '' })),
       { exercise: 'Plank', set: 1, reps: '', weight_kg: '', seconds: '40', note: '', distance_km: '' },
     ])],
   };

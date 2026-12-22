@@ -10,9 +10,14 @@ const { accentFor } = require('./constants');
 const { el, ico, fmtSeconds, numericInput } = require('./dom');
 const { recapEl } = require('./recap');
 const { todayISO, fmtShort, fromISO, toISO } = require('./dates');
-const { setCounts, sameName, workoutDate } = require('./stats');
+const { setCounts, sameName, workoutDate, countLabel } = require('./stats');
 const { targetFirstNumber, targetWeight, targetIsDuration, targetDurationSeconds, itemSets } = require('./plan-parse');
-const { weightUnit, unitLabel, unitWord, targetWeightIn, aimText } = require('./units');
+const { weightUnit, unitLabel, unitWord, targetWeightIn, aimText, ownRows, workoutsIn } = require('./units');
+/* An edit is in its note's own unit (it is saved back under that header); a live
+   draft is in the unit of the setting. */
+/* The unit ctx.data was read in (loadAll says): not the setting, which can be newer. */
+const readUnitOf = ctx => ctx.data.weightUnit || weightUnit(ctx.settings);
+const liftUnitOf = (ctx, draft) => (draft && draft.weightUnit) || weightUnit(ctx.settings);
 
 const { FormModal, ConfirmModal, EndSessionModal } = require('./modals');
 const { RepCounterModal } = require('./rep-counter-modal');
@@ -73,6 +78,9 @@ function startDraft(ctx, plan, day, opts) {
     plan: plan ? plan.name : '',
     day: day ? day.name : '',
     startedAt: Date.now(),
+    /* The unit this session is typed in, to the end: a changed setting (it can sync in
+       from another device) must not relabel weights already in the boxes. */
+    weightUnit: weightUnit(ctx.settings),
     entries,
   };
   /* Starting a session is the second chance for an award that failed to save (rewards-flow.js). */
@@ -87,7 +95,7 @@ function growToSchedule(ctx, draft, setsPerEntry) {
   draft.entries.forEach((entry, i) => {
     const missing = (setsPerEntry[i] || 0) - entry.sets.length;
     if (entry.distance || missing <= 0) return;
-    entry.sets.push(...makeEntry(ctx, entry.exercise, missing, entry.target).sets);
+    entry.sets.push(...makeEntry(ctx, entry.exercise, missing, entry.target, liftUnitOf(ctx, draft)).sets);
   });
 }
 
@@ -178,7 +186,8 @@ function editDraftFrom(ctx, w) {
   if (!w || !w.file || !w.file.path || !date) return null;
   const fm = w.fm || {};
   const groups = [];
-  for (const r of w.rows || []) {
+  const rows = ownRows(w); // the note's own cells: what is edited is what is saved back
+  for (const r of rows) {
     const name = cell(r && r.exercise);
     if (!name) continue;
     const last = groups[groups.length - 1];
@@ -222,7 +231,8 @@ function editDraftFrom(ctx, w) {
        Copied: ctx.data is replaced by a reload and its rows must not move under
        the edit. Not in draft-store's whitelist: an edit is never kept on the
        device (see the note above). */
-    baseRows: (w.rows || []).map(copyRow),
+    baseRows: rows.map(copyRow),
+    weightUnit: w.weightUnit || null,
     entries,
   };
   if (typeof fm.kind === 'string' && fm.kind.trim()) draft.kind = fm.kind.trim();
@@ -329,7 +339,7 @@ function setsInDraft(ctx, exercise, sets) {
   return ex && ex.fm && ex.fm.unit === 'km' ? 1 : Math.max(1, sets);
 }
 
-function makeEntry(ctx, exercise, sets, target) {
+function makeEntry(ctx, exercise, sets, target, liftUnit) {
   const ex = exerciseFor(ctx.data.exercises, exercise);
   const unit = ex ? ex.fm.unit : null;
   const distance = unit === 'km';
@@ -357,7 +367,7 @@ function makeEntry(ctx, exercise, sets, target) {
      the box (Ruan, 13 Dec 2026), rounded to that unit's plate step; in the
      lifter's own unit it is the number as written. units.js is the one place
      that converts, and the aim text beside the box shows both figures. */
-  const prefW = targetWeightIn(target || '', weightUnit(ctx.settings)) ?? '';
+  const prefW = targetWeightIn(target || '', liftUnit || weightUnit(ctx.settings)) ?? '';
   return {
     exercise, target: target || '', duration, weighted, distance,
     /* touched: false marks these as PREFILLS — they don't count until the
@@ -520,7 +530,7 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
      "target 8 @ 20kg ≈ 45 lb". That is too long to share the one nowrap line
      with "not logged yet" at 375px, so it gets a line of its own; any other
      target is the one line it always was. */
-  const aim = entry.target ? aimText(entry.target, weightUnit(ctx.settings)) : '';
+  const aim = entry.target ? aimText(entry.target, liftUnitOf(ctx, draft)) : '';
   const targetLines = aim !== entry.target
     ? [`target ${aim}`, logged ? '' : 'not logged yet']
     : [[entry.target ? `target ${entry.target}` : '', logged ? '' : 'not logged yet'].filter(Boolean).join(' · ')];
@@ -533,11 +543,13 @@ function entryCard(ctx, draft, entry, ei, onFigure) {
      at the machine, without leaving the log. */
   /* An edit's own note is not "last time" for itself. */
   const history = draft.editing ? ctx.data.workouts.filter(w => !(w.file && w.file.path === draft.editing)) : ctx.data.workouts;
-  const recap = recapEl(history, entry, 'gv-log-recap', { unit: weightUnit(ctx.settings) });
+  /* In the unit of the boxes beside it. */
+  const unit = liftUnitOf(ctx, draft);
+  const recap = recapEl(workoutsIn(history, readUnitOf(ctx), unit), entry, 'gv-log-recap', { unit });
   if (recap) card.append(recap);
 
   const rows = el('div', { class: 'gv-log-sets' });
-  entry.sets.forEach((set, si) => rows.append(setRow(ctx, entry, set, si, onFigure)));
+  entry.sets.forEach((set, si) => rows.append(setRow(ctx, draft, entry, set, si, onFigure)));
   card.append(rows);
 
   const addSet = el('button', { class: 'gv-add-line gv-add-set', type: 'button' }, ico('plus'), el('span', {}, 'Set'));
@@ -566,7 +578,7 @@ const INPUT_LABELS = {
 /* The weight's name says the lifter's unit (issue #29): "Weight in pounds". */
 const inputLabel = (key, unit) => (key === 'weight_kg' ? `Weight in ${unitWord(unit)}` : INPUT_LABELS[key]);
 
-function setRow(ctx, entry, set, si, onFigure) {
+function setRow(ctx, draft, entry, set, si, onFigure) {
   /* A PREFILL IS THE PLAN TALKING, NOT YOU. These boxes are seeded from the
      day's prescription and marked `touched: false`; until you type or tick,
      nothing here has happened. They rendered identically to a figure you had
@@ -590,7 +602,7 @@ function setRow(ctx, entry, set, si, onFigure) {
     placeholder, value: set[key] ?? '',
     /* A screen reader gets told it is a suggestion too — dimming it says
        nothing to anyone not looking at the colour. */
-    'aria-label': `${inputLabel(key, weightUnit(ctx.settings)) || placeholder} — ${entry.exercise}, set ${si + 1}`
+    'aria-label': `${inputLabel(key, liftUnitOf(ctx, draft)) || placeholder} — ${entry.exercise}, set ${si + 1}`
       + (isPrefill && String(set[key] ?? '').trim() ? ', from the plan, not yet logged' : ''),
   }, v => { set[key] = v; set.touched = true; markTyped(set, key); keepDraft(ctx); if (onFigure) onFigure(); });
 
@@ -607,7 +619,7 @@ function setRow(ctx, entry, set, si, onFigure) {
        narrow-input rule as the distance branch, or they overflow 390px. */
     const repsCls = entry.weighted ? 'gv-set-input-narrow' : '';
     row.append(numInput('reps', 'reps', repsCls), el('span', { class: 'gv-set-unit' }, '×'));
-    const u = unitLabel(weightUnit(ctx.settings));
+    const u = unitLabel(liftUnitOf(ctx, draft));
     /* gv-set-input-weight: the box that must hold five characters ("102.5") on a 320px phone (styles.css, fix/log-320). */
     if (entry.weighted) row.append(numInput('weight_kg', u, 'gv-set-input-narrow gv-set-input-weight'), el('span', { class: 'gv-set-unit' }, u));
     row.append(counterBtn(ctx, entry, set));
@@ -677,19 +689,35 @@ function counterBtn(ctx, entry, set) {
    interval still named "Push-ups" writes its reps into Squats, while the
    last interval indexes past the end and is silently dropped. Re-keying the
    schedule to match belongs to the lane that owns timed-plan.js; this side
-   only has to refuse the removal while a timed draft is live. */
+   only has to refuse the removal while a timed draft is live.
+
+   A STRAY TAP MUST NOT LOSE LOGGED SETS (audit 22 Dec 2026): an exercise holding a
+   set that would be saved (setWorthSaving, the rule the tally and the note use), or
+   a count put aside, asks first, the way Discard does. With none it is one tap. */
 function removeBtn(ctx, draft, ei) {
   const locked = !!draft.timed;
   const b = el('button', {
-    class: 'gv-icon-btn gv-icon-btn-small', type: 'button',
+    class: 'gv-icon-btn gv-icon-btn-small gv-log-remove', type: 'button',
     'aria-label': locked ? 'Remove exercise — finish or discard the timed session first' : 'Remove exercise',
   }, ico('x'));
   if (locked) b.disabled = true;
   b.addEventListener('click', () => {
     if (locked) { ctx.notice('Finish or discard the timed session first — removing an exercise mid-clock would log the rest against the wrong one.'); return; }
-    draft.entries.splice(ei, 1);
-    markActive(ctx);
-    ctx.rerender();
+    const entry = draft.entries[ei];
+    /* By identity: the list may have changed while the question was open. */
+    const remove = () => {
+      const at = draft.entries.indexOf(entry);
+      if (at < 0) return;
+      draft.entries.splice(at, 1);
+      markActive(ctx);
+      ctx.rerender();
+    };
+    const logged = entry.sets.filter(s => s.parked || setWorthSaving(entry, s)).length;
+    if (!logged) { remove(); return; }
+    new ConfirmModal(ctx.app, {
+      title: `Remove ${entry.exercise}?`, message: `Its ${countLabel(logged, 'logged set')} will be removed too.`, confirmLabel: 'Remove',
+      onConfirm: remove,
+    }).open();
   });
   return b;
 }
@@ -873,7 +901,7 @@ async function finishSession(ctx, draft) {
   const duration_min = savedMinutes(draft);
   let path;
   try {
-    path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows });
+    path = await ctx.io.saveWorkout({ date: draft.date, plan: draft.plan, day: draft.day, duration_min, rows, weightUnit: draft.weightUnit });
   } catch (e) {
     draft.finishing = false;
     ctx.notice(`could not save the session (${e.message || e})`);
@@ -903,4 +931,4 @@ async function finishSession(ctx, draft) {
   ctx.reload();
 }
 
-module.exports = { render, startDraft, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, saveMotionPref, startEdit, editDraftFrom };
+module.exports = { readUnitOf, render, startDraft, exerciseFor, growToSchedule, setsInDraft, buildRows, finishSession, sessionMinutes, savedMinutes, elapsedMinutes, keepDraft, saveMotionPref, startEdit, editDraftFrom };

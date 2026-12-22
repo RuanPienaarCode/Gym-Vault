@@ -168,7 +168,7 @@ const sessionCard = ctx => /Session in progress/.test(H.page(ctx).textContent);
     assert.ok(r, 'the logged sets still come back');
     assert.strictEqual(r.timed, undefined, 'a timed session returns as a plain LOG draft');
     assert.strictEqual(r.finishing, undefined, 'the finishing flag must not survive');
-    assert.deepStrictEqual(Object.keys(r).sort(), ['date', 'day', 'entries', 'plan', 'startedAt']);
+    assert.deepStrictEqual(Object.keys(r).sort(), ['date', 'day', 'entries', 'plan', 'startedAt', 'weightUnit']);
     b.ctx.resumeDraft();
     assert.strictEqual(b.ctx.state.page, 'log');
     H.click(H.byText(H.page(b.ctx), 'Save session'));

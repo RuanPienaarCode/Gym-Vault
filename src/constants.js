@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS = {
   weekStart: 'mon',      // a WEEK_STARTS key: 'mon' | 'sat' | 'sun'
   openOnStartup: false,
   onboarded: false,
+  runWeekNoticeSeen: false, // the one-time Running notice (page-running.js movedNotice)
   skin: 'apex',          // keys of SKINS — Apex is the default; a saved choice is never migrated
   accent: 'lime',        // keys of ACCENTS
   musicApp: 'none',      // keys of MUSIC_APPS — 'none' hides the guided-view button
@@ -76,7 +77,7 @@ const DEFAULT_SETTINGS = {
   exerciseVisual: 'basic',  // 'basic' | 'detailed'
   exerciseBody: 'male',     // 'male' | 'female'
   /* The unit LIFTED weights are entered and shown in (issue #29; units.js owns
-     it): 'kg' | 'lb'. Relabels only — a logged number is never converted. Body
+     it): 'kg' | 'lb'. A saved note is never rewritten, only read in it. Body
      weight stays in kg. Anything else reads as kg (units.weightUnit). */
   weightUnit: 'kg',
 };

@@ -13,7 +13,7 @@
    precisely because a prefilled number that got saved as if it were observed
    is the bug shape this project keeps digging out. */
 
-const { targetFirstNumber, targetDurationSeconds } = require('./plan-parse');
+const { targetFirstNumber, targetDurationSeconds, TARGET_WEIGHT } = require('./plan-parse');
 
 const KINDS = ['reps', 'seconds'];
 
@@ -74,6 +74,23 @@ function targetFromEntry(entry) {
   const n = targetFirstNumber(raw);
   if (n === null || n === undefined) return null;
   return makeTarget(entry.duration ? 'seconds' : 'reps', n);
+}
+
+/* The figures a plan target allows, { low, high }, in reps or in seconds: "8-12"
+   is 8 to 12, "8" is 8 to 8, "1-2 min" is 60 to 120. null when it names no number
+   of that kind ("submax", "holds", "65% max"). `low` is read by the same helpers
+   as the prefill and the meter, so the bottom of a range is one number everywhere. */
+function targetRange(target, kind) {
+  const raw = String(target || '').replace(TARGET_WEIGHT, '');
+  const written = targetDurationSeconds(raw);
+  if (kind === 'seconds' ? !written && isOpenEnded(raw) : written || isOpenEnded(raw)) return null;
+  const low = kind === 'seconds' && written ? written : targetFirstNumber(raw);
+  if (!low) return null;
+  const m = raw.match(/(\d+(?:\.\d+)?)\s*(?:[-\u2013]|to)\s*(\d+(?:\.\d+)?)/);
+  const first = targetFirstNumber(raw);
+  /* The top is in the unit the bottom was written in: 60 / 1 for minutes. */
+  const top = m && +m[1] === first ? +m[2] * (low / first) : low;
+  return { low, high: Math.max(low, top) };
 }
 
 /* THE STOPWATCH'S STARTING FIGURE FOR A HOLD — and the reason it is not
@@ -148,5 +165,5 @@ const QUICK_SECONDS = [20, 30, 45, 60, 90, 120];
 
 module.exports = {
   KINDS, QUICK_REPS, QUICK_SECONDS,
-  makeTarget, isOpenEnded, targetFromEntry, resumeSeconds, fillFraction, fillStage, describeTarget,
+  makeTarget, isOpenEnded, targetFromEntry, targetRange, resumeSeconds, fillFraction, fillStage, describeTarget,
 };

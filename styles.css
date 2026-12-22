@@ -1638,6 +1638,10 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .theme-dark .gv-app .gv-rung.now .gv-rung-km,
 .theme-dark .gv-app .gv-rung.now .gv-rung-wk { color: var(--gv-ink-fixed); }
 .gv-ladder-note { margin: var(--gv-sp-12) 0 0; line-height: 1.5; }
+.gv-run-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--gv-sp-12) 0 0; }
+.gv-app .gv-run-actions .gv-btn { min-height: 44px; }
+.gv-run-moved { margin-top: var(--gv-sp-12); }
+.gv-run-moved p { margin: 0; line-height: 1.5; }
 
 /* ---------- history ---------- */
 
@@ -3322,6 +3326,10 @@ body.is-mobile .gv-app .gv-icon-btn-small,
 body.is-mobile .gv-app .gv-icon-btn-small .gv-ico svg,
 .gv-app.gv-narrow .gv-icon-btn-small .gv-ico svg { width: 17px; height: 17px; }
 
+/* The log card's remove button sits beside the sets being logged: a full 44px of its own. */
+body.is-mobile .gv-app .gv-log-ex-head > .gv-icon-btn-small.gv-log-remove,
+.gv-app.gv-narrow .gv-log-ex-head > .gv-icon-btn-small.gv-log-remove { width: 44px; height: 44px; }
+
 /* Decorative tile icons: legibility only, nothing to press. */
 body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
 .gv-app.gv-narrow .gv-tile-ico .gv-ico svg { width: 18px; height: 18px; }
@@ -3909,6 +3917,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   color: var(--gv-lime-deep);
 }
 .theme-dark .gv-app .gv-pb-reach { color: var(--gv-lime); }
+.gv-app .gv-rx-back { display: block; margin-top: 3px; font-family: var(--gv-body); font-size: var(--gv-fs-12); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gv-ink-dim); }
 .gv-rx li.gv-rx-reach {
   padding-left: 10px;
   background-color: var(--gv-lime-ghost);

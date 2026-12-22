@@ -14,8 +14,9 @@ const { escMd } = require('./markdown');
 const { unitLabel, weightText } = require('./units');
 const { isPaused, isFavourite, planRole, alongsideKind, activePlanOf, rxLabel } = require('./plan-parse');
 const {
-  num, claimedBests, goalCurrent, goalProgress, distanceInWeek, ladderWeek, sessionSets, countLabel, sessionCount, workoutDate,
+  num, claimedBests, goalCurrent, goalProgress, distanceInWeek, sessionSets, countLabel, sessionCount, workoutDate,
 } = require('./stats');
+const { ladderOf, runWeek } = require('./run-ladder');
 
 /* Columns that are clinical rather than physical. */
 const HEALTH_KEYS = ['bp_systolic', 'bp_diastolic', 'cholesterol', 'glucose'];
@@ -33,6 +34,7 @@ const DEFAULTS = { days: 90, includeBody: true, includeHealth: false };
    (nothing is using it) and says what it would be, then "paused". */
 const ROLE_WORD = { active: 'active', alongside: 'runs alongside', 'fills-gaps': 'fills gaps' };
 const KIND_WORD = { parallel: 'runs alongside', fallback: 'fills gaps' };
+const runCtx = (data, o) => ({ workouts: data.workouts, exercises: data.exercises, today: o.today, weekStart: o.weekStart });
 function planTag(p, activePlan) {
   const role = planRole(p, activePlan);
   if (role) return ROLE_WORD[role];
@@ -132,12 +134,12 @@ function buildSummary(data, options) {
         const items = d.items.map(i => { const rx = rxLabel(i, '×'); return `${i.exercise}${rx ? ` ${rx}` : ''}`; });
         L.push(`- **${WEEKDAY_LABELS[d.weekday] || d.weekday} — ${d.name}**${items.length ? ': ' + items.join('; ') : ''}`);
       }
-      const ladder = Array.isArray(p.fm.ladder) ? p.fm.ladder.map(num).filter(v => v !== null) : [];
+      const ladder = ladderOf(p);
       if (ladder.length) {
-        const wk = ladderWeek(p.fm.start_date, o.today, ladder.length);
+        const s = runWeek(p, runCtx(data, o));
         L.push('');
         L.push(`Long-run ladder (km): ${ladder.join(' · ')}`);
-        if (wk) L.push(`Currently week ${wk} of ${ladder.length} — target ${ladder[wk - 1]} km.`);
+        if (s) L.push(`Currently week ${s.week} of ${s.weeks} — target ${s.km} km.`);
       }
       L.push('');
     }
@@ -156,7 +158,9 @@ function buildSummary(data, options) {
       const hide = !o.includeBody && g.fm.metric === 'body-weight';
       const cur = hide ? null : goalCurrent(g, sctx);
       const p = hide ? null : goalProgress(g, cur, sctx);
-      L.push(`| ${escMd(g.name)} | ${g.fm.metric}${g.fm.exercise ? ` (${escMd(g.fm.exercise)})` : ''} | ${cur ?? '—'} | ${g.fm.target ?? '—'} | ${p === null ? '—' : Math.round(p * 100) + '%'} |`);
+      /* Named only when it is not the unit the rest of the export is in. */
+      const u = g.weightUnit && g.weightUnit !== unitLabel(o.unit) ? ` ${g.weightUnit}` : '';
+      L.push(`| ${escMd(g.name)} | ${g.fm.metric}${g.fm.exercise ? ` (${escMd(g.fm.exercise)})` : ''} | ${cur === null || cur === undefined ? '—' : `${cur}${u}`} | ${g.fm.target === null || g.fm.target === undefined ? '—' : `${g.fm.target}${u}`} | ${p === null ? '—' : Math.round(p * 100) + '%'} |`);
     }
     L.push('');
   }
@@ -258,7 +262,7 @@ function buildCsv(data, options) {
   const o = { ...DEFAULTS, today: todayISO(), ...options };
   const cols = ['date', 'plan', 'day', ...WORKOUT_COLUMNS.map(c => c.key)];
   /* The header names the weight column in the lifter's unit (issue #29): the
-     numbers are as logged, so a pounds export says weight_lb. The row key is
+     numbers are in the unit exported, so a pounds export says weight_lb. The row key is
      still weight_kg - a name inside the app, not a unit. */
   const head = cols.map(k => (k === 'weight_kg' ? `weight_${unitLabel(o.unit)}` : k));
   const lines = [head.join(',')];
@@ -297,6 +301,8 @@ function buildJson(data, options) {
       ...(isFavourite(p) ? { favourite: true } : {}),
       ladder: p.fm.ladder,
       start_date: p.fm.start_date,
+      /* start_date alone does not say where the ladder is: the logged runs do. */
+      ...(ladderOf(p).length ? { ladder_week_now: (runWeek(p, runCtx(data, o)) || { week: null }).week } : {}),
       days: p.model.days.map(d => ({ weekday: d.weekday, name: d.name, items: d.items })),
     })),
     goals: data.goals.map(g => {
@@ -309,6 +315,7 @@ function buildJson(data, options) {
          decrease goal with no start_value exported 0% while Goals showed 43%. */
       const fm = { ...g.fm };
       if (hide) delete fm.start_value;
+      if (g.weightUnit && g.weightUnit !== unitLabel(o.unit)) fm.weight_unit = g.weightUnit;
       return { name: g.name, ...fm, current: cur, progress: hide ? null : goalProgress(g, cur, sctx) };
     }),
     exercises: data.exercises.map(e => ({ name: e.name, ...e.fm, bests: claimedBests(data.workouts, e) })),

@@ -18,7 +18,7 @@ const { el, ico, clear, fmtSeconds, segmented, numericInput, statTile } = requir
 const { recapEl } = require('./recap');
 const { todayISO } = require('./dates');
 const { DEFAULT_SETTINGS, GUIDE_REST, accentFor } = require('./constants');
-const { setCounts, goalCurrent, goalProgress, sameName } = require('./stats');
+const { setCounts, goalCurrent, goalProgress, sameName, liftedWeight } = require('./stats');
 const flow = require('./session-flow');
 const records = require('./records');
 const confetti = require('./confetti');
@@ -33,6 +33,7 @@ const { motionAvailable, startMotionCounter } = require('./motion-source');
 const { sensitivityKey, motionKey, motionPref, initialMotion, chooseMotion, motionFailureCopy } = require('./motion-count');
 const { resolveExerciseImages } = require('./page-exercise-detail');
 const pageLog = require('./page-log');
+const { readUnitOf } = pageLog;
 const { noteActivity } = require('./draft-store');
 const { buildRows, finishSession, growToSchedule, keepDraft, saveMotionPref } = pageLog;
 const { EndSessionModal, ConfirmModal } = require('./modals');
@@ -45,15 +46,18 @@ const timedPlan = require('./timed-plan');
 const timing = require('./timing');
 const { openTimingSheet, saveTimingDefaults } = require('./timing-sheet');
 const timerState = require('./timer-state');
-const { classifyKind, liveBest, pbTarget, pbDelta, marginText, pctText } = require('./progress');
-const { weightUnit, unitLabel, unitWord, weightStep, aimText } = require('./units');
+const { classifyKind, liveBest, recordPrompt, fitsCeiling, pbTarget, pbDelta, marginText, pctText } = require('./progress');
+const { weightUnit, unitLabel, unitWord, weightStep, aimText, lastWeight, workoutsIn } = require('./units');
 /* The lifter's weight unit (issue #29): what the weight box, its stepper and
    every weight on these screens are labelled in. Never a conversion. */
-const liftUnit = ctx => weightUnit(ctx && ctx.settings);
+const liftUnit = ctx => ((ctx && ctx.state && ctx.state.logDraft) || {}).weightUnit || weightUnit(ctx && ctx.settings);
+/* Saved history in that unit. */
+const historyOf = ctx => workoutsIn(ctx.data.workouts, readUnitOf(ctx), liftUnit(ctx));
 const chrome = require('./live-chrome');
 const lines = require('./session-lines');
 
 const FLASH_MS = 180;
+const NO_REPS_YET = 'No reps counted yet. Tap for each rep, or skip this set.';
 const HOLD_CHECKPOINT_S = 15;
 /* Most notes hold a start/finish pair, so 2 was the whole animation. Notes
    sourced from a real photo SEQUENCE (the burpee and the kettlebell front
@@ -120,7 +124,7 @@ function render(ctx, root) {
          soft line shown when a remembered start could not begin. */
       motionOn: false, motionChoices: {}, motionKey: '', motionHint: '', stopMotion: null, motionStart: null,
       hold: null, holdFor: null,
-      workoutsAtStart: ctx.data.workouts, // snapshot: never includes THIS session's own rows (they aren't saved until Finish)
+      workoutsAtStart: historyOf(ctx), // snapshot: never includes THIS session's own rows (they aren't saved until Finish)
       metGoals: tally.metGoals,
       /* [{key, exercise, kind, val, prev}] — every best broken this session,
          with what it beat.
@@ -1400,6 +1404,7 @@ function repsBody(ctx, draft, sess, entry, set, extraTop, live) {
   };
   const showRep = () => {
     countEl.textContent = String(sess.counter.count);
+    if (hintEl.textContent === NO_REPS_YET) hintEl.textContent = motionHintText(sess);
     punch(countEl, sess.counter.count);
     zone.classList.add('gv-rc-flash');
     if (flashTimer) window.clearTimeout(flashTimer);
@@ -1560,6 +1565,9 @@ function repsBody(ctx, draft, sess, entry, set, extraTop, live) {
       sess.counter = { count: sess.counter.count, lastTapAt: Date.now() };
       return;
     }
+    /* AND NOR IS A TICK ON NOTHING once the count-in is over (audit 22 Dec 2026):
+       it saved a set of 0 reps. A set that was not done is what Skip is for. */
+    if (!(sess.counter.count > 0)) { hintEl.textContent = NO_REPS_YET; return; }
     completeSet(ctx, draft, sess, set, entry, { reps: String(sess.counter.count) }, OBSERVED_REPS);
   });
 
@@ -1622,12 +1630,13 @@ function focusMode(ctx) {
 }
 
 function lastWeightForExercise(ctx, name) {
-  for (let i = ctx.data.workouts.length - 1; i >= 0; i--) {
-    const rows = ctx.data.workouts[i].rows || [];
+  const workouts = historyOf(ctx);
+  for (let i = workouts.length - 1; i >= 0; i--) {
+    const rows = workouts[i].rows || [];
     for (let j = rows.length - 1; j >= 0; j--) {
       const r = rows[j];
       if (!sameName(r.exercise, name)) continue;
-      const wt = String(r.weight_kg ?? '').trim();
+      const wt = lastWeight(workouts[i], r);
       if (wt) return wt;
     }
   }
@@ -1845,6 +1854,8 @@ function durationBody(ctx, draft, sess, entry, set, live) {
      beside a paused one. It reads heldSeconds, which is exact across a pause. */
   const stopHold = () => {
     const secs = Math.round(currentSeconds());
+    /* Nothing held yet: a tap that lands as the clock starts is not a 0-second set. */
+    if (secs <= 0) return;
     hold.running = false;
     hold.paused = false;
     hold.frozenSeconds = secs;
@@ -2052,7 +2063,7 @@ function distanceBody(ctx, draft, sess, entry, set, live) {
 
 function valueForKind(set, kind) {
   if (kind === 'seconds') return set.seconds;
-  if (kind === 'weight') return set.weight_kg;
+  if (kind === 'weight') return liftedWeight(set) === null ? null : set.weight_kg;
   if (kind === 'reps') return set.reps;
   return null;
 }
@@ -2093,11 +2104,32 @@ function figureToBeat(sess, historyBest, entry, kind) {
   return Number.isFinite(mine) && mine > historyBest ? mine : historyBest;
 }
 
-/* The live screen's target: progress.liveBest (which already applies the
-   observed-kind and claimableKinds gates), raised to this session's own best. */
+/* The plan line an entry was built from, so the live target is judged on the
+   sets the PLAN asks for, as Today's is, not on a count changed for today. */
+function planLine(plan, draft, entry) {
+  const days = (plan && plan.model && plan.model.days) || [];
+  const ordered = days.filter(d => d.name === draft.day).concat(days.filter(d => d.name !== draft.day));
+  for (const d of ordered) {
+    const it = (d.items || []).find(i => sameName(i.exercise, entry.exercise) && (i.target || '') === (entry.target || ''));
+    if (it) return it;
+  }
+  return { exercise: entry.exercise, target: entry.target, sets: entry.sets.length };
+}
+
+/* The live screen's target: progress.liveBest (the observed-kind and
+   claimableKinds gates), only when Today would prompt for it too
+   (progress.recordPrompt, on history before this session), raised to this
+   session's own best while a step above that still fits the plan. */
 function liveTarget(ctx, sess, entry, observed) {
   const base = liveBest(sess.workoutsAtStart, findExercise(ctx, entry.exercise), entry, observed);
-  return base === null || base === undefined ? base : figureToBeat(sess, base, entry, classifyKind(entry));
+  if (base === null || base === undefined) return null;
+  const draft = ctx.state.logDraft || {};
+  const plan = (ctx.data.plans || []).find(p => p.name === draft.plan) || null;
+  const unit = liftUnit(ctx);
+  const ask = recordPrompt(planLine(plan, draft, entry), { plan, workouts: sess.workoutsAtStart, exercises: ctx.data.exercises, unit, today: draft.date });
+  if (!ask) return null;
+  const beat = figureToBeat(sess, base, entry, ask.kind);
+  return fitsCeiling(ask.kind, beat, ask.ceiling, unit) ? beat : null;
 }
 
 /* Newly-met goals since the session started: compares the goal's progress
@@ -2118,11 +2150,13 @@ function checkGoalReached(ctx, sess, draft) {
   const exercises = ctx.data.exercises;
   const before = { workouts: sess.workoutsAtStart, body: ctx.data.body, weekStart: ctx.settings.weekStart, today, exercises };
   const after = { workouts: sess.workoutsAtStart.concat([syntheticWorkout]), body: ctx.data.body, weekStart: ctx.settings.weekStart, today, exercises };
-  for (const g of ctx.data.goals) {
-    if (sess.metGoals.has(g.name)) continue;
+  for (const goal of ctx.data.goals) {
+    if (sess.metGoals.has(goal.name)) continue;
+    /* These rows are in the session's unit, not the setting's. */
+    const g = goal.readUnit ? { ...goal, readUnit: liftUnit(ctx) } : goal;
     const wasMet = goalProgress(g, goalCurrent(g, before)) === 1;
     const nowMet = goalProgress(g, goalCurrent(g, after)) === 1;
-    if (!wasMet && nowMet) { sess.metGoals.add(g.name); hits.push(g); }
+    if (!wasMet && nowMet) { sess.metGoals.add(g.name); hits.push(goal); }
   }
   return hits;
 }

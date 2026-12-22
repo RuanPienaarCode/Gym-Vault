@@ -85,6 +85,7 @@ function hit(chain, drawn) {
 
 const GV = (...s) => s;
 const CONTROLS = {
+  'Running: Repeat this week / Set my week': { chain: GV('div.gv-run-actions', 'button.gv-btn.gv-btn-ghost'), drawn: { h: 0, w: 120 } },
   'Today: active plan link': { chain: GV('div.gv-today', 'div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'button.gv-planswap'), drawn: { h: 16, w: 100 } },
   'Today: goal row': { chain: GV('div.gv-today', 'div.gv-goal-mini-list', 'div.gv-goal-mini'), drawn: { h: 35, w: 300 } },
   'Plans: Log manually (link)': { chain: GV('div.gv-plan-inuse', 'div.gv-card.gv-alsotoday.gv-plan-start', 'div.gv-alsotoday-main', 'button.gv-start-alt.gv-start-link'), drawn: { h: 16, w: 80 } },
@@ -99,6 +100,7 @@ const CONTROLS = {
   'Plan page: Up next bar Start': { chain: GV('div.gv-plan-page', 'div.gv-plan-bar', 'button.gv-btn.gv-plan-barstart'), drawn: { h: 40, w: 100 } },
   'Records: date link': { chain: GV('div.gv-card-list', 'div.gv-recrow', 'button.gv-recrow-session'), drawn: { h: 16, w: 50 } },
   'Log: icon button': { chain: GV('div.gv-card.gv-log-card', 'div.gv-log-set', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },
+  'Log: Remove exercise': { chain: GV('div.gv-card.gv-log-card', 'div.gv-log-ex-head', 'button.gv-icon-btn.gv-icon-btn-small.gv-log-remove'), drawn: { h: 28, w: 28 } },
   'Log: date input': { chain: GV('div.gv-logtop', 'div.gv-logtop-lead', 'div', 'div.gv-logtop-sub', 'input.gv-log-date'), drawn: { h: 0, w: 100 } },
   'Exercise: Show larger': { chain: GV('div.gv-mm-card', 'button.gv-icon-btn.gv-icon-btn-small.gv-mm-enlarge'), drawn: { h: 40, w: 40 } },
   'Timed screen: count-back (mute)': { chain: GV('div.gv-session-top', 'button.gv-icon-btn'), drawn: { h: 40, w: 40 } },

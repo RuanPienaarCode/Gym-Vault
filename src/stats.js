@@ -227,13 +227,21 @@ function setWeight(r) {
   return w !== null && w > 0 ? w : null;
 }
 
+/* THE one rule for "a figure that can be a best": above zero. A set of 0 reps or
+   0 seconds is a set that did not happen; as a first-ever figure it used to become
+   the starting best, and the next real set read as a record (audit 22 Dec 2026).
+   liftedWeight is the same rule for the weight: one written beside exactly 0 reps
+   was tried, not lifted. A weight with no reps written is still read. */
+const positive = v => { const n = num(v); return n !== null && n > 0 ? n : null; };
+const liftedWeight = r => (r && num(r.reps) === 0 ? null : setWeight(r));
+
 /* Scan every logged set of `exercise` for maxima. Returns nulls when the
    exercise was never logged — "no data" and "zero" must stay distinct. */
 function exerciseBests(workouts, exercise) {
   let reps = null, weight = null, seconds = null, distance = null, lastDate = null;
   let totalDistance = 0;
   forEachExerciseRow(workouts, exercise, (r, w) => {
-    const rp = num(r.reps), wt = setWeight(r), sc = num(r.seconds), di = num(r.distance_km);
+    const rp = positive(r.reps), wt = liftedWeight(r), sc = positive(r.seconds), di = num(r.distance_km);
     if (rp !== null && (reps === null || rp > reps)) reps = rp;
     if (wt !== null && (weight === null || wt > weight)) weight = wt;
     if (sc !== null && (seconds === null || sc > seconds)) seconds = sc;
@@ -421,7 +429,9 @@ function goalCurrent(goal, ctx) {
   switch (fm.metric) {
     case 'exercise-reps':     return exerciseBests(ctx.workouts, fm.exercise).reps;
     case 'exercise-duration': return exerciseBests(ctx.workouts, fm.exercise).seconds;
-    case 'exercise-weight':   return exerciseBests(ctx.workouts, fm.exercise).weight;
+    /* In the goal's own unit (data.loadAll tags it), or switching to pounds would
+       measure 220 against a target of 110 kg. */
+    case 'exercise-weight':   return exerciseBests(goal.weightUnit ? require('./units').workoutsIn(ctx.workouts, goal.readUnit, goal.weightUnit) : ctx.workouts, fm.exercise).weight;
     case 'exercise-distance': return exerciseBests(ctx.workouts, fm.exercise).distance;
     case 'body-weight': {
       const rows = (ctx.body || []).filter(r => num(r.weight_kg) !== null);
@@ -570,5 +580,5 @@ function bmi(weightKg, heightCm) {
 module.exports = {
   num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionTotals, minutesInWeek, sessionsOf, sessionDates, isChallengeRun, weekStreak, exerciseBests, epley1RM, best1RM,
   sessionVolume, sessionSets, countLabel, countNoun, setCounts, distanceInWeek, ladderWeek, ranOn,
-  goalCurrent, goalIssue, goalProgress, newGoalDefaults, weightSeries, bmi, claimableKinds, claimedBests, setWeight,
+  goalCurrent, goalIssue, goalProgress, goalCreatedISO, newGoalDefaults, weightSeries, bmi, claimableKinds, claimedBests, setWeight, liftedWeight, positive,
 };

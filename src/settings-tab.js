@@ -237,11 +237,11 @@ class GymSettingTab extends PluginSettingTab {
           });
       });
 
-    /* Issue #29. Relabels, never converts what was logged: the description has
-       to say so, or switching reads as a promise to convert the history. */
+    /* Issue #29. Saved notes are never rewritten, only read in this unit
+       (units.readWorkout): the description says both. */
     new Setting(c)
       .setName('Weight unit')
-      .setDesc('The unit you enter and see lifted weights in. Numbers you log are never converted, so a set logged as 100 stays 100. Plan targets written in the other unit are converted for the weight box. Body measurements stay metric.')
+      .setDesc('The unit you enter and see lifted weights in. Your saved notes are never changed: a set logged in the other unit is shown converted, so your bests and totals stay right if you switch. Plan targets written in the other unit are converted for the weight box. Body measurements stay metric.')
       .addDropdown(d => {
         for (const [key, label] of WEIGHT_UNITS) d.addOption(key, label);
         return d

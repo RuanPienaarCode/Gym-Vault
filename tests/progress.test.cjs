@@ -14,8 +14,8 @@
      marginText(kind, abs)        -> "+2 reps" | "+2.5 kg" | "+5s"
      pctText(pct)                 -> "+16.7%"
      liveBest(workouts, ex, entry, observed) -> number | null
-     pbInReach(items, workouts, exercises)   -> null | {exercise, kind, best, target}
-     reachText(reach)             -> "PB in reach · best 12, hit 13"
+     pbInReach(items, {plan, workouts, exercises, unit, today}) -> null | {index, exercise, kind, best, target}
+     reachText(reach)             -> "PB in reach if it feels good · best 12, next 13"
      weekPlan(daysOn, today, weekStart)      -> [{iso, wk, planDay}] x7
      weekProgress({workouts, goals, daysOn, today, weekStart})
                                   -> null | {done, target, source, pct, toGo, met}
@@ -199,43 +199,44 @@ check('entryShape: unit and written target decide, exactly as page-log.makeEntry
 /* pbInReach — Today's one nudge.                                       */
 /* ------------------------------------------------------------------ */
 
-const item = (exercise, target) => ({ exercise, sets: 3, target });
+/* WHEN it may prompt is pinned in audit-1222-pb-in-reach.test.cjs. */
+const item = (exercise, target) => ({ exercise, sets: 1, target });
+const NOW = '2026-01-10';
+const LATELY = [w('2026-01-05', [row('Push-ups', { reps: '12' }), row('Plank', { seconds: '40' }), row('Squat', { reps: '8', weight_kg: '60' }), row('Run', { distance_km: '5' })])];
+const reach = (items, workouts, exercises) => P.pbInReach(items, { plan: { name: 'P', fm: { active: true } }, workouts: workouts || LATELY, exercises: exercises || EXS, today: NOW });
 
-check('pbInReach: first item with a prior best wins; reps target is best + 1', () => {
-  const r = P.pbInReach([item('Dips', 'AMRAP'), item('Push-ups', '10'), item('Plank', '30s')], HISTORY, EXS.concat(ex('Dips', 'reps')));
+check('pbInReach: the first item with a prompt wins; reps target is best + 1', () => {
+  const r = reach([item('Dips', 'AMRAP'), item('Push-ups', '10-15'), item('Plank', '30-60s')], LATELY, EXS.concat(ex('Dips', 'reps')));
   assert.deepStrictEqual(r, { index: 1, exercise: 'Push-ups', kind: 'reps', best: 12, target: 13 });
 });
 check('pbInReach: skips items that were never logged', () => {
-  const r = P.pbInReach([item('Dips', 'AMRAP')], HISTORY, EXS.concat(ex('Dips', 'reps')));
-  assert.strictEqual(r, null);
+  assert.strictEqual(reach([item('Dips', '10-15')], LATELY, EXS.concat(ex('Dips', 'reps'))), null);
 });
 check('pbInReach: a hold is best + 5 s', () => {
-  const r = P.pbInReach([item('Plank', '30s')], HISTORY, EXS);
-  assert.deepStrictEqual(r, { index: 0, exercise: 'Plank', kind: 'seconds', best: 40, target: 45 });
+  assert.deepStrictEqual(reach([item('Plank', '30-60s')]), { index: 0, exercise: 'Plank', kind: 'seconds', best: 40, target: 45 });
 });
 check('pbInReach: a weighted exercise reaches for WEIGHT (best + 2.5 kg), the kind a session would celebrate', () => {
-  const r = P.pbInReach([item('Squat', '8')], HISTORY, EXS);
-  assert.deepStrictEqual(r, { index: 0, exercise: 'Squat', kind: 'weight', best: 60, target: 62.5 });
+  assert.deepStrictEqual(reach([item('Squat', '8')]), { index: 0, exercise: 'Squat', kind: 'weight', best: 60, target: 62.5 });
 });
 check('pbInReach: a run never has one', () => {
-  assert.strictEqual(P.pbInReach([item('Run', '30 min')], HISTORY, EXS), null);
+  assert.strictEqual(reach([item('Run', '30 min')]), null);
 });
 check('pbInReach: a claimable gate — Push-ups\' circuit clock is not a hold to beat', () => {
-  const circuit = [w('2026-01-01', [row('Push-ups', { seconds: '45' })])];
-  assert.strictEqual(P.pbInReach([item('Push-ups', '20s')], circuit, [ex('Push-ups', 'reps')]), null);
+  const circuit = [w('2026-01-05', [row('Push-ups', { seconds: '45' })])];
+  assert.strictEqual(reach([item('Push-ups', '20-60s')], circuit, [ex('Push-ups', 'reps')]), null);
 });
 check('pbInReach: empty plan day -> null', () => {
-  assert.strictEqual(P.pbInReach([], HISTORY, EXS), null);
-  assert.strictEqual(P.pbInReach(null, HISTORY, EXS), null);
+  assert.strictEqual(reach([]), null);
+  assert.strictEqual(reach(null), null);
 });
 check('pbInReach: name matching is case/space folded like every other best', () => {
-  const r = P.pbInReach([item('  push-UPS ', '10')], HISTORY, EXS);
+  const r = reach([item('  push-UPS ', '10-15')]);
   assert.ok(r && r.best === 12);
 });
 check('reachText', () => {
-  assert.strictEqual(P.reachText({ kind: 'reps', best: 12, target: 13 }), 'PB in reach · best 12, hit 13');
-  assert.strictEqual(P.reachText({ kind: 'weight', best: 60, target: 62.5 }), 'PB in reach · best 60 kg, hit 62.5 kg');
-  assert.strictEqual(P.reachText({ kind: 'seconds', best: 40, target: 45 }), 'PB in reach · best 40s, hit 45s');
+  assert.strictEqual(P.reachText({ kind: 'reps', best: 12, target: 13 }), 'PB in reach if it feels good · best 12, next 13');
+  assert.strictEqual(P.reachText({ kind: 'weight', best: 60, target: 62.5 }), 'PB in reach if it feels good · best 60 kg, next 62.5 kg');
+  assert.strictEqual(P.reachText({ kind: 'seconds', best: 40, target: 45 }), 'PB in reach if it feels good · best 40s, next 45s');
 });
 
 /* ------------------------------------------------------------------ */

@@ -151,10 +151,11 @@ const lastWeek = () => addDays(WK, -3);
 
 /* ---------- 2. PB in reach ---------- */
 {
-  const root = render({ data: { workouts: [w(lastWeek(), [{ exercise: 'Pull-ups', reps: '12' }])], exercises: [{ name: 'Pull-ups', fm: { unit: 'reps' } }, { name: 'Dips', fm: { unit: 'reps' } }], goals: [], body: [] } });
+  const day = { ...lift, items: [lift.items[0], { exercise: 'Pull-ups', sets: 1, target: '8-15' }] };
+  const root = render({ daysOn: () => [{ plan, day }], data: { workouts: [w(lastWeek(), [{ exercise: 'Pull-ups', reps: '12' }])], exercises: [{ name: 'Pull-ups', fm: { unit: 'reps' } }, { name: 'Dips', fm: { unit: 'reps' } }], goals: [], body: [] } });
   const reach = one(root, 'gv-pb-reach');
-  assert.ok(reach, 'an exercise with a prior best gets the nudge');
-  assert.strictEqual(reach.textContent, 'PB in reach · best 12, hit 13');
+  assert.ok(reach, 'an exercise progress.recordPrompt allows gets the nudge');
+  assert.strictEqual(reach.textContent, 'PB in reach if it feels good · best 12, next 13');
   const lis = findAll(root, 'gv-rx').flatMap(rx => rx.children);
   const host = lis.filter(li => findAll(li, 'gv-pb-reach').length);
   assert.strictEqual(host.length, 1, 'on exactly ONE .gv-rx li');

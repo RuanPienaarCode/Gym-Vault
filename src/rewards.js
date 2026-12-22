@@ -568,7 +568,7 @@ function medals(o) {
     const tier = tierIndex >= 0 ? tiers[tierIndex].tier : 'locked';
     return {
       /* The one medal counted in a weight is labelled in the lifter's unit; its
-         figure is the logged numbers' sum, never converted. */
+         figure is the history read in that unit (units.readWorkout). */
       key: def.key, name: def.name,
       desc: def.unit === 'kg' ? def.desc.replace(/\bkg\b/, lifted) : def.desc,
       unit: def.unit === 'kg' ? lifted : def.unit, tier, tierIndex,
