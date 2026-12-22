@@ -212,7 +212,7 @@ check('F43 an exercise edit changes only the edited keys', async () => {
 });
 
 check('F43 a profile edit changes only the edited keys', async () => {
-  const text = fenced(['name: Ruan', ...FOUR, 'height_cm: 180'].join('\n')) + '\nAbout me.\n';
+  const text = fenced(['name: Test', ...FOUR, 'height_cm: 180'].join('\n')) + '\nAbout me.\n';
   const v = makeVault([['Gym/Profile.md', text]]);
   const io = loadSrc('data.js').makeIo(makePlugin(v));
   const data = await io.loadAll();
