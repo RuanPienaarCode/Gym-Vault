@@ -27,6 +27,7 @@ const F = require('./exercise-filter');
 const thumb = require('./exercise-thumb');
 const { openFilterSheet } = require('./exercise-filter-sheet');
 const { openPreview } = require('./exercise-preview-sheet');
+const { PATTERNS, traits, ownTraits } = require('./swap');
 
 /* The lazy picture builder of the page now drawn; a redraw (a reload, a nav back) retires the old one. */
 let liveLazy = null;
@@ -282,7 +283,31 @@ function exerciseFields(fm, name, onPhoto, lift) {
     { key: 'image', label: 'Images', kind: 'images', onPhoto, value: listOf(fm && fm.image).join(', '), placeholder: 'https:// link, or Add photo',
       desc: 'Add photo takes or picks a picture. Two pictures (start, finish) show the movement.' },
     { key: 'video', label: 'Video', kind: 'text', value: (fm && fm.video) || '', placeholder: 'vault path or https URL' },
+    ...swapFields(fm, name),
   ];
+}
+
+/* What a swap goes by (swap.js). Blank is no key in the note: a built-in exercise then uses
+   the app's own value, which the blank choice names; any other is not offered as a swap. */
+function swapFields(fm, name) {
+  const own = ownTraits(fm), seed = traits(name, null);
+  const blank = v => ['', v === '' || v === null ? 'Not set' : `Built in: ${v === true ? 'yes' : v === false ? 'no' : v}`];
+  const yesNo = v => (v === undefined ? '' : v ? 'yes' : 'no');
+  return [
+    { key: 'pattern', label: 'Movement', kind: 'dropdown', desc: 'For swaps: only exercises with the same movement stand in for each other.',
+      options: [blank(seed.pattern), ...PATTERNS.map(p => [p, p]), ['none', 'none (no swaps)']], value: own.pattern || '' },
+    { key: 'difficulty', label: 'Difficulty', kind: 'dropdown', desc: 'For swaps: 1 is the easiest and 5 the hardest of its movement.',
+      options: [blank(seed.difficulty), ...[1, 2, 3, 4, 5].map(n => [String(n), String(n)])], value: String(own.difficulty || '') },
+    { key: 'explosive', label: 'Explosive', kind: 'dropdown', desc: 'For swaps: jumps, swings and fast pulls. Never offered because of pain.',
+      options: [blank(seed.explosive), ['no', 'no'], ['yes', 'yes']], value: yesNo(own.explosive) },
+  ];
+}
+/* The three as the note should hold them: a value nobody changed stays as it was written (a
+   list with a second movement in it, say). */
+function swapValues(v, fm) {
+  const was = swapFields(fm, ''), out = {};
+  for (const f of was) out[f.key] = v[f.key] === f.value ? (fm || {})[f.key] : v[f.key] || '';
+  return out;
 }
 
 const parseMuscles = s => (s || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -340,7 +365,7 @@ function openAdd(ctx) {
     onSubmit: async v => {
       const created = await ctx.io.createExercise({
         name: v.name.trim(), type: v.type, muscles: parseMuscles(v.muscles), equipment: parseEquipment(v.equipment), unit: v.unit,
-        image: parseImages(v.image), video: v.video.trim(),
+        image: parseImages(v.image), video: v.video.trim(), ...swapValues(v, null),
       });
       if (!created) ctx.notice('An exercise with that name already exists.');
       ctx.reload();
@@ -371,7 +396,7 @@ function openEdit(ctx, ex) {
     onSubmit: async v => {
       ex.fm = {
         ...ex.fm, type: v.type, muscles: parseMuscles(v.muscles), equipment: parseEquipment(v.equipment), unit: v.unit,
-        image: parseImages(v.image), video: v.video.trim(),
+        image: parseImages(v.image), video: v.video.trim(), ...swapValues(v, ex.fm),
       };
       await ctx.io.saveExercise(ex);
       ctx.reload();

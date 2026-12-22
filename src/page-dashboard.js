@@ -7,7 +7,7 @@ const { el, ico, fmt, fmtSeconds, clickableCard, statTile, emptyLine } = require
 const { WEEKDAYS, WEEKDAY_LABELS, startModes } = require('./constants');
 const { weightUnit, unitLabel } = require('./units');
 const { todayISO, weekdayKey, fmtShort, ISO_DATE } = require('./dates');
-const { sameName, workoutDates, sessionDates, workoutDate, weekStreak, sessionCount, sessionsInWeek, goalCurrent, goalProgress, sessionSets, countLabel, countNoun } = require('./stats');
+const { sameName, workoutDates, sessionDates, workoutDate, isPainOnly, weekStreak, sessionCount, sessionsInWeek, goalCurrent, goalProgress, sessionSets, countLabel, countNoun } = require('./stats');
 const { streakFlame } = require('./streak-flame');
 const { itemSets, isRestDay, targetDurationSeconds, rxLabel } = require('./plan-parse');
 const { equipmentFor } = require('./equipment');
@@ -15,8 +15,10 @@ const { LOCK_IN_SKINS } = require('./live-chrome');
 const { PlanPickerModal } = require('./modals');
 const { pickerRows, WorkoutPickerModal } = require('./workout-picker');
 const { pbInReach, breakNote, reachText, weekPlan, weekProgress, weekWords, streakRisk, streakRiskText } = require('./progress');
-const { runWeekOn, weekText } = require('./run-ladder');
+const { runWeekOn, weekText, runHold, runLimit, limitText } = require('./run-ladder');
+const { holdIn, setupLine } = require('./pain');
 const rewardsUi = require('./rewards-ui');
+const { coveredToday } = require('./overlap-ui');
 const { nudgeCard } = require('./page-reminders');
 
 /* The kit today's session needs, as chips under the prescription. Nothing
@@ -56,6 +58,13 @@ function statedMinutes(name) {
    a long run: run-ladder's answer, the one the Running page prints. */
 function ladderToday(ctx, { plan, day }) {
   return runWeekOn(plan, day, { workouts: ctx.data.workouts, exercises: ctx.data.exercises, today: todayISO(), weekStart: ctx.settings.weekStart });
+}
+
+/* The long run's figure on Today: the ladder's week, or the limit while runs are on hold. */
+const holdOnRuns = ctx => runHold({ workouts: ctx.data.workouts, exercises: ctx.data.exercises, current: ctx.state.logDraft });
+function ladderText(ctx, state) {
+  const hold = holdOnRuns(ctx);
+  return hold ? limitText(runLimit(state, hold)) : weekText(state);
 }
 
 function estMinutes(load) {
@@ -243,7 +252,8 @@ function render(ctx, root) {
      parallel one, so a run day shows up beside the lifting. */
   const todays = ctx.daysOn(todayKeyName);
   const doneToday = sessionDays.includes(today);
-  const last = data.workouts.length ? data.workouts[data.workouts.length - 1] : null;
+  const trained = data.workouts.filter(w => !isPainOnly(w));
+  const last = trained.length ? trained[trained.length - 1] : null;
   /* The day, via the one rule — a note whose date this app cannot read shows
      no date rather than the string it was typed as. */
   const lastDate = last ? workoutDate(last) : null;
@@ -407,13 +417,17 @@ function render(ctx, root) {
       : simple ? todaySummary(day.items.length, minutes)
         : prose || `${countLabel(day.items.length, 'exercise')} on the plan.`);
 
+    /* Another plan's log did some of this today (overlap.js). */
+    const already = coveredToday(ctx, dayPlan, day).text;
+    if (already) afterHead.push(el('p', { class: 'gv-both-done' }, ico('check'), el('span', {}, already)));
+
     if (!simple) afterHead.push(ticker());
 
     /* ONE exercise carries the PB-in-reach line (progress.recordPrompt owns when,
        and why). The line
        sits inside the name span, under the name, and the row gets a hook of its
        own so the skin can light the whole row. */
-    const history = { plan: dayPlan, workouts: data.workouts, exercises: data.exercises, unit: weightUnit(settings), today };
+    const history = { plan: dayPlan, workouts: data.workouts, exercises: data.exercises, unit: weightUnit(settings), today, current: ctx.state.logDraft };
     const reach = pbInReach(day.items, history);
     /* A long run prints the ladder's distance, not "per the ladder". */
     const ladder = ladderToday(ctx, todays[0]);
@@ -422,10 +436,12 @@ function render(ctx, root) {
     day.items.forEach((it, i) => {
       const hit = reach && reach.index === i ? reach : null;
       const back = breakNote(it, history);
+      const hold = holdIn(ctx, it.exercise) || (i === longIdx ? holdOnRuns(ctx) : null);
       rx.append(el('li', { class: hit ? 'gv-rx-reach' : '' },
         el('span', {}, it.exercise, hit ? el('span', { class: 'gv-pb-reach' }, reachText(hit, weightUnit(settings))) : '',
-          back ? el('span', { class: 'gv-rx-back' }, back) : ''),
-        el('b', {}, i === longIdx ? weekText(ladder) : rxLabel(it))));
+          back ? el('span', { class: 'gv-rx-back' }, back) : '',
+          hold ? el('span', { class: 'gv-rx-back gv-rx-hold' }, setupLine(hold)) : ''),
+        el('b', {}, i === longIdx ? ladderText(ctx, ladder) : rxLabel(it))));
     });
     const kit = kitChips(ctx, day);
     if (!simple) {
@@ -511,17 +527,19 @@ function render(ctx, root) {
      card rather than being hidden behind the hero's single session. */
   for (const extra of todays.slice(1)) {
     const ladder = ladderToday(ctx, extra);
-    page.append(el('div', { class: 'gv-card gv-alsotoday' },
+    const already = coveredToday(ctx, extra.plan, extra.day);
+    page.append(el('div', { class: `gv-card gv-alsotoday${already.text ? ' has-done' : ''}` },
       el('div', { class: 'gv-alsotoday-main' },
         el('div', { class: 'gv-kicker' }, 'Also today'),
         el('div', { class: 'gv-alsotoday-name' }, extra.day.name),
         el('div', { class: 'gv-alsotoday-plan' }, extra.plan.name),
-        ladder ? el('div', { class: 'gv-alsotoday-plan' }, weekText(ladder)) : ''),
-      el('div', { class: 'gv-start-pair' },
+        ladder ? el('div', { class: 'gv-alsotoday-plan' }, ladderText(ctx, ladder)) : ''),
+      already.all ? '' : el('div', { class: 'gv-start-pair' },
         el('button', { class: 'gv-btn gv-btn-small gv-btn-ghost gv-start-alt', type: 'button', onclick: () => ctx.startAlt(extra.plan, extra.day) },
           el('span', {}, startModes(settings).altLabel)),
         el('button', { class: 'gv-btn gv-btn-small', type: 'button', onclick: () => ctx.start(extra.plan, extra.day) },
-          ico('play'), el('span', {}, 'Start')))));
+          ico('play'), el('span', {}, 'Start'))),
+      already.text ? el('div', { class: 'gv-both-done' }, ico('check'), el('span', {}, already.text)) : ''));
   }
 
   /* Week strip — typographic: big initial, plan-day tag beneath. The day

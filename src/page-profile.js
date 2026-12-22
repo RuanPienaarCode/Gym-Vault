@@ -8,7 +8,7 @@ const { progressOf } = require('./voice-pack');
 const sound = require('./sound');
 const { BODY_COLUMNS } = require('./constants');
 const { todayISO, fmtShort } = require('./dates');
-const { weightSeries, bmi, num, workoutDates, workoutDate, compareWorkouts } = require('./stats');
+const { weightSeries, bmi, num, workoutDates, workoutDate, compareWorkouts, isPainOnly } = require('./stats');
 const { allRecords } = require('./records');
 const { weekCard, monthSoFar } = require('./progress');
 const { monthGrid, shiftMonth, plannedWeekdays, dayLabel } = require('./month-calendar');
@@ -232,7 +232,7 @@ function calendarNode(ctx, data, today, weekStart) {
   /* iso -> the session to open: the later of that day's notes (History lists them all; this lands on the last). */
   const byDay = new Map();
   for (const w of data.workouts || []) {
-    const d = workoutDate(w);
+    const d = isPainOnly(w) ? null : workoutDate(w);   // a pain check on its own is no session
     if (d && (!byDay.has(d) || compareWorkouts(byDay.get(d), w) <= 0)) byDay.set(d, w);
   }
   const plan = typeof ctx.activePlan === 'function' ? ctx.activePlan() : null;

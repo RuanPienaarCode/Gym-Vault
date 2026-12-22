@@ -10,12 +10,17 @@
    the week whatever its plan; this asks the narrower question "was THIS day of THIS plan done", so the two can differ
    and neither is wrong.
 
+   ... OR every exercise of the day was done in another plan's session that counts for this one too (overlap.js). Then
+   `done` is { date, minutes: null, from: 'that plan' }. When only some of them were, the row is not done and
+   `covered` lists them; a row with none has no such key.
+
    The shape and the rules are pinned by tests/plan-week-timeline.test.cjs. */
 
 const { WEEKDAYS } = require('./constants');
 const { isRestDay } = require('./plan-parse');
 const { sessionsOf, workoutDate, sameName, num } = require('./stats');
 const { startOfWeek, addDays, weekdayKey } = require('./dates');
+const { coveredIn } = require('./overlap');
 
 /* The seven weekday keys, the week's first day first. An unknown start is Monday, as dates.startOfWeek reads it. */
 function weekOrder(weekStart) {
@@ -35,13 +40,12 @@ function buildWeek({ plan, workouts, today, weekStart }) {
   const todayPos = posOf(weekdayKey(today));
   const start = startOfWeek(today, weekStart);
   const end = addDays(start, 7);
-  const mine = sessionsOf(workouts).filter(w => {
-    const d = workoutDate(w);
-    return d && d >= start && d < end && sameName(text(w.fm && w.fm.plan), text(plan && plan.name));
-  }).sort((a, b) => (workoutDate(a) < workoutDate(b) ? -1 : workoutDate(a) > workoutDate(b) ? 1 : 0));
+  const inWeek = sessionsOf(workouts).filter(w => { const d = workoutDate(w); return d && d >= start && d < end; });
+  const mine = inWeek.filter(w => sameName(text(w.fm && w.fm.plan), text(plan && plan.name))).sort((a, b) => (workoutDate(a) < workoutDate(b) ? -1 : workoutDate(a) > workoutDate(b) ? 1 : 0));
 
   /* Done is handed out in plan order, one workout per heading: two headings with one name need two workouts. */
   const taken = new Map();
+  const spent = new Map(); // the same for a log that counts for this plan: day name -> notes already counted
   const rows = days.map((day, planIndex) => {
     const key = text(day.name).trim().toLowerCase();
     const matches = mine.filter(w => sameName(text(w.fm.day), day.name));
@@ -54,7 +58,17 @@ function buildWeek({ plan, workouts, today, weekStart }) {
       taken.set(key, used + 1);
     }
     const rest = isRestDay(day);
-    return { day, name: day.name, weekday: day.weekday, rest, exerciseCount: (day.items || []).length, number: null, done: rest ? null : done, upNext: false, planIndex };
+    let covered = [];
+    if (!done && !rest) {
+      const used2 = spent.get(key) || [];
+      const got = coveredIn(plan, day, inWeek.filter(w => !used2.includes(w)));
+      if (got.all) {
+        const last = got.items.reduce((a, b) => (b.date > a.date ? b : a));
+        done = { date: last.date, minutes: null, from: last.from };
+      } else covered = got.items;
+      spent.set(key, used2.concat(got.items.map(x => x.note)));
+    }
+    return { day, name: day.name, weekday: day.weekday, rest, exerciseCount: (day.items || []).length, number: null, done: rest ? null : done, upNext: false, planIndex, ...(covered.length ? { covered } : {}) };
   });
   rows.sort((a, b) => (a.weekday === 'any' ? 7 : posOf(a.weekday)) - (b.weekday === 'any' ? 7 : posOf(b.weekday)) || a.planIndex - b.planIndex);
 

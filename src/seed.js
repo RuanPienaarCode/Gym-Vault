@@ -25,6 +25,7 @@ const isSeedMediaUrl = u => /^https:\/\/(raw\.githubusercontent\.com\/yuhonas\/f
 
 const SEED_EXERCISES = [
   { name: 'Pull-ups', type: 'strength', muscles: ['back', 'biceps', 'forearms'], equipment: 'bar', unit: 'reps',
+    pattern: 'pull', difficulty: 3, explosive: false,
     image: [...IMG('Pullups'), WGER('exercise-images/475/b0554016-16fd-4dbe-be47-a2a17d16ae0e.jpg')],
     video: WGER('exercise-video/475/83067ffe-ccb9-4e22-8507-5131b211ce74.MOV'),
     note: [
@@ -37,6 +38,7 @@ const SEED_EXERCISES = [
       'Photo 3: Imobard · video: Goulart — both via wger.de, CC-BY-SA 4.0.',
     ].join('\n') },
   { name: 'Explosive High Pull-ups', type: 'strength', muscles: ['back', 'biceps'], equipment: 'bar', unit: 'reps',
+    pattern: 'pull', difficulty: 5, explosive: true,
     note: [
       '1. Set up like a normal pull-up, but pull as FAST as you can.',
       '2. Aim chest — then belly — toward the bar; let the elbows drive down and back.',
@@ -45,6 +47,7 @@ const SEED_EXERCISES = [
       '**Cue:** trains the "pop" that carries you over the bar in a muscle-up.',
     ].join('\n') },
   { name: 'Inverted Rows', type: 'strength', muscles: ['back', 'shoulders'], equipment: 'bar', unit: 'reps',
+    pattern: 'pull', difficulty: 2, explosive: false,
     image: IMG('Inverted_Row'),
     note: [
       '1. Set a bar around hip height; hang under it, heels on the floor, body straight as a plank.',
@@ -54,6 +57,7 @@ const SEED_EXERCISES = [
       '**Cue:** shoulder-health insurance — keep rows in even when time is tight.',
     ].join('\n') },
   { name: 'Straight-bar Dips', type: 'strength', muscles: ['chest', 'triceps', 'shoulders'], equipment: 'bar', unit: 'reps',
+    pattern: 'push', difficulty: 4, explosive: false,
     image: IMG('Parallel_Bar_Dip'),
     video: WGER('exercise-video/194/d039ec90-474d-47a9-a3ad-bf0b00828c82.MP4'),
     note: [
@@ -66,6 +70,7 @@ const SEED_EXERCISES = [
       'Media shows PARALLEL-BAR dips — same press pattern; on a straight bar both hands sit in front of you and the lean is stronger. Video: Goulart via wger.de, CC-BY-SA 4.0.',
     ].join('\n') },
   { name: 'Push-ups', type: 'strength', muscles: ['chest', 'triceps', 'core'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'push', difficulty: 2, explosive: false,
     image: IMG('Pushups'),
     note: [
       '1. Hands under the shoulders, body one straight line from head to heels.',
@@ -75,6 +80,7 @@ const SEED_EXERCISES = [
       '**Cue:** elevate hands on the box if full push-ups are tough.',
     ].join('\n') },
   { name: 'Box Jumps', type: 'strength', muscles: ['quads', 'glutes', 'calves'], equipment: 'box', unit: 'reps',
+    pattern: 'squat', difficulty: 4, explosive: true,
     image: IMG('Front_Box_Jump'),
     note: [
       '1. Stand a short step from the box, feet hip width.',
@@ -84,6 +90,7 @@ const SEED_EXERCISES = [
       '**Cue:** landings over height, always. Jumping down repeatedly is the #1 injury risk.',
     ].join('\n') },
   { name: 'Dead Hang', type: 'skill', muscles: ['forearms', 'shoulders'], equipment: 'bar', unit: 'seconds',
+    pattern: 'none', explosive: false,
     note: [
       '1. Grab the bar palms away, hands shoulder width.',
       '2. Hang with arms straight; let the shoulders decompress but keep them "plugged in" (not shrugged into your ears).',
@@ -92,6 +99,7 @@ const SEED_EXERCISES = [
       '**Cue:** grip + shoulder decompression — prehab gold at any age.',
     ].join('\n') },
   { name: 'Plank', type: 'skill', muscles: ['core'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'trunk', difficulty: 2, explosive: false,
     image: IMG('Plank'),
     note: [
       '1. Forearms on the floor, elbows under shoulders, feet together.',
@@ -100,7 +108,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** flat back, hips don\'t sag. Sub in side planks now and then.',
     ].join('\n') },
-  { name: 'Romanian Deadlift', type: 'strength', muscles: ['hamstrings', 'glutes', 'back'], equipment: 'dumbbells', unit: 'kg', motion_sensitivity: 'low',
+  { name: 'Romanian Deadlift', type: 'strength', muscles: ['hamstrings', 'glutes', 'back'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'hinge', difficulty: 3, explosive: false, motion_sensitivity: 'low',
     image: IMG('Romanian_Deadlift'),
     video: WGER('exercise-video/507/307e7276-a14d-4ea0-b579-f5b0dbc6f5af.MOV'),
     note: [
@@ -113,6 +122,7 @@ const SEED_EXERCISES = [
       'Video: Goulart via wger.de, CC-BY-SA 4.0.',
     ].join('\n') },
   { name: 'Bulgarian Split Squat', type: 'strength', muscles: ['quads', 'glutes'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'lunge', difficulty: 4, explosive: false,
     note: [
       '1. Rear foot up on the box behind you, front foot far enough forward that the knee tracks over the toes.',
       '2. Lower straight down until the front thigh is about parallel.',
@@ -121,6 +131,7 @@ const SEED_EXERCISES = [
       '**Cue:** add weight when 8 feels easy. Builds the single-leg strength that leads to the pistol.',
     ].join('\n') },
   { name: 'Pistol Squat Progression', type: 'skill', muscles: ['quads', 'glutes', 'core'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'squat', difficulty: 5, explosive: false,
     image: IMG('Kettlebell_Pistol_Squat'),
     note: [
       '1. Stand on one leg, the other held straight in front.',
@@ -131,7 +142,8 @@ const SEED_EXERCISES = [
       '',
       'Photos show the kettlebell version — the counterweight actually makes it EASIER; same pattern without it.',
     ].join('\n') },
-  { name: 'Toes-to-bar Ladder', type: 'skill', muscles: ['core', 'forearms'], equipment: 'bar', unit: 'reps', motion_sensitivity: 'low',
+  { name: 'Toes-to-bar Ladder', type: 'skill', muscles: ['core', 'forearms'], equipment: 'bar', unit: 'reps',
+    pattern: 'trunk', difficulty: 4, explosive: false, motion_sensitivity: 'low',
     image: IMG('Hanging_Leg_Raise'),
     note: [
       '1. Hang from the bar, shoulders engaged, body still.',
@@ -141,6 +153,7 @@ const SEED_EXERCISES = [
       '**Cue:** builds the hollow-body tension a muscle-up needs. (Image shows the leg-raise rung.)',
     ].join('\n') },
   { name: 'L-sit & Dragon Flag', type: 'skill', muscles: ['core'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'trunk', difficulty: 5, explosive: false,
     note: [
       '1. L-sit: hands on the floor or two dumbbells, press down and lift both straight legs to horizontal. Hold.',
       '2. Dragon flag: lie back gripping a bench behind your head; lower the whole rigid body from vertical as slowly as possible.',
@@ -148,6 +161,7 @@ const SEED_EXERCISES = [
       '**Cue:** add only once toes-to-bar is solid. These are earned, not rushed.',
     ].join('\n') },
   { name: 'Muscle-ups', type: 'skill', muscles: ['back', 'chest', 'triceps', 'core'], equipment: 'bar', unit: 'reps',
+    pattern: ['pull', 'push'], difficulty: 5, explosive: true,
     image: IMG('Muscle_Up'),
     note: [
       '1. False grip helps: wrists over the bar, not knuckles.',
@@ -159,7 +173,8 @@ const SEED_EXERCISES = [
 
   /* ---- Added 27 Aug 2026: the warm-up and prehab moves the plan already
      names, a vertical-press track, and hinge/grip/lateral-core gaps. ---- */
-  { name: 'Scapular Pull-ups', type: 'skill', muscles: ['back', 'shoulders'], equipment: 'bar', unit: 'reps', motion_sensitivity: 'high',
+  { name: 'Scapular Pull-ups', type: 'skill', muscles: ['back', 'shoulders'], equipment: 'bar', unit: 'reps',
+    pattern: 'pull', difficulty: 2, explosive: false, motion_sensitivity: 'high',
     image: IMG('Scapular_Pull-Up'),
     note: [
       '1. Hang from the bar with completely straight arms.',
@@ -168,7 +183,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** already in your warm-up — this is what teaches the lats to switch on before the first real pull-up.',
     ].join('\n') },
-  { name: 'Band Pull-Aparts', type: 'mobility', muscles: ['shoulders', 'back'], equipment: 'band', unit: 'reps', motion_sensitivity: 'high',
+  { name: 'Band Pull-Aparts', type: 'mobility', muscles: ['shoulders', 'back'], equipment: 'band', unit: 'reps',
+    pattern: 'pull', difficulty: 1, explosive: false, motion_sensitivity: 'high',
     image: IMG('Band_Pull_Apart'),
     note: [
       '1. Hold a band at shoulder width, arms straight out in front of you.',
@@ -178,6 +194,7 @@ const SEED_EXERCISES = [
       '**Cue:** 15 every warm-up. Cheap insurance for the shoulders you press with.',
     ].join('\n') },
   { name: 'Hollow Hold', type: 'skill', muscles: ['core'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'trunk', difficulty: 3, explosive: false,
     note: [
       '1. Lie on your back and press the lower back FLAT into the floor.',
       '2. Lift shoulders and legs a few inches, arms overhead, so the body makes a shallow dish.',
@@ -186,6 +203,7 @@ const SEED_EXERCISES = [
       '**Cue:** the flat lower back IS the exercise — if it arches, raise your legs higher. This is the body line a muscle-up needs.',
     ].join('\n') },
   { name: 'Box Step-ups', type: 'strength', muscles: ['quads', 'glutes'], equipment: 'box', unit: 'reps',
+    pattern: ['lunge', 'squat'], difficulty: 2, explosive: false,
     image: IMG('Step-up_with_Knee_Raise'),
     note: [
       '1. Place one whole foot on the box.',
@@ -196,7 +214,8 @@ const SEED_EXERCISES = [
       '',
       'Photos show the knee-raise version — same step; add the knee drive at the top if you want it.',
     ].join('\n') },
-  { name: 'Dead Bug', type: 'skill', muscles: ['core'], equipment: 'bodyweight', unit: 'reps', motion_sensitivity: 'low',
+  { name: 'Dead Bug', type: 'skill', muscles: ['core'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'trunk', difficulty: 1, explosive: false, motion_sensitivity: 'low',
     image: IMG('Dead_Bug'),
     note: [
       '1. On your back, arms straight up, knees bent at 90 degrees over the hips.',
@@ -206,6 +225,7 @@ const SEED_EXERCISES = [
       '**Cue:** the core work to keep when the lower back is grumbling — all the bracing, none of the loading.',
     ].join('\n') },
   { name: 'Superman', type: 'strength', muscles: ['back', 'glutes'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'trunk', difficulty: 3, explosive: false,
     image: IMG('Superman'),
     note: [
       '1. Lie face down, arms extended in front.',
@@ -215,6 +235,7 @@ const SEED_EXERCISES = [
       '**Cue:** the spinal-erector counterweight to all the hanging and pressing. Gentle and controlled — never a thrash.',
     ].join('\n') },
   { name: 'Chin-ups', type: 'strength', muscles: ['back', 'biceps'], equipment: 'bar', unit: 'reps',
+    pattern: 'pull', difficulty: 3, explosive: false,
     image: IMG('Chin-Up'),
     note: [
       '1. Grip the bar with palms facing YOU, about shoulder width.',
@@ -224,6 +245,7 @@ const SEED_EXERCISES = [
       '**Cue:** the supinated grip lets the biceps help, so you will usually get a few more than pull-ups — a good way to add pulling volume on the way to the 10-rep gateway.',
     ].join('\n') },
   { name: 'Pike Push-ups', type: 'strength', muscles: ['shoulders', 'triceps'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'push', difficulty: 3, explosive: false,
     note: [
       '1. Hands and feet on the floor, hips pushed high into an upside-down V.',
       '2. Bend the elbows to lower the crown of your head toward the floor between your hands.',
@@ -232,6 +254,7 @@ const SEED_EXERCISES = [
       '**Cue:** the vertical press you otherwise never train. Walk your feet closer — or up onto the box — to make it harder. This is the road to handstand push-ups.',
     ].join('\n') },
   { name: 'Handstand Push-ups', type: 'skill', muscles: ['shoulders', 'triceps', 'core'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'push', difficulty: 5, explosive: false,
     image: IMG('Handstand_Push-Ups'),
     note: [
       '1. Kick up to a handstand with your heels resting on a wall, hands a little wider than shoulders.',
@@ -241,6 +264,7 @@ const SEED_EXERCISES = [
       '**Cue:** earn these with pike push-ups first. Overhead pressing strength that carries straight into the muscle-up top-out.',
     ].join('\n') },
   { name: 'Goblet Squat', type: 'strength', muscles: ['quads', 'glutes', 'core'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'squat', difficulty: 2, explosive: false,
     image: IMG('Goblet_Squat'),
     note: [
       '1. Hold one dumbbell or kettlebell against your chest with both hands.',
@@ -249,7 +273,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** the counterweight out front makes depth easier — it doubles as an ankle and hip mobility drill while still loading the legs.',
     ].join('\n') },
-  { name: 'Kettlebell Swing', type: 'strength', muscles: ['hamstrings', 'glutes', 'back'], equipment: 'kettlebell', unit: 'kg', motion_sensitivity: 'low',
+  { name: 'Kettlebell Swing', type: 'strength', muscles: ['hamstrings', 'glutes', 'back'], equipment: 'kettlebell', unit: 'kg',
+    pattern: 'hinge', difficulty: 4, explosive: true, motion_sensitivity: 'low',
     image: IMG('One-Arm_Kettlebell_Swings'),
     note: [
       '1. Hinge at the hips and hike the bell back between your legs.',
@@ -260,7 +285,8 @@ const SEED_EXERCISES = [
       '',
       'Photos show the one-arm version — two hands is the identical hinge.',
     ].join('\n') },
-  { name: 'Single-leg Glute Bridge', type: 'strength', muscles: ['glutes', 'hamstrings'], equipment: 'bodyweight', unit: 'reps', motion_sensitivity: 'low',
+  { name: 'Single-leg Glute Bridge', type: 'strength', muscles: ['glutes', 'hamstrings'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'hinge', difficulty: 2, explosive: false, motion_sensitivity: 'low',
     image: IMG('Single_Leg_Glute_Bridge'),
     note: [
       '1. On your back, one foot planted, the other leg held straight out.',
@@ -270,6 +296,7 @@ const SEED_EXERCISES = [
       '**Cue:** glute strength without loading the spine — the accessory that helps keep the ITB quiet.',
     ].join('\n') },
   { name: 'Reverse Lunge', type: 'strength', muscles: ['quads', 'glutes'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'lunge', difficulty: 3, explosive: false,
     image: IMG('Dumbbell_Lunges'),
     note: [
       '1. Stand tall, then step one foot BACK into a lunge.',
@@ -280,7 +307,8 @@ const SEED_EXERCISES = [
       '',
       'Photos show the forward/walking version — the bottom position is the same.',
     ].join('\n') },
-  { name: 'Calf Raises', type: 'strength', muscles: ['calves'], equipment: 'bodyweight', unit: 'reps', motion_sensitivity: 'high',
+  { name: 'Calf Raises', type: 'strength', muscles: ['calves'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'none', explosive: false, motion_sensitivity: 'high',
     image: IMG('Calf_Raise_On_A_Dumbbell'),
     note: [
       '1. Stand with the balls of your feet on a step, heels hanging free.',
@@ -290,6 +318,7 @@ const SEED_EXERCISES = [
       '**Cue:** Achilles and calf insurance for box jumps — ramp these BEFORE you ramp jump volume.',
     ].join('\n') },
   { name: 'Side Plank', type: 'skill', muscles: ['core'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'trunk', difficulty: 2, explosive: false,
     note: [
       '1. Lie on your side, elbow directly under the shoulder, feet stacked.',
       '2. Lift the hips so head, hips and heels make one straight line.',
@@ -297,7 +326,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** the lateral half of the plank; your plank note already says to sub these in. Good for the hips and the ITB.',
     ].join('\n') },
-  { name: 'Hanging Knee Raise', type: 'skill', muscles: ['core', 'forearms'], equipment: 'bar', unit: 'reps', motion_sensitivity: 'low',
+  { name: 'Hanging Knee Raise', type: 'skill', muscles: ['core', 'forearms'], equipment: 'bar', unit: 'reps',
+    pattern: 'trunk', difficulty: 3, explosive: false, motion_sensitivity: 'low',
     note: [
       '1. Hang from the bar, shoulders engaged, body still.',
       '2. Raise both knees toward your chest without swinging.',
@@ -306,6 +336,7 @@ const SEED_EXERCISES = [
       '**Cue:** rung one of the toes-to-bar ladder. Own this cleanly before you straighten the legs.',
     ].join('\n') },
   { name: 'Farmer\'s Carry', type: 'strength', muscles: ['forearms', 'core', 'shoulders'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'carry', difficulty: 2, explosive: false,
     image: IMG('Farmers_Walk'),
     note: [
       '1. Pick up a heavy dumbbell in each hand.',
@@ -314,7 +345,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** grip strength that feeds straight back into dead hangs, pull-ups and eventually the false grip.',
     ].join('\n') },
-  { name: 'Band Face Pulls', type: 'mobility', muscles: ['shoulders', 'back'], equipment: 'band', unit: 'reps', motion_sensitivity: 'high',
+  { name: 'Band Face Pulls', type: 'mobility', muscles: ['shoulders', 'back'], equipment: 'band', unit: 'reps',
+    pattern: 'pull', difficulty: 1, explosive: false, motion_sensitivity: 'high',
     image: IMG('Face_Pull'),
     note: [
       '1. Anchor a band at about face height.',
@@ -329,6 +361,7 @@ const SEED_EXERCISES = [
   /* ---- Running (added 28 Aug 2026). Tracked in km — the log screen swaps to
      distance + minutes for these. ---- */
   { name: 'Easy Run', type: 'cardio', muscles: ['quads', 'hamstrings', 'calves', 'glutes'], equipment: 'treadmill or road', unit: 'km',
+    pattern: 'none', explosive: false,
     note: [
       '1. Start with 3–5 minutes of walking or very slow jogging.',
       '2. Settle into a pace you could hold a conversation at — nose-breathing easy, not "steady".',
@@ -339,6 +372,7 @@ const SEED_EXERCISES = [
       'If you have been ill, easy means EASIER than usual for the first week or two back.',
     ].join('\n') },
   { name: 'Long Trail Run', type: 'cardio', muscles: ['quads', 'hamstrings', 'calves', 'glutes', 'core'], equipment: 'trail', unit: 'km',
+    pattern: 'none', explosive: false,
     note: [
       '1. Go slower than your road pace from the first step — trail costs more for the same effort.',
       '2. Walk the steep climbs deliberately. Walking uphill is trail running, not failure.',
@@ -348,6 +382,7 @@ const SEED_EXERCISES = [
       '**Cue:** the weekend run is where the 15km gets built. Time on feet beats pace — never race the ladder.',
     ].join('\n') },
   { name: 'Walk-Run Intervals', type: 'cardio', muscles: ['quads', 'calves', 'glutes'], equipment: 'trail or road', unit: 'km',
+    pattern: 'none', explosive: false,
     note: [
       '1. Run 4 minutes easy, walk 1 minute. Repeat.',
       '2. Keep the run portions genuinely easy — the walk is a reset, not a rescue.',
@@ -356,6 +391,7 @@ const SEED_EXERCISES = [
       '**Cue:** the honest way back after illness or a layoff, and the way to make a long run longer before your legs are ready for it continuously. There is no shame in it — plenty of trail runners use it at distance.',
     ].join('\n') },
   { name: 'Hill Repeats', type: 'cardio', muscles: ['quads', 'glutes', 'calves'], equipment: 'trail or road', unit: 'km',
+    pattern: 'none', explosive: false,
     note: [
       '1. Warm up 10 minutes easy.',
       '2. Run hard-but-controlled up a 45–90 second hill; jog or walk all the way down to recover.',
@@ -364,6 +400,7 @@ const SEED_EXERCISES = [
       '**Cue:** trail-specific strength — this is what makes mountain climbs stop hurting. Add these only once you have 3–4 weeks of easy running back in the legs.',
     ].join('\n') },
   { name: 'Strides', type: 'cardio', muscles: ['quads', 'hamstrings', 'calves'], equipment: 'road or track', unit: 'reps',
+    pattern: 'none', explosive: true,
     note: [
       '1. After an easy run, accelerate smoothly for about 20 seconds to near-sprint — but relaxed.',
       '2. Ease off and walk until fully recovered (about a minute).',
@@ -375,6 +412,7 @@ const SEED_EXERCISES = [
   /* ---- Added 28 Aug 2026: moves for a small home kit. Light kettlebells suit
      get-ups, halos and windmills; the dumbbells are the loading tool. ---- */
   { name: 'Dumbbell Floor Press', type: 'strength', muscles: ['chest', 'triceps', 'shoulders'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'push', difficulty: 2, explosive: false,
     image: IMG('Dumbbell_Floor_Press'),
     note: [
       '1. Lie on the floor, dumbbells at chest height, knees bent.',
@@ -384,6 +422,7 @@ const SEED_EXERCISES = [
       '**Cue:** the bench press you can do without a bench. The floor caps the range, which is easier on a cranky shoulder than a full-depth press.',
     ].join('\n') },
   { name: 'Standing Dumbbell Press', type: 'strength', muscles: ['shoulders', 'triceps', 'core'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'push', difficulty: 3, explosive: false,
     image: IMG('Standing_Dumbbell_Press'),
     note: [
       '1. Stand tall, dumbbells at shoulder height, palms forward.',
@@ -393,6 +432,7 @@ const SEED_EXERCISES = [
       '**Cue:** loadable overhead pressing to complement pike and handstand work. Feeds the muscle-up top-out.',
     ].join('\n') },
   { name: 'One-arm Dumbbell Row', type: 'strength', muscles: ['back', 'biceps', 'forearms'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'pull', difficulty: 2, explosive: false,
     image: IMG('One-Arm_Dumbbell_Row'),
     note: [
       '1. Hinge forward with one hand braced on the box, back flat.',
@@ -401,7 +441,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** the loadable row. Inverted rows are limited by bodyweight — this one keeps getting heavier, which is what a growing back needs.',
     ].join('\n') },
-  { name: 'Dumbbell Curl', type: 'strength', muscles: ['biceps'], equipment: 'dumbbells', unit: 'kg', motion_sensitivity: 'high',
+  { name: 'Dumbbell Curl', type: 'strength', muscles: ['biceps'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'none', explosive: false, motion_sensitivity: 'high',
     image: IMG('Dumbbell_Bicep_Curl'),
     note: [
       '1. Stand tall, arms at your sides, palms forward.',
@@ -410,7 +451,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** direct arm work supports pulling volume; a stronger biceps makes chin-ups and the muscle-up transition easier.',
     ].join('\n') },
-  { name: 'Hammer Curls', type: 'strength', muscles: ['biceps', 'forearms'], equipment: 'dumbbells', unit: 'kg', motion_sensitivity: 'high',
+  { name: 'Hammer Curls', type: 'strength', muscles: ['biceps', 'forearms'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'none', explosive: false, motion_sensitivity: 'high',
     image: IMG('Hammer_Curls'),
     note: [
       '1. Same as a curl, but palms face each other the whole way (thumbs up).',
@@ -419,7 +461,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** hits the brachialis and forearm — grip carryover to dead hangs and the false grip.',
     ].join('\n') },
-  { name: 'Overhead Triceps Extension', type: 'strength', muscles: ['triceps'], equipment: 'dumbbells', unit: 'kg', motion_sensitivity: 'high',
+  { name: 'Overhead Triceps Extension', type: 'strength', muscles: ['triceps'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'none', explosive: false, motion_sensitivity: 'high',
     image: IMG('Seated_Triceps_Press'),
     note: [
       '1. Hold one dumbbell overhead in both hands.',
@@ -428,7 +471,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** the lockout strength that finishes a dip and a muscle-up.',
     ].join('\n') },
-  { name: 'Lateral Raise', type: 'strength', muscles: ['shoulders'], equipment: 'dumbbells', unit: 'kg', motion_sensitivity: 'high',
+  { name: 'Lateral Raise', type: 'strength', muscles: ['shoulders'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'none', explosive: false, motion_sensitivity: 'high',
     image: IMG('Side_Lateral_Raise'),
     note: [
       '1. Stand tall, light dumbbells at your sides, a soft bend in the elbows.',
@@ -437,7 +481,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** go lighter than feels right. This one is about the side delt, not the weight — the 6kg bell or a light dumbbell is plenty.',
     ].join('\n') },
-  { name: 'Reverse Flyes', type: 'strength', muscles: ['shoulders', 'back'], equipment: 'dumbbells', unit: 'kg', motion_sensitivity: 'high',
+  { name: 'Reverse Flyes', type: 'strength', muscles: ['shoulders', 'back'], equipment: 'dumbbells', unit: 'kg',
+    pattern: 'pull', difficulty: 2, explosive: false, motion_sensitivity: 'high',
     image: IMG('Reverse_Flyes'),
     note: [
       '1. Hinge forward, back flat, light dumbbells hanging straight down.',
@@ -447,6 +492,7 @@ const SEED_EXERCISES = [
       '**Cue:** rear delts — the other half of the shoulder-health work alongside rows and face pulls. Light weight, strict form.',
     ].join('\n') },
   { name: 'Renegade Row', type: 'strength', muscles: ['back', 'core', 'shoulders'], equipment: 'dumbbells', unit: 'kg',
+    pattern: ['pull', 'trunk'], difficulty: 4, explosive: false,
     image: IMG('Alternating_Renegade_Row'),
     note: [
       '1. Top of a push-up with a hand on each dumbbell, feet wide for balance.',
@@ -458,6 +504,7 @@ const SEED_EXERCISES = [
       'Photos show the kettlebell version — dumbbells are identical, and a little more stable.',
     ].join('\n') },
   { name: 'Kettlebell Thruster', type: 'strength', muscles: ['full body', 'shoulders', 'quads'], equipment: 'kettlebell', unit: 'kg',
+    pattern: ['squat', 'push'], difficulty: 4, explosive: true,
     image: IMG('Kettlebell_Thruster'),
     note: [
       '1. Hold the bell(s) at your shoulders and squat to depth.',
@@ -467,6 +514,7 @@ const SEED_EXERCISES = [
       '**Cue:** the whole body in one movement — a brutal conditioning finisher where a light 8kg bell is genuinely enough for high reps.',
     ].join('\n') },
   { name: 'Turkish Get-Up', type: 'skill', muscles: ['full body', 'core', 'shoulders'], equipment: 'kettlebell', unit: 'kg',
+    pattern: 'none', explosive: false,
     image: IMG('Kettlebell_Turkish_Get-Up_Squat_style'),
     note: [
       '1. Lie on your back, one arm holding the bell straight up. Never take your eyes off it.',
@@ -476,6 +524,7 @@ const SEED_EXERCISES = [
       '**Cue:** the single best use of a light kettlebell you own — shoulder stability, core control and hip mobility in one 30-second rep. Do them slowly. 6kg is plenty to start.',
     ].join('\n') },
   { name: 'Kettlebell Windmill', type: 'mobility', muscles: ['core', 'shoulders', 'hamstrings'], equipment: 'kettlebell', unit: 'kg',
+    pattern: ['trunk', 'hinge'], difficulty: 4, explosive: false,
     image: IMG('Kettlebell_Windmill'),
     note: [
       '1. Bell locked out overhead, feet turned out about 45 degrees away from it.',
@@ -484,7 +533,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** thoracic and hamstring mobility under load. Light bell, no rushing — this is the one that keeps a long spine moving well.',
     ].join('\n') },
-  { name: 'Kettlebell Halo', type: 'mobility', muscles: ['shoulders', 'core'], equipment: 'kettlebell', unit: 'reps', motion_sensitivity: 'high',
+  { name: 'Kettlebell Halo', type: 'mobility', muscles: ['shoulders', 'core'], equipment: 'kettlebell', unit: 'reps',
+    pattern: 'none', explosive: false, motion_sensitivity: 'high',
     note: [
       '1. Hold the bell upside down by the horns at chest height.',
       '2. Circle it slowly around your head, close to it, keeping the ribs down.',
@@ -493,6 +543,7 @@ const SEED_EXERCISES = [
       '**Cue:** shoulder warm-up gold and a perfect job for the 6kg bell. Do these before pressing days.',
     ].join('\n') },
   { name: 'Negative Pull-ups', type: 'strength', muscles: ['back', 'biceps'], equipment: 'bar', unit: 'reps',
+    pattern: 'pull', difficulty: 3, explosive: false,
     note: [
       '1. Jump or step up so your chin starts above the bar.',
       '2. Lower yourself as SLOWLY as you can — aim for 5 seconds, work toward 8–10.',
@@ -501,6 +552,7 @@ const SEED_EXERCISES = [
       '**Cue:** the highest-value pull-up builder there is. When reps stall, negatives are what break the plateau — you are strong on the lowering long before the lifting.',
     ].join('\n') },
   { name: 'Archer Pull-ups', type: 'skill', muscles: ['back', 'biceps', 'core'], equipment: 'bar', unit: 'reps',
+    pattern: 'pull', difficulty: 4, explosive: false,
     note: [
       '1. Take a wide grip. Pull up toward one hand while the other arm stays nearly straight, guiding.',
       '2. Alternate sides each rep.',
@@ -508,6 +560,7 @@ const SEED_EXERCISES = [
       '**Cue:** the bridge from two-arm pull-ups toward one-arm strength, and serious extra load without extra weight. Only once 8–10 clean pull-ups are yours.',
     ].join('\n') },
   { name: 'Tuck Front Lever', type: 'skill', muscles: ['back', 'core'], equipment: 'bar', unit: 'seconds',
+    pattern: ['pull', 'trunk'], difficulty: 4, explosive: false,
     note: [
       '1. Hang from the bar, then pull the shoulder blades down and back.',
       '2. Tuck the knees to your chest and lift the hips until your back is horizontal.',
@@ -516,6 +569,7 @@ const SEED_EXERCISES = [
       '**Cue:** teaches the straight-arm pulling strength and hollow body that make the muscle-up transition feel less like a fight.',
     ].join('\n') },
   { name: 'Bodyweight Squat', type: 'strength', muscles: ['quads', 'glutes'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'squat', difficulty: 1, explosive: false,
     image: IMG('Bodyweight_Squat'),
     note: [
       '1. Feet shoulder width, toes slightly out.',
@@ -525,6 +579,7 @@ const SEED_EXERCISES = [
       '**Cue:** the movement everything else is built on, and a fine warm-up or high-rep finisher on its own.',
     ].join('\n') },
   { name: 'Close-grip Push-ups', type: 'strength', muscles: ['triceps', 'chest'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'push', difficulty: 3, explosive: false,
     image: IMG('Close-Grip_Push-Up_off_of_a_Dumbbell'),
     note: [
       '1. Hands directly under the chest, close together (on dumbbells if your wrists prefer it).',
@@ -534,6 +589,7 @@ const SEED_EXERCISES = [
       '**Cue:** triceps-dominant pressing that carries straight into dips and the muscle-up lockout.',
     ].join('\n') },
   { name: 'Burpees', type: 'cardio', muscles: ['full body'], equipment: 'bodyweight', unit: 'reps',
+    pattern: ['squat', 'push'], difficulty: 4, explosive: true,
     note: [
       '1. Squat down, hands to the floor, jump the feet back to a plank.',
       '2. Chest to the floor (or a push-up), then jump the feet back in.',
@@ -542,6 +598,7 @@ const SEED_EXERCISES = [
       '**Cue:** conditioning with no equipment and nowhere to hide. Sets of 10 at an easy pace beat one all-out set — and go easy on these if you have been ill or out of training.',
     ].join('\n') },
   { name: 'Wall Sit', type: 'skill', muscles: ['quads'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'squat', difficulty: 2, explosive: false,
     note: [
       '1. Back flat against a wall, slide down until your knees are at 90 degrees.',
       '2. Thighs parallel to the floor, weight in the heels.',
@@ -553,6 +610,7 @@ const SEED_EXERCISES = [
   /* ---- Recovery (added 28 Aug 2026). These are what a rest day is FOR; they
      are not a workout. ---- */
   { name: 'IT Band and Glute Stretch', type: 'mobility', muscles: ['glutes', 'quads'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'none', explosive: false,
     image: IMG('IT_Band_and_Glute_Stretch'),
     note: [
       '1. Sit with one leg crossed over the other, that foot flat on the floor.',
@@ -562,6 +620,7 @@ const SEED_EXERCISES = [
       '**Cue:** the direct answer to a grumbling ITB. Do this one on rest days and after every long trail run — the band itself does not stretch, but the glute and TFL feeding it do.',
     ].join('\n') },
   { name: "World's Greatest Stretch", type: 'mobility', muscles: ['full body', 'quads', 'core'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'none', explosive: false,
     image: IMG('Worlds_Greatest_Stretch'),
     note: [
       '1. Step into a deep lunge, both hands inside the front foot.',
@@ -571,6 +630,7 @@ const SEED_EXERCISES = [
       '**Cue:** earns its name — hips, thoracic spine, hamstrings and ankles in one movement. The single best thing to do before a run or on a rest day.',
     ].join('\n') },
   { name: 'Kneeling Hip Flexor Stretch', type: 'mobility', muscles: ['quads', 'core'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'none', explosive: false,
     image: IMG('Kneeling_Hip_Flexor'),
     note: [
       '1. Half-kneel, back knee down, front foot flat.',
@@ -580,6 +640,7 @@ const SEED_EXERCISES = [
       '**Cue:** running and desk-sitting both shorten these, and tight hip flexors are a common driver of lower-back complaints.',
     ].join('\n') },
   { name: 'Cat-Cow', type: 'mobility', muscles: ['back', 'core'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'none', explosive: false,
     image: IMG('Cat_Stretch'),
     note: [
       '1. On hands and knees, slowly round the spine toward the ceiling.',
@@ -589,6 +650,7 @@ const SEED_EXERCISES = [
       '**Cue:** gentle spinal movement with no load — a good first thing on any morning the lower back feels stiff.',
     ].join('\n') },
   { name: "Child's Pose", type: 'mobility', muscles: ['back', 'shoulders'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'none', explosive: false,
     image: IMG('Childs_Pose'),
     note: [
       '1. Kneel, sit back onto your heels and reach the arms long in front.',
@@ -598,6 +660,7 @@ const SEED_EXERCISES = [
       '**Cue:** decompresses the lower back and opens the shoulders. Costs nothing and is a fine way to end any session.',
     ].join('\n') },
   { name: 'Calf Stretch', type: 'mobility', muscles: ['calves'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'none', explosive: false,
     image: IMG('Calf_Stretch_Hands_Against_Wall'),
     note: [
       '1. Hands on a wall, one leg back, heel down, that leg straight.',
@@ -607,6 +670,7 @@ const SEED_EXERCISES = [
       '**Cue:** both positions matter — the straight-leg version hits the gastroc, the bent-knee one the soleus and Achilles. Non-negotiable once box jumps and hills are in the mix.',
     ].join('\n') },
   { name: 'Hamstring Stretch', type: 'mobility', muscles: ['hamstrings'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'none', explosive: false,
     image: IMG('Hamstring_Stretch'),
     note: [
       '1. Sit or lie with one leg straight, the other bent out of the way.',
@@ -616,6 +680,7 @@ const SEED_EXERCISES = [
       '**Cue:** flat back is the whole instruction. Especially so with a lower-back history.',
     ].join('\n') },
   { name: 'Piriformis Stretch', type: 'mobility', muscles: ['glutes'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'none', explosive: false,
     image: IMG('Piriformis-SMR'),
     note: [
       '1. Lie on your back, ankle crossed over the opposite knee in a figure four.',
@@ -625,6 +690,7 @@ const SEED_EXERCISES = [
       '**Cue:** deep glute. A tight piriformis refers pain into the back and down the leg, so this is worth the two minutes.',
     ].join('\n') },
   { name: 'Spinal Twist', type: 'mobility', muscles: ['back', 'core'], equipment: 'bodyweight', unit: 'seconds',
+    pattern: 'none', explosive: false,
     image: IMG('Spinal_Stretch'),
     note: [
       '1. Lie on your back, arms out wide, knees bent.',
@@ -633,7 +699,8 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** gentle rotation for a back that spends the week hanging, pressing and running in one plane.',
     ].join('\n') },
-  { name: 'Shoulder Circles', type: 'mobility', muscles: ['shoulders'], equipment: 'bodyweight', unit: 'reps', motion_sensitivity: 'high',
+  { name: 'Shoulder Circles', type: 'mobility', muscles: ['shoulders'], equipment: 'bodyweight', unit: 'reps',
+    pattern: 'none', explosive: false, motion_sensitivity: 'high',
     image: IMG('Round_The_World_Shoulder_Stretch'),
     note: [
       '1. Arms out to the sides, draw slow full circles — small building to large.',
@@ -642,6 +709,7 @@ const SEED_EXERCISES = [
       '**Cue:** keeps the shoulder moving through its whole range on the days you are not loading it. Gentle and controlled beats aggressive every time, especially if you have any shoulder or nerve history.',
     ].join('\n') },
   { name: 'Recovery Walk', type: 'cardio', muscles: ['full body'], equipment: 'outdoors', unit: 'km',
+    pattern: 'none', explosive: false,
     image: IMG('Trail_Running_Walking'),
     note: [
       '1. 20–40 minutes at an easy, conversational walking pace.',

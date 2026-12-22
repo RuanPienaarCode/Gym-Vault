@@ -14,9 +14,10 @@ const { escMd } = require('./markdown');
 const { unitLabel, weightText } = require('./units');
 const { isPaused, isFavourite, planRole, alongsideKind, activePlanOf, rxLabel } = require('./plan-parse');
 const {
-  num, claimedBests, goalCurrent, goalProgress, distanceInWeek, sessionSets, countLabel, sessionCount, workoutDate,
+  num, claimedBests, goalCurrent, goalProgress, distanceInWeek, sessionSets, countLabel, sessionCount, workoutDate, isPainOnly,
 } = require('./stats');
 const { ladderOf, runWeek } = require('./run-ladder');
+const { recordedOnly, said } = require('./pain');
 
 /* Columns that are clinical rather than physical. */
 const HEALTH_KEYS = ['bp_systolic', 'bp_diastolic', 'cholesterol', 'glucose'];
@@ -54,6 +55,8 @@ function pickWorkouts(data, opts) {
      compare on unnormalised strings ('2026-8-6' > '2026-08-01' is true). */
   const dated = [], undated = [];
   for (const w of data.workouts) {
+    /* A pain check with no sets is health data as a whole: its date alone says there was one. */
+    if (!opts.includeHealth && isPainOnly(w)) continue;
     const d = workoutDate(w);
     if (d) { if (!from || d >= from) dated.push(w); }
     /* "Everything" has no window to place a note against, so a note with no
@@ -226,6 +229,9 @@ function buildSummary(data, options) {
         });
         L.push(`- ${g.exercise}: ${parts.join(', ')}`);
       }
+      /* Health data, like the clinical columns: only with includeHealth. */
+      const pain = o.includeHealth ? recordedOnly(w.pain) : [];
+      if (pain.length) L.push('', 'Pain check:', ...pain.map(r => `- ${r.exercise}: ${said(r)}`));
       L.push('');
     }
   }
@@ -319,7 +325,7 @@ function buildJson(data, options) {
       return { name: g.name, ...fm, current: cur, progress: hide ? null : goalProgress(g, cur, sctx) };
     }),
     exercises: data.exercises.map(e => ({ name: e.name, ...e.fm, bests: claimedBests(data.workouts, e) })),
-    workouts: pickWorkouts(data, o).map(w => ({ ...w.fm, rows: w.rows })),
+    workouts: pickWorkouts(data, o).map(w => ({ ...w.fm, rows: w.rows, ...(o.includeHealth && w.pain && w.pain.length ? { pain: w.pain } : {}) })),
   };
   if (o.includeBody) {
     out.body = (data.body || [])

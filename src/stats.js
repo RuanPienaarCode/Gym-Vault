@@ -67,9 +67,15 @@ function compareWorkouts(a, b) {
   return pa < pb ? -1 : pa > pb ? 1 : 0;
 }
 
+/* A note that holds a pain answer and no set (pain.js: "it hurt, so I stopped") is a
+   record of pain, not of training: it is no session and no trained day. A note with no
+   rows and no pain counts as it always did. */
+const isPainOnly = w => !!w && !!w.pain && w.pain.length > 0 && !(w.rows && w.rows.length);
+
 function workoutDates(workouts) {
   const set = new Set();
   for (const w of workouts) {
+    if (isPainOnly(w)) continue;
     const d = workoutDate(w);
     if (d) set.add(d);
   }
@@ -116,7 +122,7 @@ function isChallengeRun(w) {
 /* The workouts that are SESSIONS: every list a session figure is derived from
    starts here (sessionCount, sessionsInWeek, sessionDates, the rewards medals and
    the weekly quest), so no caller has its own idea of what to leave out. */
-const sessionsOf = workouts => (workouts || []).filter(w => !isChallengeRun(w));
+const sessionsOf = workouts => (workouts || []).filter(w => !isChallengeRun(w) && !isPainOnly(w));
 
 /* HOW MANY SESSIONS — the one rule, for every surface that prints the word.
 
@@ -593,7 +599,7 @@ function bmi(weightKg, heightCm) {
 }
 
 module.exports = {
-  num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionTotals, minutesInWeek, sessionsOf, sessionDates, isChallengeRun, weekStreak, exerciseBests, bestSessionReps, epley1RM, best1RM,
+  num, workoutDates, workoutDate, workoutTime, compareWorkouts, sameName, forEachExerciseRow, countInWeek, sessionCount, sessionsInWeek, sessionTotals, minutesInWeek, sessionsOf, sessionDates, isChallengeRun, isPainOnly, weekStreak, exerciseBests, bestSessionReps, epley1RM, best1RM,
   sessionVolume, sessionSets, countLabel, countNoun, setCounts, distanceInWeek, ladderWeek, ranOn,
   goalCurrent, goalIssue, goalProgress, goalCreatedISO, newGoalDefaults, weightSeries, bmi, claimableKinds, claimedBests, setWeight, liftedWeight, positive,
 };

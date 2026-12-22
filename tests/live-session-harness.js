@@ -201,6 +201,7 @@ const modalStub = {
   ConfirmModal: class extends CapModal { get kind() { return 'confirm'; } },
   FormModal: class extends CapModal { get kind() { return 'form'; } },
   PlanPickerModal: class extends CapModal { get kind() { return 'picker'; } },
+  wearApp() {},   // the skin classes a sheet copies from the page: looks only
 };
 
 let ioStub = null;
@@ -262,16 +263,18 @@ function killProcess() {
    opts.storage   -> a makeStorage(); its two methods become app.saveLocalStorage/loadLocalStorage
    opts.data      -> patch merged over the synthetic vault (e.g. { present: false, rootExists: true })
    opts.saveExercise -> replaces the no-op io.saveExercise (a recorder, for the guards that watch exercise-note writes)
+   opts.addAlsoDone -> replaces the recorder behind `counted` (io.addAlsoDone)
    everything else (planBody, exercises, workouts...) feeds makeData(). */
 async function boot(opts) {
   const o = opts || {};
-  const saved = [];
+  const saved = [], counted = [];
   let loads = 0, scaffolds = 0;
   ioStub = {
     scaffold: async () => { scaffolds++; },
     loadAll: async () => { loads++; return Object.assign(makeData(o), o.data || {}); },
     saveWorkout: async w => { saved.push(JSON.parse(JSON.stringify(w))); if (o.saveDelayMs) await new Promise(r => setT(r, o.saveDelayMs)); },
     saveExercise: o.saveExercise || (async () => {}),
+    addAlsoDone: o.addAlsoDone || (async (file, lines) => { counted.push([file.path, lines.slice()]); return file.path; }),
     listVoiceClips: async () => [],
     readVoiceClip: async () => new ArrayBuffer(0),
   };
@@ -289,7 +292,7 @@ async function boot(opts) {
   const { mountApp } = require(path.join(SRC, 'controller'));
   const ctl = mountApp(view);
   await ctl.start();
-  return { ctl, ctx: ctl.ctx, saved, contentEl, settings, plugin, app, view, loads: () => loads, scaffolds: () => scaffolds };
+  return { ctl, ctx: ctl.ctx, saved, counted, contentEl, settings, plugin, app, view, loads: () => loads, scaffolds: () => scaffolds };
 }
 const flush = () => new Promise(r => setImmediate(r));
 

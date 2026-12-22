@@ -153,6 +153,15 @@ pick is kept the same way, as `motion_sensitivity`. On iPhone the first grant
 still comes from your tap on the button; if a remembered start can't begin
 without one, the button stays off and says so.
 
+**Swap an exercise.** *See swaps* in a session or on the log offers two or
+three exercises of the same movement, the closest level first. The swap is for
+this session only: your plan stays as it is, sets already done stay under the
+first exercise, and the new one keeps its own history. After pain, easier
+ones come first, the closest easier one on top; the same level only fills the
+places left, and nothing harder is offered. Settings → *Equipment I have* says what you can use;
+with nothing on, it goes by bodyweight plus that day's kit. Your own exercises
+are offered once you set *Movement* and *Difficulty* in their form.
+
 **Sound and voice.** Settings → *Sound and voice* chooses how a rep, a
 countdown or a new record is announced: *Voice* (counted out loud), *My voice*
 (your own recordings, below), *Beeps*, *Vibration* (Android only — iOS does not
@@ -497,7 +506,8 @@ Gym/
                         #  prose you write around it are left alone)
   Exercises/<name>.md   # frontmatter: type, muscles, equipment, unit
                         # (optional: image, video, motion, motion_counting,
-                        #  motion_sensitivity)
+                        #  motion_sensitivity, and for swaps: pattern,
+                        #  difficulty (1 to 5), explosive (true or false))
                         # subfolders are read too, but the NAME must be unique:
                         # plans and goals refer to exercises by name
   Plans/<name>.md       # day sections + exercise lines (see above)
@@ -505,7 +515,8 @@ Gym/
                         # (a weekly challenge also: challenge: weekly, started,
                         #  split, rest_limit_s)
   Workouts/<date> <day>.md  # frontmatter + a table of logged sets
-                        # (a saved challenge run has kind: challenge)
+                        # (a saved challenge run has kind: challenge; a
+                        #  swap is noted as swapped: ["Planned > Done"])
   Attachments/<exercise>/   # exercise images saved by "Download images for offline"
   Exports/              # exports you save from the Export page (.md, .csv, .json)
   Progress Photos/<pose>/<date>.jpg   # the folder IS the record — no index note

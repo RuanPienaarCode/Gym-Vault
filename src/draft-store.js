@@ -26,6 +26,9 @@
    one tap from there, rebuilt fresh by ctx.enterGuided(). */
 
 const { setCounts } = require('./stats');
+const { recordedOnly } = require('./pain');
+const { plainOverlap, plainLines } = require('./overlap');
+const { plainSwap } = require('./swap');
 
 /* Under Obsidian's own API the stored key becomes `<appId>-gym-app-draft`. */
 const STORE_KEY = 'gym-app-draft';
@@ -122,24 +125,28 @@ function plainSet(set) {
   return out;
 }
 
-function plainEntry(entry) {
+/* `inSwap`: reading the old entry a swap keeps, which holds no swap of its own. */
+function plainEntry(entry, inSwap) {
   if (!entry || typeof entry !== 'object' || typeof entry.exercise !== 'string' || !entry.exercise.trim()) return null;
   if (!Array.isArray(entry.sets)) return null;
   const sets = entry.sets.filter(s => s && typeof s === 'object').map(plainSet);
   if (!sets.length) return null;
+  const swap = inSwap === true ? null : plainSwap(entry.swap, e => plainEntry(e, true));
   return {
     exercise: entry.exercise, target: str(entry.target),
     duration: entry.duration === true, weighted: entry.weighted === true, distance: entry.distance === true,
     /* Put off with Later (session-flow.markLater, issue #28): kept, so a kill
        or a reload does not lose which exercise was waiting for its machine. */
     ...(entry.later === true ? { later: true } : {}),
+    ...(swap ? { swap } : {}),
     sets,
   };
 }
 
 /* A count put aside with Later is work too: without it a session whose only
    figure is a parked count was "nothing worth keeping" and the count was lost. */
-const hasLoggedWork = entries => entries.some(e => e.sets.some(s => setCounts(s) || !!s.parked));
+/* A swap (swap.js) is a choice worth keeping as well, before any set is done. */
+const hasLoggedWork = entries => entries.some(e => !!e.swap || e.sets.some(s => setCounts(s) || !!s.parked));
 
 /* WHAT THE LIVE SESSION HOLDS BESIDES SETS (fix wave F2: audit C-05 + R2-04).
    page-session.js keeps one plain-data block on the draft, `draft.live`:
@@ -187,7 +194,8 @@ function plainPaused(p) {
   if (p.kind === 'rest') {
     const next = idStr(p.next);
     if (!next) return null;
-    return { kind: 'rest', next, bankedSeconds: nonNeg(p.bankedSeconds), callouts: (Array.isArray(p.callouts) ? p.callouts : []).filter(c => typeof c === 'string') };
+    return { kind: 'rest', next, bankedSeconds: nonNeg(p.bankedSeconds), callouts: (Array.isArray(p.callouts) ? p.callouts : []).filter(c => typeof c === 'string'),
+      ...(Number.isInteger(p.after) && p.after >= 0 ? { after: p.after } : {}) };
   }
   return null;
 }
@@ -212,9 +220,10 @@ const hasPausedWork = live => !!(live && live.paused && live.paused.kind === 'ho
    nobody asked for. `now` is injectable for the guards. */
 function snapshotDraft(draft, now) {
   if (!draft || typeof draft !== 'object' || !Array.isArray(draft.entries)) return null;
-  const entries = draft.entries.map(plainEntry).filter(Boolean);
+  const entries = draft.entries.map(e => plainEntry(e)).filter(Boolean);
   const live = plainLive(draft.live);
-  if (!hasLoggedWork(entries) && !hasPausedWork(live)) return null;
+  const pain = recordedOnly(draft.pain);
+  if (!hasLoggedWork(entries) && !hasPausedWork(live) && !pain.length) return null;
   const out = { date: str(draft.date), plan: str(draft.plan), day: str(draft.day), startedAt: finite(draft.startedAt) ? draft.startedAt : Date.now(), entries };
   /* The day was CHOSEN (date control, a past day from Running), as against being the
      day the session began on (page-log.savedMinutes). Written only when true, so an
@@ -235,6 +244,12 @@ function snapshotDraft(draft, now) {
   /* What the weights were typed in: the setting can change while the app is closed. */
   if (isUnit(draft.weightUnit)) out.weightUnit = draft.weightUnit;
   if (live) out.live = live;
+  /* The pain answers given so far (pain.js). An answer with no set done is worth keeping. */
+  if (pain.length) out.pain = pain;
+  /* The other plans this session counts for (overlap.js). */
+  const overlap = plainOverlap(draft.overlap), both = plainLines(draft.both);
+  if (overlap.length) out.overlap = overlap;
+  if (both.length) out.both = both;
   return { v: STORE_VERSION, savedAt: at, draft: out };
 }
 
@@ -249,9 +264,10 @@ function restoreDraft(raw, now) {
   /* The date names the note Finish writes. A draft that cannot say which day
      it was is not one to save under a guess. */
   if (typeof d.date !== 'string' || !ISO_DATE.test(d.date)) return null;
-  const entries = d.entries.map(plainEntry).filter(Boolean);
+  const entries = d.entries.map(e => plainEntry(e)).filter(Boolean);
   const live = plainLive(d.live);
-  if (!hasLoggedWork(entries) && !hasPausedWork(live)) return null;
+  const pain = recordedOnly(d.pain);
+  if (!hasLoggedWork(entries) && !hasPausedWork(live) && !pain.length) return null;
   const t = finite(now) ? now : Date.now();
   let startedAt = finite(d.startedAt) ? d.startedAt : t;
   startedAt = skipStaleGap(startedAt, raw.savedAt, t);
@@ -261,6 +277,10 @@ function restoreDraft(raw, now) {
   if (finite(d.idleMs) && d.idleMs > 0) out.idleMs = d.idleMs;
   if (isUnit(d.weightUnit)) out.weightUnit = d.weightUnit;
   if (live) out.live = live;
+  if (pain.length) out.pain = pain;
+  const overlap = plainOverlap(d.overlap), both = plainLines(d.both);
+  if (overlap.length) out.overlap = overlap;
+  if (both.length) out.both = both;
   return out;
 }
 
