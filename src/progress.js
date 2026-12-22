@@ -207,7 +207,7 @@ function recordPrompt(item, { plan, workouts, exercises, unit, today, current })
   if (!range) return null;
 
   const day = today || todayISO();
-  if (holdFor(workouts, item.exercise, { current, today: day })) return null;
+  if (holdFor(workouts, item.exercise, { current, today: day, exercises: exercises || [] })) return null;
   if ((workouts || []).some(w => workoutDate(w) === day && (w.rows || []).some(r => sameName(r.exercise, item.exercise)))) return null;
   const last = lastSession(workouts, item.exercise, day);
   if (!last || daysBetween(last.date, day) >= BREAK_DAYS) return null;

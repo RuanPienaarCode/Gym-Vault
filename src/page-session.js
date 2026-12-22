@@ -573,6 +573,10 @@ function watchAway(sess, root) {
    one running already meant starting over, and that is not changed here.
 
    Null when nothing is paused. */
+/* The entry the rest on screen came after. A rest put back by restorePaused already has
+   `pos` on the next set, so it brings its own. */
+const restedFrom = sess => (Number.isInteger(sess.restAfter) ? sess.restAfter : sess.pos.entryIndex);
+
 function pausedSnapshot(sess) {
   const tp = sess.timed;
   if (tp) {
@@ -581,7 +585,7 @@ function pausedSnapshot(sess) {
       : null;
   }
   if (sess.phase === 'resting' && sess.rest && sess.rest.paused && sess.pendingPos) {
-    return { kind: 'rest', next: setKey(sess.pendingPos), bankedSeconds: sess.rest.bankedSeconds, callouts: (sess.pendingCallouts || []).slice() };
+    return { kind: 'rest', next: setKey(sess.pendingPos), after: restedFrom(sess), bankedSeconds: sess.rest.bankedSeconds, callouts: (sess.pendingCallouts || []).slice() };
   }
   const h = sess.hold;
   if (sess.phase === 'active' && h && h.running && h.paused && sess.holdFor) {
@@ -672,6 +676,7 @@ function restorePaused(sess, draft, snap) {
     sess.phase = 'resting';
     sess.pendingPos = { entryIndex: sess.pos.entryIndex, setIndex: sess.pos.setIndex };
     sess.pendingCallouts = snap.callouts;
+    sess.restAfter = snap.after;
     sess.rest = timerState.frozenClock(snap.bankedSeconds);
     return;
   }
@@ -716,7 +721,13 @@ function painSkipRow(ctx, draft, sess) {
     kicker: () => `Skipped, ${left} set${left === 1 ? '' : 's'} left`,
     save: r => savePainAnswer(ctx, draft, r), onOpen: asking(true), onClosed: asking(false),
     onCarryOn: () => {
-      for (const s of skip.sets) delete s.skipped;
+      /* As they were before the skip (flow.skipOne), figures typed by hand included. */
+      for (const s of skip.sets) {
+        delete s.skipped;
+        const { touched, typed } = skip.was.get(s);
+        if (touched) s.touched = true;
+        if (typed) s.typed = typed;
+      }
       sess.pos = skip.from; sess.painSkip = null;
       keepDraft(ctx); resetActiveState(sess); ctx.rerender();
     },
@@ -732,7 +743,7 @@ function dropPainSkip(ctx, sess) {
 /* The rest screen's question, only when the exercise just done is over: a next set of it,
    or one put aside for later, is not the end. */
 function painAtRest(ctx, draft, sess, remaining) {
-  const entry = draft.entries[sess.pos.entryIndex];
+  const entry = draft.entries[restedFrom(sess)];
   if (!entry || !entry.sets.every(flow.isSettled)) return '';
   return askSlot({
     ctx, draft, name: entry.exercise, cls: 'gv-pain-end', clock: true,
@@ -773,10 +784,11 @@ function renderActive(ctx, root, draft, sess) {
   skipExBtn.addEventListener('click', () => {
     const from = sess.pos;
     const open = entry.sets.filter(s => !s.skipped);
+    const was = new Map(open.map(s => [s, { touched: s.touched, typed: s.typed }]));
     flow.markExerciseSkipped(draft, sess.pos);
     keepDraft(ctx);
     sess.pos = flow.skipExercise(draft, sess.pos);
-    sess.painSkip = { name: entry.exercise, sets: open.filter(s => s.skipped), from, at: setKey(sess.pos), asking: false };
+    sess.painSkip = { name: entry.exercise, sets: open.filter(s => s.skipped), was, from, at: setKey(sess.pos), asking: false };
     resetActiveState(sess);
     ctx.rerender();
   });
@@ -2382,6 +2394,7 @@ function completeSet(ctx, draft, sess, set, entry, values, opts) {
     for (const line of callouts) ctx.notice(line);
   } else {
     sess.pendingPos = peek;
+    sess.restAfter = null;
     sess.phase = 'resting';
     sess.rest = timerState.startClock(Date.now());
     sess.pendingCallouts = callouts;

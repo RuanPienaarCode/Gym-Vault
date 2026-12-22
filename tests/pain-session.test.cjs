@@ -5,6 +5,7 @@
 const assert = require('node:assert');
 const H = require('./live-session-harness.js');
 const B = require('../src/pain-body');
+const D = require('../src/draft-store');
 const { PainSheet } = require('../src/pain-ui');
 const { renderComplete } = require('../src/page-session');
 const { todayISO, addDays } = require('../src/dates');
@@ -194,6 +195,32 @@ t.check('finish: an exercise on hold is asked about there too, for a circuit or 
 t.check('a timed circuit asks nothing until it is over', async () => {
   const b = await guided({ workouts: HELD, settings: { guideMode: 'timed' } });
   for (let i = 0; i < 40; i++) { assert.ok(!q(b, '.gv-pain-ask') && !q(b, '.gv-pain-hold'), 'mid-circuit'); H.advance(5000); if (b.ctx.state.session.phase !== 'timed' && !b.ctx.state.session.timed) break; }
+});
+t.check('the reward card is worked out again after an answer', async () => {
+  const b = await guided(); const s = b.ctx.state.session;
+  s.rewardsPreview = { done: true };
+  const root = finished(b, []); tap(root, /Felt pain today|Pain anywhere/);
+  const first = btn(sheet().contentEl, /^Push-ups/); if (first) H.click(first);
+  inSheet(/Not sure where/); inSheet(/^7$/); inSheet(/^Done$/);
+  assert.strictEqual(painOf(b)[0][1], 7); assert.ok(!s.rewardsPreview || !s.rewardsPreview.done, 'the old card was kept');
+});
+t.check('"Carry on anyway" gives the skipped sets back as they were typed', async () => {
+  const b = await guided(); const set = b.ctx.state.logDraft.entries[0].sets[0];
+  Object.assign(set, { reps: '7', touched: true, typed: { reps: true } });
+  tap(H.page(b.ctx), /^Skip this exercise$/); assert.strictEqual(set.touched, false);
+  tap(H.page(b.ctx), /Felt pain/); inSheet(/Not sure where/); inSheet(/^7$/); inSheet(/^Carry on anyway$/);
+  assert.ok(!set.skipped); assert.strictEqual(set.touched, true); assert.deepStrictEqual(set.typed, { reps: true });
+});
+t.check('a paused rest that comes back after the app was closed still asks about the exercise just done', async () => {
+  const { b } = await toRest();
+  tap(H.page(b.ctx), /^Pause/);
+  const raw = JSON.parse(JSON.stringify(D.snapshotDraft(b.ctx.state.logDraft, Date.now())));
+  const back = D.restoreDraft(raw, Date.now());
+  assert.strictEqual(back.live.paused.after, 0);
+  b.ctx.state.logDraft = back; b.ctx.state.session = null; b.ctx.state.sessionCarry = null;
+  b.ctx.enterGuided(); 
+  assert.strictEqual(b.ctx.state.session.phase, 'resting');
+  assert.strictEqual(q(b, '.gv-pain-end').querySelector('button').getAttribute('aria-label'), 'Felt pain in Push-ups?');
 });
 t.check('stopped before the first set: the pain can still be saved', async () => {
   const b = await guided();

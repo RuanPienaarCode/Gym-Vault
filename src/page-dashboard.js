@@ -7,7 +7,7 @@ const { el, ico, fmt, fmtSeconds, clickableCard, statTile, emptyLine } = require
 const { WEEKDAYS, WEEKDAY_LABELS, startModes } = require('./constants');
 const { weightUnit, unitLabel } = require('./units');
 const { todayISO, weekdayKey, fmtShort, ISO_DATE } = require('./dates');
-const { sameName, workoutDates, sessionDates, workoutDate, weekStreak, sessionCount, sessionsInWeek, goalCurrent, goalProgress, sessionSets, countLabel, countNoun } = require('./stats');
+const { sameName, workoutDates, sessionDates, workoutDate, isPainOnly, weekStreak, sessionCount, sessionsInWeek, goalCurrent, goalProgress, sessionSets, countLabel, countNoun } = require('./stats');
 const { streakFlame } = require('./streak-flame');
 const { itemSets, isRestDay, targetDurationSeconds, rxLabel } = require('./plan-parse');
 const { equipmentFor } = require('./equipment');
@@ -251,7 +251,8 @@ function render(ctx, root) {
      parallel one, so a run day shows up beside the lifting. */
   const todays = ctx.daysOn(todayKeyName);
   const doneToday = sessionDays.includes(today);
-  const last = data.workouts.length ? data.workouts[data.workouts.length - 1] : null;
+  const trained = data.workouts.filter(w => !isPainOnly(w));
+  const last = trained.length ? trained[trained.length - 1] : null;
   /* The day, via the one rule — a note whose date this app cannot read shows
      no date rather than the string it was typed as. */
   const lastDate = last ? workoutDate(last) : null;

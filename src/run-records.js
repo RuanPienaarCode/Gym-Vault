@@ -36,6 +36,12 @@ const PACE_BANDS = [5, 10, 15, 21.1];
 
 const isRunExercise = ex => !!ex && !!ex.fm && (ex.fm.unit || '') === 'km';
 
+/* A km exercise that is not a run. "Walk-Run Intervals" is one. */
+const isRun = name => !/\b(walk|hike)/i.test(name) || /\brun/i.test(name);
+/* Every exercise that is a run, by its note's unit or by a distance logged for it. */
+const runNames = (workouts, exercises) => runRows(workouts, exercises).map(r => r.exercise)
+  .concat((exercises || []).filter(isRunExercise).map(e => e.name)).filter(isRun);
+
 /* THE ONE RULE FOR "THIS ROW IS A RUN YOU DID" (audit 25 Nov 2026, #50). A row
    is a run when it has a distance above 0, or a time above 0 on a run exercise
    (unit km, from `exercises`, the library's notes). A timed circuit saves a run
@@ -216,6 +222,6 @@ function runRecords(workouts, exercises, weekStart) {
 }
 
 module.exports = {
-  MIN_PACE_KM, PACE_BANDS, isRunExercise,
+  MIN_PACE_KM, PACE_BANDS, isRunExercise, isRun, runNames,
   isRunRow, lastRunDate, runRows, paceOf, fmtPace, fastestPace, longestRun, longestTime, biggestWeek, longestTimeline, byExercise, runRecords,
 };

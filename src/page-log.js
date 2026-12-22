@@ -116,6 +116,8 @@ function keepDraft(ctx) {
 /* One answer to the pain check, on the draft: saved with the session (pain.js). */
 function savePainAnswer(ctx, draft, record) {
   draft.pain = setAnswer(draft.pain, record);
+  /* A hold given or lifted changes what finishing pays: the card is worked out again. */
+  if (ctx.state && ctx.state.session) ctx.state.session.rewardsPreview = null;
   keepDraft(ctx);
 }
 

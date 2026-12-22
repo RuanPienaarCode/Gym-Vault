@@ -200,4 +200,20 @@ t.check('export leaves pain out unless health data is switched on', () => {
   assert.ok(/Plank: pain 7, lower back, tingling, numbness or weakness/i.test(X.buildSummary(data, on)), X.buildSummary(data, on));
   assert.strictEqual(JSON.parse(X.buildJson(data, on)).workouts[0].pain[0].score, 7);
 });
+t.check('export without health data does not say that a pain check was made', () => {
+  const data = Object.assign(H.makeData({ workouts: [] }), { profile: { fm: {}, body: '' } });
+  const check = { name: '2027-02-03 Pain check', fm: { date: '2027-02-03', day: 'Pain check', kind: P.CHECK_KIND }, rows: [], pain: [rec('Plank', { score: 2 })] };
+  data.workouts = [check];
+  const o = { today: '2027-02-04', days: 30 };
+  for (const make of [X.buildSummary, X.buildCsv, X.buildJson]) assert.ok(!/pain/i.test(make(data, o)), make.name);
+  assert.strictEqual(JSON.parse(X.buildJson(data, { ...o, includeHealth: true })).workouts.length, 1);
+});
+t.check('a pain check on its own counts toward no medal', () => {
+  const session = d => H.workout(d, [row('Plank', 1, { seconds: '40' })]);
+  const check = d => ({ ...H.workout(d, []), pain: [rec('Plank', { score: 2 })] });
+  const value = (ws, key) => require('../src/rewards').medals({ workouts: ws, exercises: [], weekStart: 'monday' }).find(m => m.key === key).progress.value;
+  const real = [session('2027-02-01'), session('2027-02-02')], more = real.concat([check('2027-02-03'), check('2027-02-09')]);
+  for (const key of ['iron-week', 'week-streak', 'century', 'consistency']) assert.strictEqual(value(more, key), value(real, key), key);
+  assert.strictEqual(value(real, 'century'), 2);
+});
 t.run('pain-note');

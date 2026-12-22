@@ -219,7 +219,7 @@ function askSlot(o) {
 
 /* An exercise's hold from the saved sessions. An old session being edited has none: a hold
    is about today. */
-const holdBefore = (ctx, draft, name) => (draft && draft.editing ? null : P.holdFor(ctx.data.workouts, name));
+const holdBefore = (ctx, draft, name) => (draft && draft.editing ? null : P.holdFor(ctx.data.workouts, name, { exercises: ctx.data.exercises || [] }));
 
 function openSheet(o) {
   const sheet = new PainSheet(o.ctx.app, {

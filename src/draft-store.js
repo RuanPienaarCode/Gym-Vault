@@ -188,7 +188,8 @@ function plainPaused(p) {
   if (p.kind === 'rest') {
     const next = idStr(p.next);
     if (!next) return null;
-    return { kind: 'rest', next, bankedSeconds: nonNeg(p.bankedSeconds), callouts: (Array.isArray(p.callouts) ? p.callouts : []).filter(c => typeof c === 'string') };
+    return { kind: 'rest', next, bankedSeconds: nonNeg(p.bankedSeconds), callouts: (Array.isArray(p.callouts) ? p.callouts : []).filter(c => typeof c === 'string'),
+      ...(Number.isInteger(p.after) && p.after >= 0 ? { after: p.after } : {}) };
   }
   return null;
 }

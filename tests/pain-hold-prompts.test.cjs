@@ -198,6 +198,23 @@ t.check('setup lists the exercises on hold and why, before the clock starts', as
   const reps = q(await open(push(4), 'reps'), '.gv-holds').textContent;
   assert.ok(/One to go easy on/.test(reps) && !/clock/.test(reps), reps);
 });
+t.check('pain on one run holds every run on every screen, and a walk not at all', async () => {
+  const ex = [H.ex('Long Run', { unit: 'km', type: 'cardio' }), H.ex('Easy Run', { unit: 'km', type: 'cardio' }), H.ex('Recovery Walk', { unit: 'km', type: 'cardio' }), H.ex('Push-ups')];
+  const body = '## Day A (any)\n\n- Easy Run | 1 x 3 km\n- Recovery Walk | 1 x 2 km\n- Push-ups | 2 x 10\n';
+  const b = await boot({ planBody: body, exercises: ex, workouts: [{ ...H.workout(ago(3), [row('Long Run', 1, { distance_km: '4' })]), pain: [rec('Long Run', { score: 7 })] }] });
+  assert.strictEqual(P.holdIn(b.ctx, 'Easy Run').level, 'stop');
+  assert.strictEqual(P.holdIn(b.ctx, 'Recovery Walk'), null); assert.strictEqual(P.holdIn(b.ctx, 'Push-ups'), null);
+  assert.deepStrictEqual(P.recordsOffHold(b.ctx, [{ exercise: 'Easy Run' }, { exercise: 'Push-ups' }]).map(r => r.exercise), ['Push-ups']);
+  assert.strictEqual(P.holdFor(b.ctx.data.workouts, 'Easy Run', { exercises: ex }).score, 7);
+  const pl = b.ctx.activePlan(); b.ctx.startGuided(pl, pl.model.days[0]);
+  const box = q(b, '.gv-holds').textContent;
+  assert.ok(/One to go easy on/.test(box) && /Easy Run/.test(box), box);
+});
+t.check('Today\'s last session is a session, not a pain check on its own', async () => {
+  const check = { ...H.workout(ago(1), []), pain: [rec('Push-ups', { score: 1 })] }; check.fm.kind = P.CHECK_KIND;
+  const b = await boot({ workouts: [old([]), check] });
+  assert.ok(/Last: [^·]+ · 3 sets/.test(txt(b)), txt(b)); assert.ok(!/· 0 sets/.test(txt(b)), txt(b));
+});
 t.check('recordPrompt hears the answer given in the session in progress', () => {
   const item = { exercise: 'Push-ups', target: '10-20', sets: 2 }, plan = { name: 'p', fm: { active: 'true' } };
   const o = { plan, workouts: [old([])], exercises: [H.ex('Push-ups')], unit: 'kg', today: todayISO() };

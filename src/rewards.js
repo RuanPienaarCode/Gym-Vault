@@ -551,7 +551,8 @@ const MEDALS = [
 ];
 
 function medals(o) {
-  const ctx = { workouts: (o.workouts || []).filter(Boolean), exercises: o.exercises || [], weekStart: o.weekStart };
+  /* A pain check on its own is no training at all, so no medal reads it. */
+  const ctx = { workouts: (o.workouts || []).filter(w => w && !stats.isPainOnly(w)), exercises: o.exercises || [], weekStart: o.weekStart };
   const steps = walkOrder(ctx.workouts);
   const sessionSteps = steps.filter(({ w }) => !stats.isChallengeRun(w));
   const lifted = unitLabel(o.unit);

@@ -24,6 +24,7 @@
 const { escMd, unescMd, splitBarePipes } = require('./markdown');
 const { compareWorkouts, workoutDate } = require('./stats');
 const { todayISO } = require('./dates');
+const { runNames } = require('./run-records');
 
 const HEADING = 'Pain check';
 const SHARP = 'sharp pain';
@@ -186,12 +187,16 @@ const isStop = level => level === 'stop' || level === 'nerve';
    latest answers. "Not recorded" says nothing, so it changes nothing. A 0-2 with no flag
    clears; until then a flag stays, whatever the score that came after it.
    `name` is an exercise, or a test for a group that shares one hold (run-ladder.runHold);
-   the worst answer of one session then stands for the group.
+   the worst answer of one session then stands for the group. With `exercises` (the library's
+   notes) a run is asked about as that group: sore on one run is sore on all of them.
    `current` is the session in progress ({ date, pain }): it is after the saved ones of its
    day. Notes with no readable date, or a later date than today, cannot be the latest. */
 function holdFor(workouts, name, opts) {
-  const { current, today = todayISO() } = opts || {};
-  const mine = typeof name === 'function' ? name : n => sameExercise(n, name);
+  const { current, today = todayISO(), exercises } = opts || {};
+  if (!(current && current.pain && current.pain.length) && !(workouts || []).some(w => w && w.pain && w.pain.length)) return null;
+  const runs = typeof name === 'function' || !exercises ? [] : runNames(workouts, exercises);
+  const isIn = n => runs.some(r => sameExercise(r, n));
+  const mine = typeof name === 'function' ? name : isIn(name) ? isIn : n => sameExercise(n, name);
   const answerIn = pain => pain.filter(r => isRecorded(r) && mine(r.exercise)).sort((a, b) => severity(b) - severity(a))[0] || null;
   /* A check with no session ("Check again", kind: pain-check) has no time of its own: it goes before the
      sessions of its day, so a run later that day has the last word. */
@@ -221,7 +226,7 @@ function holdFor(workouts, name, opts) {
 /* The same question from a page's ctx: saved notes plus the session in progress
    (`draft`, when the caller holds one the page no longer does). */
 function holdIn(ctx, name, draft) {
-  return holdFor(ctx.data.workouts, name, { current: draft || (ctx.state && ctx.state.logDraft) });
+  return holdFor(ctx.data.workouts, name, { current: draft || (ctx.state && ctx.state.logDraft), exercises: ctx.data.exercises || [] });
 }
 /* The records of a session that may be shown and paid: none for an exercise on hold. */
 const recordsOffHold = (ctx, list, draft) => (list || []).filter(r => !holdIn(ctx, r.exercise, draft));

@@ -20,7 +20,7 @@
    written only when the lifter picks a week. */
 
 const { num, ladderWeek } = require('./stats');
-const { runRows, isRunExercise } = require('./run-records');
+const { runRows, isRun, runNames } = require('./run-records');
 const { holdFor, isStop } = require('./pain');
 const { todayISO, startOfWeek, daysBetween, addDays, fromISO, toISO } = require('./dates');
 
@@ -32,8 +32,6 @@ const STEP_BACKS = [                            // longest break first
 ];
 const EPS = 1e-9;                               // 0.9 * 13 is 11.700000000000001
 
-/* A km exercise that is not a run. "Walk-Run Intervals" is one. */
-const isRun = name => !/\b(walk|hike)/i.test(name) || /\brun/i.test(name);
 const isLongRunDay = day => /long/i.test((day && day.name) || '');
 
 function ladderOf(plan) {
@@ -115,8 +113,7 @@ function repeatFrom(state, today, weekStart) {
 /* THE HOLD ON RUNNING after a pain check (pain.holdFor): one for every run, whichever run
    it was marked on. A walk is not a run. null, or the hold. */
 function runHold({ workouts, exercises, current }) {
-  const names = runRows(workouts, exercises).map(r => r.exercise)
-    .concat((exercises || []).filter(isRunExercise).map(e => e.name)).filter(isRun).map(n => n.trim().toLowerCase());
+  const names = runNames(workouts, exercises).map(n => n.trim().toLowerCase());
   return holdFor(workouts, n => names.includes(n.trim().toLowerCase()), { current });
 }
 /* What to run while on hold: { rest: true } at 6+ or a flag, else { km }, the most for this

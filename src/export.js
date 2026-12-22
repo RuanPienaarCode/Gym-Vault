@@ -14,7 +14,7 @@ const { escMd } = require('./markdown');
 const { unitLabel, weightText } = require('./units');
 const { isPaused, isFavourite, planRole, alongsideKind, activePlanOf, rxLabel } = require('./plan-parse');
 const {
-  num, claimedBests, goalCurrent, goalProgress, distanceInWeek, sessionSets, countLabel, sessionCount, workoutDate,
+  num, claimedBests, goalCurrent, goalProgress, distanceInWeek, sessionSets, countLabel, sessionCount, workoutDate, isPainOnly,
 } = require('./stats');
 const { ladderOf, runWeek } = require('./run-ladder');
 const { recordedOnly, said } = require('./pain');
@@ -55,6 +55,8 @@ function pickWorkouts(data, opts) {
      compare on unnormalised strings ('2026-8-6' > '2026-08-01' is true). */
   const dated = [], undated = [];
   for (const w of data.workouts) {
+    /* A pain check with no sets is health data as a whole: its date alone says there was one. */
+    if (!opts.includeHealth && isPainOnly(w)) continue;
     const d = workoutDate(w);
     if (d) { if (!from || d >= from) dated.push(w); }
     /* "Everything" has no window to place a note against, so a note with no
