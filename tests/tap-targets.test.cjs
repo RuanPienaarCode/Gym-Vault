@@ -85,6 +85,7 @@ function hit(chain, drawn) {
 
 const GV = (...s) => s;
 const CONTROLS = {
+  'Running: Repeat this week / Set my week': { chain: GV('div.gv-run-actions', 'button.gv-btn.gv-btn-ghost'), drawn: { h: 0, w: 120 } },
   'Today: active plan link': { chain: GV('div.gv-today', 'div.gv-hero.gv-hero-today', 'div.gv-hero-head', 'button.gv-planswap'), drawn: { h: 16, w: 100 } },
   'Today: goal row': { chain: GV('div.gv-today', 'div.gv-goal-mini-list', 'div.gv-goal-mini'), drawn: { h: 35, w: 300 } },
   'Plans: Log manually (link)': { chain: GV('div.gv-plan-inuse', 'div.gv-card.gv-alsotoday.gv-plan-start', 'div.gv-alsotoday-main', 'button.gv-start-alt.gv-start-link'), drawn: { h: 16, w: 80 } },

@@ -38,7 +38,8 @@ desktop and mobile.
   page of every personal best. **Edit** reopens a saved session in the log
   and **Save changes** rewrites that note (no extra XP). **Log a past
   session** logs a workout for an earlier day.
-- **Running** — the week's runs from your running plan, the long-run ladder,
+- **Running** — the week's runs from your running plan, the long-run ladder
+  (it follows the runs you log: see *A running plan* below),
   and a Running records page of its own: longest run, best pace over 1, 5,
   10, 15 and 21.1 km+, longest time on feet, biggest week, and every time
   the longest run moved. A pace is always one run's own time over its own
@@ -92,7 +93,7 @@ the command palette (it appears as *Gym Vault: Open gym*).
   It is set as your active plan unless you already have a plan that drives
   Today, in which case yours stays in charge;
 - a running plan, **Trail Base — Road to 15km**, with a 12-week long-run ladder
-  starting from the Monday of the current week, and a **Rest & Recovery** plan
+  that moves on as you log its long runs, and a **Rest & Recovery** plan
   for days with no workout. Both arrive switched off: turn them on with the
   **Active** switch on the Plans page if you want them;
 - seven goals (pull-ups, dips, box jumps, a plank, pistol squats, a dead hang
@@ -363,11 +364,20 @@ carries the long-run ladder that the Running page reads:
 parallel: true
 ladder: [4, 5, 6, 5, 7, 8]   # kilometres for the weekend long run, week by week
 start_date: 2026-01-05       # the Monday that week 1 begins
+ladder_week: 3               # optional, written by "Set my week" and "Repeat this week"
+ladder_week_from: 2026-02-02 # the date that week counts from
 ---
 ## Long Run (sat)
 
 - Long Trail Run | 1 x per the ladder
 ```
+
+The week follows your log, not the calendar. One run of at least 90% of the
+week's distance finishes the week, and the next calendar week moves on by one;
+shorter runs are not added together and walks do not count. After 14 days with
+no run the plan steps back to a distance at most 80% of the last one you
+finished, and after 28 days to at most 50%. **Repeat this week** and **Set my
+week** on the Running page change it by hand.
 
 A plan with `fallback: true` (the starter *Rest & Recovery*) does not compete
 with the others: it fills any weekday they leave empty.

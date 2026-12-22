@@ -1593,6 +1593,10 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .theme-dark .gv-app .gv-rung.now .gv-rung-km,
 .theme-dark .gv-app .gv-rung.now .gv-rung-wk { color: var(--gv-ink-fixed); }
 .gv-ladder-note { margin: var(--gv-sp-12) 0 0; line-height: 1.5; }
+.gv-run-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: var(--gv-sp-12) 0 0; }
+.gv-app .gv-run-actions .gv-btn { min-height: 44px; }
+.gv-run-moved { margin-top: var(--gv-sp-12); }
+.gv-run-moved p { margin: 0; line-height: 1.5; }
 
 /* ---------- history ---------- */
 

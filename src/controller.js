@@ -1091,6 +1091,8 @@ function renderSetup(ctx, root) {
         try {
           await ctx.io.scaffold();
           ctx.plugin.settings.onboarded = true;
+          /* A new gym's running plan never counted by the calendar. */
+          ctx.plugin.settings.runWeekNoticeSeen = true;
           await ctx.plugin.saveSettings();
           await ctx.reload();
           ctx.notice('Gym folder created. Let\'s train.');

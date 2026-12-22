@@ -7,7 +7,7 @@ const { el, ico, fmt, fmtSeconds, clickableCard, statTile, emptyLine } = require
 const { WEEKDAYS, WEEKDAY_LABELS, startModes } = require('./constants');
 const { weightUnit } = require('./units');
 const { todayISO, weekdayKey, fmtShort, ISO_DATE } = require('./dates');
-const { workoutDates, sessionDates, workoutDate, weekStreak, sessionCount, sessionsInWeek, goalCurrent, goalProgress, sessionSets, countLabel, countNoun } = require('./stats');
+const { sameName, workoutDates, sessionDates, workoutDate, weekStreak, sessionCount, sessionsInWeek, goalCurrent, goalProgress, sessionSets, countLabel, countNoun } = require('./stats');
 const { streakFlame } = require('./streak-flame');
 const { itemSets, isRestDay, targetDurationSeconds, rxLabel } = require('./plan-parse');
 const { equipmentFor } = require('./equipment');
@@ -15,6 +15,7 @@ const { LOCK_IN_SKINS } = require('./live-chrome');
 const { PlanPickerModal } = require('./modals');
 const { pickerRows, WorkoutPickerModal } = require('./workout-picker');
 const { pbInReach, reachText, weekPlan, weekProgress, weekWords, streakRisk, streakRiskText } = require('./progress');
+const { runWeekOn, weekText } = require('./run-ladder');
 const rewardsUi = require('./rewards-ui');
 const { nudgeCard } = require('./page-reminders');
 
@@ -49,6 +50,12 @@ function statedMinutes(name) {
     if (n >= 1 && n <= 240) return n;
   }
   return 0;
+}
+
+/* Where the running ladder stands for a planned day, or null when the day is not
+   a long run: run-ladder's answer, the one the Running page prints. */
+function ladderToday(ctx, { plan, day }) {
+  return runWeekOn(plan, day, { workouts: ctx.data.workouts, exercises: ctx.data.exercises, today: todayISO(), weekStart: ctx.settings.weekStart });
 }
 
 function estMinutes(load) {
@@ -407,12 +414,15 @@ function render(ctx, root) {
        sits inside the name span, under the name, and the row gets a hook of its
        own so the skin can light the whole row. */
     const reach = pbInReach(day.items, data.workouts, data.exercises, weightUnit(settings));
+    /* A long run prints the ladder's distance, not "per the ladder". */
+    const ladder = ladderToday(ctx, todays[0]);
+    const longIdx = ladder ? day.items.findIndex(it => (data.exercises || []).some(e => sameName(e.name, it.exercise) && e.fm.unit === 'km')) : -1;
     const rx = el('ul', { class: 'gv-rx' });
     day.items.forEach((it, i) => {
       const hit = reach && reach.index === i ? reach : null;
       rx.append(el('li', { class: hit ? 'gv-rx-reach' : '' },
         el('span', {}, it.exercise, hit ? el('span', { class: 'gv-pb-reach' }, reachText(hit, weightUnit(settings))) : ''),
-        el('b', {}, rxLabel(it))));
+        el('b', {}, i === longIdx ? weekText(ladder) : rxLabel(it))));
     });
     const kit = kitChips(ctx, day);
     if (!simple) {
@@ -497,11 +507,13 @@ function render(ctx, root) {
   /* Anything else scheduled today (a run beside the lifting) gets its own
      card rather than being hidden behind the hero's single session. */
   for (const extra of todays.slice(1)) {
+    const ladder = ladderToday(ctx, extra);
     page.append(el('div', { class: 'gv-card gv-alsotoday' },
       el('div', { class: 'gv-alsotoday-main' },
         el('div', { class: 'gv-kicker' }, 'Also today'),
         el('div', { class: 'gv-alsotoday-name' }, extra.day.name),
-        el('div', { class: 'gv-alsotoday-plan' }, extra.plan.name)),
+        el('div', { class: 'gv-alsotoday-plan' }, extra.plan.name),
+        ladder ? el('div', { class: 'gv-alsotoday-plan' }, weekText(ladder)) : ''),
       el('div', { class: 'gv-start-pair' },
         el('button', { class: 'gv-btn gv-btn-small gv-btn-ghost gv-start-alt', type: 'button', onclick: () => ctx.startAlt(extra.plan, extra.day) },
           el('span', {}, startModes(settings).altLabel)),

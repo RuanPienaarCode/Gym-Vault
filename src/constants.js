@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS = {
   weekStart: 'mon',      // a WEEK_STARTS key: 'mon' | 'sat' | 'sun'
   openOnStartup: false,
   onboarded: false,
+  runWeekNoticeSeen: false, // the one-time Running notice (page-running.js movedNotice)
   skin: 'apex',          // keys of SKINS — Apex is the default; a saved choice is never migrated
   accent: 'lime',        // keys of ACCENTS
   musicApp: 'none',      // keys of MUSIC_APPS — 'none' hides the guided-view button

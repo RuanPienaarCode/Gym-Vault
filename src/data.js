@@ -941,19 +941,33 @@ function makeIo(plugin) {
   }
 
   async function setPlanFlag(plan, key, on) {
+    return patchPlan(plan, fm => {
+      const is = String(fm[key]) === 'true';
+      if (on === is && (on || !(key in fm))) return false;
+      if (on) fm[key] = true; else delete fm[key];
+      return true;
+    });
+  }
+
+  /* The running-ladder week the lifter picked and the date it counts from
+     (run-ladder.js reads them). The only thing that writes either key. */
+  async function setRunWeek(plan, week, from) {
+    return patchPlan(plan, fm => { fm.ladder_week = week; fm.ladder_week_from = from; return true; });
+  }
+
+  /* `change(fm)` edits a frontmatter object in place and says whether it did:
+     run on the note's current text, then on the record in memory. */
+  async function patchPlan(plan, change) {
     const path = plan.file && plan.file.path;
     return exclusive(path, async () => {
       const res = await applyToFile(path, current => {
         const { fm, body } = parseFrontmatter(current);
-        const is = String(fm[key]) === 'true';
-        if (on === is && (on || !(key in fm))) return null;
-        if (on) fm[key] = true; else delete fm[key];
-        return serializeFrontmatter(fm) + '\n' + body;
+        return change(fm) ? serializeFrontmatter(fm) + '\n' + body : null;
       });
       if (res.gone) { tell(`"${plan.name}" was deleted or moved outside the app — nothing was saved.`); return false; }
       if (res.away) { tell(awayText(plan.name)); return false; }
       if (res.text !== null) {
-        if (on) plan.fm[key] = true; else delete plan.fm[key];
+        change(plan.fm);
         rememberLoaded(plan.fm, undefined, res.text);
       }
       return true;
@@ -1362,8 +1376,8 @@ function makeIo(plugin) {
        existing starter is never touched: createPlan is write-if-absent.) */
     const starterActive = !(await vaultHasTodaysPlan());
     await createPlan(SEED_PLAN.name, { ...SEED_PLAN.fm, active: starterActive }, SEED_PLAN.body);
-    /* The running plan starts its ladder from the Monday of the current
-       week, so week 1 is the week you set the plugin up. */
+    /* The Monday of the current week. The ladder then waits on week 1 until a
+       long run is logged (run-ladder.js). */
     const { todayISO, startOfWeek } = require('./dates');
     await createPlan(SEED_RUN_PLAN.name,
       { ...SEED_RUN_PLAN.fm, start_date: startOfWeek(todayISO(), 'mon') },
@@ -1517,7 +1531,7 @@ function makeIo(plugin) {
     paths, loadAll, scaffold, refreshSeedMedia, downloadMedia, saveExport, saveProfile, appendBodyRow, readRewards, appendRewards,
     fetchPlanIndex, installPlan,
     createExercise, saveExercise, createGoal, saveGoal,
-    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, saveWorkout, updateWorkout, trash, safeName,
+    createPlan, savePlan, setActivePlan, setPaused, setFavourite, setPlanRole, setRunWeek, saveWorkout, updateWorkout, trash, safeName,
     listPhotos, savePhoto, photoSrc,
     listVoiceClips, saveVoiceClip, readVoiceClip,
   };
