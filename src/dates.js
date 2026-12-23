@@ -79,6 +79,12 @@ function monthLabel(iso) {
   return d ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : '';
 }
 
+/* "December 2026", for a heading with a line of its own. */
+function monthLong(iso) {
+  const d = fromISO(iso);
+  return d ? `${LONG_MONTHS[d.getMonth()]} ${d.getFullYear()}` : '';
+}
+
 /* Whole days from a → b (negative when b is before a). */
 function daysBetween(aIso, bIso) {
   const a = fromISO(aIso), b = fromISO(bIso);
@@ -88,5 +94,5 @@ function daysBetween(aIso, bIso) {
 
 module.exports = {
   ISO_DATE, toISO, fromISO, todayISO, weekdayKey, addDays,
-  startOfWeek, fmtShort, fmtLong, monthLabel, daysBetween,
+  startOfWeek, fmtShort, fmtLong, monthLabel, monthLong, daysBetween,
 };

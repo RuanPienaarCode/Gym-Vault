@@ -10670,6 +10670,32 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-app .gv-pick-scroll { flex: 1 1 auto; min-height: 0; padding: 0 var(--gv-home-side) calc(var(--gv-sp-32) + env(safe-area-inset-bottom, 0px)); overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .gv-app .gv-pick-scroll .gv-room-find { margin-top: var(--gv-sp-8); }
 
+/* ---------- History ---------- */
+.gv-app .gv-room .gv-room-lead { margin: var(--gv-sp-12) 0 var(--gv-sp-32); color: var(--gv-ink-dim); }
+.gv-room-streak { display: flex; align-items: flex-end; gap: var(--gv-sp-12); margin: 0 0 var(--gv-sp-24); }
+.gv-app.gv-skin-apex .gv-room-streak-num { font-family: var(--gv-display); font-size: var(--gv-fs-72); font-style: italic; font-weight: 900; line-height: 0.8; color: var(--gv-amber-text); }
+.gv-app.gv-skin-apex .gv-room-streak.is-none .gv-room-streak-num { color: var(--gv-ink-dim); }
+.gv-app .gv-room-streak-label { max-width: 4em; font-size: var(--gv-fs-17); font-weight: 600; line-height: 1.25; }
+.gv-app.gv-skin-apex .gv-room .gv-heat { display: flex; gap: 4px; width: 100%; min-width: 0; margin: 0 0 var(--gv-sp-12); padding: 0; overflow: visible; }
+.gv-app.gv-skin-apex .gv-room .gv-heat-col { display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
+.gv-app.gv-skin-apex .gv-room .gv-heat-cell { width: 100%; height: auto; aspect-ratio: 1; margin: 0; border: 0; background-color: var(--gv-poster-cell); transform: none; }
+.gv-app.gv-skin-apex .gv-room .gv-heat-cell.on { background-color: var(--gv-lime); }
+.gv-app.gv-skin-apex .gv-room .gv-heat-cell.today { box-shadow: inset 0 0 0 2px var(--gv-ink); outline: none; }
+.gv-app.gv-skin-apex .gv-room .gv-heat-cell.future { border: 1px dashed var(--gv-line-2); background-color: transparent; }
+.gv-app .gv-room .gv-room-session { cursor: pointer; }
+.gv-room-date { flex: 0 0 48px; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
+.gv-app.gv-skin-apex .gv-room-date-num { display: block; font-family: var(--gv-display); font-size: var(--gv-fs-32); font-style: italic; font-weight: 900; line-height: 1; color: var(--gv-ink); }
+.gv-room .gv-room-chev { flex: 0 0 auto; color: var(--gv-ink-dim); }
+.gv-room .gv-room-chev svg { width: 20px; height: 20px; }
+.gv-app .gv-room .gv-room-entry.open .gv-room-row { border-bottom: 0; }
+.gv-app .gv-room .gv-room-entry.open { border-bottom: 1px solid var(--gv-line); }
+.gv-app.gv-skin-apex .gv-room .gv-set-table { margin: 0; padding: 0 0 20px; border: 0; background: transparent; }
+.gv-app.gv-skin-apex .gv-room .gv-set-ex,
+.gv-app.gv-skin-apex .gv-room button.gv-set-ex-link { min-height: 44px; padding: var(--gv-sp-8) 0; font-family: var(--gv-body); font-size: var(--gv-fs-17); font-style: normal; font-weight: 600; line-height: 1.4; letter-spacing: 0; text-align: left; text-transform: none; white-space: normal; }
+.gv-app.gv-skin-apex .gv-room .gv-set-row { flex-wrap: wrap; gap: var(--gv-sp-4) var(--gv-sp-12); padding: var(--gv-sp-8) 0; font-family: var(--gv-body); font-size: var(--gv-fs-17); font-weight: 400; line-height: 1.4; }
+.gv-app.gv-skin-apex .gv-room .gv-set-num { flex: 0 0 48px; font-family: var(--gv-body); font-size: var(--gv-fs-17); font-style: normal; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--gv-ink-dim); }
+.gv-app.gv-skin-apex .gv-room .gv-session-foot { display: flex; flex-wrap: wrap; gap: var(--gv-sp-12); margin: var(--gv-sp-16) 0 0; padding: 0; border: 0; }
+
 @supports selector(:focus-visible) {
   .gv-app .gv-room .gv-room-row:focus-visible { outline: 2px solid var(--gv-accent-line); outline-offset: 2px; }
 }
