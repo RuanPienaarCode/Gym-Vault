@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const H = require('./live-session-harness');
 const { todayISO, weekdayKey } = require('../src/dates');
+const F = require('./overlap-fixtures');
 
 const today = todayISO();
 const BODY = `## Push Day (${weekdayKey(today)})\n\n- Push-ups | 3 x 10\n`;
@@ -69,3 +70,43 @@ for (const wide of [false, true]) test(`${wide ? 'wide' : 'phone'}: a session al
   ask.opts.onConfirm();
   blank(b.ctx.state.logDraft);
 });
+
+/* ANOTHER SESSION DOES NOT TAKE START AWAY from a main workout that is still undone. One rule for both screens:
+   page-home.workoutDone. "Lower A" is the main workout here, "Core" the add-on on the same day. */
+async function twoPlans(workouts, wide, skin, main) {
+  const b = await H.boot({ exercises: [H.ex('Plank', { unit: 'seconds' }), H.ex('Goblet Squat', { unit: 'kg' }), H.ex('Dead Bug'), H.ex('Run', { unit: 'km', type: 'cardio' })],
+    settings: { rewards: false, skin, startOpens: 'log' }, data: { plans: [F.MAIN(main), F.ADDON('- Plank | 2 x 30s')], workouts } });
+  b.ctx.isNarrow = () => !wide;
+  /* What Start is asked for; what it opens (and the shared-exercise question before it) is its own tests' business. */
+  b.ctx.start = (plan, day) => { b.started = [plan.name, day.name]; };
+  b.ctx.nav('dashboard');
+  return b;
+}
+const UNDONE = [
+  ['a run', () => F.note(today, '', 'Run', F.rows('Run', 1, { distance_km: '5' }))],
+  ['the add-on plan', () => F.note(today, 'Example Add-on', 'Core', F.rows('Plank', 2, { seconds: '30' }))],
+  ['a plan that is not on today', () => F.note(today, 'Trail Base', 'Tempo run', F.rows('Run', 1, { seconds: '1500' }))],
+  ['a blank session', () => F.note(today, '', '', F.rows('Dead Bug', 1, { reps: '8' }))],
+];
+for (const [skin, wide] of TODAYS) for (const [what, note] of UNDONE) {
+  test(`${skin}, ${wide ? 'wide' : 'narrow'}: ${what} logged, the main workout undone: Start stays and starts it`, async () => {
+    const b = await twoPlans([note()], wide, skin), page = H.page(b.ctx), go = page.querySelector('.gv-btn-go');
+    assert.doesNotMatch(page.textContent, /Log another session/);
+    assert.doesNotMatch(page.querySelector('.gv-hero').textContent, /Logged for today/);
+    H.click(go);
+    assert.deepEqual(b.started, ['Example Plan', 'Lower A']);
+  });
+}
+/* Everything in the main workout was done in the add-on's session, or only some of it. */
+const also = lines => F.note(today, 'Example Add-on', 'Core', F.rows('Plank', 3, { seconds: '40' }), lines);
+for (const [where, skin, wide] of [['the phone home', 'apex', false], ['wide', 'apex', true], ['another look', 'calm', false]]) {
+  test(`${where}: a workout another session covered whole is done, one it covered in part is not`, async () => {
+    const all = await twoPlans([also(['Example Plan > Lower A > Plank'])], wide, skin, '- Plank | 3 x 40s');
+    H.click(H.byText(H.page(all.ctx), 'Log another session'));
+    blank(all.ctx.state.logDraft);
+    const part = await twoPlans([also(['Example Plan > Lower A > Plank'])], wide, skin);
+    assert.doesNotMatch(H.page(part.ctx).textContent, /Log another session/);
+    H.click(H.page(part.ctx).querySelector(wide || skin !== 'apex' ? '.gv-btn-go' : '.gv-home-go'));
+    assert.deepEqual(part.started, ['Example Plan', 'Lower A']);
+  });
+}

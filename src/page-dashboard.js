@@ -252,7 +252,6 @@ function render(ctx, root) {
   /* Strength AND running: daysOn merges the active plan with every
      parallel one, so a run day shows up beside the lifting. */
   const todays = ctx.daysOn(todayKeyName);
-  const doneToday = sessionDays.includes(today);
   const trained = data.workouts.filter(w => !isPainOnly(w));
   const last = trained.length ? trained[trained.length - 1] : null;
   /* The day, via the one rule — a note whose date this app cannot read shows
@@ -405,6 +404,8 @@ function render(ctx, root) {
     if (simple) { const more = todayMore(ctx, [list]); if (more) afterHead.push(more); }
   } else if (todays.length) {
     const { plan: dayPlan, day } = todays[0];
+    /* This workout, not "anything logged today": another session leaves its Start alone (the phone home's own rule). */
+    const { own: doneToday, covered } = phoneHome.workoutDone(ctx, todays[0], phoneHome.loggedOn(ctx, today));
     const setsTotal = day.items.reduce((n, it) => n + itemSets(it), 0);
     addTitle(day.name, true);
     const minutes = estMinutes(day);
@@ -419,7 +420,7 @@ function render(ctx, root) {
         : prose || `${countLabel(day.items.length, 'exercise')} on the plan.`);
 
     /* Another plan's log did some of this today (overlap.js). */
-    const already = coveredToday(ctx, dayPlan, day).text;
+    const already = covered.text;
     if (already) afterHead.push(el('p', { class: 'gv-both-done' }, ico('check'), el('span', {}, already)));
 
     if (!simple) afterHead.push(ticker());

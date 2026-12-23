@@ -181,7 +181,10 @@ test('#19 Today: a go is not "Logged for today", the Start button is not "Log an
   assert.ok(!/Log another session/.test(text), 'the Start button turned into Log another session');
   assert.strictEqual(T.findAll(withGo, 'gv-day').filter(n => /\bdone\b/.test(n.className)).length, 0, 'the strip marked a day done');
   assert.ok(/0\s+sessions this week/.test(text), `tile: ${text.slice(0, 400)}`);
-  const withReal = mk([session(today, 's')]);
+  /* The day's own workout: another plan's session leaves Start alone (log-another-blank.test.cjs). */
+  const real = session(today, 's');
+  real.fm.plan = plan.name;
+  const withReal = mk([real]);
   assert.ok(/Logged for today/.test(sub(withReal)), 'control: a real session still marks the day');
   assert.ok(/Log another session/.test(withReal.textContent), 'control: and turns Start into Log another session');
   assert.strictEqual(T.findAll(withReal, 'gv-day').filter(n => /\bdone\b/.test(n.className)).length, 1, 'control: one done day');

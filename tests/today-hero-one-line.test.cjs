@@ -228,7 +228,7 @@ check('H6 one figures line under the word at the 15 token: the day\'s sets and m
     assert.strictEqual(valueOf(rsub, o, 'font-size'), TOKEN[15], `${skin}/${theme}: the rest day's line is the 15 token`);
   }
   /* done today: it says so in the same line */
-  const done = trainingRoot('Easy Run', { workouts: [{ name: todayISO(), fm: { date: todayISO() }, rows: [{ exercise: 'Push-ups', reps: '9' }] }] });
+  const done = trainingRoot('Easy Run', { workouts: [{ name: todayISO(), fm: { date: todayISO(), day: 'Easy Run' }, rows: [{ exercise: 'Push-ups', reps: '9' }] }] });
   assert.ok(/^Logged for today · 3 sets · ~\d+ min$/.test(txt(first(done, 'gv-meta-figures'))), txt(first(done, 'gv-meta-figures')));
   /* the prose the plan's author wrote is not lost: under the list, on the poster skins */
   const withNotes = H.renderToday({ plans: [H.mkPlan('Main', [{ weekday: KEY, name: 'B · Push + Volume', items: [{ exercise: 'Push-ups', sets: 3, target: '10' }], notes: ['Dips lead today.', 'Leave 2 in the tank.'] }], { active: 'true' })], settings: { skin: 'apex' } }).root;
