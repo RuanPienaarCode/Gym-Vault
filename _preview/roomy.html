@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whole app harness: history, goals, plans, setup and the workout picker</title>
+<script>
+/* Obsidian's own stylesheet is not in this repo. Give its address in ?host= to see the pages with it (a phone dialog is a
+   flex column there, which is what made the search box 160px tall). */
+const P = new URLSearchParams(location.search), get = (k, d) => P.get(k) || d;
+if (P.get('host')) document.write('<link rel="stylesheet" href="' + encodeURI(P.get('host')) + '">');
+</script>
+<link rel="stylesheet" href="gym.css">
+<style>
+  html,body{margin:0;height:100%}
+  body:not(.hosted){--background-primary:#fff;--text-normal:#1b1e22;background:#fff}
+  body.theme-dark:not(.hosted){--background-primary:#101113;--text-normal:#eef0f2;background:#101113}
+  #view{height:100%;overflow:hidden;display:flex;flex-direction:column;padding:0}
+  :focus{outline:none}
+</style></head>
+<body>
+<div id="view" class="view-content"></div>
+<script src="bundle.js"></script>
+<script>
+/* The real app, one page at a time, on made-up data.
+     ?page=history|goals|plans|setup|picker|dashboard  &skin=apex|lockin|floor|editorial|calm  &accent=lime|...  &theme=dark|light
+     &state=  empty     nothing in the vault
+              many      long names, eighteen plans, twelve goals, streak 0
+              nomain    no main plan            paused   the add-ons are switched off
+              draft     a session is still open (starting another asks first)
+     &mode=reps|timed (setup)  &by=rounds  &on=1 (setup's extras on)  &day=N (setup: which day of the main plan)  &open=1 (history: the newest session open)
+     &wide=1 (not a phone)  &host=URL (Obsidian's app.css) */
+const C = window.__clips, K = window.__constants, state = get('state', '');
+document.body.className = [get('theme', 'dark') === 'dark' ? 'theme-dark' : 'theme-light', P.get('wide') ? '' : 'is-mobile is-phone is-ios', P.get('host') ? 'hosted' : ''].join(' ');
+window.__hostModal = true;
+const today = new Date(), iso = back => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const weekday = plus => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][(today.getDay() + plus) % 7];
+const app = {
+  vault: { on: () => ({}), getAbstractFileByPath: () => null, getFileByPath: () => null, getFolderByPath: () => null, getMarkdownFiles: () => [], getFiles: () => [], getResourcePath: () => '' },
+  metadataCache: { on: () => ({}), getFirstLinkpathDest: () => null }, workspace: { getLeaf: () => ({ openFile() {} }), on: () => ({}) }, saveLocalStorage() {}, loadLocalStorage: () => null };
+const settings = Object.assign({}, K.DEFAULT_SETTINGS, { onboarded: true, soundMode: 'off', skin: get('skin', 'apex'), accent: get('accent', 'lime'),
+  guideMode: get('mode', 'timed'), guideMinutes: 25, guideBy: get('by', 'minutes'), guideWarmup: !!P.get('on'), guideCooldown: false, guideShuffle: false, musicApp: get('music', 'none') });
+const plugin = { app, settings, manifest: { id: 'gym-app' }, saveSettings: async () => {}, forEachView() {} };
+const contentEl = document.getElementById('view');
+contentEl.addClass = c => contentEl.classList.add(c); contentEl.empty = () => { contentEl.textContent = ''; };
+
+const ex = (name, fm) => ({ name, body: '', fm: Object.assign({ unit: 'reps', type: 'strength', muscles: ['core'], equipment: 'bodyweight' }, fm), file: { path: `Gym/Exercises/${name}.md` } });
+const plan = (name, fm, body) => ({ name, fm, file: { path: `Gym/Plans/${name}.md` }, model: C.parsePlanBody(body) });
+const moves = '- Goblet squat | 4 x 8\n- Step-up | 3 x 10\n- Pallof press | 3 x 12\n- Side plank | 3 x 30s\n- Calf raise | 3 x 15\n';
+const data = { profile: { fm: {}, body: '' }, body: [], present: true, unreadable: 0, unreadablePaths: [], duplicateExercises: [], rootExists: true,
+  exercises: [ex('Goblet squat', { equipment: 'kettlebell', muscles: ['legs'] }), ex('Step-up', { equipment: 'bench', muscles: ['legs'] }), ex('Pallof press', { equipment: 'band' }), ex('Side plank', { unit: 'seconds' }), ex('Calf raise', { muscles: ['legs'] }),
+    ex('Push-ups', { muscles: ['chest'] }), ex('Straight-bar dips', { muscles: ['chest'], equipment: 'bar' }), ex('Run', { unit: 'km', type: 'cardio' }),
+    ex('Back Arm Rowing', { type: 'mobility' }), ex('Hip circles', { type: 'mobility' }), ex('Cat-cow', { type: 'mobility' }), ex('Leg swings', { type: 'mobility' }), ex('Calf Stretch', { type: 'mobility' }), ex('Child\'s pose', { type: 'mobility' }), ex('Supine twist', { type: 'mobility' })],
+  plans: [], workouts: [], goals: [] };
+const goal = (name, fm) => ({ name, fm: Object.assign({ direction: 'increase' }, fm), file: { path: `Gym/Goals/${name}.md`, stat: { ctime: 0 } } });
+const workout = (back, day, planName, rows, min) => ({ name: `${iso(back)} ${day || 'Freestyle'}`, fm: { date: iso(back), day, plan: planName, duration_min: min }, rows, pain: [], file: { path: `Gym/Workouts/${iso(back)} ${day}.md` } });
+const set = (exercise, n, v) => Object.assign({ exercise, set: n }, v);
+
+if (state !== 'empty') {
+  data.plans = [
+    plan('Functional Strength · Rehab-safe', { active: 'true' }, `## Squat, step & anti-twist (${weekday(1)})\n\n${moves}\n## Hinge, lunge & carry (${weekday(4)})\n\n${moves}\n## One move (sat)\n\n- Push-ups | 5 x 10\n\n## Long run (sun)\n\n- Run | 1 x 45 min\n\n## Nothing yet (${weekday(2)})\n`),
+    plan('Rehab · Lower back', { parallel: 'true', paused: state === 'paused' ? 'true' : '' }, `## Stage 1, Calm it down (any)\n\n- Cat-cow | 2 x 10\n- Side plank | 3 x 20s\n`),
+    plan('Rehab · Shoulder & upper back', { parallel: 'true', paused: state === 'paused' ? 'true' : '' }, `## Stage 1, Calm it down (any)\n\n- Back Arm Rowing | 2 x 10\n`),
+    plan('9 Foundations', { active: 'false' }, `## The Circuit (any)\n\n${moves}`),
+    plan('Arms · Biceps, triceps & grip', { active: 'false' }, `## Full session (any)\n\n${moves}`),
+    plan('Trail Base, Road to 15km', { active: 'false', favourite: 'true' }, `## Tempo run (sat)\n\n- Run | 1 x 25 min\n`),
+    plan('Rest and reset', { fallback: 'true' }, `## Rest day (any)\n\nWalk, stretch, sleep.\n`),
+  ];
+  if (state === 'nomain') data.plans = data.plans.filter(p => p.fm.parallel || p.fm.fallback);
+  if (state === 'many') {
+    data.plans[0] = plan('Functional Strength · Rehab-safe with progressive overload for the long season', { active: 'true' }, `## Squat, step, anti-rotation & unbelievably long finisher (${weekday(1)})\n\n${moves}`);
+    for (let i = 1; i <= 12; i++) data.plans.push(plan(`Another plan with quite a long name, number ${i}`, { active: 'false' }, `## Session ${i} (any)\n\n${moves}`));
+  }
+  data.goals = [
+    goal('20 push-ups challenge', { metric: 'exercise-reps', exercise: 'Push-ups', target: 20, challenge: 'weekly', started: iso(38) }),
+    goal('10 straight-bar dips', { metric: 'exercise-reps', exercise: 'Straight-bar dips', target: 10 }),
+    goal('Side plank for two minutes', { metric: 'exercise-duration', exercise: 'Side plank', target: 120, deadline: iso(-20) }),
+    goal('80 kg squat', { metric: 'exercise-weight', exercise: 'Goblet squat', target: 80 }),
+  ];
+  if (state === 'many') {
+    data.goals.push(goal('A goal with a name that goes on for a good while so it has to wrap', { metric: 'exercise-reps', exercise: 'Goblet squad', target: 1234, deadline: iso(12) }));
+    for (let i = 1; i <= 7; i++) data.goals.push(goal(`Extra goal ${i}`, { metric: 'exercise-reps', exercise: i % 2 ? 'Push-ups' : 'Calf raise', target: i % 3 ? 8 : 40 }));
+  }
+  const strength = (back, name) => workout(back, name, 'Functional Strength · Rehab-safe', [set('Goblet squat', 1, { reps: 8, weight_kg: 24 }), set('Goblet squat', 2, { reps: 8, weight_kg: 24 }), set('Side plank', 1, { seconds: 60 }), set('Calf raise', 1, { reps: 15 })], 41);
+  const gap = state === 'many' ? 21 : 0;
+  for (let b = 130; b > 24 + gap; b -= 3) data.workouts.push(strength(b, b % 2 ? 'Hinge, lunge & carry' : 'Squat, step & anti-twist'));
+  if (!gap) data.workouts.push(
+    workout(22, 'Rehab: a long day name that will not fit on one line', 'Rehab · Shoulder & upper back', [set('Back Arm Rowing', 1, { reps: 10 })], 12),
+    { name: `${iso(18)} 20 push-ups challenge`, fm: { date: iso(18), kind: 'challenge', day: '20 push-ups challenge' }, rows: [set('Push-ups', 1, { reps: 12 })], pain: [], file: { path: 'c' } },
+    workout(15, 'Straight-bar dips', '', [set('Straight-bar dips', 1, { reps: 15 }), set('Straight-bar dips', 2, { reps: 11 })], 9),
+    workout(11, 'Tempo run', 'Trail Base, Road to 15km', [set('Run', 1, { distance_km: 4.6, seconds: 1500 })], 25),
+    workout(5, 'Run', '', [set('Run', 1, { distance_km: 7.2, seconds: 2520 })], 42),
+    strength(4, 'Squat, step & anti-twist'),
+    workout(3, 'Run', '', [set('Run', 1, { seconds: 2160 })], ''));
+}
+
+(async () => {
+  const ctl = C.mountApp({ plugin, contentEl, registerEvent() {}, registerDomEvent() {} });
+  await ctl.start();
+  const ctx = window.__ctx = ctl.ctx;
+  const nil = async () => {};
+  ctx.reload = async () => { ctx.rerender(); };
+  for (const k of ['setFavourite', 'savePlan', 'saveGoal', 'trash']) if (ctx.io) ctx.io[k] = nil;
+  ctx.data = data; ctx.loadError = null;
+  ctx.rerender();
+  if (state === 'draft') ctx.state.logDraft = { date: iso(0), plan: 'Lunch Circuit · 30 Minutes', day: 'Lunch Circuit', entries: [], startedAt: Date.now() };
+  const page = get('page', 'dashboard'), main = data.plans[0];
+  if (page === 'setup') { ctx.state.setup = { plan: main.name, day: main.model.days[+get('day', 0)].name, dayIndex: +get('day', 0) }; ctx.nav('setup'); }
+  else if (page === 'picker') { ctx.nav('dashboard'); const b = [...contentEl.querySelectorAll('button')].find(b => /Choose another/.test(b.textContent)); if (b) b.click(); }
+  else ctx.nav(page, P.get('open') ? { session: data.workouts[data.workouts.length - 1].name } : {});
+  window.__up = true;
+})();
+</script>
+</body></html>

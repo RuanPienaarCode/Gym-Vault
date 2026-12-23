@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gym Vault home: five more screens</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--foreground,#171717);background:var(--background,#fff)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.sw button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:var(--radius,8px);border:1px solid var(--border,#ddd);background:var(--background,#fff);color:var(--foreground,#171717);cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px 24px;align-items:start}
+.opt{max-width:390px;width:100%}
+.opt h2{font-size:18px;margin:0 0 4px}.opt>p{font-size:14px;line-height:1.45;margin:0 0 14px;color:var(--muted-foreground,#666);min-height:3.9em}
+/* phone: the app's own dark Apex palette */
+.ph{--bg:#0a0b0d;--sf:#16191d;--ln:#262b31;--ink:#f2f4f5;--dim:#aeb5bd;--lime:#c3f04a;--amb:#f2b53c;--dk:#0a0b0d;background:var(--bg);color:var(--ink);border-radius:28px;overflow:hidden;font:400 17px/1.5 -apple-system,system-ui,sans-serif;padding:28px 0 32px}
+.ph *{box-sizing:border-box}.ph p,.ph h3{margin:0}
+.in{padding-left:20px;padding-right:20px}
+.d{font-family:'Barlow Condensed','Avenir Next Condensed',Impact,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;line-height:.95}
+.k{font-size:14px;font-weight:600;color:var(--dim);line-height:1.4}.k.l{color:var(--lime)}
+.dim{color:var(--dim)}
+.go,.gh{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:12px;width:calc(100% - 12px);margin:0 6px;min-height:64px;border:0;background:none;color:var(--dk);font:italic 800 25px/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.go::before,.gh::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--lime);transform:skewX(-10deg)}
+.gh{color:var(--ink);min-height:56px;font-size:21px}.gh::before{background:none;border:1.5px solid #59626c}
+.txt{display:flex;justify-content:space-between;gap:16px}.txt span{min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--dim)}
+.plan{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;font-size:16px;font-weight:600;color:var(--lime)}
+svg{flex:none;display:block}
+.bar{height:12px;background:#262b31;transform:skewX(-10deg)}.bar i{display:block;height:100%;width:97%;background:var(--lime)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.week div{background:#1a1e23;text-align:center;padding:10px 0;font-size:15px;font-weight:700;color:var(--dim);line-height:1.35}.week b{display:block;min-height:1.35em;color:var(--ink)}.week .t{outline:2px solid var(--lime);color:var(--lime)}
+.hex{position:relative;display:grid;place-items:center}.hex svg{position:absolute;inset:0;width:100%;height:100%}.hex b{position:relative}
+.out{color:transparent;-webkit-text-stroke:1.5px var(--lime)}
+
+.opt h2{font-size:17px}.opt>p{min-height:4.4em}
+.ps{margin-top:-28px;padding:36px 20px;background:var(--lime);color:#0a0b0d}.ps .t{margin:32px 0 18px}.ps .date{font-size:15px;font-weight:600}
+.ps .go{color:var(--lime)}.ps .go::before{background:#0a0b0d}
+.ps.q{background:linear-gradient(160deg,#1d2228,#0e1013);color:var(--ink)}.ps.q .date{color:var(--dim)}.ps.q .go{color:#0a0b0d}.ps.q .go::before{background:var(--lime)}
+details{border-bottom:1px solid var(--ln)}summary{display:flex;justify-content:space-between;align-items:center;min-height:64px;font-size:17px;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details[open] summary svg{transform:rotate(180deg)}
+li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--ln);font-size:16px;line-height:1.35}li b{white-space:nowrap;color:var(--lime);font-weight:600}ul{margin:0;padding:0 0 8px;list-style:none}
+.nx{padding:32px 0 16px}.nx h3{font-size:32px;margin:8px 0 20px}
+
+.ph{padding-bottom:0}.ph .in{padding-bottom:32px}
+.h{font-size:52px;margin:0}
+.srch{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;background:var(--sf);border:1.5px solid #59626c;color:var(--dim);font-size:17px}
+.sec{font-size:15px;font-weight:600;color:var(--dim);margin:36px 0 4px!important}
+.rw{display:flex;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid var(--ln)}.rw>div:first-child{flex:1;min-width:0}
+.rw h3{font-size:26px;line-height:1.02}.rw p{margin-top:6px;font-size:16px;color:var(--dim);line-height:1.4}
+.pb{position:relative;isolation:isolate;width:56px;height:48px;display:grid;place-items:center;color:var(--lime);flex:none}.pb::before{content:"";position:absolute;inset:0;z-index:-1;background:#20252b;transform:skewX(-10deg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;margin:0 5px}.seg span{position:relative;isolation:isolate;display:grid;place-items:center;height:52px;font:italic 800 20px/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase}.seg span::before{content:"";position:absolute;inset:0;z-index:-1;background:#20252b;transform:skewX(-10deg)}.seg .on{color:#0a0b0d}.seg .on::before{background:var(--lime)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .gh{min-height:52px}
+.swt{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--dim)}.swt i{width:52px;height:30px;border:2px solid #7b858f;border-radius:15px;position:relative}.swt i::before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;left:3px;top:3px;background:var(--dim)}
+.swt.y{color:var(--lime)}.swt.y i{background:var(--lime);border-color:var(--lime)}.swt.y i::before{left:25px;background:#0a0b0d}
+.heat{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}.heat i{aspect-ratio:1;background:#20252b}.heat .y{background:var(--lime)}.heat .n{outline:2px solid #fff}.heat .f{background:none;border:1px dashed #3b424a}
+.card{background:var(--sf);border:1px solid var(--ln);padding:24px 20px;margin-top:16px}
+.lk{display:flex;justify-content:space-between;margin-top:12px}.lk span{min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--dim)}
+</style></head><body><div class="row" id="R"></div>
+<script>
+const ar='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>';
+const sw='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 3-3 3 3M13 18H7a2 2 0 0 1-2-2V6M22 15l-3 3-3-3M11 6h6a2 2 0 0 1 2 2v10"/></svg>';
+const hex=(n,s,c)=>`<span class="hex d" style="width:${s}px;height:${s*1.12}px;font-size:${s*.5}px;color:${c}"><svg viewBox="0 0 50 56" fill="none" stroke="${c}" stroke-width="4"><path d="M25 3 47 15.5v25L25 53 3 40.5v-25z"/></svg><b>${n}</b></span>`;
+const L='var(--lime)',Y='var(--amb)';
+const go=t=>`<button class="go" type="button">${t}${ar}</button>`,gh=t=>`<button class="gh" type="button">${t}</button>`;
+
+const plan=`<div class="plan"><span>Functional Strength · Rehab-safe</span>${sw}</div>`;
+const alt='<div class="txt"><span>Choose another</span><span>Log manually</span></div>';
+const dn='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const nb=t=>`<span style="white-space:nowrap">${t}</span>`;
+
+const pl='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg>';
+const ch='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#aeb5bd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>';
+const bk='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>';
+const xx='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+const mg='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>';
+const rw=(t,p,r)=>`<div class="rw"><div><h3 class="d">${t}</h3><p>${p}</p></div>${r}</div>`,P=`<span class="pb">${pl}</span>`;
+const srch=`<div class="srch">${mg}Search plans</div>`,sec=t=>`<p class="sec">${t}</p>`,H=t=>`<h3 class="d h">${t}</h3>`;
+const big=(k,t,s,x='')=>`<div class="ps" style="margin:24px 0 0;padding:28px 20px 32px"><p style="font-size:15px;font-weight:600">${k}</p><h3 class="d" style="font-size:42px;margin:12px 0 10px">${t}</h3><p style="margin-bottom:22px">${s}</p>${go('Start workout')}${x}</div>`;
+const SQ=`Squat, step<br>${nb('&amp; anti-twist')}`;
+const at={0:[1,5,7,10,11],1:[0,11,12],2:[3,5,7,8,10,12,13],3:[1,6,10],4:[0,1,3,4,6,7,8,9,11,14],5:[3,4,5,11,12,13,14],6:[1,4]};
+let heat='';for(let r=0;r<7;r++)for(let c=0;c<16;c++)heat+=`<i class="${at[r].includes(c)?'y':c==15&&r==2?'n':c==15&&r>2?'f':''}"></i>`;
+const day=(n,t,p)=>`<div class="rw"><div style="flex:0 0 48px"><b class="d" style="font-size:30px">${n}</b><p style="margin:2px 0 0;font-size:14px">Dec</p></div><div style="flex:1"><h3 class="d">${t}</h3><p>${p}</p></div>${ch}</div>`;
+const goal=(t,p,n,of,w,x,l)=>`<div class="card"><h3 class="d" style="font-size:30px">${t}</h3><p class="dim" style="font-size:16px;margin-top:8px">${p}</p><p style="margin:18px 0 12px"><b class="d" style="font-size:44px;color:var(--lime)">${n}</b> <span style="font-size:18px">of ${of}</span></p><div class="bar"><i style="width:${w}%"></i></div>${x}<div class="lk"><span>Open note</span><span>Edit</span><span>Delete</span></div></div>`;
+const ex=(t,p,y)=>`<div class="rw"><div><p style="margin:0;color:var(--ink);font-size:18px;font-weight:600">${t}</p><p style="margin-top:4px">${p}</p></div><span class="swt ${y?'y':''}">${y?'On':'Off'}<i></i></span></div>`;
+const S=[
+['1. Choose another workout','The next workout is the one bright card. The rest is a clean list. The search box is back to one line.',
+`<div class="in" style="padding-bottom:0"><div style="display:flex;justify-content:space-between;align-items:start;gap:16px;margin-bottom:24px"><h3 class="d" style="font-size:40px">Choose<br>a workout</h3><span class="pb" style="color:var(--ink)">${xx}</span></div>${srch}</div>${big('Next up on Thursday',SQ,'Functional Strength · Rehab-safe')}<div class="in">${sec('Also in use')}${rw('Rehab · Lower back','Stage 1, Calm it down',P)}${rw('Rehab · Shoulder &amp; upper back','Stage 1, Calm it down',P)}${sec('Other plans')}${rw('9 Foundations','The Circuit',P)}${rw('Arms · Biceps, triceps &amp; grip','Full session',P)}</div>`],
+['2. Workout setup','The time is the hero. The slider lines up, and each switch says On or Off.',
+`<div class="in"><div style="margin-bottom:24px"><span class="pb" style="color:var(--ink);margin-left:4px">${bk}</span></div><p class="k">Functional Strength · Rehab-safe</p><h3 class="d" style="font-size:44px;margin:10px 0 28px">${SQ}</h3><div class="seg"><span>Reps</span><span class="on">Timed circuit</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:40px 5px 24px"><span class="pb d" style="width:76px;height:76px;font-size:40px;color:var(--ink)">−</span><div style="text-align:center"><b class="d" style="font-size:112px;line-height:.85;display:block">25</b></div><span class="pb d" style="width:76px;height:76px;font-size:40px;color:var(--ink)">+</span></div>
+<div style="height:28px;position:relative;margin-bottom:24px"><div style="position:absolute;top:11px;left:0;right:0;height:6px;background:#3b424a"></div><div style="position:absolute;top:11px;left:0;width:25%;height:6px;background:var(--lime)"></div><div style="position:absolute;top:0;left:calc(25% - 14px);width:28px;height:28px;border-radius:50%;background:#f2f4f5"></div></div>
+<div class="seg"><span class="on">Minutes</span><span>Rounds</span></div>
+${sec('Extras, not logged')}${ex('Warm-up','4 moves, starting with Back Arm Rowing',1)}${ex('Cool-down','3 moves, starting with Calf Stretch',0)}${ex('Shuffle','Mix the order of the exercises',0)}</div>
+<div class="in" style="border-top:1px solid var(--ln);padding-top:20px;padding-bottom:28px"><p style="text-align:center;font-weight:600;margin-bottom:14px">5 rounds, 32 intervals</p>${go('Start 25 minutes')}</div>`],
+['3. History','The streak and calendar form one full-width block. Long names wrap instead of being cut off.',
+`<div class="in">${H('History')}<p class="dim" style="margin:12px 0 32px">380 sessions and 3 challenge goes</p><div style="display:flex;align-items:end;gap:14px;margin-bottom:22px"><b class="d" style="font-size:84px;line-height:.8;color:var(--amb)">12</b><p style="font-size:18px;font-weight:600;line-height:1.25">week<br>streak</p></div><div class="heat">${heat}</div><p class="k" style="margin:12px 0 28px">Last 16 weeks</p><div class="two">${gh('Records')}${gh('Log past')}</div>${sec('December 2026')}${day(19,'Run','36 min')}${day(18,'Run','42 min')}${day(12,'Tempo run','25 min<br>Trail Base, Road to 15km')}</div>`],
+['4. Goals','Goals you are still working on come first. Reached goals move below. Every card uses the full width.',
+`<div class="in">${H('Goals')}<div class="two" style="margin-top:24px"><button class="go" style="min-height:52px;font-size:21px">New goal</button>${gh('Challenge')}</div>${sec('In progress')}${goal('20 push-ups challenge','Best push-ups in a set',12,20,60,`<div style="margin-top:22px">${gh('Start')}</div>`)}${sec('Reached')}${goal('25 push-ups challenge','Week 6. Goal reached, keep beating it.',25,25,100,`<div style="margin-top:22px">${gh('Start')}</div>`)}${goal('10 straight-bar dips','Best dips in a set',15,10,100,'')}</div>`],
+['5. Training plans','Your main plan is the bright card. Search gets its own line, and add-ons become simple rows.',
+`<div class="in" style="padding-bottom:0">${H('Training<br>plans')}<div style="margin-top:24px">${srch}</div></div>${big('Main plan, next on Thursday',SQ,'Functional Strength · Rehab-safe','<p style="text-align:center;font-weight:600;padding-top:18px">Log manually</p>')}<div class="in">${sec('Add-ons, any day')}${rw('Rehab · Lower back','Stage 1, Calm it down',P)}${rw('Rehab · Shoulder &amp; upper back','Stage 1, Calm it down',P)}${sec('Add more')}${rw('Build a workout','Pick exercises, set each dose, then save it as a day or run it once.',ch)}<div class="two" style="margin-top:24px">${gh('Browse')}${gh('New plan')}</div></div>`]];
+document.getElementById('R').innerHTML=S.map(d=>`<section class="opt"><h2>${d[0]}</h2><p>${d[1]}</p><div class="ph">${d[2]}</div></section>`).join('');
+</script></body></html>
