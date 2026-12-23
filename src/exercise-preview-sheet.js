@@ -3,15 +3,16 @@
 
    A bottom sheet (an Obsidian Modal wearing .gv-sheet, the way the filter sheet does) so the list, its scroll
    position and the search stay exactly where they were underneath. It shows:
-     - the exercise's own pictures, the first two frames side by side (start and finish) when it has them;
+     - its moving clip and nothing else, when it has one (exercise-clip-ui.js; never for an exercise with the user's own
+       picture or a Muscle Map, exercise-clips.js clipFor). Its photos only when the clip cannot be had;
+     - otherwise the exercise's pictures, the first two frames side by side (start and finish) when it has them;
      - otherwise its Muscle Map, when the exercise is one of the moves the plugin can draw;
-     - otherwise its moving clip, when it has one (exercise-clip-ui.js);
      - otherwise a plain "No pictures yet";
    the name, the one grey line the row shows, and ONE button, "Open exercise", that goes to the exercise page (where
    Edit, Note, the bests and the how-to live). Nothing here writes anything.
 
    The Muscle Map is mounted when the sheet opens and stopped when it closes, so a closed sheet never leaves the
-   animation clock running. Frames are not auto-played, so reduced motion is respected without asking. */
+   animation clock running. Photos are not auto-played, and the clip and the map ask autoPlayMedia, so reduced motion is respected. */
 
 const { Modal } = require('obsidian');
 const { el, ico, focusOpener, restoreFocus } = require('./dom');
@@ -67,6 +68,8 @@ class ExercisePreviewSheet extends Modal {
   fill(body) {
     const { ctx, ex, resolve } = this.o;
     const frames = thumb.frames(ctx, ex, resolve).slice(0, 2);
+    this.stopMap = this.mountClip(body, frames);
+    if (this.stopMap) return;
     if (frames.length) {
       const row = el('div', { class: 'gv-pv-frames' });
       let alive = frames.length;
@@ -83,10 +86,7 @@ class ExercisePreviewSheet extends Modal {
       body.append(row);
       return;
     }
-    const map = this.mountMap(body);
-    if (map) return;
-    this.stopMap = this.mountClip(body);
-    if (this.stopMap) return;
+    if (this.mountMap(body)) return;
     body.append(el('p', { class: 'gv-pv-none' }, 'No pictures yet.'));
   }
 
@@ -119,8 +119,8 @@ class ExercisePreviewSheet extends Modal {
   }
 
   /* Required at call time, as the map is. */
-  mountClip(body) {
-    try { return require('./exercise-clip-ui').previewClip(this.o.ctx, this.o.ex, body); } catch (e) { console.error('gym-vault preview clip', e); return null; }
+  mountClip(body, frames) {
+    try { return require('./exercise-clip-ui').previewClip(this.o.ctx, this.o.ex, body, frames); } catch (e) { console.error('gym-vault preview clip', e); return null; }
   }
 
   onClose() {

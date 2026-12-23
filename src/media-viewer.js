@@ -32,8 +32,8 @@ const { QUIET_CLASS, quietMotionOn } = require('./quiet-motion');
    A MOVING CLIP (exercise-clip-player.js) takes the map's place for an exercise
    that has one: the same switch, called "Movement", and the same controls, which
    step its frames. It stays on the photos' dark mat and is always the dark clip.
-   Until it can be drawn this IS the photo viewer (mode 'photos' with the clip
-   waiting in mapStop), and it stays so if the clip cannot be had.
+   Until it can be drawn the mat is empty: no photo shows unless "Photos" is
+   tapped, or the clip cannot be had, and then this is the photo viewer.
 
    PINCH ZOOM: nothing here implements it. The stage declares
    `touch-action: pan-y pinch-zoom` (styles.css) so the browser's own zoom is not
@@ -183,10 +183,9 @@ class MediaViewerModal extends Modal {
     this._stopMap();
     if (this.mapHost) clear(this.mapHost);
     this.playing = false;
-    this.stage.classList.remove('gv-mv-is-clip');
+    this.stage.classList.toggle('gv-mv-is-clip', mode === 'map' && this.isClip);
     this.stage.classList.toggle('gv-mv-is-map', mode === 'map' && !this.isClip);
     if (mode === 'map' && this.isClip) {
-      this.mode = 'photos';
       this._startClip();
     } else if (mode === 'map') {
       if (!this._startMap()) { this.mode = 'photos'; this.stage.classList.remove('gv-mv-is-map'); }
@@ -196,7 +195,7 @@ class MediaViewerModal extends Modal {
   }
 
   _setMode(mode) {
-    if (this.closed || mode === this.mode || this._waiting()) return;
+    if (this.closed || mode === this.mode) return;
     this._enter(mode);
   }
 
@@ -225,30 +224,27 @@ class MediaViewerModal extends Modal {
     this.mapStop = mountClip(this.mapHost, {
       plugin: this.map.plugin, clip: this.map.clip, name: this.name, theme: 'dark', exclusive: true,
       autoPlay: autoPlayMedia(this.settings, prefersReducedMotion()),
-      onReady: () => {
-        this._stopTimer();
-        this.playing = false;
-        this.mode = 'map';
-        this.stage.classList.add('gv-mv-is-clip');
-        this._sync();
-      },
+      onReady: () => this._sync(),
       onFail: () => this._clipFailed(),
     });
   }
 
-  /* The photos are up and the clip is on its way. */
-  _waiting() { return this.isClip && this.mode === 'photos' && !!this.mapStop; }
+  /* The clip is on its way: there is nothing to play or step yet. */
+  _loading() { return this.isClip && !!this.mapStop && !this.mapStop.isReady(); }
 
   /* No clip after all: the photos, with nothing to switch to; or the line that says so. */
   _clipFailed() {
     if (this.closed) return;
-    if (this.modeBtn) { this.modeBtn.remove(); this.modeBtn = null; }
-    if (this.mode === 'photos') { this._stopMap(); this._sync(); } else this._enter('photos');
+    if (this.modeBtn) {
+      if (document.activeElement === this.modeBtn) this.modalEl.focus();   // a button that goes would take the keys with it
+      this.modeBtn.remove(); this.modeBtn = null;
+    }
+    this._enter('photos');
   }
 
-  /* The line for "nothing to show": on the photos, with none left and no clip coming. */
+  /* The line for "nothing to show": on the photos, with none left. */
   _syncMissing() {
-    const none = this.mode === 'photos' && !this.mapStop && this._live() <= 0;
+    const none = this.mode === 'photos' && this._live() <= 0;
     if (none === !!this.missing) return;
     this.stage.classList.toggle('gv-mv-stage-empty', none);
     if (none) {
@@ -295,7 +291,7 @@ class MediaViewerModal extends Modal {
   _step(dir) {
     if (this.closed) return;
     if (this.mode === 'map') {
-      if (this.mapStop) this.mapStop.step(dir === 'prev' ? -1 : 1);
+      if (this.mapStop && !this._loading()) this.mapStop.step(dir === 'prev' ? -1 : 1);
       this._sync();
       return;
     }
@@ -331,9 +327,6 @@ class MediaViewerModal extends Modal {
     if (!this.tagEl) return;
     this._syncMissing();
     if (this.modeBtn) {
-      const wait = this._waiting();
-      if (wait && document.activeElement === this.modeBtn) this.modalEl.focus();   // a greyed button would swallow the keys
-      this.modeBtn.disabled = wait;
       clear(this.modeBtn);
       const toPhotos = this.mode === 'map';
       this.modeBtn.append(ico(toPhotos ? 'image' : 'person-standing'), el('span', {}, toPhotos ? 'Photos' : this.isClip ? 'Movement' : 'Muscle map'));
@@ -343,7 +336,7 @@ class MediaViewerModal extends Modal {
       const on = !!(this.mapStop && this.mapStop.isPlaying());
       this.tagEl.textContent = this.isClip ? 'Movement' : 'Muscle map';
       this.posEl.textContent = '';
-      this.prevBtn.disabled = this.nextBtn.disabled = this.playBtn.disabled = !this.mapStop;
+      this.prevBtn.disabled = this.nextBtn.disabled = this.playBtn.disabled = !this.mapStop || this._loading();
       this.prevBtn.setAttribute('aria-label', this.isClip ? 'Previous frame' : 'Previous pose');
       this.nextBtn.setAttribute('aria-label', this.isClip ? 'Next frame' : 'Next pose');
       clear(this.playBtn);

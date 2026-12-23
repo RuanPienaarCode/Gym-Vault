@@ -6,7 +6,7 @@ const path = require('node:path');
 const X = require('./clip-harness.js');
 const { H, net, imgs, drawn, see, theme, showWindow, settle, check } = X;
 const C = require(path.join(H.SRC, 'exercise-clips'));
-const { mountClip } = require(path.join(H.SRC, 'exercise-clip-player'));
+const { mountClip, PATIENCE_MS } = require(path.join(H.SRC, 'exercise-clip-player'));
 
 const bug = C.clipNamed('Dead Bug'), bridge = C.clipNamed('Side Plank'), walk = C.clipNamed("Farmer's Carry");
 const make = (clip, extra) => {
@@ -112,6 +112,57 @@ check('P10 offline: it says so once, and draws nothing', async () => {
   const m = make(bug); see(); await settle(); see(false); see(); await settle();
   assert.strictEqual(m.log.fail, 1); assert.strictEqual(m.log.ready, 0); assert.strictEqual(canvas(m), null);
   assert.strictEqual(H.timers.size, 0);
+});
+
+check('P10b no answer at all: it gives up once, keeps the late sheet for next time, and does not wait when nobody is looking', async () => {
+  net.mode = 'wait';
+  const m = make(bug); H.advance(PATIENCE_MS * 2); assert.strictEqual(m.log.fail, 0, 'off screen nothing was asked for');
+  see(); await settle(); H.advance(PATIENCE_MS - 1); assert.strictEqual(m.log.fail, 0);
+  H.advance(1); assert.strictEqual(m.log.fail, 1); assert.strictEqual(H.timers.size, 0);
+  net.waiting[0](); await settle(); assert.strictEqual(m.log.ready, 0, 'it does not take the photo away again'); assert.strictEqual(imgs.live.length, 0);
+  const n = make(bug, { plugin: m.o.plugin }); see(); await settle(); assert.strictEqual(n.log.ready, 1); assert.strictEqual(net.asked.length, 1); n.stop();
+  /* a sheet that came while the card was scrolled away is no failure */
+  const p = make(bridge); see(); await settle(); see(false); net.waiting[1](); await settle(); H.advance(PATIENCE_MS * 2);
+  assert.strictEqual(p.log.fail, 0); see(); await settle(); assert.strictEqual(p.log.ready, 1); p.stop();
+});
+
+check('P10c only time spent looking counts, a page redrawn meanwhile does not start it again, and a stuck download is asked for again', async () => {
+  net.mode = 'wait';
+  const m = make(bug); see(); await settle(); H.advance(PATIENCE_MS - 1000);
+  for (const [away, back] of [[() => see(false), () => see()], [() => showWindow(false), () => showWindow(true)]]) {
+    away(); H.advance(PATIENCE_MS * 3); await settle(); assert.strictEqual(m.log.fail, 0, 'nobody is looking'); back(); await settle();
+  }
+  H.advance(999); assert.strictEqual(m.log.fail, 0); H.advance(1); assert.strictEqual(m.log.fail, 1); m.stop();
+  require(path.join(H.SRC, 'exercise-clip-store')).forgetFailures();
+  const clock = {}; let a = make(bug, { clock, plugin: m.o.plugin }); see(); await settle();
+  assert.strictEqual(net.asked.length, 2, 'a new try, not the stuck one');
+  for (let i = 0; i < 2; i++) { H.advance(4000); a.stop(); a = make(bug, { clock, plugin: m.o.plugin }); see(); await settle(); }
+  H.advance(PATIENCE_MS - 8001); assert.strictEqual(a.log.fail, 0); H.advance(1); assert.strictEqual(a.log.fail, 1); a.stop();
+  /* the other theme's sheet is another download, with its own time */
+  const t = make(walk); see(); await settle(); H.advance(PATIENCE_MS - 1); theme(false); await settle();
+  H.advance(PATIENCE_MS - 1); assert.strictEqual(t.log.fail, 0); H.advance(1); assert.strictEqual(t.log.fail, 1); t.stop();
+  net.waiting.forEach(f => f()); await settle(); assert.strictEqual(imgs.live.length, 0);
+});
+
+check('P10d a download that failed late does not leave the next try short of time', async () => {
+  const S = require(path.join(H.SRC, 'exercise-clip-store')), clock = {};
+  net.mode = 'wait'; const m = make(bug, { clock }); see(); await settle(); H.advance(PATIENCE_MS - 1000);
+  net.mode = 'fail'; net.waiting.shift()(); await settle(); assert.strictEqual(m.log.fail, 1); m.stop(); S.forgetFailures();
+  net.mode = 'wait'; const n = make(bug, { clock, plugin: m.o.plugin }); see(); await settle(); H.advance(PATIENCE_MS - 1);
+  assert.strictEqual(n.log.fail, 0); net.waiting.shift()(); await settle(); assert.strictEqual(n.log.ready, 1); n.stop();
+});
+
+check('P10e a given-up download that fails, or lands, after a newer one was kept does not hide the clip', async () => {
+  const S = require(path.join(H.SRC, 'exercise-clip-store')), sheet = C.sheetFor(bug, {}, 'dark');
+  for (const late of ['fail', 'ok']) {
+    const plugin = { app: { vault: X.vault() }, settings: {} }, create = plugin.app.vault.createBinary;
+    plugin.app.vault.createBinary = async (p, b) => { if (plugin.app.vault.files.has(p)) throw new Error('File already exists.'); return create(p, b); };
+    net.mode = 'wait'; net.waiting.length = 0;
+    const old = S.fetchSheet(plugin, sheet); await settle(); S.giveUpOn(plugin, sheet); S.forgetFailures();
+    if (late === 'fail') { net.mode = 'ok'; await S.fetchSheet(plugin, sheet); net.mode = 'fail'; net.waiting[0](); assert.ok(await old); }
+    else { const b = S.fetchSheet(plugin, sheet); await settle(); net.waiting.forEach(f => f()); assert.ok(await old); assert.ok(await b); }
+    assert.ok(S.keptSheet(plugin, sheet)); assert.strictEqual(S.recentlyFailed(plugin, sheet), false, late);
+  }
 });
 
 check('P11 a stored sheet that will not decode, or has the wrong shape, is fetched once more, then given up', async () => {
