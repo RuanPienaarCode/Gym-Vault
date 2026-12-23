@@ -108,6 +108,17 @@ function loggedName(p, w) {
   return label ? label.word : name || 'Freestyle session';
 }
 
+/* Is today's main workout itself done? The one rule for the phone poster and for the Start button every other Today draws
+   (page-dashboard.js): its own session is logged (`mine`), or another plan's log did all of it (`covered`). A run, another
+   plan or a blank session does not finish it. `t` = { plan, day }; `logged` = today's sessions. */
+const loggedOn = (ctx, today) => sessionsOf(ctx.data.workouts).filter(w => workoutDate(w) === today);
+const isLogOf = (w, t) => sameName(w.fm && w.fm.day, t.day.name) && (!w.fm.plan || sameName(w.fm.plan, t.plan.name));
+function workoutDone(ctx, t, logged) {
+  const covered = isRestDay(t.day) ? { all: false, text: '' } : coveredToday(ctx, t.plan, t.day);
+  const mine = logged.some(w => isLogOf(w, t));
+  return { mine, covered, own: mine || covered.all };
+}
+
 /* page-dashboard.render's own figures and builders arrive in `p` (see the call there). */
 function render(ctx, root, p) {
   const { today, todays, streak, plan, mains } = p;
@@ -120,12 +131,9 @@ function render(ctx, root, p) {
 
   /* What was logged today. `done` = the day has its session, as Today always counted it, except that a session of one
      of the OTHER plans' days does not finish the main one; `own` = that session was today's workout itself. */
-  const logged = sessionsOf(ctx.data.workouts).filter(w => workoutDate(w) === today);
-  const isLogOf = (w, t) => sameName(w.fm && w.fm.day, t.day.name) && (!w.fm.plan || sameName(w.fm.plan, t.plan.name));
+  const logged = loggedOn(ctx, today);
   const rest = !main || isRestDay(main.day);
-  const covered = main && !rest ? coveredToday(ctx, main.plan, main.day) : { all: false, text: '' };
-  const mine = !!main && logged.some(w => isLogOf(w, main));
-  const own = mine || covered.all;
+  const { mine, covered, own } = main ? workoutDone(ctx, main, logged) : { mine: false, covered: { all: false, text: '' }, own: false };
   const other = logged.filter(w => !extras.some(x => isLogOf(w, x))).pop();
   const done = own || !!other;
   const next = p.next;
@@ -149,7 +157,8 @@ function render(ctx, root, p) {
     const ladder = p.ladderToday(ctx, main);
     poster = done
       ? { title: 'Workout', out: 'done', lead: own ? name : loggedName(p, other), status: mine || !own ? 'Logged for today. Nice work.' : `${covered.text}.`,
-        button: ghostButton('Log another session', mine ? start(main) : () => ctx.startLog(plan, null)) }
+        /* A blank session, not this workout again (Ruan, 23 Dec 2026), and no plan on it: it is not part of one. */
+        button: ghostButton('Log another session', () => ctx.startLog(null, null)) }
       : { bright: true, title: name, lead: label ? `Workout ${label.token}` : ladder ? p.ladderText(ctx, ladder) : '',
         status: `${countLabel(main.day.items.length, 'exercise')}, about ${minutes(main)} minutes.`,
         button: goButton('Start workout', start(main)) };
@@ -228,4 +237,4 @@ function render(ctx, root, p) {
   root.append(page);
 }
 
-module.exports = { render, usesPhoneHome, draftTitle, titleFit, titleWords, streakNode, goButton, ghostButton, textButton };
+module.exports = { render, usesPhoneHome, loggedOn, workoutDone, draftTitle, titleFit, titleWords, streakNode, goButton, ghostButton, textButton };

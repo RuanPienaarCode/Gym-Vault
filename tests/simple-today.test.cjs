@@ -142,7 +142,7 @@ check('S4 every other style keeps the full hero', () => {
 });
 
 check('S5 done today still says so; a rest day folds its list too', () => {
-  const done = render({ settings: calm, workouts: [{ name: TODAY, fm: { date: TODAY }, rows: [{ exercise: 'Row', reps: '8' }] }] });
+  const done = render({ settings: calm, workouts: [{ name: TODAY, fm: { date: TODAY, day: 'Upper · Push & Pull' }, rows: [{ exercise: 'Row', reps: '8' }] }] });
   assert.strictEqual(txt(first(done.root, 'gv-hero-sub')), 'Logged for today — nice work.');
   const rest = render({ settings: calm, day: { name: 'Rest & recovery', weekday: 'mon', notes: [], items: [{ exercise: 'Walk', sets: null, target: '20 min' }] } });
   const d = byTag(first(rest.root, 'gv-hero'), 'details')[0];

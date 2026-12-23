@@ -252,7 +252,6 @@ function render(ctx, root) {
   /* Strength AND running: daysOn merges the active plan with every
      parallel one, so a run day shows up beside the lifting. */
   const todays = ctx.daysOn(todayKeyName);
-  const doneToday = sessionDays.includes(today);
   const trained = data.workouts.filter(w => !isPainOnly(w));
   const last = trained.length ? trained[trained.length - 1] : null;
   /* The day, via the one rule — a note whose date this app cannot read shows
@@ -405,6 +404,9 @@ function render(ctx, root) {
     if (simple) { const more = todayMore(ctx, [list]); if (more) afterHead.push(more); }
   } else if (todays.length) {
     const { plan: dayPlan, day } = todays[0];
+    /* This workout, not "anything logged today": another session leaves its Start alone. The phone home uses the same rule for the
+       workout itself; after a session from outside today's plans its poster says done and offers this workout in a block below. */
+    const { own: doneToday, covered } = phoneHome.workoutDone(ctx, todays[0], phoneHome.loggedOn(ctx, today));
     const setsTotal = day.items.reduce((n, it) => n + itemSets(it), 0);
     addTitle(day.name, true);
     const minutes = estMinutes(day);
@@ -419,7 +421,7 @@ function render(ctx, root) {
         : prose || `${countLabel(day.items.length, 'exercise')} on the plan.`);
 
     /* Another plan's log did some of this today (overlap.js). */
-    const already = coveredToday(ctx, dayPlan, day).text;
+    const already = covered.text;
     if (already) afterHead.push(el('p', { class: 'gv-both-done' }, ico('check'), el('span', {}, already)));
 
     if (!simple) afterHead.push(ticker());
@@ -445,7 +447,8 @@ function render(ctx, root) {
     const copy = startCopy(settings.skin, doneToday);
     slab.append(el('button', {
       class: 'gv-btn-go', type: 'button',
-      onclick: () => ctx.start(dayPlan, day),
+      /* "Log another session" is a blank one, not this workout again (Ruan, 23 Dec 2026); page-home.js does the same. */
+      onclick: () => (doneToday ? ctx.startLog(null, null) : ctx.start(dayPlan, day)),
     }, goLabel(copy.label), copy.arrow ? ico('arrow-right', 'gv-go-arrow') : ''));
     afterHead.push(slab);
     /* Start opens what Settings → Start opens says (Guided unless changed);
