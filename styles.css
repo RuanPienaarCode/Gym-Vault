@@ -889,23 +889,28 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 .gv-hero-badge, .gv-week-head, .gv-records-count { display: none; }
 .gv-slot-level:empty, .gv-slot-quest:empty, .gv-slot-xp-chip:empty { display: none; }
 .gv-rx { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--gv-line); }
+/* A long dose wraps, under the name when there is no room beside it: neither runs off the row nor breaks a word of the name. */
 .gv-rx li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 14px;
+  gap: 2px 14px;
   align-items: baseline;
   padding: 7px 0;
   border-bottom: 1px solid var(--gv-line);
   font-size: var(--gv-fs-15);
   font-weight: 600;
 }
+.gv-rx li > span { flex: 1 1 0; max-width: 100%; overflow-wrap: break-word; }
 .gv-rx b {
+  max-width: 100%;
+  margin-left: auto;
   font-family: var(--gv-display);
   font-weight: 400;
   font-size: var(--gv-fs-15);
   letter-spacing: 0.02em;
+  text-align: right;
   color: var(--gv-lime-deep);
-  white-space: nowrap;
 }
 .theme-dark .gv-app .gv-rx b { color: var(--gv-lime); }
 
@@ -8866,6 +8871,12 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
   font-size: var(--gv-fs-15);
   font-weight: 700;
 }
+/* A long dose or a long word in the name (page-plans.js, LONG): the pill sits beside the name while the name's longest word
+   still fits, else on its own line. min-width: auto is that longest word, capped by the max-width. */
+.gv-app .gv-day-item.gv-plan-ex.is-long { flex-wrap: wrap; row-gap: var(--gv-sp-4); }
+.gv-app .gv-plan-ex.is-long .gv-plan-ex-main { min-width: auto; max-width: calc(100% - 56px - var(--gv-sp-12)); }
+.gv-app .gv-plan-ex.is-long .gv-plan-ex-sub { overflow-wrap: break-word; }
+.gv-app .gv-plan-ex.is-long .gv-day-item-rx.gv-plan-dose { flex: 0 1 auto; max-width: 100%; margin-left: auto; overflow-wrap: break-word; white-space: normal; }
 .gv-app .gv-plan-dayactions { display: flex; flex-wrap: wrap; gap: var(--gv-sp-8); margin-top: var(--gv-sp-12); }
 .gv-app .gv-plan-dayactions .gv-btn { flex: 1 1 0; min-width: 0; }
 .gv-app .gv-plan-dayactions .gv-add-line { flex: 1 0 100%; width: 100%; margin-top: 0; }
@@ -10739,6 +10750,73 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-app .gv-room .gv-plan-anycount { height: 26px; font-size: var(--gv-fs-15); }
 .gv-app .gv-room .gv-plan-tag { margin-left: 3px; font-size: var(--gv-fs-15); }
 .gv-app .gv-room .gv-plan-card .gv-plan-meta { margin-top: var(--gv-sp-12); overflow: visible; font-size: var(--gv-fs-17); font-weight: 400; line-height: 1.4; white-space: normal; }
+
+/* ---------- one plan ----------
+   The page every look has (REFINE L4), with the room of these screens: the title in full, no rail, an opened day at the
+   full width. */
+.gv-app .gv-room.gv-plan-page { margin-top: 0; }
+.gv-app.gv-skin-apex .gv-room .gv-room-title.is-32 { font-size: var(--gv-fs-32); line-height: 1; }
+.gv-app .gv-room .gv-toolbar.gv-toolbar-plan { margin-bottom: var(--gv-sp-8); }
+.gv-app .gv-room .gv-plan-runrow { min-height: 56px; margin-top: var(--gv-sp-16); padding: var(--gv-sp-8) 0; border-width: 1px 0; background: transparent; font-size: var(--gv-fs-17); }
+.gv-app .gv-room .gv-plan-runhow { font-size: var(--gv-fs-15); }
+.gv-app .gv-room .gv-plan-runlong { display: none; }
+.gv-app .gv-room .gv-plan-runshort { display: inline; }
+.gv-app .gv-room .gv-card.gv-plan-goal { margin-top: var(--gv-sp-16); }
+.gv-app .gv-room .gv-plan-goalsub,
+.gv-app .gv-room .gv-plan-facts p,
+.gv-app .gv-room .gv-plan-notes summary { font-size: var(--gv-fs-17); }
+.gv-app .gv-room .gv-plan-notes summary { min-height: 56px; }
+.gv-app .gv-room .gv-plan-notes .gv-prose,
+.gv-app .gv-room .gv-day-note.gv-prose,
+.gv-app .gv-room .gv-plan-notes .gv-prose p,
+.gv-app .gv-room .gv-day-note p { font-size: var(--gv-fs-17); line-height: 1.5; }
+
+.gv-app .gv-room .gv-plan-timeline { margin-top: var(--gv-sp-16); }
+.gv-app .gv-room .gv-plan-notes { margin-top: -1px; }
+.gv-app .gv-room .gv-plan-row::before { display: none; }
+.gv-app .gv-room .gv-plan-rowhead { gap: var(--gv-sp-16); min-height: 88px; padding: 20px 0; }
+.gv-app .gv-room .gv-plan-rowname { font-size: var(--gv-fs-24); font-style: italic; font-weight: 900; line-height: 1.02; overflow-wrap: break-word; }
+.gv-app .gv-room .gv-plan-row.open .gv-plan-rowname { font-size: var(--gv-fs-32); }
+.gv-app .gv-room .gv-plan-rowsub { font-size: var(--gv-fs-17); font-weight: 400; line-height: 1.4; overflow-wrap: break-word; }
+.gv-app .gv-room .gv-room-next { font-weight: 600; color: var(--gv-accent-text); }
+.gv-app .gv-room .gv-plan-chev svg { width: 24px; height: 24px; }
+.gv-app .gv-room .gv-plan-daypanel { margin: 0 0 var(--gv-sp-24); }
+
+.gv-app .gv-room .gv-plan-daybody > .gv-home-text { display: flex; justify-content: center; width: 100%; margin-top: var(--gv-sp-8); }
+.gv-app .gv-room .gv-plan-daybody .gv-day-kit { gap: var(--gv-sp-12); margin: var(--gv-sp-16) 5px 0; }
+.gv-app .gv-room .gv-plan-daybody .gv-day-kit .gv-tag { font-size: var(--gv-fs-15); }
+.gv-app .gv-room .gv-plan-daybody .gv-day-items { margin-top: var(--gv-sp-16); }
+.gv-app .gv-room .gv-day-item.gv-plan-ex { align-items: flex-start; gap: var(--gv-sp-16); padding: var(--gv-sp-16) 0; }
+.gv-app .gv-room .gv-plan-ex .gv-plan-slot { flex-basis: 72px; width: 72px; height: 72px; }
+.gv-app .gv-room .gv-plan-ex-main { gap: 6px; }
+.gv-app .gv-room .gv-plan-ex-main .gv-day-item-name { font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.3; }
+.gv-app .gv-room .gv-day-item-rx.gv-plan-dose { align-self: flex-start; max-width: 100%; font-size: var(--gv-fs-20); line-height: 1.2; overflow-wrap: break-word; white-space: normal; }
+.gv-app .gv-room .gv-room-dose-note { font-size: var(--gv-fs-17); line-height: 1.4; overflow-wrap: break-word; color: var(--gv-ink); }
+.gv-app .gv-room .gv-plan-ex-sub,
+.gv-app .gv-room .gv-plan-ex-main .gv-day-item-nonote { font-size: var(--gv-fs-15); font-weight: 400; line-height: 1.4; overflow-wrap: break-word; }
+.gv-app .gv-room .gv-room-adds { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--gv-sp-12); margin-top: var(--gv-sp-12); }
+.gv-app .gv-room .gv-room-adds .gv-home-text { gap: 6px; white-space: nowrap; }
+.gv-app .gv-room .gv-room-adds .gv-ico svg { width: 18px; height: 18px; }
+
+/* the bar: outlined while an open day has the filled Start */
+.gv-app .gv-room .gv-plan-bar .gv-kicker { font-family: var(--gv-body); font-size: var(--gv-fs-15); font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.gv-app.gv-skin-apex .gv-room.has-open .gv-plan-bar .gv-btn.gv-plan-barstart { --gv-slab: transparent; --gv-slab-edge: inset 0 0 0 1.5px var(--gv-ink-dim); color: var(--gv-ink); }
+
+/* edit mode: the name over the full width, then its two buttons, then lines with fields a thumb can hit */
+.gv-app .gv-room > .gv-day-card { margin-top: var(--gv-sp-16); padding: 20px var(--gv-sp-16); }
+.gv-app .gv-room .gv-day-head { display: block; }
+.gv-app .gv-room .gv-day-title { font-size: var(--gv-fs-24); font-style: italic; font-weight: 900; line-height: 1.02; overflow-wrap: break-word; }
+.gv-app .gv-room .gv-day-sub { font-size: var(--gv-fs-17); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--gv-ink-dim); }
+.gv-app .gv-room .gv-day-head .gv-start-pair { flex-wrap: nowrap; gap: var(--gv-sp-12); margin: var(--gv-sp-16) 5px 0; }
+.gv-app .gv-room .gv-day-head .gv-start-pair .gv-btn { flex: 1 1 0; min-width: 0; min-height: 48px; }
+.gv-app .gv-room .gv-day-card .gv-day-kit { gap: var(--gv-sp-12); margin: var(--gv-sp-16) 5px 0; }
+.gv-app .gv-room .gv-day-card .gv-day-kit .gv-tag { font-size: var(--gv-fs-15); }
+.gv-app .gv-room .gv-day-card .gv-day-items { margin-top: var(--gv-sp-16); }
+.gv-app .gv-room .gv-day-item.gv-edititem { padding: var(--gv-sp-16) 0; }
+.gv-app .gv-room .gv-edititem-rx { flex: 1 1 100%; }
+.gv-app .gv-room .gv-edititem-actions .gv-icon-btn { width: 44px; height: 44px; min-height: 44px; }
+.gv-app .gv-room .gv-edititem-actions { margin-left: auto; }
+.gv-app .gv-room .gv-edititem-name { flex: 1 1 0; min-width: auto; max-width: 100%; font-size: var(--gv-fs-17); line-height: 1.3; overflow-wrap: break-word; }
 
 /* ---------- workout setup ----------
    The bar is the one every look has (`.gv-has-bar`); it is taller here, so the page ends 32px higher. */

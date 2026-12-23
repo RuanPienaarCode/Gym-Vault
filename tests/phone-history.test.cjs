@@ -79,15 +79,16 @@ test('a wide pane and the other looks keep their page', async () => {
   for (const skin of ['lockin', 'calm', 'floor', 'editorial']) assert.equal((await history({ settings: { skin } })).page.querySelectorAll('.gv-room').length, 0, skin);
 });
 
-test('a pane that turns narrow redraws the pages with a phone layout, never one plan\'s own page', async () => {
+test('a pane that turns narrow redraws the pages with a phone layout, never a plan being edited', async () => {
   const seen = [];
   let width;
   const old = global.ResizeObserver;
   global.ResizeObserver = class { constructor(fn) { width = w => fn([{ contentRect: { width: w, height: 800 } }]); } observe() {} disconnect() {} };
   try {
     const c = await H.boot({ workouts: WORKOUTS });
-    for (const [page, params, redraws] of [['history', {}, true], ['goals', {}, true], ['plans', {}, true], ['plans', { plan: 'Synthetic Plan' }, false], ['records', {}, false]]) {
+    for (const [page, params, redraws, editing] of [['history', {}, true], ['goals', {}, true], ['plans', {}, true], ['plans', { plan: 'Synthetic Plan' }, true], ['plans', { plan: 'Synthetic Plan' }, false, true], ['records', {}, false]]) {
       width(900); c.ctx.nav(page, params);
+      if (editing) { c.ctx.state.plansUi.editing = true; c.ctx.rerender(); }
       const before = H.page(c.ctx).firstChild;
       width(390);
       seen.push([page, H.page(c.ctx).firstChild !== before, redraws]);

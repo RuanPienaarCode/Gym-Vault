@@ -6,7 +6,7 @@
 
 const { el, ico, prose, clickableCard, backButton, toggleRow, emptyLine, clear } = require('./dom');
 const { WEEKDAYS, WEEKDAY_LABELS, startModes } = require('./constants');
-const { addItem, removeItemAt, moveItem, updateItem, isRestDay, parsePrescription, isPaused, isFavourite, planRole, rxLabel, roleOf, startDayFor, ROLE_RANK } = require('./plan-parse');
+const { addItem, removeItemAt, moveItem, updateItem, isRestDay, parsePrescription, isPaused, isFavourite, planRole, rxLabel, splitDose, roleOf, startDayFor, ROLE_RANK } = require('./plan-parse');
 const { equipmentFor, equipmentKeys, equipmentTokens, planExerciseNames, labelFor } = require('./equipment');
 const { MUSCLE_GROUPS } = require('./constants');
 const { weightUnit } = require('./units');
@@ -22,7 +22,7 @@ const { weekProgress } = require('./progress');
 const { parseFrontmatter } = require('./markdown');
 const { copyName, duplicateFm } = require('./workout-builder-logic');
 const { openBuilder } = require('./workout-builder');
-const { usesPhoneHome, ghostButton, textButton } = require('./page-home');
+const { usesPhoneHome, goButton, ghostButton, textButton, titleWords, titleFit } = require('./page-home');
 const { room, roomTitle, roomLabel, iconSlab, rowText, searchField, brightCard, pair } = require('./phone-ui');
 
 /* SAVES OF ONE PLAN ARE SERIAL, AND THE REFRESH WAITS FOR THEM (L2-01).
@@ -730,11 +730,15 @@ function planControls(ctx, plan, after) {
    two plain facts; the plan's notes, closed; Add day / Delete plan; and a sticky "Up next" bar with Start.
 
    The week and what is done come from plan-week.js (real workout notes of this week that name this plan and this day).
-   Edit mode shows the days as the editable cards it always had, in place of the timeline. */
+   Edit mode shows the days as the editable cards it always had, in place of the timeline.
+
+   ON A PHONE IN APEX (usesPhoneHome) it is the same page in the roomy screens' style (phone-ui.js): the title in full, days
+   at the full width with no rail, and an opened day that starts before its exercises (phoneDayPanel). */
 function renderDetail(ctx, host, plan) {
+  const phone = usesPhoneHome(ctx);
   /* One wrapper for the whole page: a flex column that is at least as tall as the pane (styles.css, .gv-plan-page), so the
      sticky bar below sits on the bottom of the pane even when the week is short enough not to scroll. */
-  const root = el('div', { class: 'gv-plan-page' });
+  const root = phone ? room('gv-plan-page gv-room-plan') : el('div', { class: 'gv-plan-page' });
   /* EDIT MODE is a view state, not a draft. Every change writes to the note the moment it is made — there is no Save
      button and nothing accumulates unsaved, because a half-finished plan edit lost to a vault sync would be worse than an
      extra write. The toggle only changes what controls are on screen.
@@ -770,8 +774,14 @@ function renderDetail(ctx, host, plan) {
   const more = el('button', { class: 'gv-icon-btn gv-plan-more', type: 'button', 'aria-label': 'More actions', 'aria-haspopup': 'menu' }, ico('ellipsis'));
   more.addEventListener('click', e => openMoreMenu(ctx, plan, week, more, e));
   actions.append(more);
-  bar.append(backButton(ctx, 'plans'), actions, el('h2', { class: 'gv-toolbar-title' }, plan.name));
+  bar.append(backButton(ctx, 'plans'), actions);
+  if (!phone) bar.append(el('h2', { class: 'gv-toolbar-title' }, plan.name));
   root.append(bar);
+  if (phone) {
+    const title = roomTitle(plan.name);
+    if (titleFit(plan.name) === 'is-32') title.classList.add('is-32');
+    root.append(title);
+  }
 
   /* ---- one compact row: role, state, and the way to the sheet ---- */
   const kind = roleOf(plan.fm);
@@ -794,9 +804,10 @@ function renderDetail(ctx, host, plan) {
      stats.sameName, folded or not), asked of this one plan, so the page and the "missing exercises" list can never disagree. */
   const noNote = findMissingExercises({ exercises: ctx.data.exercises, plans: [plan], goals: [] }).map(m => m.name);
   if (editing) {
-    for (const day of plan.model.days) root.append(editDayCard(ctx, plan, day, noNote));
+    for (const day of plan.model.days) root.append(editDayCard(ctx, plan, day, phone));
   } else if (week.rows.length) {
-    root.append(timeline(ctx, plan, week, ui, noNote));
+    /* On a phone an open day with something to train has the filled Start, so the bar's is outlined until the day is closed (styles.css). */
+    root.append(timeline(ctx, plan, week, ui, noNote, phone, row => { if (phone) root.classList.toggle('has-open', !!row && filledStart(row)); }));
   }
 
   /* ---- two plain facts, each only when it can be said ---- */
@@ -850,7 +861,7 @@ function renderDetail(ctx, host, plan) {
     root.append(el('div', { class: 'gv-plan-bar' },
       el('span', { class: 'gv-plan-barico', 'aria-hidden': 'true' }, ico('calendar-check')),
       el('div', { class: 'gv-plan-bartext' },
-        el('div', { class: 'gv-kicker' }, `Up next · ${next.weekday === weekdayKey(today) ? 'Today' : shortDay(next.weekday)}`),
+        el('div', { class: 'gv-kicker' }, `Up next${phone ? ', ' : ' · '}${next.weekday === weekdayKey(today) ? 'Today' : phone ? longDay(next.weekday) : shortDay(next.weekday)}`),
         el('div', { class: 'gv-plan-barname' }, next.name)),
       start));
   }
@@ -947,17 +958,29 @@ function weeklyGoal(ctx, today) {
 /* "Mon 7 Dec": the date a session was done, weekday first. */
 const doneDate = iso => `${shortDay(weekdayKey(iso))} ${fmtShort(iso)}`;
 
+const longDay = wk => (wk === 'any' ? 'Any day' : WEEKDAY_LABELS[wk] || String(wk));
+
+/* The line under a day's name on a phone: which is next, when, and how much, in plain words. */
+function phoneDaySub(row) {
+  const { done, covered, exerciseCount: count } = row;
+  const bits = done ? [doneDate(done.date), 'done', done.minutes ? `${done.minutes} min` : '', done.from ? `with ${done.from}` : '']
+    : [longDay(row.weekday), count ? `${count} exercise${count === 1 ? '' : 's'}` : row.rest ? 'rest' : 'no exercises yet',
+      covered ? `${names(covered.map(c => c.exercise))} done` : ''];
+  const text = bits.filter(Boolean).join(', ');
+  return row.upNext ? [el('span', { class: 'gv-room-next' }, 'Up next'), `, ${text}`] : [text];
+}
+
 /* The numbered week. Each row is one button that opens its day in place; only one day is open at a time, and the open one
    is announced with aria-expanded. A day's exercises are built when it opens and dropped when it closes, so a plan with
    seven days does not load seven days of pictures. */
-function timeline(ctx, plan, week, ui, noNote) {
+function timeline(ctx, plan, week, ui, noNote, phone, onOpen) {
   const list = el('ol', { class: 'gv-plan-timeline' });
   const rows = [];
   const setOpen = (r, open) => {
     r.head.setAttribute('aria-expanded', open ? 'true' : 'false');
     r.li.className = r.base + (open ? ' open' : '');
     r.panel.hidden = !open;
-    if (open && !r.panel.firstChild) r.panel.append(dayPanel(ctx, plan, r.row, noNote));
+    if (open && !r.panel.firstChild) r.panel.append((phone ? phoneDayPanel : dayPanel)(ctx, plan, r.row, noNote));
     if (!open) clear(r.panel);
   };
   week.rows.forEach((row, i) => {
@@ -970,10 +993,10 @@ function timeline(ctx, plan, week, ui, noNote) {
     const head = el('button', { class: 'gv-plan-rowhead', type: 'button', 'aria-expanded': 'false', 'aria-controls': id },
       num,
       el('span', { class: 'gv-plan-rowmain' },
-        el('span', { class: 'gv-plan-rowname' }, row.name),
-        el('span', { class: 'gv-plan-rowsub' }, sub)),
+        el('span', { class: 'gv-plan-rowname' }, ...(phone ? titleWords(row.name) : [row.name])),
+        el('span', { class: 'gv-plan-rowsub' }, ...(phone ? phoneDaySub(row) : [sub]))),
       el('span', { class: 'gv-plan-rowend' },
-        row.upNext ? el('span', { class: 'gv-badge gv-plan-nextflag' }, 'Up next') : '',
+        row.upNext && !phone ? el('span', { class: 'gv-badge gv-plan-nextflag' }, 'Up next') : '',
         ico('chevron-down', 'gv-plan-chev')));
     const panel = el('div', { class: 'gv-plan-daypanel', id, role: 'region', 'aria-label': row.name });
     panel.hidden = true;
@@ -984,12 +1007,13 @@ function timeline(ctx, plan, week, ui, noNote) {
     head.addEventListener('click', () => {
       ui.open = ui.open === r.index ? null : r.index;
       for (const x of rows) setOpen(x, x.index === ui.open);
+      onOpen(ui.open === null ? null : r.row);
     });
     list.append(li);
   });
   /* A reload keeps the day that was open open. */
   const keep = rows.find(r => r.index === ui.open);
-  if (keep) setOpen(keep, true); else ui.open = null;
+  if (keep) { setOpen(keep, true); onOpen(keep.row); } else ui.open = null;
   return list;
 }
 
@@ -1011,8 +1035,26 @@ function dayPanel(ctx, plan, row, noNote) {
   return wrap;
 }
 
+const filledStart = row => !row.rest && row.day.items.length > 0;
+
+/* The same day on a phone: what it is, Start (filled, unless it is a rest day or has nothing in it) with the other way in under
+   it, the kit, the exercises, then the two quiet add actions. */
+function phoneDayPanel(ctx, plan, row, noNote) {
+  const day = row.day, { altLabel } = startModes(ctx.settings);
+  const wrap = el('div', { class: 'gv-plan-daybody' });
+  if (day.notes.length) wrap.append(prose(day.notes, { class: 'gv-day-note', preview: 1 }));
+  wrap.append((filledStart(row) ? goButton : ghostButton)('Start workout', () => ctx.start(plan, day), `Start workout: ${day.name}`),
+    textButton(altLabel, () => ctx.startAlt(plan, day), `${altLabel}: ${day.name}`));
+  const kit = equipmentFor(ctx.data.exercises, day.items.map(it => it.exercise));
+  if (kit.length) wrap.append(el('div', { class: 'gv-chips gv-day-kit' }, ...kit.map(item => el('span', { class: 'gv-tag' }, item.label))));
+  if (day.items.length) wrap.append(el('div', { class: 'gv-day-items' }, ...day.items.map(it => planItemRow(ctx, it, noNote, true))));
+  else if (!row.rest) wrap.append(emptyLine('No exercises in this day yet.'));
+  wrap.append(addRow(ctx, plan, day, true));
+  return wrap;
+}
+
 /* EDIT MODE'S DAY: the card every day was before the timeline — its Start pair, notes, kit, editable lines and Add exercise. */
-function editDayCard(ctx, plan, day, noNote) {
+function editDayCard(ctx, plan, day, phone) {
   const card = el('div', { class: 'gv-card gv-day-card' });
   card.append(el('div', { class: 'gv-day-head' },
     el('div', {},
@@ -1039,8 +1081,8 @@ function editDayCard(ctx, plan, day, noNote) {
       ...kit.map(item => el('span', { class: 'gv-tag' }, item.label))));
   }
   const ul = el('div', { class: 'gv-day-items' });
-  day.items.forEach((it, idx) => ul.append(editableItem(ctx, plan, day, it, idx)));
-  ul.append(addRow(ctx, plan, day));
+  day.items.forEach((it, idx) => ul.append(editableItem(ctx, plan, day, it, idx, phone)));
+  ul.append(addRow(ctx, plan, day, phone));
   card.append(ul);
   return card;
 }
@@ -1059,33 +1101,43 @@ function editDayCard(ctx, plan, day, noNote) {
 
    The row (refinement L4): the picture slot (the exercise's first image, else a neutral slot with its type's icon), the
    name, a grey line with the kit it needs and when it was last done (each only when the notes say so), and the dose
-   as a pill. The dose is the plan line's own words: rxLabel, "3 × 10", never recomputed. */
-function planItemRow(ctx, it, noNote) {
+   as a pill. The dose is the plan line's own words: rxLabel, "3 × 10", never recomputed.
+
+   `is-long` (a dose or a word of the name past LONG characters) lets the pill take a line of its own where the name would
+   otherwise be squeezed until its words break. On a phone everything is stacked at the full width: name, dose, the dose's
+   bracketed note as words (plan-parse.splitDose), then the grey line. */
+const LONG = 8;
+function planItemRow(ctx, it, noNote, phone) {
   const rx = rxLabel(it);
+  const long = !phone && (rx.length > LONG || String(it.exercise).split(/\s+/).some(w => w.length > LONG));
+  const cls = `gv-plan-ex${long ? ' is-long' : ''}`;
+  const name = el('span', { class: 'gv-day-item-name' }, ...(phone || long ? titleWords(it.exercise) : [it.exercise]));
+  const split = phone ? splitDose(it) : null;
+  const under = split ? [split.dose && el('span', { class: 'gv-day-item-rx gv-plan-dose' }, split.dose), split.note && el('span', { class: 'gv-room-dose-note' }, split.note)].filter(Boolean) : [];
   const ex = exerciseOf(ctx, it.exercise);
   const slot = pictureSlot(frameOf(ctx, ex), ex);
-  const dose = rx ? el('span', { class: 'gv-day-item-rx gv-plan-dose' }, rx) : '';
+  const dose = rx && !phone ? el('span', { class: 'gv-day-item-rx gv-plan-dose' }, rx) : '';
   if (!ex) {
     /* Say so in place (finding 45) rather than leave a line that does nothing
        when tapped and does not say why. */
     const missing = (noNote || []).some(n => sameName(n, it.exercise));
-    return el('div', { class: 'gv-day-item gv-plan-ex' },
+    return el('div', { class: `gv-day-item ${cls}` },
       slot,
       el('span', { class: 'gv-plan-ex-main' },
-        el('span', { class: 'gv-day-item-name' }, it.exercise),
+        name, ...under,
         missing ? el('span', { class: 'gv-day-item-nonote' }, 'No exercise note') : ''),
       dose);
   }
   const bits = equipmentTokens(ex.fm && ex.fm.equipment).map(labelFor);
   const recap = exerciseRecap((ctx.data && ctx.data.workouts) || [], it.exercise);
-  if (recap && recap.last) bits.push(`Last ${fmtShort(recap.last.date)}`);
+  if (recap && recap.last) bits.push(`${phone && bits.length ? 'last' : 'Last'} ${fmtShort(recap.last.date)}`);
   return clickableCard(
-    { class: 'gv-day-item gv-day-item-link gv-plan-ex', 'aria-label': `Open ${it.exercise}` },
+    { class: `gv-day-item gv-day-item-link ${cls}`, 'aria-label': `Open ${it.exercise}` },
     () => ctx.nav('exercise', { exercise: it.exercise, path: ex.file.path }),
     slot,
     el('span', { class: 'gv-plan-ex-main' },
-      el('span', { class: 'gv-day-item-name' }, it.exercise),
-      bits.length ? el('span', { class: 'gv-plan-ex-sub' }, bits.join(' · ')) : ''),
+      name, ...under,
+      bits.length ? el('span', { class: 'gv-plan-ex-sub' }, bits.join(phone ? ', ' : ' · ')) : ''),
     dose);
 }
 
@@ -1106,7 +1158,7 @@ function planItemRow(ctx, it, noNote) {
    whole page — right as focus landed in Target, throwing the caret back out
    to the page mid-tab. The write itself still happens on every change, and
    that deferred reload waits for the write (saveSerial / savesSettled above). */
-function editableItem(ctx, plan, day, it, idx) {
+function editableItem(ctx, plan, day, it, idx, phone) {
   /* Resolves true when the note was saved. When it was not — the note changed
      outside the app and savePlan refused (it has told the user), or the write
      failed — the screen is showing a model the note no longer matches, so
@@ -1172,13 +1224,11 @@ function editableItem(ctx, plan, day, it, idx) {
   down.addEventListener('click', move(1));
   down.disabled = idx === day.items.length - 1;
 
+  /* On a phone the buttons sit beside the name, so a long target has a line of its own. */
+  const rx = el('div', { class: 'gv-edititem-rx' }, setsInput, el('span', { class: 'gv-set-unit' }, '×'), targetInput);
+  const actions = el('div', { class: 'gv-edititem-actions' }, up, down, removeItemBtn(ctx, plan, day, it));
   const row = el('div', { class: 'gv-day-item gv-edititem' },
-    el('div', { class: 'gv-edititem-name' }, it.exercise),
-    el('div', { class: 'gv-edititem-rx' },
-      setsInput,
-      el('span', { class: 'gv-set-unit' }, '×'),
-      targetInput),
-    el('div', { class: 'gv-edititem-actions' }, up, down, removeItemBtn(ctx, plan, day, it)));
+    el('div', { class: 'gv-edititem-name' }, it.exercise), ...(phone ? [actions, rx] : [rx, actions]));
 
   /* `focusout` bubbles (unlike `blur`), so one listener on the row catches
      focus leaving ANY of its fields. `relatedTarget` is where focus is
@@ -1245,8 +1295,14 @@ function openAddDay(ctx, plan) {
   }).open();
 }
 
-/* "Add exercise" (one, from a list) and "Add from library" (several, with a dose each) side by side on an opened day. */
-function addRow(ctx, plan, day) {
+/* "Add exercise" (one, from a list) and "Add from library" (several, with a dose each) side by side on an opened day; on a phone they
+   are two plain actions, quieter than Start. */
+function addRow(ctx, plan, day, phone) {
+  if (phone) {
+    const act = (icon, label, onclick, say) => { const b = textButton(label, onclick, say); b.insertBefore(ico(icon), b.firstChild); return b; };
+    return el('div', { class: 'gv-room-adds' }, act('plus', 'Add exercise', () => openAddItem(ctx, plan, day)),
+      act('list-plus', 'Add from library', e => addFromLibrary(ctx, plan, day, e.currentTarget), `Add from library to ${day.name}`));
+  }
   return el('div', { class: 'gv-wb-addrow' },
     el('button', { class: 'gv-add-line', type: 'button', onclick: () => openAddItem(ctx, plan, day) }, ico('plus'), el('span', {}, 'Add exercise')),
     el('button', {

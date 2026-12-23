@@ -3,6 +3,11 @@
    divide the bar, how big the glyph box is), not lucide's artwork, and a
    24x24 stroke SVG occupies exactly what the real one does. */
 const PATHS = {
+  'footprints': 'M7 4v8M7 16v3M16 8v8M16 19v2',
+  'activity': 'M3 12h4l3-8 4 16 3-8h4',
+  'ellipsis': 'M5 12h.01M12 12h.01M19 12h.01',
+  'chevron-up': 'M18 15l-6-6-6 6',
+  'list-plus': 'M11 12H3M16 6H3M16 18H3M18 9v6M21 12h-6',
   'music': 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
   'bandage': 'M7 3l14 14-4 4L3 7z',
   'chevron-down': 'M6 9l6 6 6-6',

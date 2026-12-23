@@ -356,10 +356,10 @@ function resumeTarget(draft, mark) {
 const NO_PILL_PAGES = ['session', 'log', 'setup'];
 const showsSessionPill = (page, hasDraft, phoneHome) => !!hasDraft && NO_PILL_PAGES.indexOf(page) < 0 && !(phoneHome && page === 'dashboard');
 
-/* The pages with a layout of their own on a phone: a pane that turns narrow or wide draws them again. A single plan's page
-   has none, and it may hold a half-typed edit. */
+/* The pages with a layout of their own on a phone: a pane that turns narrow or wide draws them again. Not a plan being
+   edited: it may hold a half-typed line. */
 const PHONE_SCREENS = ['dashboard', 'history', 'goals', 'plans', 'setup'];
-const phoneScreen = state => PHONE_SCREENS.includes(state.page) && !(state.page === 'plans' && state.params && state.params.plan);
+const phoneScreen = state => PHONE_SCREENS.includes(state.page) && !(state.page === 'plans' && state.plansUi && state.plansUi.editing && state.params && state.params.plan === state.plansUi.plan);
 
 /* A pane this wide or less is a phone's. */
 const NARROW_PX = 480;
