@@ -10,7 +10,8 @@
    right only where the handle is laid out from the track's top edge. The track is now as tall as the handle and paints its
    6px line in the middle, so the two share one box and there is nothing to add up, however an engine aligns them.
    What moved it on the phone: Obsidian 1.15's app.css gives every handle `top: -9px` on mobile (-6px on a computer), and a
-   larger pull and size under `:active`. 1.16 dropped both. So ours says top: 0, and says it again while pressed. */
+   larger pull and size under `:active`. 1.16 dropped those but scales the pressed handle
+   (half as wide on Android). So ours says top: 0, says it again while pressed, and never scales. */
 const assert = require('node:assert');
 const cx = require('./css-cascade');
 const { POSTER_SKINS } = require('../src/constants');
@@ -49,6 +50,7 @@ check('the slider: track and handle are one height, no offset, the handle\'s bor
       assert.deepStrictEqual([...new Set(sliderDecls(cls, part, 'top'))], ['0'], `${cls} ${part}: Obsidian 1.15 pulls it up with top`);
     }
     assert.deepStrictEqual([...new Set(sliderDecls(cls, 'thumb:active', 'height'))], [...thumb], cls + ': the same size while pressed');
+    assert.deepStrictEqual([...new Set(sliderDecls(cls, 'thumb:active', 'scale'))], ['1'], cls + ': 1.16 scales it while pressed');
     const line = sliderDecls(cls, 'runnable-track', 'background');
     assert.ok(line.length && line.every(v => /center/.test(v) && /6px/.test(v)), `${cls}: the 6px line is painted in the middle: ${line}`);
   }

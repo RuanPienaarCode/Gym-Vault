@@ -3496,9 +3496,10 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
   background: var(--gv-lime);
   box-shadow: none;
 }
-/* Obsidian 1.15 pulls every handle up (top: -9px on a phone, -6px on a computer) and resizes it while pressed; 1.16 does neither. */
+/* Obsidian 1.15 pulls every handle up (top: -9px on a phone, -6px on a computer) and resizes it while pressed;
+   1.16 scales the pressed one instead (half as wide on Android). */
 .gv-app .gv-dial-range::-webkit-slider-thumb:active,
-.gv-app .gv-photo-scrub::-webkit-slider-thumb:active { top: 0; width: 28px; height: 28px; }
+.gv-app .gv-photo-scrub::-webkit-slider-thumb:active { top: 0; width: 28px; height: 28px; scale: 1; }
 .theme-dark .gv-app .gv-dial-range::-webkit-slider-thumb,
 .theme-dark .gv-app .gv-photo-scrub::-webkit-slider-thumb { border-color: var(--gv-line-2); }
 /* The progress-photo scrubber is the app's other slider and shares the dial's track and thumb above (one
