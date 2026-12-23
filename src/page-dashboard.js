@@ -445,7 +445,8 @@ function render(ctx, root) {
     const copy = startCopy(settings.skin, doneToday);
     slab.append(el('button', {
       class: 'gv-btn-go', type: 'button',
-      onclick: () => ctx.start(dayPlan, day),
+      /* "Log another session" is a blank one, not this workout again (Ruan, 23 Dec 2026); page-home.js does the same. */
+      onclick: () => (doneToday ? ctx.startLog(null, null) : ctx.start(dayPlan, day)),
     }, goLabel(copy.label), copy.arrow ? ico('arrow-right', 'gv-go-arrow') : ''));
     afterHead.push(slab);
     /* Start opens what Settings → Start opens says (Guided unless changed);
