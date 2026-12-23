@@ -71,6 +71,7 @@ class SwapSheet extends Modal {
     this.modalEl.setAttribute('role', 'dialog');
     this.modalEl.setAttribute('aria-modal', 'true');
     this.modalEl.setAttribute('aria-label', `Swap ${entry.exercise}`);
+    this.lazy = thumb.lazyBuilder();
     clear(this.contentEl);
     this.title = el('h2', { class: 'gv-sheet-name' });
     this.bodyEl = el('div', { class: 'gv-sheet-body' });
@@ -100,13 +101,14 @@ class SwapSheet extends Modal {
   }
 
   offer(x, last) {
-    const [first] = thumb.frames(this.o.ctx, x.ex);
+    const pic = el('span', { class: 'gv-swap-ph', 'aria-hidden': 'true' }, ico(thumb.typeIcon(x.ex.fm && x.ex.fm.type)));
+    thumb.addPicture(pic, this.o.ctx, x.ex, 'gv-swap-img', this.lazy);
     const needs = x.kit.filter(k => k !== 'bodyweight').map(k => labelFor(k).toLowerCase());
     const level = { same: 'Same level', easier: 'Easier', harder: 'Harder' }[x.level];
     const tags = [x.level === 'harder' ? ['trending-up', 'Harder'] : null, x.explosive ? ['rabbit', 'Explosive'] : null].filter(Boolean);
     const kit = needs.length ? needs.join(', ') : 'no kit';
     return el('button', { class: 'gv-swap-row', type: 'button', onclick: () => this.pick(x) },
-      el('span', { class: 'gv-swap-ph', 'aria-hidden': 'true' }, ico(thumb.typeIcon(x.ex.fm && x.ex.fm.type)), first ? thumb.pictureImg(first.src, 'gv-swap-img') : ''),
+      pic,
       el('span', { class: 'gv-swap-txt' },
         el('span', { class: 'gv-swap-name' }, x.name), ' ',
         /* "Harder" is on its label, so it is not said twice. */
@@ -140,6 +142,7 @@ class SwapSheet extends Modal {
   }
 
   onClose() {
+    if (this.lazy) this.lazy.disconnect();
     restoreFocus(this.modalEl, this.opener);
     clear(this.contentEl);
     if (this.o.onClosed) this.o.onClosed(!!this.then);

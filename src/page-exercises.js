@@ -143,7 +143,7 @@ function render(ctx, root) {
         return bestCache.get(ex.name);
       } });
       rowCache.set(k, row);
-    }
+    } else thumb.refreshStill(row._pics);
     return row;
   };
 
@@ -212,10 +212,7 @@ function exerciseRow(ctx, ex, opts) {
   const pics = el('span', { class: 'gv-exl-pics' }, thumb.placeholder(F.typeOf(ex)));
   const slot = el('button', { class: 'gv-exl-pic', type: 'button', 'aria-label': `Preview ${ex.name}` },
     pics, el('span', { class: 'gv-exl-play', 'aria-hidden': 'true' }, ico('play')));
-  const buildPicture = () => {
-    const f = thumb.frames(ctx, ex)[0];
-    if (f) pics.append(thumb.pictureImg(f.src, 'gv-exl-img'));
-  };
+  const buildPicture = () => thumb.addPicture(pics, ctx, ex, 'gv-exl-img', o.lazy);
   if (o.lazy) o.lazy.watch(slot, buildPicture); else buildPicture();
   const go = () => ctx.nav('exercise', { exercise: ex.name, path: ex.file.path });
   slot.addEventListener('click', () => openPreview(ctx.app, { ctx, ex, line: meta, returnFocus: slot, onOpenExercise: go }));
@@ -232,7 +229,9 @@ function exerciseRow(ctx, ex, opts) {
      two notes can share a basename; name alone always resolved to the
      first and left the other permanently unreachable. */
   open.addEventListener('click', go);
-  return el('div', { class: 'gv-exl-row' }, slot, open);
+  const row = el('div', { class: 'gv-exl-row' }, slot, open);
+  row._pics = pics;   // refreshStill needs it, for a list that keeps its rows
+  return row;
 }
 
 function listOf(v) { return Array.isArray(v) ? v : v ? [v] : []; }
