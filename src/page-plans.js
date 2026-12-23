@@ -22,6 +22,8 @@ const { weekProgress } = require('./progress');
 const { parseFrontmatter } = require('./markdown');
 const { copyName, duplicateFm } = require('./workout-builder-logic');
 const { openBuilder } = require('./workout-builder');
+const { usesPhoneHome, ghostButton, textButton } = require('./page-home');
+const { room, roomTitle, roomLabel, iconSlab, rowText, searchField, brightCard, pair } = require('./phone-ui');
 
 /* SAVES OF ONE PLAN ARE SERIAL, AND THE REFRESH WAITS FOR THEM (L2-01).
 
@@ -201,10 +203,12 @@ function render(ctx, root) {
   /* The search box redraws only the card list, never the page, so the
      input keeps focus between keystrokes — the exercise library's pattern. */
   let renderList = () => {};
-  const search = data.plans.length ? el('input', {
+  const phone = usesPhoneHome(ctx);
+  const onType = e => { ui.q = e.target.value; renderList(); };
+  const search = !data.plans.length ? null : phone ? searchField(ui.q, onType) : el('input', {
     class: 'gv-search', type: 'search', placeholder: 'Search plans…', value: ui.q, 'aria-label': 'Search plans',
-    oninput: e => { ui.q = e.target.value; renderList(); },
-  }) : null;
+    oninput: onType,
+  });
 
   const bar = el('div', { class: 'gv-toolbar' },
     el('h2', { class: 'gv-toolbar-title' }, 'Training plans'),
@@ -213,17 +217,27 @@ function render(ctx, root) {
       ico('search'), el('span', {}, 'Browse')),
     /* Quiet, so the lime on this page is left for Start (finding 9). */
     el('button', { class: 'gv-btn gv-btn-ghost gv-plan-add', type: 'button', onclick: () => openAddPlan(ctx) }, ico('plus'), el('span', {}, 'Plan')));
-  root.append(bar);
-  /* The builder's way in sits in its own block under the toolbar (the toolbar's pinned row is not touched). */
-  root.append(builderEntry(ctx));
+  const activeNow = typeof ctx.activePlan === 'function' ? ctx.activePlan() : null;
+  /* On a phone the parts below land in the room, after the front (phoneFront), which steps aside while a search is typed. */
+  let front = null;
+  if (phone) {
+    front = phoneFront(ctx, orderPlans(data.plans, activeNow), activeNow);
+    const page = room('gv-room-plans', roomTitle('Training plans'), search, front);
+    root.append(page);
+    if (!data.plans.length) return;
+    root = page;
+  } else {
+    root.append(bar);
+    /* The builder's way in sits in its own block under the toolbar (the toolbar's pinned row is not touched). */
+    root.append(builderEntry(ctx));
+  }
 
   if (!data.plans.length) {
     root.append(emptyLine('No plans yet — create one, or run setup from Settings.'));
     return;
   }
 
-  const activeNow = typeof ctx.activePlan === 'function' ? ctx.activePlan() : null;
-  const inUse = inUseStrip(ctx, orderPlans(data.plans, activeNow).filter(p => planRole(p, activeNow)), activeNow);
+  const inUse = phone ? null : inUseStrip(ctx, orderPlans(data.plans, activeNow).filter(p => planRole(p, activeNow)), activeNow);
   if (inUse) root.append(inUse);
 
   /* Two filters: what you need to own, and what it works.
@@ -275,18 +289,21 @@ function render(ctx, root) {
   }
 
   const ordered = orderPlans(data.plans, activeNow);
-  root.append(plansHelp(ui));
+  const help = plansHelp(ui);
+  root.append(help);
   const listWrap = el('div', {});
   root.append(listWrap);
 
   renderList = () => {
+    if (phone) front.hidden = help.hidden = !!String(ui.q || '').trim();
     while (listWrap.firstChild) listWrap.removeChild(listWrap.firstChild);
     const shown = ordered.filter(p => matches(p) && planMatches(p, ui.q));
     if (!shown.length) {
       const q = String(ui.q || '').trim();
       listWrap.append(emptyLine(q
         ? `No plan matches “${q}”${ui.kit || ui.focus ? ' with these filters' : ''}.`
-        : 'No plan matches both filters — clear one to widen the search.'));
+        : phone ? 'No plan matches both filters. Clear one to widen the search.'
+          : 'No plan matches both filters — clear one to widen the search.'));
       return;
     }
     listWrap.append(planCards(ctx, shown, activeNow));
@@ -378,6 +395,60 @@ function inUseStrip(ctx, plans, activeNow) {
   }
   if (!cards.length) return null;
   return el('div', { class: 'gv-plan-inuse' }, el('div', { class: 'gv-plan-roles-label' }, 'In use'), ...cards);
+}
+
+/* THE FRONT OF THE PHONE PAGE (design/12-roomy-screens.html, screen 5): the same plans and the same days as the strip
+   above. The main plan is the one bright card, add-ons and the backup are rows, then the three ways to add a plan. */
+function phoneFront(ctx, plans, activeNow) {
+  const todayKey = weekdayKey(todayISO());
+  const { altLabel } = startModes(ctx.settings);
+  const openPlan = p => () => ctx.nav('plans', { plan: p.name });
+  const used = plans.map(p => {
+    const role = planRole(p, activeNow), go = role && startDayFor(p, todayKey);
+    const pick = go || (role && startDayFor(p, todayKey, { includeRest: true }));
+    if (!pick) return null;
+    const when = pick.weekday === 'any' && role !== 'active' ? 'any day' : pick.today ? 'today'
+      : pick.weekday === 'any' ? 'any day' : `next on ${WEEKDAY_LABELS[pick.weekday] || pick.weekday}`;
+    return { p, role, day: pick.day, rest: !go, when };
+  }).filter(Boolean);
+  const logRest = u => () => ctx.startLog(u.p, u.day);
+  const logAlt = u => textButton(altLabel, () => ctx.startAlt(u.p, u.day), `${altLabel}: ${u.day.name}`);
+  const front = el('div', { class: 'gv-room-front' });
+
+  const main = used.find(u => u.role === 'active');
+  if (main) {
+    const link = textButton(main.p.name, openPlan(main.p), `Open ${main.p.name}`);
+    link.classList.add('gv-room-planlink');
+    link.append(ico('chevron-right'));
+    front.append(brightCard({ line: `Main plan, ${main.when}`, name: main.day.name, sub: link,
+      ...(main.rest ? { label: 'Log recovery', start: logRest(main), say: `Log recovery: ${main.day.name}` }
+        : { start: () => ctx.start(main.p, main.day), say: `Start ${main.day.name}`, after: logAlt(main) }) }));
+  } else {
+    front.append(emptyLine(!plans.length ? 'No plans yet. Create one, or run setup from Settings.'
+      : activeNow ? `${activeNow.name} has no days yet. Open it below to add one.` : 'No main plan is on. Open a plan below to make it your main plan.'));
+  }
+
+  const rows = (role, word) => {
+    const list = used.filter(u => u.role === role);
+    if (!list.length) return;
+    const same = list.every(u => u.when === list[0].when);
+    front.append(roomLabel(`${word}${same ? `, ${list[0].when}` : ''}`));
+    for (const u of list) {
+      front.append(clickableCard({ class: 'gv-room-row gv-room-inuse', 'aria-label': `Open ${u.p.name}` }, openPlan(u.p),
+        rowText(u.p.name, same ? u.day.name : `${u.day.name}, ${u.when}`,
+          u.rest ? textButton('Log recovery', logRest(u), `Log recovery: ${u.day.name}`) : logAlt(u)),
+        u.rest ? '' : iconSlab('play', `Start ${u.day.name}`, () => ctx.start(u.p, u.day))));
+    }
+  };
+  rows('alongside', 'Add-ons');
+  rows('fills-gaps', 'Backup');
+
+  front.append(roomLabel('Add more'),
+    clickableCard({ class: 'gv-room-row', 'aria-label': 'Build a workout' }, e => openBuilder(ctx, { returnFocus: e.currentTarget }),
+      rowText('Build a workout', 'Pick exercises, set each dose, then save it as a day or run it once.'), ico('chevron-right', 'gv-room-chev')),
+    pair(ghostButton('Browse', () => ctx.nav('browse')), ghostButton('New plan', () => openAddPlan(ctx))));
+  if (plans.length) front.append(roomLabel('All plans'));
+  return front;
 }
 
 /* "N days / week" counts DISTINCT real weekdays: a plan of six alternative

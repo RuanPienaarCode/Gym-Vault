@@ -10709,6 +10709,32 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-app .gv-room .gv-room-goal-acts { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--gv-sp-16); margin-top: var(--gv-sp-12); }
 .gv-app .gv-room .gv-room-goal-acts .gv-home-text { min-width: 44px; justify-content: center; }
 
+/* ---------- Training plans ---------- */
+.gv-app.gv-skin-apex .gv-room .gv-room-card .gv-room-planlink { justify-content: flex-start; gap: var(--gv-sp-4); margin: 0; font-weight: 400; }
+.gv-app .gv-room .gv-room-planlink > span:first-child { min-width: 0; overflow-wrap: break-word; }
+.gv-app .gv-room .gv-room-planlink svg { width: 18px; height: 18px; }
+.gv-app .gv-room .gv-room-inuse { cursor: pointer; }
+.gv-app .gv-room .gv-room-inuse .gv-home-text { margin: var(--gv-sp-4) 0 -10px; }
+.gv-app .gv-room .gv-plan-filters,
+.gv-app .gv-room .gv-plan-help { margin: 0; font-size: var(--gv-fs-17); }
+.gv-app .gv-room .gv-plan-filters summary,
+.gv-app .gv-room .gv-plan-help summary { gap: var(--gv-sp-12); min-height: 48px; font-size: var(--gv-fs-17); }
+.gv-app .gv-room .gv-plan-help dl { grid-template-columns: 1fr; gap: var(--gv-sp-4); margin: var(--gv-sp-8) 0 var(--gv-sp-12); padding: var(--gv-sp-16); }
+.gv-app .gv-room .gv-plan-help dd { margin: 0 0 var(--gv-sp-12); }
+.gv-app .gv-room .gv-plan-help p { margin: 0 0 var(--gv-sp-16); line-height: 1.5; }
+.gv-app .gv-room .gv-facet { gap: var(--gv-sp-8); margin-bottom: var(--gv-sp-16); }
+.gv-app .gv-room .gv-facet-label { width: 100%; font-size: var(--gv-fs-15); letter-spacing: 0; text-transform: none; }
+.gv-app .gv-room .gv-facet .gv-chip { min-height: 44px; font-size: var(--gv-fs-15); }
+.gv-app .gv-room .gv-card.gv-plan-card { gap: var(--gv-sp-16); margin: var(--gv-sp-12) 0 0; padding: 20px var(--gv-sp-16); }
+.gv-app .gv-room .gv-plan-card .gv-plan-name { flex-wrap: wrap; font-size: var(--gv-fs-24); line-height: 1.05; }
+.gv-app .gv-room .gv-plan-card .gv-plan-name-text { overflow: visible; overflow-wrap: break-word; white-space: normal; }
+.gv-app .gv-room .gv-plan-paused { font-size: var(--gv-fs-15); letter-spacing: 0; text-transform: none; }
+.gv-app .gv-room .gv-plan-weekrow { row-gap: var(--gv-sp-8); margin-top: var(--gv-sp-12); }
+.gv-app .gv-room .gv-plan-cell,
+.gv-app .gv-room .gv-plan-anycount { height: 26px; font-size: var(--gv-fs-15); }
+.gv-app .gv-room .gv-plan-tag { margin-left: 3px; font-size: var(--gv-fs-15); }
+.gv-app .gv-room .gv-plan-card .gv-plan-meta { margin-top: var(--gv-sp-12); overflow: visible; font-size: var(--gv-fs-17); font-weight: 400; line-height: 1.4; white-space: normal; }
+
 @supports selector(:focus-visible) {
   .gv-app .gv-room .gv-room-goal:focus-visible,
   .gv-app .gv-room .gv-room-row:focus-visible { outline: 2px solid var(--gv-accent-line); outline-offset: 2px; }
