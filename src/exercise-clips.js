@@ -7,7 +7,7 @@
 
    A clip never touches a note. It is looked up by the exercise's NAME and shown in place of the starter pictures. The order
    on every page is: the note's own `motion:` or a drawn muscle map, then the user's OWN picture, then the clip, then the
-   starter pictures (clipFor). */
+   starter pictures (clipFor), which show only when the clip cannot be had. */
 
 const { isSeedMediaUrl } = require('./seed');
 const { USUAL, LARGE } = require('./exercise-clip-sizes');

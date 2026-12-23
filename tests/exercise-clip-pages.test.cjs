@@ -29,11 +29,12 @@ const vq = s => H.modals[H.modals.length - 1].contentEl.querySelector(s);
 const vlabel = l => H.byLabel(H.modals[H.modals.length - 1].contentEl, l);
 
 for (const skin of ['apex', 'lockin', 'floor', 'editorial', 'calm']) {
-  check(`S1 set screen (${skin}): the starter photo first, then the clip in the same frame`, async () => {
+  check(`S1 set screen (${skin}): an empty frame, never the photo, then the clip in the same frame`, async () => {
     net.mode = 'wait';
     const b = await live({ skin }, STOCK); see(); await settle();
     const frame = q(b, '.gv-session-frame');
-    assert.ok(frame.querySelector('img'), 'the photo while it loads');
+    assert.strictEqual(frame.querySelectorAll('img').length, 0, 'no photo while it loads');
+    assert.ok(frame.querySelector('.gv-clip-wait'), 'a quiet box');
     assert.strictEqual(frame.querySelector('canvas'), null);
     assert.ok(!frame.classList.contains('gv-clip-on'));
     net.waiting.forEach(f => f()); await settle();
@@ -123,15 +124,20 @@ check('V1 viewer: photos and back, play, pause and step; closing ends it', async
   m.close(); await settle(); assert.strictEqual(imgs.live.length, 0); assert.strictEqual(timersLeft(), 0);
 });
 
-check('V2 viewer, while the clip loads: the photos, playing and working as ever; then the clip takes over', async () => {
+check('V2 viewer, while the clip loads: no photo, the photos still one tap away; then the clip', async () => {
   net.mode = 'wait';
   const m = viewer(); await settle();
-  assert.strictEqual(vq('.gv-mv-tag').textContent, 'start'); assert.ok(!vq('.gv-mv-stage').classList.contains('gv-mv-is-clip'));
+  const clipOnly = () => { assert.strictEqual(vq('.gv-mv-tag').textContent, 'Movement'); assert.ok(vq('.gv-mv-stage').classList.contains('gv-mv-is-clip'), 'the photos are hidden'); };
+  clipOnly(); H.advance(3000); clipOnly();
+  assert.strictEqual(H.liveIntervals(), 0, 'the photos are not cycling behind it');
+  for (const l of ['Previous frame', 'Next frame']) assert.strictEqual(vlabel(l).disabled, true, 'nothing to step yet');
+  H.click(vlabel('Show the original photos')); assert.strictEqual(vq('.gv-mv-tag').textContent, 'start');
+  assert.ok(!vq('.gv-mv-stage').classList.contains('gv-mv-is-clip'));
   H.advance(1200); assert.strictEqual(vq('.gv-mv-tag').textContent, 'finish', 'they animate');
-  H.click(vlabel('Previous frame')); assert.strictEqual(vq('.gv-mv-tag').textContent, 'start', 'and step');
-  assert.strictEqual(vq('.gv-mv-mode').disabled, true, 'nothing to switch to yet');
-  net.waiting[0](); await settle();
-  assert.strictEqual(vq('.gv-mv-tag').textContent, 'Movement'); assert.strictEqual(vq('.gv-mv-mode').disabled, false);
+  H.click(vlabel('Show the movement')); clipOnly(); await settle();
+  H.fire(m.modalEl, 'keydown', { key: 'ArrowRight' });
+  net.waiting.forEach(f => f()); await settle();
+  assert.ok(vq('canvas')); clipOnly(); assert.ok(vlabel('Pause animation'), 'an arrow key while it loaded did not pause it'); assert.strictEqual(vlabel('Next frame').disabled, false);
   assert.strictEqual(H.liveIntervals(), 0, 'the photos stopped');
   m.close();
 });
@@ -143,6 +149,59 @@ check('V2b viewer, no clip to be had: the photos stay; with no photos it says so
   require(path.join(H.SRC, 'exercise-clip-store')).forgetFailures();
   m = viewer(null, []); await settle();
   assert.ok(/unavailable offline/.test(vq('.gv-mv-stage').textContent)); m.close();
+});
+
+check('V2e viewer, however the clip fails: a photo or the line that says there is none, never a blank stage', async () => {
+  const S = require(path.join(H.SRC, 'exercise-clip-store')), { PATIENCE_MS } = require(path.join(H.SRC, 'exercise-clip-player'));
+  const kill = i => H.fire(vq('.gv-mv-stage').querySelectorAll('.gv-mv-img')[i], 'error');
+  const fails = {
+    'at once': async () => { net.mode = 'fail'; const m = viewer(); await settle(); return m; },
+    'never answers': async () => { net.mode = 'wait'; const m = viewer(); await settle(); H.advance(PATIENCE_MS); await settle(); return m; },
+    'will not decode': async () => { imgs.mode = 'broken'; const m = viewer(); await settle(); return m; },
+    'after it played': async () => { const m = viewer(); await settle(); assert.ok(vq('canvas')); X.showWindow(false); m.map.plugin.app.vault.files.clear(); net.mode = 'fail'; X.showWindow(true); await settle(); return m; },
+    'on switching back to it': async () => { const m = viewer({ start: 'photos' }); await settle(); net.mode = 'fail'; H.click(vlabel('Show the movement')); await settle(); return m; },
+    'after the first photo died': async () => { net.mode = 'wait'; const m = viewer(); await settle(); kill(0); net.mode = 'fail'; net.waiting.forEach(f => f()); await settle(); return m; },
+    'after every photo died': async () => { net.mode = 'wait'; const m = viewer(); await settle(); kill(0); kill(0); net.mode = 'fail'; net.waiting.forEach(f => f()); await settle(); return m; },
+    'with no photos': async () => { net.mode = 'fail'; const m = viewer(null, []); await settle(); return m; },
+  };
+  for (const [how, run] of Object.entries(fails)) {
+    S.forgetFailures(); net.mode = 'ok'; imgs.mode = 'ok'; net.waiting.length = 0;
+    const m = await run(), stage = vq('.gv-mv-stage');
+    assert.strictEqual(m.mode, 'photos', how); assert.ok(!stage.classList.contains('gv-mv-is-clip'), how + ': the photos are not hidden');
+    assert.strictEqual(vq('canvas'), null, how);
+    const on = stage.querySelectorAll('.gv-mv-img').filter(i => i.classList.contains('gv-mv-on')).length, says = /unavailable offline/.test(stage.textContent);
+    assert.strictEqual(on + (says ? 1 : 0), 1, how); m.close(); await settle();
+  }
+});
+
+check('V2f clip and photos both stalled: the line that says so, in the viewer, the page and the preview; a photo that comes after all replaces it', async () => {
+  const { PATIENCE_MS } = require(path.join(H.SRC, 'exercise-clip-player')), { PHOTO_WAIT_MS } = require(path.join(H.SRC, 'media-cycle'));
+  const { forgetFailures } = require(path.join(H.SRC, 'exercise-clip-store'));
+  const says = n => /unavailable offline/.test(n.textContent);
+  net.mode = 'wait';
+  for (const extra of [null, { start: 'photos' }]) {
+    forgetFailures(); const m = viewer(extra); await settle(); if (!extra) H.advance(PATIENCE_MS);
+    const stage = vq('.gv-mv-stage');
+    H.advance(PHOTO_WAIT_MS - 1); assert.ok(!says(stage), 'a moment to load first'); H.advance(1); assert.ok(says(stage));
+    H.fire(stage.querySelectorAll('.gv-mv-img')[0], 'load'); assert.ok(!says(stage)); m.close(); assert.strictEqual(H.timers.size, 0);
+  }
+  forgetFailures(); const quick = viewer({ start: 'photos' }); H.fire(vq('.gv-mv-img'), 'load'); H.advance(PHOTO_WAIT_MS * 2); assert.ok(!says(vq('.gv-mv-stage'))); quick.close();
+  /* paused, with the photo on screen stalled and the other one here: that one shows */
+  X.reduceMotion(); let half = viewer({ start: 'photos' }); H.fire(vq('.gv-mv-stage').querySelectorAll('.gv-mv-img')[1], 'load'); H.advance(PHOTO_WAIT_MS);
+  assert.strictEqual(vq('.gv-mv-tag').textContent, 'finish'); half.close();
+  half = viewer({ start: 'photos' }); H.advance(PHOTO_WAIT_MS); H.click(vlabel('Show the movement')); H.click(vlabel('Show the original photos'));
+  assert.ok(!says(vq('.gv-mv-stage')), 'a new moment to load'); H.advance(PHOTO_WAIT_MS); assert.ok(says(vq('.gv-mv-stage')));
+  H.fire(vq('.gv-mv-stage').querySelectorAll('.gv-mv-img')[1], 'load'); assert.strictEqual(vq('.gv-mv-tag').textContent, 'finish'); half.close();
+  H.win.matchMedia = () => ({ matches: false });
+  const b = await boot(null, STOCK);
+  b.ctx.nav('exercise', { exercise: 'Dead Bug' }); see(); await settle();
+  const pv = sheet(b); see(); await settle();
+  H.advance(PATIENCE_MS + PHOTO_WAIT_MS);
+  for (const n of [q(b, '.gv-clip-stage'), pv.contentEl]) {
+    assert.ok(says(n)); const img = n.querySelectorAll('img')[1]; H.fire(img, 'load'); assert.ok(!says(n)); assert.notStrictEqual(img.style.display, 'none');
+    n.querySelectorAll('img').forEach(i => H.fire(i, 'error')); assert.ok(says(n), 'and when they fail'); assert.strictEqual(n.textContent.match(/unavailable/g).length, 1);
+  }
+  pv.close(); b.ctx.nav('dashboard');
 });
 
 check('V2c viewer, the photos will not load: never a blank stage, and the clip is unharmed', async () => {
@@ -157,13 +216,17 @@ check('V2c viewer, the photos will not load: never a blank stage, and the clip i
   H.click(vlabel('Show the original photos')); assert.ok(says()); m.close();
 });
 
-check('V2d the Movement button goes grey while it has the focus: the focus moves to the viewer, so the keys still work', async () => {
+check('V2d the switch never goes grey while a clip loads; when it goes away under the focus, the viewer takes the focus', async () => {
   net.mode = 'wait';
   const m = viewer({ start: 'photos' }); let on = null; m.modalEl.focus = () => { on = 'viewer'; };
   const n = vlabel('Show the movement');
-  try { H.document.activeElement = n; H.click(n); } finally { H.document.activeElement = null; }
-  assert.ok(n.disabled); assert.strictEqual(on, 'viewer');
-  m.close(); net.waiting.forEach(f => f()); await settle();
+  try {
+    H.document.activeElement = n; H.click(n); await settle();
+    assert.ok(!n.disabled); assert.strictEqual(on, null, 'it keeps the focus');
+    net.mode = 'fail'; net.waiting.forEach(f => f()); await settle();
+    assert.strictEqual(vq('.gv-mv-mode'), null); assert.strictEqual(on, 'viewer', 'so the keys still work');
+  } finally { H.document.activeElement = null; }
+  assert.strictEqual(vq('.gv-mv-tag').textContent, 'start'); m.close();
 });
 
 check('V3 viewer under reduced motion opens on the still frame; Play still works', async () => {
@@ -176,7 +239,7 @@ check('V3 viewer under reduced motion opens on the still frame; Play still works
 check('E1 exercise page: the clip with its key, photos one tap away, nothing left behind', async () => {
   const b = await boot(null, STOCK); b.ctx.nav('exercise', { exercise: 'Dead Bug' });
   const stage = q(b, '.gv-clip-stage');
-  assert.strictEqual(stage.querySelectorAll('img').length, 2, 'both photos while it loads');
+  assert.strictEqual(stage.querySelectorAll('img').length, 0, 'no photo while it loads');
   see(); await settle();
   assert.ok(stage.querySelector('canvas')); assert.ok(q(b, '.gv-clip-card').classList.contains('gv-clip-on'));
   assert.ok(/Main muscles/.test(q(b, '.gv-clip-legend').textContent) && /Helping muscles/.test(q(b, '.gv-clip-legend').textContent));
@@ -233,6 +296,55 @@ check('L1 library preview: an icon while it loads, the clip, and "No pictures ye
   net.mode = 'fail'; b.ctx.app.vault.files.clear();
   n = host(); stop = previewClip(b.ctx, ex, n); see(); await settle(); assert.ok(/No pictures yet/.test(n.textContent)); stop();
   assert.strictEqual(previewClip(b.ctx, b.ctx.data.exercises[1], host()), null);
+});
+
+/* The library's quick preview, the real sheet. */
+const { openPreview } = require(path.join(H.SRC, 'exercise-preview-sheet'));
+const sheet = (b, i) => { const m = openPreview(b.ctx.app, { ctx: b.ctx, ex: b.ctx.data.exercises[i || 0], line: 'Core', onOpenExercise() {} }); if (!H.modals.includes(m)) H.modals.push(m); return m; };
+const photosIn = m => m.contentEl.querySelectorAll('img').length;
+
+check('L2 preview sheet: with a clip it shows only the clip, before and after it loads', async () => {
+  net.mode = 'wait';
+  const b = await boot(null, STOCK), m = sheet(b); see(); await settle();
+  assert.strictEqual(photosIn(m), 0, 'no photo while it loads');
+  const stage = m.contentEl.querySelector('.gv-clip-stage'); assert.ok(stage, 'a box of the clip\'s size');
+  net.waiting.forEach(f => f()); await settle();
+  assert.strictEqual(m.contentEl.querySelector('.gv-clip-stage'), stage); assert.ok(stage.querySelector('canvas'));
+  assert.strictEqual(photosIn(m), 0); m.close(); await settle(); assert.strictEqual(imgs.live.length, 0);
+});
+
+check('L3 preview sheet: the photos when the clip cannot be had, and a line when they cannot either', async () => {
+  net.mode = 'fail';
+  const b = await boot(null, STOCK), m = sheet(b); see(); await settle();
+  assert.strictEqual(photosIn(m), 2); assert.strictEqual(m.contentEl.querySelector('canvas'), null);
+  m.contentEl.querySelectorAll('img').forEach(i => H.fire(i, 'error'));
+  assert.ok(/unavailable offline/.test(m.contentEl.textContent)); m.close();
+  const again = sheet(b); assert.strictEqual(photosIn(again), 2, 'straight to the photos just after a failure'); again.close();
+});
+
+check('L4 preview sheet: the user\'s own pictures, and an exercise without a clip, as before', async () => {
+  const b = await boot(null, OWN);
+  for (const i of [0, 1]) { const m = sheet(b, i); see(); await settle(); assert.strictEqual(m.contentEl.querySelectorAll('.gv-pv-img').length, 2); assert.strictEqual(m.contentEl.querySelector('.gv-clip-stage'), null); m.close(); }
+  assert.strictEqual(net.asked.length, 0);
+});
+
+check('L5 a download that never answers does not leave an empty box: the photos, everywhere', async () => {
+  const { PATIENCE_MS } = require(path.join(H.SRC, 'exercise-clip-player'));
+  const { forgetFailures } = require(path.join(H.SRC, 'exercise-clip-store'));
+  net.mode = 'wait';
+  let b = await boot(null, STOCK); let m = sheet(b); see(); await settle();
+  H.advance(PATIENCE_MS - 1); assert.strictEqual(photosIn(m), 0); H.advance(1); assert.strictEqual(photosIn(m), 2); m.close();
+  forgetFailures(); b.ctx.nav('exercise', { exercise: 'Dead Bug' }); see(); await settle();
+  H.advance(PATIENCE_MS); assert.strictEqual(q(b, '.gv-clip-stage').querySelectorAll('img').length, 2);
+  H.click(q(b, '.gv-clip-stage')); await settle(); assert.strictEqual(vq('.gv-mv-tag').textContent, 'start', 'a tap on those photos opens them, with no second wait'); H.modals.pop().close();
+  forgetFailures(); H.click(q(b, '.gv-clip-stage')); await settle(); assert.strictEqual(vq('.gv-mv-tag').textContent, 'start', 'nor later, nor for the other theme'); H.modals.pop().close();
+  forgetFailures(); m = viewer(); await settle();
+  H.advance(PATIENCE_MS); assert.strictEqual(m.mode, 'photos'); assert.strictEqual(vq('.gv-mv-tag').textContent, 'start'); m.close();
+  b.ctx.nav('dashboard'); forgetFailures();
+  b = await live(null, STOCK); see(); await settle(); H.advance(PATIENCE_MS);
+  assert.strictEqual(qa(b, '.gv-session-cycle-img').length, 2);
+  b.ctx.rerender(); assert.strictEqual(qa(b, '.gv-session-cycle-img').length, 2, 'and the next set does not wait again');
+  b.ctx.nav('dashboard'); net.waiting.forEach(f => f()); await settle(); assert.strictEqual(imgs.live.length, 0);
 });
 
 check('G10 full screen holds one large sheet, and closing lets it go: while it plays, downloads or decodes', async () => {

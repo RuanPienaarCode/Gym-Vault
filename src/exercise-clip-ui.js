@@ -2,8 +2,10 @@
 /* WHERE A CLIP SHOWS: the frame on the set screen, the card on the exercise page, and the library preview. The full-screen
    viewer takes it as `clip` (media-viewer.js); playing it is exercise-clip-player.js.
 
-   Every one of these has its final size from the start and shows the exercise's present picture in it; the clip covers that
-   picture once it can be drawn (.gv-clip-on, styles.css). So nothing moves, and a clip that never comes costs nothing.
+   An exercise with a clip shows ONLY the clip. Every one of these has its final size from the start and is a quiet empty box
+   until the clip can be drawn (.gv-clip-on, styles.css), so nothing moves and no photo flashes by. The photos are put in the
+   box only when the clip cannot be had (onFail); until then they are not even fetched. "Photos" on the exercise page and in
+   the viewer still opens them.
    A clip that failed a moment ago is not offered again: the page then draws exactly what it drew before clips existed. */
 
 const { el, ico } = require('./dom');
@@ -11,7 +13,7 @@ const { sheetFor } = require('./exercise-clips');
 const { clipOf, recentlyFailed } = require('./exercise-clip-store');
 const { mountClip, canPlay } = require('./exercise-clip-player');
 const { openMediaViewer } = require('./media-viewer');
-const { autoPlayMedia } = require('./media-cycle');
+const { autoPlayMedia, PHOTO_WAIT_MS } = require('./media-cycle');
 const { prefersReducedMotion } = require('./confetti');
 const { accentFor } = require('./constants');
 const { typeIcon } = require('./exercise-thumb');
@@ -26,18 +28,23 @@ function clipToShow(ctx, ex) {
   } catch (e) { console.error('gym-vault clip', e); return null; }
 }
 
-/* What shows until the clip does: these photos, or the exercise's icon when there are none (or none will load). */
-function waiting(ex, frames, whenNone) {
-  const host = el('div', { class: 'gv-clip-wait' });
+/* The quiet empty box that shows until the clip does. */
+const waiting = () => el('div', { class: 'gv-clip-wait' });
+
+/* No clip after all: fill that box with these photos, or `whenNone` when there are none (or none will load). */
+function photosInstead(host, ex, frames, whenNone) {
   let left = frames.length;
-  const none = () => host.append(whenNone || ico(typeIcon(ex)));
+  const imgs = [], hide = on => imgs.forEach(i => { i.style.display = on ? 'none' : ''; });
+  const none = () => host.append(whenNone);
+  const late = left ? window.setTimeout(() => { hide(true); none(); }, PHOTO_WAIT_MS) : null;
   for (const f of frames) {
     const img = el('img', { class: 'gv-clip-photo', src: f.src, alt: `${ex.name} — ${f.tag}` });
-    img.addEventListener('error', () => { img.remove(); if (--left <= 0) none(); });
+    img.addEventListener('load', () => { window.clearTimeout(late); whenNone.remove(); hide(false); });
+    img.addEventListener('error', () => { img.remove(); if (--left <= 0) { window.clearTimeout(late); none(); } });
+    imgs.push(img);
     host.append(img);
   }
   if (!left) none();
-  return host;
 }
 
 function openOnTap(frame, ex, open) {
@@ -68,11 +75,12 @@ const mount = (ctx, ex, clip, host, more) => mountClip(host, Object.assign({
 
 /* THE SET SCREEN. The same frame the photos use, at the height each style gives it. `photos()` builds today's photo frame,
    for when the clip cannot be had. Its stop() sits in the muscle map's slot on `sess` (only ever one of them shows), and the
-   clock stays on `sess`, so logging a set neither restarts the movement nor flashes the photo. null: show the photos. */
+   clock stays on `sess`, so logging a set neither restarts the movement nor blanks the frame. null: show the photos. */
 function sessionClip(ctx, sess, ex, frames, photos) {
   const clip = clipToShow(ctx, ex);
   if (!clip) return null;
-  const frame = el('div', { class: 'gv-media-frame gv-session-frame gv-session-frame-open' }, waiting(ex, frames.slice(0, 1)));
+  const wait = waiting();
+  const frame = el('div', { class: 'gv-media-frame gv-session-frame gv-session-frame-open' }, wait);
   const wrap = el('div', { class: 'gv-session-media' }, frame);
   if (!sess.clipClock || sess.clipClock.exercise !== ex.name) sess.clipClock = { exercise: ex.name };
   sess.stopMuscleMap = mount(ctx, ex, clip, frame, {
@@ -80,7 +88,7 @@ function sessionClip(ctx, sess, ex, frames, photos) {
     onReady: () => frame.classList.add('gv-clip-on'),
     onFail: () => {
       const before = photos();
-      if (!before || !wrap.parentNode) { frame.classList.remove('gv-clip-on'); return; }
+      if (!before || !wrap.parentNode) { frame.classList.remove('gv-clip-on'); photosInstead(wait, ex, [], ico(typeIcon(ex))); return; }
       wrap.parentNode.insertBefore(before, wrap);
       wrap.remove();
     },
@@ -99,30 +107,34 @@ const legend = () => el('div', { class: 'gv-clip-legend' },
 function pageClip(ctx, ex, frames, video) {
   const clip = clipToShow(ctx, ex);
   if (!clip) return null;
-  const missing = frames.length ? el('span', {}, 'Images unavailable offline') : null;
-  const stage = el('div', { class: 'gv-media-frame gv-clip-stage' }, waiting(ex, frames.slice(0, 2), missing), expandBadge());
+  const wait = waiting();
+  const stage = el('div', { class: 'gv-media-frame gv-clip-stage' }, wait, expandBadge());
   const card = el('div', { class: 'gv-card gv-clip-card' }, stage, legend());
-  openOnTap(stage, ex, () => openViewer(ctx, ex, clip, frames, stage));
+  let failed = false;   // the photos are standing in: a tap opens those, not another wait for the clip
+  openOnTap(stage, ex, () => openViewer(ctx, ex, clip, frames, stage, failed ? { start: 'photos' } : null));
   if (frames.length) {
     const btn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-mm-photos', type: 'button' }, ico('image'), el('span', {}, 'Photos'));
     btn.addEventListener('click', () => openViewer(ctx, ex, clip, frames, btn, { start: 'photos' }));
     card.append(btn);
   }
   const on = yes => card.classList.toggle('gv-clip-on', yes);
-  const stop = mount(ctx, ex, clip, stage, { onReady: () => on(true), onFail: () => on(false) });
+  const stop = mount(ctx, ex, clip, stage, {
+    onReady: () => on(true),
+    onFail: () => { failed = true; on(false); photosInstead(wait, ex, frames.slice(0, 2), frames.length ? el('span', {}, 'Images unavailable offline') : ico(typeIcon(ex))); },
+  });
   return { block: el('div', { class: 'gv-mm-block' }, card, video() || ''), stop };
 }
 
-/* THE LIBRARY PREVIEW, only where it would say "No pictures yet." Returns stop(), or null. */
-function previewClip(ctx, ex, body) {
+/* THE LIBRARY PREVIEW. `frames` are the photos to fall back on. Returns stop(), or null: show the photos. */
+function previewClip(ctx, ex, body, frames) {
   const clip = clipToShow(ctx, ex);
   if (!clip) return null;
-  const wait = waiting(ex, []);
+  const wait = waiting(), photos = frames || [];
   const stage = el('div', { class: 'gv-clip-stage' }, wait);
   body.append(stage);
   return mount(ctx, ex, clip, stage, {
     onReady: () => stage.classList.add('gv-clip-on'),
-    onFail: () => { stage.classList.remove('gv-clip-on'); wait.textContent = 'No pictures yet.'; },
+    onFail: () => { stage.classList.remove('gv-clip-on'); photosInstead(wait, ex, photos, el('span', {}, photos.length ? 'Pictures unavailable offline.' : 'No pictures yet.')); },
   });
 }
 

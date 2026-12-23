@@ -16,7 +16,7 @@
 <script>
 /* The real app on a small made-up library, with the clips coming from a LOCAL folder: they are not in this repo.
      ?view=set|page|viewer|preview  &ex=Dead Bug  &skin=apex|lockin|floor|editorial|calm  &theme=dark|light  &body=male|female
-     &still=1 (Animate exercise images off)  &offline=1 (every download fails)  &photos=1 (give it the starter photos)
+     &still=1 (Animate exercise images off)  &offline=1 (every download fails)  &slow=3000 (each download takes this many ms)  &photos=1 (give it the starter photos)
      &clips=/clips (where the sheets are served; nothing is ever asked of the real address) */
 const P = new URLSearchParams(location.search), get = (k, d) => P.get(k) || d;
 const C = window.__clips;
@@ -24,6 +24,7 @@ document.body.classList.toggle('theme-dark', get('theme', 'dark') === 'dark');
 window.__asked = [];
 window.__requestUrl = async o => {
   window.__asked.push(o.url);
+  if (P.get('slow')) await new Promise(ok => setTimeout(ok, Number(P.get('slow'))));
   if (P.get('offline') || o.url.indexOf(C.list.CLIPS_BASE) !== 0) throw new Error('offline');
   const r = await fetch(o.url.replace(C.list.CLIPS_BASE, get('clips', '/clips')));
   if (!r.ok) throw new Error('HTTP ' + r.status);

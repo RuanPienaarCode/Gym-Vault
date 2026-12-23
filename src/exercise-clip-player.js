@@ -5,8 +5,10 @@
    it is held only while something is being drawn from it: a still picture, a card scrolled away, a hidden window and the
    card under the full-screen viewer all let theirs go, and the canvas keeps the last frame. Two views of one sheet share it.
 
-   Nothing is put in `host` until the first frame can be drawn: until then, and for good if the clip cannot be had, whatever
-   the caller put there is what shows. onReady and onFail each fire at most once.
+   Nothing is put in `host` until the first frame can be drawn. onReady and onFail each fire at most once. A first sheet that
+   keeps someone looking at an empty box for PATIENCE_MS counts as one that cannot be had. The download goes on, and is kept
+   for the next view. The time already waited is on the caller's clock, so a page rebuilt meanwhile does not start it again;
+   away for longer than REDRAW_MS is a new visit, with the full time.
 
    FULL SCREEN also has a larger sheet for some clips (LARGE, 18 to 27 MB decoded). The usual one plays first; the larger is
    downloaded meanwhile, and once decoded takes over between two ticks: same canvas, frame and beat, only sharper. The usual
@@ -16,7 +18,9 @@
    while it is on screen in a visible window; with no IntersectionObserver it stays still. */
 
 const { sequence, holdMs, cell, sheetFor, largeSheetFor } = require('./exercise-clips');
-const { fetchSheet, noteFailure } = require('./exercise-clip-store');
+const { fetchSheet, noteFailure, giveUpOn } = require('./exercise-clip-store');
+
+const PATIENCE_MS = 10000, REDRAW_MS = 1000;
 
 const isDark = () => !!(document.body && document.body.classList.contains('theme-dark'));
 
@@ -84,7 +88,7 @@ function mountClip(host, opts) {
   const canWatch = typeof window.IntersectionObserver === 'function';
   let playing = !!o.autoPlay && (canWatch || !!o.exclusive);
   if (!playing || !Number.isInteger(clock.pos)) clock.pos = seq.indexOf(clip.still);
-  let canvas = null, sheetHeld = null, opening = null, timer = null;
+  let canvas = null, sheetHeld = null, opening = null, timer = null, patience = null;
   let large = o.exclusive ? 'try' : 'no', openingLarge = null;   // 'try' -> 'on' (it is the sheet to use) or 'no'
   let shown = '';                       // file + frame now on the canvas
   let ready = false, failed = false, stopped = false, wasConnected = false;
@@ -97,7 +101,7 @@ function mountClip(host, opts) {
 
   function makeReady() {
     if (ready) return;
-    ready = true;
+    ready = true; clock.waitingFor = null;
     host.insertBefore(canvas, host.firstChild);   // under the caller's corner badge
     if (typeof o.onReady === 'function') o.onReady();
   }
@@ -122,14 +126,21 @@ function mountClip(host, opts) {
     if (canvas.isConnected) wasConnected = true;
   }
   const rest = () => { if (timer !== null) { window.clearTimeout(timer); timer = null; } };
+  /* patience: { id, from }, running only while the empty box is on screen and its sheet is on the way */
+  const noWait = () => { if (patience) { window.clearTimeout(patience.id); clock.leftAt = Date.now(); clock.waited += clock.leftAt - patience.from; patience = null; } };
+  function wait(sheet) {
+    if (ready || patience) return;
+    if (clock.waitingFor !== sheet.file || Date.now() - clock.leftAt > REDRAW_MS) { clock.waitingFor = sheet.file; clock.waited = 0; }
+    patience = { from: Date.now(), id: window.setTimeout(() => { noWait(); clock.waitingFor = null; giveUpOn(plugin, sheet); giveUp(); }, Math.max(0, PATIENCE_MS - clock.waited)) };
+  }
   const letGo = () => { if (sheetHeld) { const s = sheetHeld; sheetHeld = null; s.release(); } };
 
   function giveUp() {
     if (failed || stopped) return;
     if (large === 'on') { large = 'no'; letGo(); sync(); return; }   // there is still the usual one
-    failed = true; rest(); letGo();
+    failed = true; opening = null; rest(); noWait(); letGo();
     if (canvas) canvas.remove();
-    clock.canvas = null;
+    clock.canvas = clock.waitingFor = null;
     if (typeof o.onFail === 'function') o.onFail();
   }
 
@@ -137,11 +148,11 @@ function mountClip(host, opts) {
     const mine = opening = { file: sheet.file };
     openSheet(plugin, sheet, () => opening === mine && wanted()).then(got => {
       if (opening !== mine) { if (got) got.release(); return; }
-      opening = null;
+      opening = null; noWait();
       if (!got || !wanted() || sheetNow().file !== sheet.file) { if (got) got.release(); sync(); return; }
       sheetHeld = Object.assign(got, sheet);
       sync();
-    }, () => { if (opening !== mine) return; opening = null; if (sheetNow().file === sheet.file) giveUp(); else sync(); });
+    }, () => { if (opening !== mine) return; opening = null; noWait(); if (sheetNow().file === sheet.file) giveUp(); else sync(); });
   }
 
   /* Full screen, once the usual sheet is drawn: get the larger one, and swap in one step. */
@@ -166,8 +177,8 @@ function mountClip(host, opts) {
     if (stopped || failed) return;
     const sheet = sheetNow();
     if (sheetHeld && sheetHeld.file !== sheet.file) { rest(); letGo(); }
-    if (!wanted()) { rest(); letGo(); return; }
-    if (!sheetHeld) { if (!opening || opening.file !== sheet.file) open(sheet); return; }
+    if (!wanted()) { rest(); noWait(); letGo(); return; }
+    if (!sheetHeld) { if (!opening || opening.file !== sheet.file) { noWait(); open(sheet); } wait(sheet); return; }
     try { draw(); } catch (e) { console.error('gym-vault clip', e); giveUp(); return; }
     openLarge();
     if (!playing) { rest(); if (!wanted()) letGo(); return; }
@@ -196,7 +207,7 @@ function mountClip(host, opts) {
   function stop() {
     if (stopped) return;
     stopped = true; opening = openingLarge = null;
-    rest(); letGo();
+    rest(); noWait(); letGo();
     if (io) io.disconnect();
     if (themes) themes.disconnect();
     document.removeEventListener('visibilitychange', onVis);
@@ -215,4 +226,4 @@ function mountClip(host, opts) {
   return stop;
 }
 
-module.exports = { mountClip, canPlay };
+module.exports = { mountClip, canPlay, PATIENCE_MS };

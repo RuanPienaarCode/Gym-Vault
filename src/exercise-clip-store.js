@@ -36,6 +36,9 @@ function recentlyFailed(plugin, sheet) {
 /* Also said by the player, for a sheet that arrived whole and still would not draw. */
 const noteFailure = (plugin, sheet) => { failedAt.set(sheetPath(plugin, sheet), Date.now()); };
 
+/* A download that is taking too long: nobody waits for it now, and the next try is a new one. If it does come, it is kept. */
+const giveUpOn = (plugin, sheet) => { inFlight.delete(sheetPath(plugin, sheet)); noteFailure(plugin, sheet); };
+
 function isWholeSheet(res, sheet) {
   const buf = res && res.arrayBuffer;
   if (!isImageResponse(res) || !buf || buf.byteLength !== sheet.bytes || sheet.bytes < 12) return false;
@@ -70,9 +73,15 @@ function fetchSheet(plugin, sheet, opts) {
   if (have) return Promise.resolve(have);
   if (inFlight.has(path)) return inFlight.get(path);
   if (!o.again && recentlyFailed(plugin, sheet)) return Promise.reject(new Error('the clip could not be downloaded a moment ago'));
+  const done = () => { if (inFlight.get(path) === p) inFlight.delete(path); };
   const p = download(plugin, sheet).then(
-    file => { inFlight.delete(path); failedAt.delete(path); return file; },
-    e => { inFlight.delete(path); noteFailure(plugin, sheet); console.error('gym-vault clip', sheet.url, e); throw e; });
+    file => { done(); failedAt.delete(path); return file; },
+    e => {
+      done();
+      const kept = o.replace ? null : keptSheet(plugin, sheet);   // a newer try got it meanwhile (giveUpOn)
+      if (kept) return kept;
+      noteFailure(plugin, sheet); console.error('gym-vault clip', sheet.url, e); throw e;
+    });
   inFlight.set(path, p);
   return p;
 }
@@ -110,4 +119,4 @@ async function downloadForOffline(plugin, io) {
   return Object.assign({}, pictures, { clips: clips.saved, failed: pictures.failed + clips.failed });
 }
 
-module.exports = { downloadForOffline, keptSheet, fetchSheet, recentlyFailed, noteFailure, downloadClips, clipOf, forgetFailures: () => failedAt.clear(), RETRY_MS };
+module.exports = { downloadForOffline, keptSheet, fetchSheet, recentlyFailed, noteFailure, giveUpOn, downloadClips, clipOf, forgetFailures: () => failedAt.clear(), RETRY_MS };

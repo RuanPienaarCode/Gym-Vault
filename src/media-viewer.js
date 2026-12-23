@@ -32,8 +32,8 @@ const { QUIET_CLASS, quietMotionOn } = require('./quiet-motion');
    A MOVING CLIP (exercise-clip-player.js) takes the map's place for an exercise
    that has one: the same switch, called "Movement", and the same controls, which
    step its frames. It stays on the photos' dark mat and is always the dark clip.
-   Until it can be drawn this IS the photo viewer (mode 'photos' with the clip
-   waiting in mapStop), and it stays so if the clip cannot be had.
+   Until it can be drawn the mat is empty: no photo shows unless "Photos" is
+   tapped, or the clip cannot be had, and then this is the photo viewer.
 
    PINCH ZOOM: nothing here implements it. The stage declares
    `touch-action: pan-y pinch-zoom` (styles.css) so the browser's own zoom is not
@@ -48,7 +48,7 @@ const { mountMuscleMap } = require('./muscle-map');
 const { mountClip } = require('./exercise-clip-player');
 const { visualPrefs, noteSteps } = require('./motion-library');
 const { prefersReducedMotion } = require('./confetti');
-const { nextFrameIndex, prevFrameIndex, firstFrameIndex, framePosition, frameLabel, swipeDirection, autoPlayMedia, MEDIA_CYCLE_MS } = require('./media-cycle');
+const { nextFrameIndex, prevFrameIndex, firstFrameIndex, framePosition, frameLabel, swipeDirection, autoPlayMedia, MEDIA_CYCLE_MS, PHOTO_WAIT_MS } = require('./media-cycle');
 
 /* The one open viewer, so a second open closes the first instead of stacking a
    second dialog and a second timer under it. */
@@ -80,6 +80,9 @@ class MediaViewerModal extends Modal {
     this.mode = this.map && (opts.start !== 'photos' || !this.frames.length) ? 'map' : 'photos';
     this.mapStop = null;
     this.failed = new Set();
+    this.loaded = new Set();  // the photos that have arrived
+    this.stalled = false;     // photos in place of a clip, and none has in PHOTO_WAIT_MS
+    this._late = null;
     this.index = 0;
     this.playing = false;
     this.closed = false;
@@ -115,6 +118,7 @@ class MediaViewerModal extends Modal {
     this.imgs = this.frames.map((f, i) => {
       const img = el('img', { class: 'gv-mv-img', src: f.src, alt: `${this.name} — ${frameLabel(this.frames, i)}`, draggable: 'false' });
       img.addEventListener('error', () => this._frameFailed(i));
+      img.addEventListener('load', () => this._frameLoaded(i));
       this.stage.append(img);
       return img;
     });
@@ -163,6 +167,7 @@ class MediaViewerModal extends Modal {
     if (this.closed) return;
     this.closed = true;
     this._stopTimer();
+    window.clearTimeout(this._late);
     this._stopMap();
     if (active === this) active = null;
     this.contentEl.empty();
@@ -183,20 +188,22 @@ class MediaViewerModal extends Modal {
     this._stopMap();
     if (this.mapHost) clear(this.mapHost);
     this.playing = false;
-    this.stage.classList.remove('gv-mv-is-clip');
+    this.stage.classList.toggle('gv-mv-is-clip', mode === 'map' && this.isClip);
     this.stage.classList.toggle('gv-mv-is-map', mode === 'map' && !this.isClip);
     if (mode === 'map' && this.isClip) {
-      this.mode = 'photos';
       this._startClip();
     } else if (mode === 'map') {
       if (!this._startMap()) { this.mode = 'photos'; this.stage.classList.remove('gv-mv-is-map'); }
     }
+    window.clearTimeout(this._late);
+    this.stalled = false;
+    if (this.isClip && this.mode === 'photos') this._late = window.setTimeout(() => this._photosLate(), PHOTO_WAIT_MS);
     if (this.mode === 'photos') this._setPlaying(autoPlayMedia(this.settings, prefersReducedMotion()));
     else this._sync();
   }
 
   _setMode(mode) {
-    if (this.closed || mode === this.mode || this._waiting()) return;
+    if (this.closed || mode === this.mode) return;
     this._enter(mode);
   }
 
@@ -225,30 +232,27 @@ class MediaViewerModal extends Modal {
     this.mapStop = mountClip(this.mapHost, {
       plugin: this.map.plugin, clip: this.map.clip, name: this.name, theme: 'dark', exclusive: true,
       autoPlay: autoPlayMedia(this.settings, prefersReducedMotion()),
-      onReady: () => {
-        this._stopTimer();
-        this.playing = false;
-        this.mode = 'map';
-        this.stage.classList.add('gv-mv-is-clip');
-        this._sync();
-      },
+      onReady: () => this._sync(),
       onFail: () => this._clipFailed(),
     });
   }
 
-  /* The photos are up and the clip is on its way. */
-  _waiting() { return this.isClip && this.mode === 'photos' && !!this.mapStop; }
+  /* The clip is on its way: there is nothing to play or step yet. */
+  _loading() { return this.isClip && !!this.mapStop && !this.mapStop.isReady(); }
 
   /* No clip after all: the photos, with nothing to switch to; or the line that says so. */
   _clipFailed() {
     if (this.closed) return;
-    if (this.modeBtn) { this.modeBtn.remove(); this.modeBtn = null; }
-    if (this.mode === 'photos') { this._stopMap(); this._sync(); } else this._enter('photos');
+    if (this.modeBtn) {
+      if (document.activeElement === this.modeBtn) this.modalEl.focus();   // a button that goes would take the keys with it
+      this.modeBtn.remove(); this.modeBtn = null;
+    }
+    this._enter('photos');
   }
 
-  /* The line for "nothing to show": on the photos, with none left and no clip coming. */
+  /* The line for "nothing to show": on the photos, with none left or none arriving. */
   _syncMissing() {
-    const none = this.mode === 'photos' && !this.mapStop && this._live() <= 0;
+    const none = this.mode === 'photos' && (this._live() <= 0 || this.stalled);
     if (none === !!this.missing) return;
     this.stage.classList.toggle('gv-mv-stage-empty', none);
     if (none) {
@@ -295,7 +299,7 @@ class MediaViewerModal extends Modal {
   _step(dir) {
     if (this.closed) return;
     if (this.mode === 'map') {
-      if (this.mapStop) this.mapStop.step(dir === 'prev' ? -1 : 1);
+      if (this.mapStop && !this._loading()) this.mapStop.step(dir === 'prev' ? -1 : 1);
       this._sync();
       return;
     }
@@ -306,6 +310,19 @@ class MediaViewerModal extends Modal {
     if (to === null) return;
     this._setPlaying(false);
     this._show(to);
+  }
+
+  /* Photos in place of a clip, after a moment to load: one that is here, or the line that says there is none. */
+  _photosLate() {
+    this.stalled = !this.loaded.size;
+    if (!this.stalled && !this.loaded.has(this.index)) this._show([...this.loaded][0]);
+    this._syncMissing();
+  }
+
+  _frameLoaded(i) {
+    if (this.closed) return;
+    this.loaded.add(i);
+    if (this.stalled) { this.stalled = false; this._show(i); }
   }
 
   _frameFailed(i) {
@@ -331,9 +348,6 @@ class MediaViewerModal extends Modal {
     if (!this.tagEl) return;
     this._syncMissing();
     if (this.modeBtn) {
-      const wait = this._waiting();
-      if (wait && document.activeElement === this.modeBtn) this.modalEl.focus();   // a greyed button would swallow the keys
-      this.modeBtn.disabled = wait;
       clear(this.modeBtn);
       const toPhotos = this.mode === 'map';
       this.modeBtn.append(ico(toPhotos ? 'image' : 'person-standing'), el('span', {}, toPhotos ? 'Photos' : this.isClip ? 'Movement' : 'Muscle map'));
@@ -343,7 +357,7 @@ class MediaViewerModal extends Modal {
       const on = !!(this.mapStop && this.mapStop.isPlaying());
       this.tagEl.textContent = this.isClip ? 'Movement' : 'Muscle map';
       this.posEl.textContent = '';
-      this.prevBtn.disabled = this.nextBtn.disabled = this.playBtn.disabled = !this.mapStop;
+      this.prevBtn.disabled = this.nextBtn.disabled = this.playBtn.disabled = !this.mapStop || this._loading();
       this.prevBtn.setAttribute('aria-label', this.isClip ? 'Previous frame' : 'Previous pose');
       this.nextBtn.setAttribute('aria-label', this.isClip ? 'Next frame' : 'Next pose');
       clear(this.playBtn);
