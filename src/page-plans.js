@@ -237,7 +237,7 @@ function render(ctx, root) {
     return;
   }
 
-  const inUse = phone ? null : inUseStrip(ctx, orderPlans(data.plans, activeNow).filter(p => planRole(p, activeNow)), activeNow);
+  const inUse = inUseStrip(ctx, phone ? [] : orderPlans(data.plans, activeNow).filter(p => planRole(p, activeNow)), activeNow);
   if (inUse) root.append(inUse);
 
   /* Two filters: what you need to own, and what it works.
