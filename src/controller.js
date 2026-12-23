@@ -584,7 +584,7 @@ function mountApp(view) {
     if (!ctx.state.logDraft) { onProceed(); return; }
     new ConfirmModal(app, {
       title: 'A session is already open',
-      message: `${draftTitle(ctx.state.logDraft)} is still in progress. Starting a new one discards everything logged in it.`,
+      message: `${draftTitle(ctx.state.logDraft, true)} is still in progress. Starting a new one discards everything logged in it.`,
       confirmLabel: 'Discard and start',
       /* The discarded session's page is torn down and its tally dropped
          BEFORE the new draft exists (discardLiveSession). */
@@ -878,7 +878,7 @@ function mountApp(view) {
     pillSlotEl.classList.toggle('gv-has-pill', show);
     if (!show) return;
     pillSlotEl.append(el('button', {
-      class: 'gv-session-pill', type: 'button', title: `Resume ${draftTitle(ctx.state.logDraft)}`,
+      class: 'gv-session-pill', type: 'button', title: `Resume ${draftTitle(ctx.state.logDraft, true)}`,
       onclick: () => ctx.resumeDraft(),
     }, ico('play'), el('span', { class: 'gv-session-pill-label' }, 'Session in progress')));
   }

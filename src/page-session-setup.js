@@ -411,7 +411,7 @@ function render(ctx, root) {
   const write = () => {
     while (preview.firstChild) preview.removeChild(preview.firstChild);
     if (own) {
-      preview.append(both.nothing ? overlapUi.nothingLeft(both.list) : previewText(ctx, day, ui));
+      preview.append(both.nothing ? overlapUi.nothingLeft(both.list) : previewText(ctx, day, ui, false));
       start.disabled = own.off;
       start.textContent = own.label;
       return;
@@ -805,7 +805,7 @@ function rhythmRow(ctx, ui) {
    number you dialled in, because whole intervals are never clipped to fill
    the last few seconds — a 28-minute session from a 30-minute dial is
    correct, and quietly printing "30" would be the screen lying. */
-function previewText(ctx, day, ui) {
+function previewText(ctx, day, ui, startSaysMinutes = true) {
   const count = ((day && day.items) || []).length;
   const phone = usesPhoneHome(ctx);
   if (!count) return phone ? 'Nothing on this day yet. Add an exercise to the plan first.' : 'Nothing on this day yet — add an exercise to the plan first.';
@@ -824,8 +824,8 @@ function previewText(ctx, day, ui) {
     `${work} interval${work === 1 ? '' : 's'}`,
     `${mins(schedule.totalSeconds)} min scheduled`,
   ];
-  /* The phone's Start says the minutes, right under this line. */
-  return phone ? parts.slice(0, 2).join(', ') : parts.join(' · ');
+  /* The phone's Start says the minutes, right under this line, unless it is asking for a choice first. */
+  return phone ? (startSaysMinutes ? parts.slice(0, 2) : parts).join(', ') : parts.join(' · ');
 }
 
 /* ---------- start ---------- */

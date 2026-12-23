@@ -23,12 +23,14 @@ const usesPhoneHome = ctx => ((ctx.settings && ctx.settings.skin) || 'apex') ===
   && typeof ctx.isNarrow === 'function' && ctx.isNarrow() === true;
 
 /* The name of an open session, once. A day and its plan often carry the same words ("Lunch Circuit" from "Lunch Circuit ·
-   30 Minutes"), so the plan is only used when there is no day; repeats, a length and a leading label ("A ·") are dropped. */
+   30 Minutes"), so the plan is only used when there is no day; repeats, a length and a leading label ("A ·") are dropped. `withPlan` adds the plan's
+   own words after the day's: two plans can both have a "Day 1", and the "already open" dialog is about losing one of them. */
 const LENGTH_ONLY = /^\d+\s*-?\s*min(ute)?s?$/i;
 const LABEL_ONLY = part => part.replace(/[^\p{L}\p{N}]/gu, '').length < 2;
-function draftTitle(draft) {
+function draftTitle(draft, withPlan) {
   const d = draft || {};
-  const name = [d.day, d.plan].map(s => String(s == null ? '' : s).trim()).find(Boolean);
+  const names = [d.day, d.plan].map(s => String(s == null ? '' : s).trim()).filter(Boolean);
+  const name = withPlan ? names.join(' · ') : names[0];
   if (!name) return 'Freestyle session';
   const seen = [];
   for (const part of name.split('·').map(s => s.trim()).filter(Boolean)) {

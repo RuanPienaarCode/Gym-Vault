@@ -28,6 +28,13 @@ test('the "Session in progress" pill names it once', async () => {
   assert.equal(pill.getAttribute('title'), 'Resume Lunch Circuit');
 });
 
+test('a day that does not say which plan it is keeps the plan: discarding the wrong one loses its sets', async () => {
+  const b = await open({ plan: 'Kettlebell Strength', day: 'Day 1' });
+  assert.equal(b.contentEl.querySelector('.gv-session-pill').getAttribute('title'), 'Resume Day 1 · Kettlebell Strength');
+  b.ctx.start(b.ctx.data.plans[0], b.ctx.data.plans[0].model.days[0]);
+  assert.match(H.modals[H.modals.length - 1].opts.message, /^Day 1 · Kettlebell Strength is still in progress\./);
+});
+
 test('a session with no day and no plan still has a name', async () => {
   const b = await open({ plan: '', day: '' });
   assert.equal(b.contentEl.querySelector('.gv-session-pill').getAttribute('title'), 'Resume Freestyle session');

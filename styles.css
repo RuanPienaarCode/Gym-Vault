@@ -3474,7 +3474,7 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
   background: transparent;
 }
 /* THE LINE IS PAINTED IN THE MIDDLE OF A TRACK AS TALL AS THE HANDLE. It was a 6px track with the handle pulled up 11px,
-   a sum that holds only where the handle hangs from the track's top edge: on Ruan's iPhone it sat above the line. One
+   a sum Obsidian 1.15 upsets by moving the handle itself (`top`, below): on Ruan's iPhone it sat above the line. One
    box for both leaves nothing to add up. The two circles are the line's round ends. */
 .gv-app .gv-dial-range::-webkit-slider-runnable-track,
 .gv-app .gv-photo-scrub::-webkit-slider-runnable-track {
@@ -3490,11 +3490,15 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
   box-sizing: border-box;
   width: 28px; height: 28px;
   margin-top: 0;
+  top: 0;
   border-radius: 50%;
   border: 2px solid var(--gv-ink);
   background: var(--gv-lime);
   box-shadow: none;
 }
+/* Obsidian 1.15 pulls every handle up (top: -9px on a phone, -6px on a computer) and resizes it while pressed; 1.16 does neither. */
+.gv-app .gv-dial-range::-webkit-slider-thumb:active,
+.gv-app .gv-photo-scrub::-webkit-slider-thumb:active { top: 0; width: 28px; height: 28px; }
 .theme-dark .gv-app .gv-dial-range::-webkit-slider-thumb,
 .theme-dark .gv-app .gv-photo-scrub::-webkit-slider-thumb { border-color: var(--gv-line-2); }
 /* The progress-photo scrubber is the app's other slider and shares the dial's track and thumb above (one
