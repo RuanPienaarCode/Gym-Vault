@@ -132,3 +132,6 @@ window.__accentFor = require('../src/constants').accentFor;
 
 /* The whole app and the clip list, for _preview/clips.html: the moving clips on the real pages, downloaded by the real code. */
 window.__clips = { mountApp: require('../src/controller').mountApp, list: require('../src/exercise-clips'), parsePlanBody: require('../src/plan-parse').parsePlanBody, openPreview: require('../src/exercise-preview-sheet').openPreview };
+
+/* The view's own keyboard handling, for _preview/keyboard.html. */
+window.__GymView = require('../src/view').GymView;

@@ -275,10 +275,11 @@ function render(ctx, root) {
   /* The two chip rows fold into one "Filters" line (24 Nov 2026: on a phone
      they filled two screens and pushed the plans, and every Start, out of
      sight). Open while a filter is set, so a filter is never hidden. */
+  let fold = null;
   if (usedKit.size > 1 || usedFocus.size > 1) {
     const set = (ui.kit ? 1 : 0) + (ui.focus ? 1 : 0);
     const open = ui.filtersOpen || set > 0;
-    const fold = el('details', open ? { class: 'gv-plan-filters', open: '' } : { class: 'gv-plan-filters' },
+    fold = el('details', open ? { class: 'gv-plan-filters', open: '' } : { class: 'gv-plan-filters' },
       el('summary', {}, ico('sliders-horizontal'), el('span', {}, set ? `Filters · ${set} on` : 'Filters')));
     fold.addEventListener('toggle', () => { ui.filtersOpen = fold.open; });
     if (usedKit.size > 1) fold.append(facetChips(ctx, 'Equipment', [...usedKit], k => labelFor(k), () => ui.kit, v => { ui.kit = v; }));
@@ -295,7 +296,12 @@ function render(ctx, root) {
   root.append(listWrap);
 
   renderList = () => {
-    if (phone) front.hidden = help.hidden = !!String(ui.q || '').trim();
+    if (phone) {
+      const typed = !!String(ui.q || '').trim();
+      front.hidden = help.hidden = typed;
+      /* A filter that is on hides plans, so its line stays. */
+      if (fold) fold.hidden = typed && !ui.kit && !ui.focus;
+    }
     while (listWrap.firstChild) listWrap.removeChild(listWrap.firstChild);
     const shown = ordered.filter(p => matches(p) && planMatches(p, ui.q));
     if (!shown.length) {

@@ -7793,12 +7793,18 @@ body.is-phone .gv-app.gv-skin-lockin .gv-session-exname { font-size: var(--gv-fs
 
 /* ---------- REVIEW FIXES (0.14.0) ---------- */
 
-/* The keyboard is up: view.js shrank the root to the visible viewport and set gv-kb on it.
+/* The keyboard is up: view.js set gv-kb on the root (and cut its height too, where the keyboard covers the page).
    The bottom tab bar of Apex and Lock In (narrow) is a flex child of that root and would
    keep ~56px of a view the keyboard already cut down. display:none, not height:0: a
    collapsed item still holds its gap and its tab stops (same reason as gv-focus). */
 .gv-app.gv-skin-apex.gv-narrow.gv-kb .gv-nav,
 .gv-app.gv-skin-lockin.gv-narrow.gv-kb .gv-nav { display: none; }
+/* Obsidian takes its own bottom bar away with the keyboard, but on a web view that shrinks (iPhone) it still asks for that
+   bar's 80px. Nothing is kept free for it here, in any look, so the page runs down to the keyboard. */
+.gv-app.gv-kb { --view-bottom-spacing: 0px; }
+body.is-phone .gv-app.gv-kb .gv-page { margin-bottom: 0; }
+/* view.js brings a focused search box to the top of the page: clear of the edge, focus ring included. */
+.gv-app .gv-search { scroll-margin-top: var(--gv-sp-12); }
 
 /* Obsidian's own bare `h2`, `h3`, `b` and `strong` rules (app.css) colour and style these nodes
    from the theme's --h2-*, --h3-* and --bold-color wherever the plugin sets no value of its own:

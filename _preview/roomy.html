@@ -26,9 +26,10 @@ if (P.get('host')) document.write('<link rel="stylesheet" href="' + encodeURI(P.
               nomain    no main plan            paused   the add-ons are switched off
               draft     a session is still open (starting another asks first)
      &mode=reps|timed (setup)  &by=rounds  &on=1 (setup's extras on)  &day=N (setup: which day of the main plan)  &open=1 (history: the newest session open)
-     &wide=1 (not a phone)  &host=URL (Obsidian's app.css) */
+     &wide=1 (not a phone)  &host=URL (Obsidian's app.css)  &body=auto-full-screen (more classes on body)
+   _preview/keyboard.html frames this page and opens a drawn keyboard over it. */
 const C = window.__clips, K = window.__constants, state = get('state', '');
-document.body.className = [get('theme', 'dark') === 'dark' ? 'theme-dark' : 'theme-light', P.get('wide') ? '' : 'is-mobile is-phone is-ios', P.get('host') ? 'hosted' : ''].join(' ');
+document.body.className = [get('theme', 'dark') === 'dark' ? 'theme-dark' : 'theme-light', P.get('wide') ? '' : 'is-mobile is-phone is-ios', P.get('host') ? 'hosted' : '', get('body', '')].join(' ');
 window.__hostModal = true;
 const today = new Date(), iso = back => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const weekday = plus => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][(today.getDay() + plus) % 7];
@@ -90,6 +91,11 @@ if (state !== 'empty') {
     strength(4, 'Squat, step & anti-twist'),
     workout(3, 'Run', '', [set('Run', 1, { seconds: 2160 })], ''));
 }
+
+/* The real view's keyboard handling, on this page's root. */
+if (parent !== window && parent.__vv) Object.defineProperty(window, 'visualViewport', { configurable: true, value: parent.__vv });
+const kbView = Object.assign(Object.create(window.__GymView.prototype), { contentEl, registerDomEvent: (t, ev, fn) => t.addEventListener(ev, fn) });
+kbView.setupKeyboardViewport();
 
 (async () => {
   const ctl = C.mountApp({ plugin, contentEl, registerEvent() {}, registerDomEvent() {} });

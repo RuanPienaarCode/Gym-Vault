@@ -20,43 +20,67 @@ class GymView extends ItemView {
     this.setupKeyboardViewport();
   }
 
-  /* Mobile keyboard fix (same shape as the budget plugin): Obsidian's pane
-     doesn't shrink when the iOS soft keyboard opens, so cap the app's height
-     to the visible area while the keyboard is up so the focused set input
-     can scroll into view.
+  /* THE PHONE'S KEYBOARD. The root carries `gv-kb` while it is up; under that class the stylesheet hides the bottom tab
+     bar (Apex and Lock In) and keeps no room for Obsidian's own bar, so the page runs down to the keyboard. The class is
+     owned HERE (the page's own gv-focus is cleared on every re-render and must not be confused with it).
 
-     The root also carries `gv-kb` for as long as the keyboard is up. Apex and
-     Lock In keep their tab bar at the BOTTOM of this root, so on a keyboard-cut
-     view it took ~56px the focused set needed; the stylesheet hides that bar
-     under gv-kb. The class is owned HERE (the page's own gv-focus is cleared on
-     every re-render and must not be confused with it) and is removed with the
-     height on teardown. */
+     A keyboard shows itself in one of two ways, and both are needed:
+     1. It COVERS the page: the visual viewport gets shorter and window.innerHeight does not. The root is then cut to
+        the visible height, so the focused field can scroll into view.
+     2. The web view itself SHRINKS (Ruan's iPhone, 23 Dec 2026), or Obsidian shortens its own pane: innerHeight and the
+        visual viewport stay equal, so 1 sees nothing. The pane already has the right height; only the news is missing,
+        and the app gives it on window, in the keyboard events Obsidian's own bottom bar goes by. They are about the
+        whole app, so they count only while a field in here has the focus. At 100px or less it is the short bar iOS shows
+        over a hardware keyboard (Obsidian draws the same line). */
   setupKeyboardViewport() {
     const vv = window.visualViewport;
     if (!vv) return;
     const root = this.contentEl;
     const KB_MIN = 120;
-    const adjust = () => {
-      const keyboard = window.innerHeight - (vv.height + vv.offsetTop);
-      if (keyboard > KB_MIN) {
-        const top = root.getBoundingClientRect().top;
-        const h = (vv.offsetTop + vv.height) - top;
+    const KB_EVENT_MIN = 100;
+    let announced = false;   // the app says a keyboard is on the screen
+    let left = false;        // the focus has gone from a field in here to none
+    let closed = false;
+    const field = () => {
+      const a = document.activeElement;
+      return a && root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) ? a : null;
+    };
+    /* `moved`: the room changed, so the focused field may be out of sight. */
+    const adjust = moved => {
+      if (closed) return;
+      const covered = window.innerHeight - (vv.height + vv.offsetTop) > KB_MIN;
+      if (covered) {
+        const h = (vv.offsetTop + vv.height) - root.getBoundingClientRect().top;
         if (h > 120) root.style.height = `${h}px`;
-        root.classList.add('gv-kb');
-        window.setTimeout(() => {
-          const a = document.activeElement;
-          if (a && root.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) {
-            a.scrollIntoView({ block: 'center' });
-          }
-        }, 60);
       } else {
         root.style.height = '';
-        root.classList.remove('gv-kb');
       }
+      const up = !left && (covered || (announced && !!field()));
+      const opened = up && !root.classList.contains('gv-kb');
+      if (up) root.classList.add('gv-kb'); else root.classList.remove('gv-kb');
+      if (!up || !(moved || opened)) return;
+      window.setTimeout(() => {
+        const a = closed ? null : field();
+        /* What a search finds is under its box, so the box goes to the top. */
+        if (a) a.scrollIntoView({ block: a.type === 'search' ? 'start' : 'center' });
+      }, 60);
     };
-    this.registerDomEvent(vv, 'resize', adjust);
-    this.registerDomEvent(vv, 'scroll', adjust);
+    this.registerDomEvent(vv, 'resize', () => adjust(true));
+    this.registerDomEvent(vv, 'scroll', () => adjust(true));
+    const show = e => {
+      announced = e.keyboardHeight === undefined ? !e.hasPhysicalKeyboard : e.keyboardHeight > KB_EVENT_MIN;
+      adjust(e.type === 'keyboardDidShow');
+    };
+    const hide = () => { announced = false; adjust(false); };
+    this.registerDomEvent(window, 'keyboardWillShow', show);
+    this.registerDomEvent(window, 'keyboardDidShow', show);
+    this.registerDomEvent(window, 'keyboardWillHide', hide);
+    this.registerDomEvent(window, 'keyboardDidHide', hide);
+    this.registerDomEvent(root, 'focusin', () => { left = false; adjust(false); });
+    /* Between two fields nothing has the focus for a moment: look again once it has landed. */
+    this.registerDomEvent(root, 'focusout', () => { window.setTimeout(() => { left = !field(); adjust(false); }, 0); });
     this.teardownKeyboardViewport = () => {
+      closed = true;
       root.style.height = '';
       root.classList.remove('gv-kb');
     };
