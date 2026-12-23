@@ -149,7 +149,8 @@ function render(ctx, root, p) {
     const ladder = p.ladderToday(ctx, main);
     poster = done
       ? { title: 'Workout', out: 'done', lead: own ? name : loggedName(p, other), status: mine || !own ? 'Logged for today. Nice work.' : `${covered.text}.`,
-        button: ghostButton('Log another session', mine ? start(main) : () => ctx.startLog(plan, null)) }
+        /* A blank session, not this workout again (Ruan, 23 Dec 2026), and no plan on it: it is not part of one. */
+        button: ghostButton('Log another session', () => ctx.startLog(null, null)) }
       : { bright: true, title: name, lead: label ? `Workout ${label.token}` : ladder ? p.ladderText(ctx, ladder) : '',
         status: `${countLabel(main.day.items.length, 'exercise')}, about ${minutes(main)} minutes.`,
         button: goButton('Start workout', start(main)) };
