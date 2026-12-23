@@ -24,6 +24,7 @@ const { Modal, Notice } = require('obsidian');
 const { el, ico, clear } = require('./dom');
 const { poseByKey } = require('./progress-photos');
 const { todayISO } = require('./dates');
+const { DEFAULT_SETTINGS, skinClasses } = require('./constants');
 
 /* JPEG at 0.85 — these are body photos taken monthly and kept for years, and
    they sync to every device the vault reaches. A full-resolution PNG per
@@ -84,12 +85,13 @@ function toJpegBytes(source, width, height) {
 
 class PhotoCaptureModal extends Modal {
   /* opts: { pose (key), ghostSrc (previous photo's resource path or null),
-             onCaptured(arrayBuffer, dateISO) } */
+             onCaptured(arrayBuffer, dateISO), skin, accent (the look to wear) } */
   constructor(app, opts) {
     super(app);
     opts = opts || {};
     this.pose = poseByKey(opts.pose) || poseByKey('standing');
     this.ghostSrc = opts.ghostSrc || null;
+    this.look = [...skinClasses(opts.skin || DEFAULT_SETTINGS.skin), `gv-accent-${opts.accent || DEFAULT_SETTINGS.accent}`];
     this.onCaptured = typeof opts.onCaptured === 'function' ? opts.onCaptured : () => {};
     this.showGhost = !!this.ghostSrc;
     this.stream = null;
@@ -109,6 +111,7 @@ class PhotoCaptureModal extends Modal {
     this.closeRequested = false;
     this.modalEl.addClass('gv-app');
     this.modalEl.addClass('gv-photo-modal');
+    for (const cls of this.look) this.modalEl.addClass(cls);
     this.render();
   }
 

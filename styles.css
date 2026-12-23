@@ -9586,6 +9586,7 @@ body.is-phone.auto-full-screen .gv-app.gv-has-bar .gv-page {
   white-space: normal;
   cursor: pointer;
 }
+.theme-dark .gv-app .gv-rem-plan { color: var(--gv-accent-text, var(--gv-lime)); }
 .gv-app .gv-rem-timerow { display: flex; align-items: center; justify-content: space-between; gap: var(--gv-sp-12); min-height: 44px; margin: var(--gv-sp-8) 0 0; }
 .gv-app .gv-rem-timelabel { min-width: 0; font-size: var(--gv-fs-17); }
 /* 16px: the iOS zoom threshold for a typing field (tests/type-scale.test.cjs names it). */

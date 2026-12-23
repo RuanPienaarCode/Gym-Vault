@@ -10,10 +10,14 @@
      C4  the time field types at 16px and is 44px tall; the weekday buttons, the stepper and the nudge buttons have a 44px box
          (tap-targets.test.cjs pins the outcome per skin; this pins the declaration).
      C5  Calm is sentence case: its label, "On" and buttons turn uppercase and letter-spacing off.
-     C6  the nudge card does not reorder Today: it sets no `order`, no position, no float. */
+     C6  the nudge card does not reorder Today: it sets no `order`, no position, no float.
+     C7  "Use my plan's days" reads at 4.5:1 on its card in every style and colour, light and dark (Floor and
+         Editorial kept the light green in the dark: 2.5:1, 23 Dec 2026). */
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
+const cx = require('./css-cascade');
+const { SKINS, ACCENTS, CALM_PALETTES } = require('../src/constants');
 
 let failed = 0;
 const check = (name, fn) => {
@@ -104,6 +108,22 @@ check('C6 the nudge card does not reorder Today', () => {
   for (const [sel, b] of rules) if (/gv-rem-nudge/.test(sel)) {
     assert.ok(!/\border:|position:\s*(absolute|fixed|sticky)|float:/.test(b), `${sel} reorders or removes the card from flow`);
   }
+});
+
+check('C7 the plan link reads in every style and colour, light and dark', () => {
+  const sheet = cx.load(), bad = [];
+  let n = 0;
+  for (const [skin] of SKINS) {
+    const accents = [...ACCENTS, ...(skin === 'calm' ? CALM_PALETTES.filter(p => p[0] !== 'accent') : [])];
+    for (const [accent] of accents) for (const theme of ['dark', 'light']) {
+      const chain = cx.appChain({ skin, accent, theme }, 'div.gv-card.gv-rem-card', 'button.gv-rem-plan.clickable-icon');
+      const t = cx.textColor(chain, sheet), r = cx.ratio(t.fg, t.bg);
+      n++;
+      if (!(r >= 4.5)) bad.push(`${skin}/${accent} ${theme}: ${r.toFixed(2)}`);
+    }
+  }
+  assert.strictEqual(n, 82, 'looks read');
+  assert.deepStrictEqual(bad, []);
 });
 
 if (failed) { console.error(failed + ' check(s) failed'); process.exit(1); }

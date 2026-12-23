@@ -157,13 +157,17 @@ class GymPlugin extends Plugin {
      this device's own folder (or null), this._sharedFolder the one data.json
      holds, and this.settings.gymFolder the EFFECTIVE one every reader uses. */
   async loadSettings() {
-    const stored = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-    this._sharedLook = {};
-    for (const f of LOOK_FIELDS) this._sharedLook[f] = stored[f];
-    this._sharedFolder = stored.gymFolder;
+    let base, raw;
+    /* A save that lands while the file is being read makes that reading old: read again. */
+    do { base = this._settingsBase; raw = await this.loadData(); } while (this._settingsBase !== base);
+    const stored = Object.assign({}, DEFAULT_SETTINGS, raw);
     /* What data.json held as this device loaded it: saveSettings writes only
        the keys this device changed since, over whatever the file holds now. */
     this._settingsBase = JSON.parse(JSON.stringify(stored));
+    Object.assign(stored, this._unsavedPicks());
+    this._sharedLook = {};
+    for (const f of LOOK_FIELDS) this._sharedLook[f] = stored[f];
+    this._sharedFolder = stored.gymFolder;
     this._lookStore = makeLookStore(this.app);
     this._folderStore = makeFolderStore(this.app);
     this.deviceLook = this._lookStore.read();
@@ -233,6 +237,7 @@ class GymPlugin extends Plugin {
     await this.saveData(JSON.parse(written));
     this._settingsBase = JSON.parse(written);
     for (const k of adopted) {
+      if (k in this._unsavedPicks()) continue;   // picked during the write: its own save is next
       if (LOOK_FIELDS.indexOf(k) >= 0) {
         this._sharedLook[k] = out[k];
         if (!this.deviceLook || !(k in this.deviceLook)) this.settings[k] = out[k];
@@ -279,18 +284,25 @@ class GymPlugin extends Plugin {
      otherwise the shared one every device follows. */
   async setLook(field, value) { return this.setLooks({ [field]: value }); }
 
+  /* The looks picked here whose save has not ended, the latest last: a sync
+     landing meanwhile must not put the old look back. */
+  _unsavedPicks() { return Object.assign({}, ...(this._picks || [])); }
+
   /* Several at once (a Style entry is a style AND its Calm palette): one
-     write, one refresh. */
+     write, one refresh. The views first: the look must not wait for the disk. */
   async setLooks(values) {
     Object.assign(this.settings, values);
     if (this.deviceLook) {
       this.deviceLook = Object.assign({}, this.deviceLook, values);
       this._lookStore.write(this.deviceLook);
-    } else {
-      Object.assign(this._sharedLook, values);
-      await this.saveSettings();
+      this.refreshViews();
+      return;
     }
+    Object.assign(this._sharedLook, values);
+    this._picks = (this._picks || []).concat(values);
     this.refreshViews();
+    try { await this.saveSettings(); }
+    finally { this._picks = this._picks.filter(p => p !== values); }
   }
 
   /* On: this device keeps what it shows now and stops following data.json.

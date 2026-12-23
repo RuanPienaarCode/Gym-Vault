@@ -447,7 +447,9 @@ function mountApp(view) {
   rootEl.addClass('gv-app');
 
   /* Skin + accent are classes on the app root; re-synced on every reload so
-     a settings change lands without reopening the view. */
+     a settings change lands without reopening the view. True when the look is
+     not the one that was on screen. */
+  let shownLook = '';
   const syncChrome = () => {
     for (const cls of [...rootEl.classList]) {
       if (cls.indexOf('gv-skin-') === 0 || cls.indexOf('gv-accent-') === 0) rootEl.classList.remove(cls);
@@ -456,6 +458,9 @@ function mountApp(view) {
     rootEl.classList.toggle(QUIET_CLASS, quietMotionOn(plugin.settings));
     /* Obsidian's own title bar above the gym takes the style's paper too. */
     paintLeaf(rootEl, view.containerEl, rootEl.ownerDocument && rootEl.ownerDocument.defaultView);
+    const was = shownLook;
+    shownLook = [...rootEl.classList].filter(c => /^gv-(skin|accent)-/.test(c) || c === QUIET_CLASS).sort().join(' ');
+    return shownLook !== was;
   };
   syncChrome();
 
@@ -773,6 +778,14 @@ function mountApp(view) {
 
   ctx.reload = async () => {
     ctx.settings = plugin.settings;
+    /* A new Style or colour shows NOW, on the notes already held: it needs
+       nothing from the vault, and reading every note again takes seconds in a
+       large one (for ever, if one read never answers), which looked like the
+       theme doing nothing. tests/theme-applies.test.cjs */
+    if (syncChrome() && ctx.data) {
+      buildNav();
+      ctx.rerender();
+    }
     try {
       ctx.data = await io.loadAll();
       ctx.loadError = null;
@@ -782,7 +795,6 @@ function mountApp(view) {
       console.error('gym-vault load', e);
       ctx.loadError = e.message || String(e);
     }
-    syncChrome();
     buildNav();
     ctx.rerender();
     /* The user's own clips, decoded into sound.js. Deliberately AFTER the
