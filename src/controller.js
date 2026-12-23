@@ -8,7 +8,7 @@ const { makeIo } = require('./data');
 const { ConfirmModal } = require('./modals');
 const { isPaused, isFavourite, isRestDay, mainPlansOf, activePlanOf } = require('./plan-parse');
 const { makeDraftStore, EMPTY, LOST } = require('./draft-store');
-const { usesPhoneHome } = require('./page-home');
+const { usesPhoneHome, draftTitle } = require('./page-home');
 const voiceClips = require('./voice-clips');
 const sound = require('./sound');
 const { skinClasses, accentFor, startModes } = require('./constants');
@@ -579,7 +579,7 @@ function mountApp(view) {
     if (!ctx.state.logDraft) { onProceed(); return; }
     new ConfirmModal(app, {
       title: 'A session is already open',
-      message: `${ctx.describeDraft()} is still in progress. Starting a new one discards everything logged in it.`,
+      message: `${draftTitle(ctx.state.logDraft)} is still in progress. Starting a new one discards everything logged in it.`,
       confirmLabel: 'Discard and start',
       /* The discarded session's page is torn down and its tally dropped
          BEFORE the new draft exists (discardLiveSession). */
@@ -873,7 +873,7 @@ function mountApp(view) {
     pillSlotEl.classList.toggle('gv-has-pill', show);
     if (!show) return;
     pillSlotEl.append(el('button', {
-      class: 'gv-session-pill', type: 'button', title: `Resume ${ctx.describeDraft()}`,
+      class: 'gv-session-pill', type: 'button', title: `Resume ${draftTitle(ctx.state.logDraft)}`,
       onclick: () => ctx.resumeDraft(),
     }, ico('play'), el('span', { class: 'gv-session-pill-label' }, 'Session in progress')));
   }
