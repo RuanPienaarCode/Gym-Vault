@@ -151,6 +151,59 @@ check('V2b viewer, no clip to be had: the photos stay; with no photos it says so
   assert.ok(/unavailable offline/.test(vq('.gv-mv-stage').textContent)); m.close();
 });
 
+check('V2e viewer, however the clip fails: a photo or the line that says there is none, never a blank stage', async () => {
+  const S = require(path.join(H.SRC, 'exercise-clip-store')), { PATIENCE_MS } = require(path.join(H.SRC, 'exercise-clip-player'));
+  const kill = i => H.fire(vq('.gv-mv-stage').querySelectorAll('.gv-mv-img')[i], 'error');
+  const fails = {
+    'at once': async () => { net.mode = 'fail'; const m = viewer(); await settle(); return m; },
+    'never answers': async () => { net.mode = 'wait'; const m = viewer(); await settle(); H.advance(PATIENCE_MS); await settle(); return m; },
+    'will not decode': async () => { imgs.mode = 'broken'; const m = viewer(); await settle(); return m; },
+    'after it played': async () => { const m = viewer(); await settle(); assert.ok(vq('canvas')); X.showWindow(false); m.map.plugin.app.vault.files.clear(); net.mode = 'fail'; X.showWindow(true); await settle(); return m; },
+    'on switching back to it': async () => { const m = viewer({ start: 'photos' }); await settle(); net.mode = 'fail'; H.click(vlabel('Show the movement')); await settle(); return m; },
+    'after the first photo died': async () => { net.mode = 'wait'; const m = viewer(); await settle(); kill(0); net.mode = 'fail'; net.waiting.forEach(f => f()); await settle(); return m; },
+    'after every photo died': async () => { net.mode = 'wait'; const m = viewer(); await settle(); kill(0); kill(0); net.mode = 'fail'; net.waiting.forEach(f => f()); await settle(); return m; },
+    'with no photos': async () => { net.mode = 'fail'; const m = viewer(null, []); await settle(); return m; },
+  };
+  for (const [how, run] of Object.entries(fails)) {
+    S.forgetFailures(); net.mode = 'ok'; imgs.mode = 'ok'; net.waiting.length = 0;
+    const m = await run(), stage = vq('.gv-mv-stage');
+    assert.strictEqual(m.mode, 'photos', how); assert.ok(!stage.classList.contains('gv-mv-is-clip'), how + ': the photos are not hidden');
+    assert.strictEqual(vq('canvas'), null, how);
+    const on = stage.querySelectorAll('.gv-mv-img').filter(i => i.classList.contains('gv-mv-on')).length, says = /unavailable offline/.test(stage.textContent);
+    assert.strictEqual(on + (says ? 1 : 0), 1, how); m.close(); await settle();
+  }
+});
+
+check('V2f clip and photos both stalled: the line that says so, in the viewer, the page and the preview; a photo that comes after all replaces it', async () => {
+  const { PATIENCE_MS } = require(path.join(H.SRC, 'exercise-clip-player')), { PHOTO_WAIT_MS } = require(path.join(H.SRC, 'media-cycle'));
+  const { forgetFailures } = require(path.join(H.SRC, 'exercise-clip-store'));
+  const says = n => /unavailable offline/.test(n.textContent);
+  net.mode = 'wait';
+  for (const extra of [null, { start: 'photos' }]) {
+    forgetFailures(); const m = viewer(extra); await settle(); if (!extra) H.advance(PATIENCE_MS);
+    const stage = vq('.gv-mv-stage');
+    H.advance(PHOTO_WAIT_MS - 1); assert.ok(!says(stage), 'a moment to load first'); H.advance(1); assert.ok(says(stage));
+    H.fire(stage.querySelectorAll('.gv-mv-img')[0], 'load'); assert.ok(!says(stage)); m.close(); assert.strictEqual(H.timers.size, 0);
+  }
+  forgetFailures(); const quick = viewer({ start: 'photos' }); H.fire(vq('.gv-mv-img'), 'load'); H.advance(PHOTO_WAIT_MS * 2); assert.ok(!says(vq('.gv-mv-stage'))); quick.close();
+  /* paused, with the photo on screen stalled and the other one here: that one shows */
+  X.reduceMotion(); let half = viewer({ start: 'photos' }); H.fire(vq('.gv-mv-stage').querySelectorAll('.gv-mv-img')[1], 'load'); H.advance(PHOTO_WAIT_MS);
+  assert.strictEqual(vq('.gv-mv-tag').textContent, 'finish'); half.close();
+  half = viewer({ start: 'photos' }); H.advance(PHOTO_WAIT_MS); H.click(vlabel('Show the movement')); H.click(vlabel('Show the original photos'));
+  assert.ok(!says(vq('.gv-mv-stage')), 'a new moment to load'); H.advance(PHOTO_WAIT_MS); assert.ok(says(vq('.gv-mv-stage')));
+  H.fire(vq('.gv-mv-stage').querySelectorAll('.gv-mv-img')[1], 'load'); assert.strictEqual(vq('.gv-mv-tag').textContent, 'finish'); half.close();
+  H.win.matchMedia = () => ({ matches: false });
+  const b = await boot(null, STOCK);
+  b.ctx.nav('exercise', { exercise: 'Dead Bug' }); see(); await settle();
+  const pv = sheet(b); see(); await settle();
+  H.advance(PATIENCE_MS + PHOTO_WAIT_MS);
+  for (const n of [q(b, '.gv-clip-stage'), pv.contentEl]) {
+    assert.ok(says(n)); const img = n.querySelectorAll('img')[1]; H.fire(img, 'load'); assert.ok(!says(n)); assert.notStrictEqual(img.style.display, 'none');
+    n.querySelectorAll('img').forEach(i => H.fire(i, 'error')); assert.ok(says(n), 'and when they fail'); assert.strictEqual(n.textContent.match(/unavailable/g).length, 1);
+  }
+  pv.close(); b.ctx.nav('dashboard');
+});
+
 check('V2c viewer, the photos will not load: never a blank stage, and the clip is unharmed', async () => {
   const kill = () => H.modals[H.modals.length - 1].contentEl.querySelectorAll('.gv-mv-img').forEach(i => H.fire(i, 'error'));
   const says = () => /unavailable offline/.test(vq('.gv-mv-stage').textContent);

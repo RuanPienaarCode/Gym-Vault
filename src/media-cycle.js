@@ -24,6 +24,10 @@ function nextFrameIndex(total, failed, current) {
    (media-viewer.js), so the same exercise animates at the same speed in both. */
 const MEDIA_CYCLE_MS = 1100;
 
+/* Photos standing in for a clip that could not be had: with none of them here after this long (a stalled connection gives
+   neither a picture nor an error), the line that says so shows until one is. */
+const PHOTO_WAIT_MS = 3000;
+
 /* The same walk, backwards: the previous live frame, wrapping from the first
    to the last. */
 function prevFrameIndex(total, failed, current) {
@@ -92,4 +96,4 @@ function swipeDirection(dx, dy) {
   return dx < 0 ? 'next' : 'prev';
 }
 
-module.exports = { nextFrameIndex, prevFrameIndex, firstFrameIndex, framePosition, frameLabel, swipeDirection, autoPlayMedia, MEDIA_CYCLE_MS, SWIPE_MIN_PX };
+module.exports = { nextFrameIndex, prevFrameIndex, firstFrameIndex, framePosition, frameLabel, swipeDirection, autoPlayMedia, MEDIA_CYCLE_MS, PHOTO_WAIT_MS, SWIPE_MIN_PX };

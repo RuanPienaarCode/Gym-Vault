@@ -13,7 +13,7 @@ const { sheetFor } = require('./exercise-clips');
 const { clipOf, recentlyFailed } = require('./exercise-clip-store');
 const { mountClip, canPlay } = require('./exercise-clip-player');
 const { openMediaViewer } = require('./media-viewer');
-const { autoPlayMedia } = require('./media-cycle');
+const { autoPlayMedia, PHOTO_WAIT_MS } = require('./media-cycle');
 const { prefersReducedMotion } = require('./confetti');
 const { accentFor } = require('./constants');
 const { typeIcon } = require('./exercise-thumb');
@@ -34,10 +34,14 @@ const waiting = () => el('div', { class: 'gv-clip-wait' });
 /* No clip after all: fill that box with these photos, or `whenNone` when there are none (or none will load). */
 function photosInstead(host, ex, frames, whenNone) {
   let left = frames.length;
+  const imgs = [], hide = on => imgs.forEach(i => { i.style.display = on ? 'none' : ''; });
   const none = () => host.append(whenNone);
+  const late = left ? window.setTimeout(() => { hide(true); none(); }, PHOTO_WAIT_MS) : null;
   for (const f of frames) {
     const img = el('img', { class: 'gv-clip-photo', src: f.src, alt: `${ex.name} — ${f.tag}` });
-    img.addEventListener('error', () => { img.remove(); if (--left <= 0) none(); });
+    img.addEventListener('load', () => { window.clearTimeout(late); whenNone.remove(); hide(false); });
+    img.addEventListener('error', () => { img.remove(); if (--left <= 0) { window.clearTimeout(late); none(); } });
+    imgs.push(img);
     host.append(img);
   }
   if (!left) none();

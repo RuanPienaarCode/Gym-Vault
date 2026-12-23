@@ -126,13 +126,13 @@ check('P10b no answer at all: it gives up once, keeps the late sheet for next ti
   assert.strictEqual(p.log.fail, 0); see(); await settle(); assert.strictEqual(p.log.ready, 1); p.stop();
 });
 
-check('P10c only time spent looking counts, a page redrawn meanwhile does not start it again, and a stuck download is asked for again', async () => {
+check('P10c only time spent looking counts, away and back is a new visit, a page redrawn meanwhile is not, and a stuck download is asked for again', async () => {
   net.mode = 'wait';
   const m = make(bug); see(); await settle(); H.advance(PATIENCE_MS - 1000);
   for (const [away, back] of [[() => see(false), () => see()], [() => showWindow(false), () => showWindow(true)]]) {
     away(); H.advance(PATIENCE_MS * 3); await settle(); assert.strictEqual(m.log.fail, 0, 'nobody is looking'); back(); await settle();
   }
-  H.advance(999); assert.strictEqual(m.log.fail, 0); H.advance(1); assert.strictEqual(m.log.fail, 1); m.stop();
+  H.advance(PATIENCE_MS - 1); assert.strictEqual(m.log.fail, 0); H.advance(1); assert.strictEqual(m.log.fail, 1); m.stop();
   require(path.join(H.SRC, 'exercise-clip-store')).forgetFailures();
   const clock = {}; let a = make(bug, { clock, plugin: m.o.plugin }); see(); await settle();
   assert.strictEqual(net.asked.length, 2, 'a new try, not the stuck one');
@@ -162,6 +162,18 @@ check('P10e a given-up download that fails, or lands, after a newer one was kept
     if (late === 'fail') { net.mode = 'ok'; await S.fetchSheet(plugin, sheet); net.mode = 'fail'; net.waiting[0](); assert.ok(await old); }
     else { const b = S.fetchSheet(plugin, sheet); await settle(); net.waiting.forEach(f => f()); assert.ok(await old); assert.ok(await b); }
     assert.ok(S.keptSheet(plugin, sheet)); assert.strictEqual(S.recentlyFailed(plugin, sheet), false, late);
+  }
+});
+
+check('P10f coming back later is a new visit with the full time, whatever became of the download meanwhile', async () => {
+  const S = require(path.join(H.SRC, 'exercise-clip-store'));
+  for (const meanwhile of ['still going', 'failed']) {
+    net.waiting.length = 0; S.forgetFailures();
+    const clock = {}; net.mode = 'wait'; const m = make(bug, { clock }); see(); await settle(); H.advance(PATIENCE_MS - 500); m.stop();
+    if (meanwhile === 'failed') { net.mode = 'fail'; net.waiting.shift()(); await settle(); net.mode = 'wait'; }
+    H.advance(70000); S.forgetFailures();
+    const n = make(bug, { clock, plugin: m.o.plugin }); see(); await settle(); H.advance(PATIENCE_MS - 1);
+    assert.strictEqual(n.log.fail, 0, meanwhile); net.waiting.forEach(f => f()); await settle(); assert.strictEqual(n.log.ready, 1, meanwhile); n.stop();
   }
 });
 

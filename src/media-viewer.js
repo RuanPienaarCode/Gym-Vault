@@ -48,7 +48,7 @@ const { mountMuscleMap } = require('./muscle-map');
 const { mountClip } = require('./exercise-clip-player');
 const { visualPrefs, noteSteps } = require('./motion-library');
 const { prefersReducedMotion } = require('./confetti');
-const { nextFrameIndex, prevFrameIndex, firstFrameIndex, framePosition, frameLabel, swipeDirection, autoPlayMedia, MEDIA_CYCLE_MS } = require('./media-cycle');
+const { nextFrameIndex, prevFrameIndex, firstFrameIndex, framePosition, frameLabel, swipeDirection, autoPlayMedia, MEDIA_CYCLE_MS, PHOTO_WAIT_MS } = require('./media-cycle');
 
 /* The one open viewer, so a second open closes the first instead of stacking a
    second dialog and a second timer under it. */
@@ -80,6 +80,9 @@ class MediaViewerModal extends Modal {
     this.mode = this.map && (opts.start !== 'photos' || !this.frames.length) ? 'map' : 'photos';
     this.mapStop = null;
     this.failed = new Set();
+    this.loaded = new Set();  // the photos that have arrived
+    this.stalled = false;     // photos in place of a clip, and none has in PHOTO_WAIT_MS
+    this._late = null;
     this.index = 0;
     this.playing = false;
     this.closed = false;
@@ -115,6 +118,7 @@ class MediaViewerModal extends Modal {
     this.imgs = this.frames.map((f, i) => {
       const img = el('img', { class: 'gv-mv-img', src: f.src, alt: `${this.name} — ${frameLabel(this.frames, i)}`, draggable: 'false' });
       img.addEventListener('error', () => this._frameFailed(i));
+      img.addEventListener('load', () => this._frameLoaded(i));
       this.stage.append(img);
       return img;
     });
@@ -163,6 +167,7 @@ class MediaViewerModal extends Modal {
     if (this.closed) return;
     this.closed = true;
     this._stopTimer();
+    window.clearTimeout(this._late);
     this._stopMap();
     if (active === this) active = null;
     this.contentEl.empty();
@@ -190,6 +195,9 @@ class MediaViewerModal extends Modal {
     } else if (mode === 'map') {
       if (!this._startMap()) { this.mode = 'photos'; this.stage.classList.remove('gv-mv-is-map'); }
     }
+    window.clearTimeout(this._late);
+    this.stalled = false;
+    if (this.isClip && this.mode === 'photos') this._late = window.setTimeout(() => this._photosLate(), PHOTO_WAIT_MS);
     if (this.mode === 'photos') this._setPlaying(autoPlayMedia(this.settings, prefersReducedMotion()));
     else this._sync();
   }
@@ -242,9 +250,9 @@ class MediaViewerModal extends Modal {
     this._enter('photos');
   }
 
-  /* The line for "nothing to show": on the photos, with none left. */
+  /* The line for "nothing to show": on the photos, with none left or none arriving. */
   _syncMissing() {
-    const none = this.mode === 'photos' && this._live() <= 0;
+    const none = this.mode === 'photos' && (this._live() <= 0 || this.stalled);
     if (none === !!this.missing) return;
     this.stage.classList.toggle('gv-mv-stage-empty', none);
     if (none) {
@@ -302,6 +310,19 @@ class MediaViewerModal extends Modal {
     if (to === null) return;
     this._setPlaying(false);
     this._show(to);
+  }
+
+  /* Photos in place of a clip, after a moment to load: one that is here, or the line that says there is none. */
+  _photosLate() {
+    this.stalled = !this.loaded.size;
+    if (!this.stalled && !this.loaded.has(this.index)) this._show([...this.loaded][0]);
+    this._syncMissing();
+  }
+
+  _frameLoaded(i) {
+    if (this.closed) return;
+    this.loaded.add(i);
+    if (this.stalled) { this.stalled = false; this._show(i); }
   }
 
   _frameFailed(i) {

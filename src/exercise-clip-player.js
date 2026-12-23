@@ -7,7 +7,8 @@
 
    Nothing is put in `host` until the first frame can be drawn. onReady and onFail each fire at most once. A first sheet that
    keeps someone looking at an empty box for PATIENCE_MS counts as one that cannot be had. The download goes on, and is kept
-   for the next view. The time already waited is on the caller's clock, so a page rebuilt meanwhile does not start it again.
+   for the next view. The time already waited is on the caller's clock, so a page rebuilt meanwhile does not start it again;
+   away for longer than REDRAW_MS is a new visit, with the full time.
 
    FULL SCREEN also has a larger sheet for some clips (LARGE, 18 to 27 MB decoded). The usual one plays first; the larger is
    downloaded meanwhile, and once decoded takes over between two ticks: same canvas, frame and beat, only sharper. The usual
@@ -19,7 +20,7 @@
 const { sequence, holdMs, cell, sheetFor, largeSheetFor } = require('./exercise-clips');
 const { fetchSheet, noteFailure, giveUpOn } = require('./exercise-clip-store');
 
-const PATIENCE_MS = 10000;
+const PATIENCE_MS = 10000, REDRAW_MS = 1000;
 
 const isDark = () => !!(document.body && document.body.classList.contains('theme-dark'));
 
@@ -126,10 +127,10 @@ function mountClip(host, opts) {
   }
   const rest = () => { if (timer !== null) { window.clearTimeout(timer); timer = null; } };
   /* patience: { id, from }, running only while the empty box is on screen and its sheet is on the way */
-  const noWait = () => { if (patience) { window.clearTimeout(patience.id); clock.waited += Date.now() - patience.from; patience = null; } };
+  const noWait = () => { if (patience) { window.clearTimeout(patience.id); clock.leftAt = Date.now(); clock.waited += clock.leftAt - patience.from; patience = null; } };
   function wait(sheet) {
     if (ready || patience) return;
-    if (clock.waitingFor !== sheet.file) { clock.waitingFor = sheet.file; clock.waited = 0; }
+    if (clock.waitingFor !== sheet.file || Date.now() - clock.leftAt > REDRAW_MS) { clock.waitingFor = sheet.file; clock.waited = 0; }
     patience = { from: Date.now(), id: window.setTimeout(() => { noWait(); clock.waitingFor = null; giveUpOn(plugin, sheet); giveUp(); }, Math.max(0, PATIENCE_MS - clock.waited)) };
   }
   const letGo = () => { if (sheetHeld) { const s = sheetHeld; sheetHeld = null; s.release(); } };
