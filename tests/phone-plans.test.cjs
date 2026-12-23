@@ -116,3 +116,21 @@ test('a wide pane and the other looks keep their page', async () => {
   assert.equal((await plans([MAIN], { narrow: false })).page.querySelectorAll('.gv-room').length, 0);
   assert.equal((await plans([MAIN], { settings: { skin: 'calm' } })).page.querySelectorAll('.gv-room').length, 0);
 });
+
+test('the Filters line steps aside while a search is typed, unless a filter is on: that hides plans, so it stays named', async () => {
+  const ex = (name, muscles, equipment) => ({ name, body: '', fm: { unit: 'reps', type: 'strength', muscles, equipment }, file: { path: `Gym/Exercises/${name}.md` } });
+  const using = (name, move) => ({ ...plan(name, 'Day', 'any'), model: parsePlanBody(`## Day (any)\n\n- ${move} | 2 x 10\n`) });
+  const b = await plans([using('Before work', 'Push-ups'), using('Before bed', 'Goblet Squat')],
+    { exercises: [ex('Push-ups', ['chest'], 'bodyweight'), ex('Goblet Squat', ['legs'], 'kettlebell')] });
+  const fold = () => H.page(b.ctx).querySelector('.gv-plan-filters');
+  assert.ok(fold(), 'fixture: there is something to filter by');
+  type(b.page, 'before');
+  assert.equal(fold().hidden, true);
+  type(b.page, ' ');
+  assert.equal(fold().hidden, false, 'back with an empty box');
+  b.ctx.state.plansListUi.focus = 'legs';
+  b.ctx.rerender();
+  type(H.page(b.ctx), 'before');
+  assert.equal(!!fold().hidden, false);
+  assert.match(fold().textContent, /1 on/);
+});

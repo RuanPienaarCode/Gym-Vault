@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyboard harness: the whole app in a phone frame with a drawn keyboard</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0c0e;overflow:hidden;font:600 17px/1 -apple-system,sans-serif;color:#eef0f2}
+  #top{position:absolute;inset:0 0 auto;height:100px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:22px;box-sizing:border-box}
+  iframe{position:absolute;top:100px;left:0;width:100%;height:calc(100% - 100px);border:0}
+  #kb{position:absolute;inset:auto 0 0;height:347px;background:#222;display:none;place-items:center;color:#999;border-radius:24px 24px 0 0}
+  #kb.on{display:grid}
+</style></head>
+<body><div id="top">Gym</div><iframe id="app"></iframe><div id="kb">keyboard</div>
+<script>
+/* 414 x 896, everything after ? goes to roomy.html, plus &how=
+     shrinks   the web view itself gets shorter; innerHeight and the visual viewport shrink together (Ruan's iPhone)
+     covers    the keyboard lies over the page; only the visual viewport shrinks
+     capped    neither changes; Obsidian sets --keyboard-height and shortens its own pane
+     hardware  a keyboard is attached: the app's event with a 55px bar, nothing resizes
+   __kb(true|false) opens and closes it, saying what the app says on window. */
+const P = new URLSearchParams(location.search), how = P.get('how') || 'shrinks', KB = 347, app = document.getElementById('app');
+const w = () => app.contentWindow;
+if (how === 'covers') {
+  const vv = window.__vv = new EventTarget();
+  vv.offsetTop = 0; vv.height = innerHeight - 100;   // roomy.html takes it as its own
+}
+app.src = 'roomy.html' + location.search;
+const say = (type, keyboardHeight) => w().dispatchEvent(Object.assign(new (w().Event)(type), keyboardHeight === undefined ? {} : { keyboardHeight }));
+window.__kb = async open => {
+  const height = how === 'hardware' ? 55 : KB, soft = how !== 'hardware', root = w().document.documentElement;
+  document.getElementById('kb').classList.toggle('on', open && soft);
+  say(open ? 'keyboardWillShow' : 'keyboardWillHide', open ? height : undefined);
+  if (how === 'shrinks') { app.style.height = open ? `calc(100% - ${100 + KB}px)` : ''; root.style.setProperty('--safe-area-inset-bottom', open ? '0px' : '34px'); }
+  if (how === 'covers') { window.__vv.height = innerHeight - 100 - (open ? KB : 0); window.__vv.dispatchEvent(new Event('resize')); }
+  if (how === 'capped') { root.style.setProperty('--keyboard-height', open ? KB + 'px' : '0px'); w().document.getElementById('view').style.maxHeight = `calc(100vh - ${open ? KB : 0}px)`; }
+  await new Promise(r => setTimeout(r, 50));
+  say(open ? 'keyboardDidShow' : 'keyboardDidHide', open ? height : undefined);
+};
+</script>
+</body></html>
