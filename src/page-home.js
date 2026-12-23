@@ -226,4 +226,4 @@ function render(ctx, root, p) {
   root.append(page);
 }
 
-module.exports = { render, usesPhoneHome, draftTitle, titleFit, streakNode };
+module.exports = { render, usesPhoneHome, draftTitle, titleFit, titleWords, streakNode, goButton, ghostButton, textButton };

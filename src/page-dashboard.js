@@ -838,7 +838,7 @@ function chooseAnother(ctx, todayKeyName, cls) {
   if (!rows.length) return null;
   return el('button', {
     class: cls || 'gv-btn-hero-ghost gv-hero-another', type: 'button',
-    onclick: () => new WorkoutPickerModal(ctx.app, { rows, onStart: (plan, day) => ctx.start(plan, day) }).open(),
+    onclick: () => new WorkoutPickerModal(ctx.app, { rows, phone: phoneHome.usesPhoneHome(ctx), onStart: (plan, day) => ctx.start(plan, day) }).open(),
   }, el('span', {}, 'Choose another'));
 }
 
