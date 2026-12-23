@@ -404,7 +404,8 @@ function render(ctx, root) {
     if (simple) { const more = todayMore(ctx, [list]); if (more) afterHead.push(more); }
   } else if (todays.length) {
     const { plan: dayPlan, day } = todays[0];
-    /* This workout, not "anything logged today": another session leaves its Start alone (the phone home's own rule). */
+    /* This workout, not "anything logged today": another session leaves its Start alone. The phone home uses the same rule for the
+       workout itself; after a session from outside today's plans its poster says done and offers this workout in a block below. */
     const { own: doneToday, covered } = phoneHome.workoutDone(ctx, todays[0], phoneHome.loggedOn(ctx, today));
     const setsTotal = day.items.reduce((n, it) => n + itemSets(it), 0);
     addTitle(day.name, true);
