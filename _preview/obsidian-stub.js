@@ -3,6 +3,23 @@
    divide the bar, how big the glyph box is), not lucide's artwork, and a
    24x24 stroke SVG occupies exactly what the real one does. */
 const PATHS = {
+  'music': 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
+  'bandage': 'M7 3l14 14-4 4L3 7z',
+  'chevron-down': 'M6 9l6 6 6-6',
+  'hammer': 'M14 6l4 4M4 20L14 10M12 4l8 8',
+  'info': 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v5M12 8h.01',
+  'sliders-horizontal': 'M4 7h16M4 12h16M4 17h16M8 5v4M16 10v4M10 15v4',
+  'file-text': 'M6 2h8l5 5v15H6zM9 12h7M9 16h7',
+  'calendar-days': 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',
+  'star': 'M12 3l3 6 6 1-4.5 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z',
+  'trash-2': 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
+  'pencil': 'M4 20l1-5L16 4l4 4L9 19z',
+  'trophy': 'M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 21h8M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4',
+  'check': 'M20 6L9 17l-5-5',
+  'search': 'M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4',
+  'arrow-right': 'M5 12h14M12 5l7 7-7 7',
+  'plus': 'M5 12h14M12 5v14',
+  'minus': 'M5 12h14',
   'maximize-2': 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
   x: 'M18 6L6 18M6 6l12 12',
   'chevron-left': 'M15 18l-6-6 6-6',
@@ -52,6 +69,20 @@ export class Modal {
     this.contentEl = helpers(document.createElement('div'));
     this.contentEl.className = 'modal-content';
     this.modalEl.append(this.contentEl);
+    /* window.__hostModal (roomy.html): the parts Obsidian really puts round a dialog, so its own app.css can lay them out. */
+    if (window.__hostModal) {
+      const div = cls => Object.assign(document.createElement('div'), { className: cls });
+      this.titleEl = div('modal-title');
+      this.titleEl.setText = t => { this.titleEl.textContent = t; };
+      const header = div('modal-header'), shut = div('modal-close-button');
+      header.append(this.titleEl);
+      setIcon(shut, 'x');
+      shut.addEventListener('click', () => this.close());
+      this.modalEl.prepend(shut, header);
+      this.contentEl.createEl = (tag, o) => { const n = document.createElement(tag); n.textContent = (o && o.text) || ''; this.contentEl.append(n); return n; };
+      this.containerEl = div('modal-container mod-dim');
+      this.containerEl.append(div('modal-bg'), this.modalEl);
+    }
     /* Same order as Obsidian: the Modal's own Escape is registered FIRST and
        Scope stops at the first match, so a plugin's scope.register('Escape')
        never runs — override onEscapeKey instead. */
@@ -65,20 +96,33 @@ export class Modal {
   }
   onEscapeKey(e) { if (!e.defaultPrevented) { e.preventDefault(); this.close(); } }
   open() {
-    (window.__modalHost || document.body).append(this.modalEl);
+    (window.__modalHost || document.body).append(this.containerEl || this.modalEl);
     document.addEventListener('keydown', this._onKey);
     this.onOpen && this.onOpen();
   }
   close() {
     document.removeEventListener('keydown', this._onKey);
     this.onClose && this.onClose();
-    this.modalEl.remove();
+    (this.containerEl || this.modalEl).remove();
   }
 }
 export class Plugin {}
 export class ItemView {}
 export class PluginSettingTab {}
-export class Setting {}
+/* Buttons only: what ConfirmModal draws. */
+export class Setting {
+  constructor(host) {
+    if (!host || !window.__hostModal) return;
+    this.row = document.createElement('div'); this.row.className = 'modal-button-container'; host.append(this.row);
+  }
+  addButton(fn) {
+    if (!this.row) return this;
+    const b = document.createElement('button'); this.row.append(b);
+    const api = { setButtonText: t => { b.textContent = t; return api; }, setWarning: () => { b.classList.add('mod-warning'); return api; }, setCta: () => { b.classList.add('mod-cta'); return api; }, onClick: f => { b.addEventListener('click', f); return api; } };
+    fn(api);
+    return this;
+  }
+}
 export class TFile {}
 export class TFolder {}
 export const normalizePath = p => p;

@@ -20,6 +20,7 @@ const { holdIn, setupLine } = require('./pain');
 const rewardsUi = require('./rewards-ui');
 const { coveredToday } = require('./overlap-ui');
 const { nudgeCard } = require('./page-reminders');
+const phoneHome = require('./page-home');
 
 /* The kit today's session needs, as chips under the prescription. Nothing
    when it's all bodyweight — "No equipment" is worth saying on the setup
@@ -212,13 +213,13 @@ function todaySummary(exerciseCount, minutes) {
 
 /* The folded detail. Closed unless this view has opened it (ctx.state, so a
    reload from a vault event does not snap it shut under the reader's thumb). */
-function todayMore(ctx, parts) {
+function todayMore(ctx, parts, cls) {
   const kids = parts.filter(Boolean);
   if (!kids.length) return null;
-  const attrs = { class: 'gv-today-more' };
+  const attrs = { class: cls || 'gv-today-more' };
   if (ctx.state && ctx.state.todayMoreOpen) attrs.open = '';
   const more = el('details', attrs,
-    el('summary', { class: 'gv-today-more-label' }, el('span', {}, 'See the workout'), ico('chevron-down')),
+    el('summary', { class: `${cls || 'gv-today-more'}-label` }, el('span', {}, 'See the workout'), ico('chevron-down')),
     ...kids);
   more.addEventListener('toggle', () => { if (ctx.state) ctx.state.todayMoreOpen = !!more.open; });
   return more;
@@ -266,6 +267,25 @@ function render(ctx, root) {
     lastSession: sessionDays.length ? sessionDays[sessionDays.length - 1] : '',
     next: () => nudgeNext(ctx, todays, todayKeyName),
   });
+  const mains = typeof ctx.mainPlans === 'function' ? ctx.mainPlans() : [];
+
+  /* Apex on a phone has a home screen of its own (page-home.js), drawn from the same rules. */
+  if (phoneHome.usesPhoneHome(ctx)) {
+    phoneHome.render(ctx, root, {
+      today, todays, streak, plan, mains, nudge, estMinutes, dayLabel, ladderToday, ladderText,
+      next: nextPlannedDay(ctx, todayKeyName),
+      slots: { level: levelSlot, quest: questSlot },
+      dayList: (t, rest) => phoneList(ctx, t, rest, today),
+      chooseAnother: cls => chooseAnother(ctx, todayKeyName, cls),
+      planSwitch: cls => planSwitch(ctx, plan, cls),
+      claimPlan: () => claimPlan(ctx, plan),
+      choosePlan: () => choosePlan(ctx, mains),
+      weekStrip: () => weekStrip(ctx, today, sessionDays),
+      below: node => belowWeek(ctx, node, { today, dates, streak, wp, last, lastDate }),
+    });
+    rewardsUi.mountToday(ctx, { level: levelSlot, quest: questSlot, chip: null, day: null, stage: null, streak: streak > 0 ? () => phoneHome.streakNode(streak) : null });
+    return;
+  }
   if (nudge) page.append(nudge);
 
   /* AN OPEN SESSION OUTRANKS TODAY'S PLAN. The nav bar stays visible during
@@ -305,15 +325,7 @@ function render(ctx, root) {
      there is nothing after it, and the kicker used to end in " · ". */
   const kicker = el('p', { class: 'gv-kicker' }, `${fmtShort(today)} · ${WEEKDAY_LABELS[todayKeyName]}${plan ? ' · ' : ''}`);
   if (plan) {
-    const swap = el('button', { class: 'gv-planswap', type: 'button', 'aria-label': `Active plan: ${plan.name}. Switch plan` },
-      el('span', {}, plan.name), ico('repeat-2'));
-    swap.addEventListener('click', () => new PlanPickerModal(ctx.app, {
-      plans: ctx.mainPlans(),
-      extras: [...ctx.parallelPlans(), ...ctx.fallbackPlans()],
-      currentName: plan.name,
-      onPick: next => activate(ctx, next, `switched to ${next.name}.`),
-    }).open());
-    kicker.append(swap);
+    kicker.append(planSwitch(ctx, plan, 'gv-planswap'));
   }
   head.append(kicker);
 
@@ -325,7 +337,7 @@ function render(ctx, root) {
   if (plan && ctx.activePlanIsImplicit()) {
     const claim = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small', type: 'button' },
       ico('circle-check'), el('span', {}, 'Make it active'));
-    claim.addEventListener('click', () => activate(ctx, plan, `${plan.name} is now your active plan.`));
+    claim.addEventListener('click', () => claimPlan(ctx, plan));
     head.append(el('div', { class: 'gv-card gv-alsotoday' },
       el('div', { class: 'gv-alsotoday-main' },
         el('div', { class: 'gv-kicker' }, 'No active plan'),
@@ -337,16 +349,10 @@ function render(ctx, root) {
      note says `active: false`): Today has no programme of its own, only
      whatever runs alongside. Say so, and make choosing one a tap rather than
      a trip to Plans. */
-  const mains = typeof ctx.mainPlans === 'function' ? ctx.mainPlans() : [];
   if (!plan && mains.length) {
     const choose = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small', type: 'button' },
       ico('circle-check'), el('span', {}, 'Choose a plan'));
-    choose.addEventListener('click', () => new PlanPickerModal(ctx.app, {
-      plans: mains,
-      extras: [...ctx.parallelPlans(), ...ctx.fallbackPlans()],
-      currentName: null,
-      onPick: next => activate(ctx, next, `${next.name} is now your active plan.`),
-    }).open());
+    choose.addEventListener('click', () => choosePlan(ctx, mains));
     head.append(el('div', { class: 'gv-card gv-alsotoday' },
       el('div', { class: 'gv-alsotoday-main' },
         el('div', { class: 'gv-kicker' }, 'No active plan'),
@@ -382,12 +388,7 @@ function render(ctx, root) {
     sub.append(prose || 'Rest is where the adaptation happens.');
     let list = null;
     if (day.items.length) {
-      list = el('ul', { class: 'gv-rx gv-rx-rest' });
-      for (const it of day.items) {
-        list.append(el('li', {},
-          el('span', {}, it.exercise),
-          el('b', {}, rxLabel(it))));
-      }
+      list = restList(day);
       if (!simple) afterHead.push(list);
     }
     /* No lime flood and no "Get after it" — the whole point of the day is
@@ -423,26 +424,7 @@ function render(ctx, root) {
 
     if (!simple) afterHead.push(ticker());
 
-    /* ONE exercise carries the PB-in-reach line (progress.recordPrompt owns when,
-       and why). The line
-       sits inside the name span, under the name, and the row gets a hook of its
-       own so the skin can light the whole row. */
-    const history = { plan: dayPlan, workouts: data.workouts, exercises: data.exercises, unit: weightUnit(settings), today, current: ctx.state.logDraft };
-    const reach = pbInReach(day.items, history);
-    /* A long run prints the ladder's distance, not "per the ladder". */
-    const ladder = ladderToday(ctx, todays[0]);
-    const longIdx = ladder ? day.items.findIndex(it => (data.exercises || []).some(e => sameName(e.name, it.exercise) && e.fm.unit === 'km')) : -1;
-    const rx = el('ul', { class: 'gv-rx' });
-    day.items.forEach((it, i) => {
-      const hit = reach && reach.index === i ? reach : null;
-      const back = breakNote(it, history);
-      const hold = holdIn(ctx, it.exercise) || (i === longIdx ? holdOnRuns(ctx) : null);
-      rx.append(el('li', { class: hit ? 'gv-rx-reach' : '' },
-        el('span', {}, it.exercise, hit ? el('span', { class: 'gv-pb-reach' }, reachText(hit, weightUnit(settings))) : '',
-          back ? el('span', { class: 'gv-rx-back' }, back) : '',
-          hold ? el('span', { class: 'gv-rx-back gv-rx-hold' }, setupLine(hold)) : ''),
-        el('b', {}, i === longIdx ? ladderText(ctx, ladder) : rxLabel(it))));
-    });
+    const rx = exerciseList(ctx, todays[0], today);
     const kit = kitChips(ctx, day);
     if (!simple) {
       afterHead.push(rx);
@@ -542,11 +524,76 @@ function render(ctx, root) {
       already.text ? el('div', { class: 'gv-both-done' }, ico('check'), el('span', {}, already.text)) : ''));
   }
 
-  /* Week strip — typographic: big initial, plan-day tag beneath. The day
-     each cell is planned for comes from progress.weekPlan, the same rule the
-     week's target counts with, so the dots and the "x/4" cannot disagree. */
+  /* The strip's header (Apex and Lock In only; the other skins hide it): the
+     mockups' "THIS WEEK" over the cells, with the count the ring below states.
+     `wp` is the same weekProgress the ring reads. */
+  page.append(el('div', { class: 'gv-week-head' },
+    el('span', { class: 'gv-week-head-title' }, 'This week'),
+    el('span', { class: 'gv-week-head-note' }, wp ? weekWords(wp).head : '')));
+  page.append(weekStrip(ctx, today, sessionDays));
+  page.append(questSlot);
+
+  belowWeek(ctx, page, { today, dates, streak, wp, last, lastDate });
+  root.append(page);
+  rewardsUi.mountToday(ctx, { level: levelSlot, quest: questSlot, chip: trainingDay ? xpSlot : null, day: trainingDay, stage: trainingDay ? stage : null });
+}
+
+/* Today's exercises with their sets. */
+function exerciseList(ctx, { plan: dayPlan, day }, today) {
+  const { data, settings } = ctx;
+  /* ONE exercise carries the PB-in-reach line (progress.recordPrompt owns when,
+     and why). The line
+     sits inside the name span, under the name, and the row gets a hook of its
+     own so the skin can light the whole row. */
+  const history = { plan: dayPlan, workouts: data.workouts, exercises: data.exercises, unit: weightUnit(settings), today, current: ctx.state.logDraft };
+  const reach = pbInReach(day.items, history);
+  /* A long run prints the ladder's distance, not "per the ladder". */
+  const ladder = ladderToday(ctx, { plan: dayPlan, day });
+  const longIdx = ladder ? day.items.findIndex(it => (data.exercises || []).some(e => sameName(e.name, it.exercise) && e.fm.unit === 'km')) : -1;
+  const rx = el('ul', { class: 'gv-rx' });
+  day.items.forEach((it, i) => {
+    const hit = reach && reach.index === i ? reach : null;
+    const back = breakNote(it, history);
+    const hold = holdIn(ctx, it.exercise) || (i === longIdx ? holdOnRuns(ctx) : null);
+    rx.append(el('li', { class: hit ? 'gv-rx-reach' : '' },
+      el('span', {}, it.exercise, hit ? el('span', { class: 'gv-pb-reach' }, reachText(hit, weightUnit(settings))) : '',
+        back ? el('span', { class: 'gv-rx-back' }, back) : '',
+        hold ? el('span', { class: 'gv-rx-back gv-rx-hold' }, setupLine(hold)) : ''),
+      el('b', {}, i === longIdx ? ladderText(ctx, ladder) : rxLabel(it))));
+  });
+  return rx;
+}
+
+/* A written rest day's list: nothing to beat, so names and doses only. */
+function restList(day) {
+  const list = el('ul', { class: 'gv-rx gv-rx-rest' });
+  for (const it of day.items) {
+    list.append(el('li', {},
+      el('span', {}, it.exercise),
+      el('b', {}, rxLabel(it))));
+  }
+  return list;
+}
+
+/* The phone home's folded list: everything the open list shows on the other looks (page-home.js). */
+function phoneList(ctx, t, rest, today) {
+  const { plan, day } = t;
+  if (rest) return day.items.length ? todayMore(ctx, [restList(day)], 'gv-home-list') : null;
+  const already = coveredToday(ctx, plan, day).text;
+  const prose = (day.notes || []).join(' ').trim();
+  return todayMore(ctx, [
+    already ? el('p', { class: 'gv-both-done' }, ico('check'), el('span', {}, already)) : null,
+    exerciseList(ctx, t, today), kitChips(ctx, day),
+    prose ? el('p', { class: 'gv-home-notes' }, prose) : null,
+  ], 'gv-home-list');
+}
+
+/* Week strip — typographic: big initial, plan-day tag beneath. The day
+   each cell is planned for comes from progress.weekPlan, the same rule the
+   week's target counts with, so the dots and the "x/4" cannot disagree. */
+function weekStrip(ctx, today, sessionDays) {
   const strip = el('div', { class: 'gv-week', role: 'group', 'aria-label': 'This week' });
-  for (const { iso, wk, planDay } of weekPlan(ctx.daysOn, today, settings.weekStart)) {
+  for (const { iso, wk, planDay } of weekPlan(ctx.daysOn, today, ctx.settings.weekStart)) {
     const done = sessionDays.includes(iso);
     const cls = ['gv-day', done ? 'done' : planDay ? 'planned' : 'rest', iso === today ? 'today' : ''].join(' ');
     const tag = el('div', { class: 'gv-day-dot' });
@@ -556,15 +603,12 @@ function render(ctx, root) {
       el('div', { class: 'gv-day-name' }, WEEKDAY_LABELS[wk][0]),
       tag));
   }
-  /* The strip's header (Apex and Lock In only; the other skins hide it): the
-     mockups' "THIS WEEK" over the cells, with the count the ring below states.
-     `wp` is the same weekProgress the ring reads. */
-  page.append(el('div', { class: 'gv-week-head' },
-    el('span', { class: 'gv-week-head-title' }, 'This week'),
-    el('span', { class: 'gv-week-head-note' }, wp ? weekWords(wp).head : '')));
-  page.append(strip);
-  page.append(questSlot);
+  return strip;
+}
 
+/* Everything under the week: the ring, the flame, the nag, the tiles and the goals. */
+function belowWeek(ctx, page, { today, dates, streak, wp, last, lastDate }) {
+  const { data, settings } = ctx;
   /* Stats — oversized numerals on the hairline grid. */
   /* SESSIONS, not training days. These tiles counted unique DATES while
      History and Export counted files, so logging a lift and then a run on
@@ -633,9 +677,27 @@ function render(ctx, root) {
     page.append(wrap);
     page.append(el('p', { class: 'gv-microcopy' }, 'No zero days.'));
   }
-  root.append(page);
-  rewardsUi.mountToday(ctx, { level: levelSlot, quest: questSlot, chip: trainingDay ? xpSlot : null, day: trainingDay, stage: trainingDay ? stage : null });
 }
+
+/* The plan's name, which is the switch: a different programme is picked from the day you are looking at. */
+function planSwitch(ctx, plan, cls) {
+  const swap = el('button', { class: cls, type: 'button', 'aria-label': `Active plan: ${plan.name}. Switch plan` },
+    el('span', {}, plan.name), ico('repeat-2'));
+  swap.addEventListener('click', () => new PlanPickerModal(ctx.app, {
+    plans: ctx.mainPlans(),
+    extras: [...ctx.parallelPlans(), ...ctx.fallbackPlans()],
+    currentName: plan.name,
+    onPick: next => activate(ctx, next, `switched to ${next.name}.`),
+  }).open());
+  return swap;
+}
+const claimPlan = (ctx, plan) => activate(ctx, plan, `${plan.name} is now your active plan.`);
+const choosePlan = (ctx, mains) => new PlanPickerModal(ctx.app, {
+  plans: mains,
+  extras: [...ctx.parallelPlans(), ...ctx.fallbackPlans()],
+  currentName: null,
+  onPick: next => activate(ctx, next, `${next.name} is now your active plan.`),
+}).open();
 
 /* The ticker strip over the Rx list: short static words, decoration only (so
    hidden from assistive tech). Two passes of the same three words so a skin
@@ -771,12 +833,12 @@ function actionPair(...buttons) {
    the active plan (audit 25 Nov 2026, #30). A quiet ghost button, never a
    second lime one. Null when no plan has anything to train. The pick goes
    through ctx.start, so Settings → Start opens still decides Guided or Log. */
-function chooseAnother(ctx, todayKeyName) {
+function chooseAnother(ctx, todayKeyName, cls) {
   const rows = pickerRows((ctx.data && ctx.data.plans) || [], ctx.activePlan(), todayKeyName);
   if (!rows.length) return null;
   return el('button', {
-    class: 'gv-btn-hero-ghost gv-hero-another', type: 'button',
-    onclick: () => new WorkoutPickerModal(ctx.app, { rows, onStart: (plan, day) => ctx.start(plan, day) }).open(),
+    class: cls || 'gv-btn-hero-ghost gv-hero-another', type: 'button',
+    onclick: () => new WorkoutPickerModal(ctx.app, { rows, phone: phoneHome.usesPhoneHome(ctx), onStart: (plan, day) => ctx.start(plan, day) }).open(),
   }, el('span', {}, 'Choose another'));
 }
 

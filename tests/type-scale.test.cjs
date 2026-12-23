@@ -84,6 +84,7 @@ const EXCEPTIONS = [
   { sel: '.gv-app.gv-skin-apex .gv-session-count', value: /^clamp\(88px, 30vw, 190px\)$/, why: FIT },
   { sel: '.gv-session-rest-clock-wrap', value: /^clamp\(40px, 14vw, 72px\)$/, why: FIT },
   { sel: '.gv-dial-value', value: /^clamp\(54px, 17vw, 80px\)$/, why: FIT + ' (the minutes dial numeral)' },
+  { sel: '.gv-app.gv-skin-apex .gv-room .gv-dial-value', value: /^clamp\(88px, 29vw, 112px\)$/, why: FIT + ' (the same dial on the roomy phone setup screen, design 12)' },
   { sel: '.gv-timed-count', value: /^clamp\(54px, 19vw, 92px\)$/, why: FIT + ' (the timed screen\'s ring countdown)' },
   { sel: '.gv-app.gv-skin-apex .gv-live-zone .gv-session-count', value: /^min\(46vw, 19vh, 208px\)$/, why: FIT },
   { sel: '.gv-app.gv-skin-apex .gv-live-zone .gv-session-count.gv-rc-countin', value: /^min\(36vw, 15vh, 150px\)$/, why: FIT },

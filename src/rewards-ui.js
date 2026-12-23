@@ -63,7 +63,8 @@ function barNode(o) {
 
 /* ---- Today ---- */
 
-function levelNode(row) {
+/* `streak`: the phone home's "12 week streak", which sits at the end of the level's row there. */
+function levelNode(row, streak) {
   return el('div', { class: `gv-rw-level is-rank-${row.rankIndex}`, role: 'group', 'aria-label': row.aria },
     hexNode({ tier: 'lime', size: 'sm', text: row.level }),
     el('div', { class: 'gv-rw-level-mid' },
@@ -73,7 +74,8 @@ function levelNode(row) {
       barNode({ cls: 'is-thin', fill: row.fill, now: row.pct, text: row.aria, label: 'Level progress' }),
       el('div', { class: 'gv-rw-level-foot' },
         el('span', { class: 'gv-rw-level-rank' }, row.rank),
-        el('span', { class: 'gv-rw-level-into' }, row.intoText))));
+        el('span', { class: 'gv-rw-level-into' }, row.intoText))),
+    streak || '');
 }
 
 function questNode(q) {
@@ -118,7 +120,7 @@ function mountToday(ctx, o) {
         shown = sig;
         clearFrom(o.level, 0);
         clearFrom(o.quest, 0);
-        if (o.level && row) o.level.append(levelNode(row));
+        if (o.level && row) o.level.append(levelNode(row, o.streak ? o.streak() : null));
         if (o.quest && quest) o.quest.append(questNode(quest));
         if (!firstPaint) return;
         const chip = o.day ? V.xpChipFor(o.day, ctx.settings) : null;

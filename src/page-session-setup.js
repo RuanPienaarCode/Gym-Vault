@@ -30,6 +30,8 @@ const { startDraft, setsInDraft, exerciseFor } = require('./page-log');
 const sound = require('./sound');
 const { holdsBox } = require('./pain-ui');
 const overlapUi = require('./overlap-ui');
+const { usesPhoneHome } = require('./page-home');
+const { roomTitle, roomLabel } = require('./phone-ui');
 
 /* How many moves a warm-up / cool-down block is built from. timed-plan.js
    splits its seconds budget evenly across them, so these are really "how
@@ -345,13 +347,18 @@ function render(ctx, root) {
      button sitting mid-page with the switches below it. What is read rather than
      decided (the kit, the music) follows the switches and scrolls under the bar's
      reach, never behind it (the page's bottom padding clears the bar). */
+  const phone = usesPhoneHome(ctx);
   const wrap = el('div', { class: 'gv-guidesetup' });
   root.append(wrap);
 
-  wrap.append(el('div', { class: 'gv-toolbar' },
+  if (phone) {
+    wrap.classList.add('gv-home', 'gv-room', 'gv-room-setup');
+    back.classList.add('gv-room-slab');
+    wrap.append(back, el('p', { class: 'gv-home-line' }, plan.name), roomTitle(day.name || 'Session'));
+  } else wrap.append(el('div', { class: 'gv-toolbar' },
     back,
     el('h2', { class: 'gv-toolbar-title' }, day.name || 'Session')));
-  if (plan) wrap.append(el('p', { class: 'gv-hero-sub gv-setup-lede' }, plan.name));
+  if (plan && !phone) wrap.append(el('p', { class: 'gv-hero-sub gv-setup-lede' }, plan.name));
 
   /* 1. WHAT KIND. First, because it decides which dial comes next. A two-way switch,
      not two tall cards: the descriptions the cards carried ride along as titles. */
@@ -398,9 +405,13 @@ function render(ctx, root) {
   const empty = !((day && day.items) || []).length;
   const own = overlapUi.startState(both, (ctx.state.setupUi && ctx.state.setupUi.overlap) || {});
   const refresh = () => {
+    write();
+    if (phone && !start.disabled) start.append(ico('arrow-right', 'gv-go-arrow'));
+  };
+  const write = () => {
     while (preview.firstChild) preview.removeChild(preview.firstChild);
     if (own) {
-      preview.append(both.nothing ? overlapUi.nothingLeft(both.list) : previewText(ctx, day, ui));
+      preview.append(both.nothing ? overlapUi.nothingLeft(both.list) : previewText(ctx, day, ui, false));
       start.disabled = own.off;
       start.textContent = own.label;
       return;
@@ -433,7 +444,7 @@ function render(ctx, root) {
 
     const music = musicRow(ctx);
     if (music) {
-      wrap.append(el('div', { class: 'gv-section-title' }, ico('music'), el('span', {}, 'Sound')));
+      wrap.append(phone ? roomLabel('Sound') : el('div', { class: 'gv-section-title' }, ico('music'), el('span', {}, 'Sound')));
       wrap.append(music);
     }
   }
@@ -506,6 +517,7 @@ function restBlock(ui) {
    and says so before it does. */
 function setsBlock(ctx, day, ui, onChange, opts) {
   const summaryShown = !!(opts && opts.summary);
+  const phone = usesPhoneHome(ctx);
   const items = (day && day.items) || [];
   if (!items.length) return el('div', {});
 
@@ -549,7 +561,7 @@ function setsBlock(ctx, day, ui, onChange, opts) {
     /* "Mixed" needs its why; a plain count is already in the summary line
        when the screen shows one (and .gv-dial-note:empty hides the box). */
     noteEl.textContent = n === null
-      ? `The plan varies — this levels all ${items.length}`
+      ? (phone ? `The plan varies. This sets ${items.length === 2 ? 'both' : `all ${items.length}`} to the same number.` : `The plan varies — this levels all ${items.length}`)
       : (summaryShown ? '' : `${items.length} exercise${items.length === 1 ? '' : 's'}, ${n} each`);
     /* BOTH ends, and both against the constants nextSetsValue clamps to —
        plus used to stay live at SETS_MAX because only the floor was wired.
@@ -566,6 +578,7 @@ function setsBlock(ctx, day, ui, onChange, opts) {
        neither claims the plan is uniform: the readout above them is the one
        that answers "how many", and it says the word. */
     range.value = String(n === null ? mostCommonSets(planned) : n);
+    if (phone) fillDial(range);
     range.setAttribute('aria-valuetext', n === null ? 'Mixed' : countLabel(n, 'set'));
     reset.hidden = !differsFromPlan();
   };
@@ -606,6 +619,12 @@ function setsBlock(ctx, day, ui, onChange, opts) {
   return wrap;
 }
 
+/* How far along its line the slider is, 0 to 1: the phone's line is filled up to the handle (styles.css, Workout setup). */
+function fillDial(range) {
+  const min = Number(range.getAttribute('min')), max = Number(range.getAttribute('max'));
+  range.style.setProperty('--gv-dial-fill', String((Number(range.value) - min) / (max - min)));
+}
+
 /* The Sworkit "Equipment" tile, and the first thing this app has ever done
    with the equipment field every exercise note has always carried. */
 function equipmentBlock(ctx, day) {
@@ -614,7 +633,7 @@ function equipmentBlock(ctx, day) {
   const wrap = el('div', { class: 'gv-setup-kit' },
     el('div', { class: 'gv-kicker' }, 'Equipment'));
   if (!kit.length) {
-    wrap.append(el('div', { class: 'gv-setup-kit-none' }, ico('user'), el('span', {}, 'No equipment — just you and the floor')));
+    wrap.append(el('div', { class: 'gv-setup-kit-none' }, ico('user'), el('span', {}, usesPhoneHome(ctx) ? 'No equipment, just you and the floor' : 'No equipment — just you and the floor')));
     return wrap;
   }
   const chips = el('div', { class: 'gv-chips gv-setup-kit-chips' });
@@ -632,6 +651,7 @@ function equipmentBlock(ctx, day) {
    screen (it is a tap, not a drag). A run-only day has no rounds to count, so it keeps the plain "minutes" label. */
 function minutesBlock(ctx, day, ui, refreshPreview) {
   const rounds = byRounds(ctx, day, ui);
+  const phone = usesPhoneHome(ctx);
   const range0 = rounds ? { min: timing.RANGES.rounds.min, max: timing.RANGES.rounds.max, step: timing.RANGES.rounds.step } : GUIDE_MINUTES;
   const current = () => (rounds ? ui.rounds : ui.minutes);
   const value = el('div', { class: 'gv-dial-value' }, String(current()));
@@ -647,6 +667,7 @@ function minutesBlock(ctx, day, ui, refreshPreview) {
     if (rounds) ui.rounds = timing.clampRounds(next); else ui.minutes = clampMinutes(next);
     value.textContent = String(current());
     range.value = String(current());
+    if (phone) fillDial(range);
     live.textContent = rounds ? countLabel(ui.rounds, 'round') : `${ui.minutes} minutes`;
     for (const [b, dir] of buttons) b.disabled = dir < 0 ? current() <= range0.min : current() >= range0.max;
     refreshPreview();
@@ -668,13 +689,16 @@ function minutesBlock(ctx, day, ui, refreshPreview) {
   const under = runOnly(ctx, day)
     ? el('div', { class: 'gv-dial-unit' }, 'minutes')
     : byChoice(ctx, ui);
+  if (phone) fillDial(range);
+  /* The phone has room for the choice on a line of its own, under the slider. */
+  const below = phone && !runOnly(ctx, day);
 
   return el('div', { class: 'gv-setup-dial' },
     el('div', { class: 'gv-dial-row' },
       less,
-      el('div', { class: 'gv-dial-readout' }, value, under),
+      el('div', { class: 'gv-dial-readout' }, value, below ? '' : under),
       more),
-    range, live);
+    range, below ? under : '', live);
 }
 
 /* "Minutes | Rounds": the way the dial is set. Nothing is saved here; Start remembers it (rememberSetup). */
@@ -701,6 +725,7 @@ function togglesBlock(ctx, day, ui) {
      read is one they can disagree with — which beats being surprised by
      someone else's rehab drill halfway through a warm-up. */
   const names = list => (list.length ? list.join(', ') : '');
+  if (usesPhoneHome(ctx)) return phoneToggles(ctx, day, ui, noMobility, blocks);
 
   const list = el('div', { class: 'gv-card-list' });
   list.append(toggleRow('Warm-up',
@@ -722,14 +747,41 @@ function togglesBlock(ctx, day, ui) {
   return list;
 }
 
+/* The same switches on a phone: each says On or Off beside its switch and one short sentence under its name. A warm-up or
+   cool-down says how many moves and the first; turned on, it names them all. */
+function phoneToggles(ctx, day, ui, noMobility, blocks) {
+  const row = (name, say, key, off) => {
+    const on = !!ui[key] && !off;
+    const kids = [
+      el('div', { class: 'gv-room-row-text' }, el('p', { class: 'gv-room-opt-name' }, name), el('p', { class: 'gv-room-row-sub' }, say)),
+      el('span', { class: 'gv-room-onoff', 'aria-hidden': 'true' }, on ? 'On' : 'Off', el('span', { class: 'gv-switch' })),
+    ];
+    const cls = `gv-room-row gv-room-toggle${on ? ' is-on' : ''}`;
+    return off ? el('div', { class: cls, 'aria-disabled': 'true' }, ...kids)
+      : clickableCard({ class: cls, role: 'switch', 'aria-checked': on ? 'true' : 'false', 'aria-label': `${name}, ${say}` }, () => { ui[key] = !on; ctx.rerender(); }, ...kids);
+  };
+  const moves = (list, key) => (noMobility ? 'No mobility exercises in your library yet. Add one and this switches on.'
+    : ui[key] ? list.join(', ') : `${countLabel(list.length, 'move')}, starting with ${list[0]}`);
+  return el('div', { class: 'gv-room-opts' }, roomLabel('Extras, not logged'),
+    row('Warm-up', moves(blocks.warmup, 'warmup'), 'warmup', noMobility),
+    row('Cool-down', moves(blocks.cooldown, 'cooldown'), 'cooldown', noMobility),
+    row('Shuffle', 'Mix the order of the exercises', 'shuffle'),
+    row('Transitions', 'A short pause before each exercise', 'transitions'),
+    runOnly(ctx, day) ? '' : rhythmRow(ctx, ui));
+}
+
 /* The row that shows the current rhythm ("45s · 10s", "· rest 30s every 6" when on) and opens the Timing sheet. Done in the sheet
    saves the five values as the new defaults (the one write this screen makes before Start, on an explicit tap) and the screen is
    drawn again, so the estimate line, the Start label and this row follow at once. Closing the sheet any other way changes nothing. */
 function rhythmRow(ctx, ui) {
   const label = timing.rhythmLabel(ui.timing, ui.transitions);
-  const row = el('button', {
+  const spoken = timing.rhythmSpoken(ui.timing, ui.transitions);
+  const row = usesPhoneHome(ctx) ? el('button', { class: 'gv-room-row gv-room-timing', type: 'button', 'aria-label': `Timing, ${spoken}` },
+    el('span', { class: 'gv-room-row-text' }, el('span', { class: 'gv-room-opt-name' }, 'Timing'), el('span', { class: 'gv-room-row-sub' }, spoken)),
+    ico('chevron-right', 'gv-room-chev'),
+  ) : el('button', {
     class: 'gv-card gv-optrow gv-tm-rhythm', type: 'button',
-    'aria-label': `Timing, ${timing.rhythmSpoken(ui.timing, ui.transitions)}`,
+    'aria-label': `Timing, ${spoken}`,
   },
   el('div', { class: 'gv-optrow-main' }, el('div', { class: 'gv-optrow-name' }, 'Timing')),
   el('span', { class: 'gv-tm-rhythm-val' }, label),
@@ -753,25 +805,27 @@ function rhythmRow(ctx, ui) {
    number you dialled in, because whole intervals are never clipped to fill
    the last few seconds — a 28-minute session from a 30-minute dial is
    correct, and quietly printing "30" would be the screen lying. */
-function previewText(ctx, day, ui) {
+function previewText(ctx, day, ui, startSaysMinutes = true) {
   const count = ((day && day.items) || []).length;
-  if (!count) return 'Nothing on this day yet — add an exercise to the plan first.';
+  const phone = usesPhoneHome(ctx);
+  if (!count) return phone ? 'Nothing on this day yet. Add an exercise to the plan first.' : 'Nothing on this day yet — add an exercise to the plan first.';
   if (ui.mode !== 'timed') {
     /* setsInDraft is the rule makeEntry builds the draft by: a run is ONE set
        however the plan wrote it, so the preview counts what the draft will hold. */
     const sets = setsPerEntryFor(day, ui).reduce((n, v, i) => n + setsInDraft(ctx, day.items[i].exercise, v), 0);
-    return `${countLabel(count, 'exercise')} · ${countLabel(sets, 'set')} · you set the pace`;
+    return [countLabel(count, 'exercise'), countLabel(sets, 'set'), 'you set the pace'].join(phone ? ', ' : ' · ');
   }
   const schedule = scheduleFor(ctx, day, ui);
   const work = workIntervals(schedule).length;
-  if (!work) return 'Nothing scheduled — try a longer session.';
+  if (!work) return phone ? 'Nothing scheduled. Try a longer session.' : 'Nothing scheduled — try a longer session.';
   const rounds = schedule.rounds;
   const parts = [
     `${rounds} round${rounds === 1 ? '' : 's'}`,
     `${work} interval${work === 1 ? '' : 's'}`,
     `${mins(schedule.totalSeconds)} min scheduled`,
   ];
-  return parts.join(' · ');
+  /* The phone's Start says the minutes, right under this line, unless it is asking for a choice first. */
+  return phone ? (startSaysMinutes ? parts.slice(0, 2) : parts).join(', ') : parts.join(' · ');
 }
 
 /* ---------- start ---------- */

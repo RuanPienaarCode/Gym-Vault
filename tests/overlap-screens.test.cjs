@@ -283,6 +283,13 @@ t.check('Today says so on the other plan\'s card, which has no Start once all of
   const d = await boot({ workouts: [F.note(todayISO(), 'Example Add-on', 'Core', F.rows('Plank', 3, { seconds: '30' }), ['Example Plan > Lower A > Plank'])] });
   assert.ok(/Plank done with Example Add-on/.test(page(d).querySelector('.gv-hero').textContent));
 });
+t.check('on a phone the setup line gives the minutes itself while Start is asking for a choice', async () => {
+  const old = { ...F.note(addDays(todayISO(), -3), 'Example Plan', 'Lower A', F.rows('Plank', 1, { seconds: '30' })), pain: [{ exercise: 'Plank', score: 4, area: '', sharp: false, nerve: false }] };
+  const b = await setup({ plans: odd(), workouts: [old] });
+  b.ctx.isNarrow = () => true; b.ctx.rerender(); tap(page(b), /^Timed circuit$/);
+  const bar = page(b).querySelector('.gv-setup-bar').textContent;
+  assert.match(bar, /Pick (one|a target) first/); assert.match(bar, /\d+ intervals?, \d+ min scheduled/);
+});
 t.check('the Start button names the choice that is still open, not one already made', () => {
   const { startState } = require('../src/overlap-ui'); const x = { key: 'a', pending: true, target: null, options: ['1', '2'], held: 'pain 4' };
   const lines = { ...x, key: 'b', blocks: [{}, {}], suggested: 1 }, open = { ...lines, suggested: null };
