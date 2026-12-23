@@ -10680,7 +10680,7 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-app.gv-skin-apex .gv-room .gv-heat-col { display: flex; flex: 1 1 0; flex-direction: column; gap: 4px; min-width: 0; }
 .gv-app.gv-skin-apex .gv-room .gv-heat-cell { width: 100%; height: auto; aspect-ratio: 1; margin: 0; border: 0; background-color: var(--gv-poster-cell); transform: none; }
 .gv-app.gv-skin-apex .gv-room .gv-heat-cell.on { background-color: var(--gv-lime); }
-.gv-app.gv-skin-apex .gv-room .gv-heat-cell.today { box-shadow: inset 0 0 0 2px var(--gv-ink); outline: none; }
+.gv-app.gv-skin-apex .gv-room .gv-heat-cell.today { outline: 2px solid var(--gv-ink); outline-offset: -2px; box-shadow: none; }
 .gv-app.gv-skin-apex .gv-room .gv-heat-cell.future { border: 1px dashed var(--gv-line-2); background-color: transparent; }
 .gv-app .gv-room .gv-room-session { cursor: pointer; }
 .gv-room-date { flex: 0 0 48px; font-size: var(--gv-fs-15); line-height: 1.4; color: var(--gv-ink-dim); }
@@ -10734,6 +10734,81 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-app .gv-room .gv-plan-anycount { height: 26px; font-size: var(--gv-fs-15); }
 .gv-app .gv-room .gv-plan-tag { margin-left: 3px; font-size: var(--gv-fs-15); }
 .gv-app .gv-room .gv-plan-card .gv-plan-meta { margin-top: var(--gv-sp-12); overflow: visible; font-size: var(--gv-fs-17); font-weight: 400; line-height: 1.4; white-space: normal; }
+
+/* ---------- workout setup ----------
+   The bar is the one every look has (`.gv-has-bar`); it is taller here, so the page ends 32px higher. */
+.gv-app .gv-room-setup { padding-bottom: var(--gv-sp-32); }
+.gv-app.gv-skin-apex .gv-room .gv-room-slab.gv-icon-btn { color: var(--gv-ink); }
+.gv-app.gv-skin-apex .gv-room .gv-room-row > .gv-room-slab.gv-icon-btn { color: var(--gv-accent-text); }
+.gv-app.gv-skin-apex .gv-room.gv-room-setup > .gv-room-slab { margin-top: var(--gv-sp-16); margin-bottom: var(--gv-sp-24); }
+.gv-app.gv-skin-apex .gv-room .gv-guide-seg,
+.gv-app.gv-skin-apex .gv-room .gv-tm-by { display: flex; width: auto; margin: var(--gv-sp-24) 5px 0; }
+.gv-app.gv-skin-apex .gv-room .gv-guide-seg .gv-segmented-btn,
+.gv-app.gv-skin-apex .gv-room .gv-tm-by .gv-segmented-btn {
+  --gv-skew: -10deg;
+  --gv-slab-pull: 0px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 var(--gv-sp-8);
+  font-family: var(--gv-display);
+  font-size: var(--gv-fs-20);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.gv-app.gv-skin-apex .gv-room .gv-setup-dial { margin: var(--gv-sp-32) 0 0; }
+.gv-app.gv-skin-apex .gv-room .gv-dial-row { justify-content: space-between; gap: 0; margin: 0 7px; }
+.gv-app.gv-skin-apex .gv-room .gv-dial-step { --gv-skew: -10deg; flex: 0 0 76px; width: 76px; height: 76px; }
+.gv-app .gv-room .gv-dial-step svg { width: 32px; height: 32px; }
+.gv-app .gv-room .gv-dial-readout { flex: 1 1 0; min-width: 0; }
+.gv-app.gv-skin-apex .gv-room .gv-dial-value { font-size: clamp(88px, 29vw, 112px); font-style: italic; font-weight: 900; line-height: 0.85; }
+.gv-app.gv-skin-apex .gv-room .gv-dial-value.word { min-height: 76px; font-family: var(--gv-display); font-size: var(--gv-fs-44); letter-spacing: 0; color: var(--gv-ink); }
+.gv-app .gv-room .gv-dial-unit { margin-top: var(--gv-sp-8); font-size: var(--gv-fs-17); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.gv-app .gv-room .gv-dial-note { margin-top: var(--gv-sp-8); font-size: var(--gv-fs-17); line-height: 1.4; }
+.gv-app .gv-room .gv-setup-why { margin-top: var(--gv-sp-16); }
+.gv-app .gv-room .gv-dial-range { display: block; margin: var(--gv-sp-16) 0 0; }
+/* the line fills up to the middle of the 28px handle; --gv-dial-fill (0 to 1) is set by page-session-setup.js */
+.gv-app .gv-room .gv-dial-range::-webkit-slider-runnable-track {
+  background: linear-gradient(var(--gv-lime), var(--gv-lime)) 3px center / calc(11px + (100% - 28px) * var(--gv-dial-fill, 0)) 6px no-repeat, linear-gradient(var(--gv-range-line), var(--gv-range-line)) center / calc(100% - 6px) 6px no-repeat, radial-gradient(circle closest-side, var(--gv-lime) 100%, transparent) left center / 6px 6px no-repeat, radial-gradient(circle closest-side, var(--gv-range-line) 100%, transparent) right center / 6px 6px no-repeat;
+}
+.gv-app .gv-room .gv-setsall-reset { min-height: 44px; margin-top: var(--gv-sp-16); font-size: var(--gv-fs-15); }
+.gv-app .gv-room .gv-room-toggle { cursor: pointer; }
+.gv-app .gv-room .gv-room-toggle[aria-disabled="true"] { cursor: default; }
+.gv-app .gv-room .gv-room-opt-name { display: block; font-size: var(--gv-fs-17); font-weight: 600; line-height: 1.3; color: var(--gv-ink); }
+.gv-app .gv-room .gv-room-toggle .gv-room-row-sub,
+.gv-app .gv-room .gv-room-timing .gv-room-row-sub { display: block; margin-top: var(--gv-sp-4); }
+.gv-app .gv-room .gv-room-timing { width: 100%; height: auto; margin: 0; border-width: 0 0 1px; border-radius: 0; background: transparent; box-shadow: none; font: inherit; text-align: left; white-space: normal; cursor: pointer; }
+.gv-app .gv-room .gv-room-timing .gv-room-row-sub::first-letter { text-transform: uppercase; }
+.gv-app .gv-room .gv-room-onoff { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; font-size: var(--gv-fs-15); font-weight: 600; color: var(--gv-ink-dim); }
+.gv-app .gv-room .gv-room-toggle.is-on .gv-room-onoff { color: var(--gv-accent-text); }
+.gv-app .gv-room .gv-room-onoff .gv-switch { width: 52px; height: 30px; border: 2px solid var(--gv-ink-dim); border-radius: 15px; background: transparent; }
+.gv-app .gv-room .gv-room-onoff .gv-switch::after { top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--gv-ink-dim); }
+.gv-app .gv-room .gv-room-toggle.is-on .gv-switch { border-color: var(--gv-accent-line); background: var(--gv-lime); }
+.gv-app .gv-room .gv-room-toggle.is-on .gv-switch::after { left: 25px; background: var(--gv-ink-fixed); }
+.gv-app .gv-room .gv-card-list { margin: var(--gv-sp-32) 0 0; }
+.gv-app.gv-skin-apex .gv-room .gv-card.gv-optrow { padding: 20px 0; border-width: 0 0 1px; border-color: var(--gv-line); background: transparent; box-shadow: none; }
+.gv-app .gv-room .gv-rest-row { flex-wrap: wrap; }
+.gv-app .gv-room .gv-optrow-name { font-size: var(--gv-fs-17); font-weight: 600; letter-spacing: 0; text-transform: none; }
+.gv-app .gv-room .gv-optrow-desc { font-size: var(--gv-fs-17); line-height: 1.4; }
+.gv-app .gv-room .gv-setup-kit { margin: var(--gv-sp-32) 0 0; }
+.gv-app .gv-room .gv-setup-kit .gv-kicker { margin: 0; font-family: var(--gv-body); font-size: var(--gv-fs-15); font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gv-ink-dim); }
+.gv-app .gv-room .gv-setup-kit-chips { gap: var(--gv-sp-12); margin: var(--gv-sp-12) 5px 0; }
+.gv-app .gv-room .gv-setup-kit-chips .gv-tag { font-size: var(--gv-fs-15); }
+.gv-app .gv-room .gv-setup-kit-none { font-size: var(--gv-fs-17); }
+.gv-app .gv-room .gv-holds,
+.gv-app .gv-room .gv-both { margin: var(--gv-sp-24) 0 0; }
+.gv-app .gv-room .gv-holds li,
+.gv-app .gv-room .gv-holds p,
+.gv-app .gv-room .gv-both-why,
+.gv-app .gv-room .gv-both-each,
+.gv-app .gv-room .gv-both-linename { font-size: var(--gv-fs-17); }
+.gv-app .gv-room .gv-both-tag { font-size: var(--gv-fs-15); }
+.gv-app .gv-room .gv-setup-bar { padding-top: var(--gv-sp-12); padding-right: var(--gv-home-side); padding-left: var(--gv-home-side); }
+.gv-app .gv-room .gv-setup-bar .gv-setup-preview { margin: 0 0 var(--gv-sp-12); min-height: 24px; max-height: 48px; font-size: var(--gv-fs-17); font-weight: 600; line-height: 24px; color: var(--gv-ink); }
+.gv-app.gv-skin-apex .gv-room .gv-setup-bar .gv-btn-go { --gv-skew: -10deg; display: flex; align-items: center; justify-content: center; gap: var(--gv-sp-12); width: calc(100% - 12px); min-height: 60px; margin: 0 6px var(--gv-sp-8); }
 
 @supports selector(:focus-visible) {
   .gv-app .gv-room .gv-room-goal:focus-visible,
