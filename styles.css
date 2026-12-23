@@ -3473,19 +3473,23 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
   -webkit-appearance: none;
   background: transparent;
 }
+/* THE LINE IS PAINTED IN THE MIDDLE OF A TRACK AS TALL AS THE HANDLE. It was a 6px track with the handle pulled up 11px,
+   a sum that holds only where the handle hangs from the track's top edge: on Ruan's iPhone it sat above the line. One
+   box for both leaves nothing to add up. The two circles are the line's round ends. */
 .gv-app .gv-dial-range::-webkit-slider-runnable-track,
 .gv-app .gv-photo-scrub::-webkit-slider-runnable-track {
-  height: 6px; border-radius: 6px;
-  background: var(--gv-line);
+  --gv-range-line: var(--gv-line);
+  height: 28px;
+  background: linear-gradient(var(--gv-range-line), var(--gv-range-line)) center / calc(100% - 6px) 6px no-repeat, radial-gradient(circle closest-side, var(--gv-range-line) 100%, transparent) left center / 6px 6px no-repeat, radial-gradient(circle closest-side, var(--gv-range-line) 100%, transparent) right center / 6px 6px no-repeat;
 }
 .theme-dark .gv-app .gv-dial-range::-webkit-slider-runnable-track,
-.theme-dark .gv-app .gv-photo-scrub::-webkit-slider-runnable-track { background: var(--gv-line-2); }
+.theme-dark .gv-app .gv-photo-scrub::-webkit-slider-runnable-track { --gv-range-line: var(--gv-line-2); }
 .gv-app .gv-dial-range::-webkit-slider-thumb,
 .gv-app .gv-photo-scrub::-webkit-slider-thumb {
   -webkit-appearance: none;
+  box-sizing: border-box;
   width: 28px; height: 28px;
-  /* (track 6px − thumb 28px) / 2 — centres the thumb on the track. */
-  margin-top: -11px;
+  margin-top: 0;
   border-radius: 50%;
   border: 2px solid var(--gv-ink);
   background: var(--gv-lime);
@@ -8007,7 +8011,8 @@ body.is-mobile .gv-app .gv-day-item-link,
 /* THE WORKOUT PICKER ("Choose another workout"): its rows are Today's "Also today" cards (they keep their own
    10px top margin), under small group headings. */
 .gv-app.gv-modal .gv-picker-group { margin: 14px 0 0; }
-.gv-app.gv-modal .gv-search { display: block; width: 100%; margin: 0 0 8px; }
+/* flex: Obsidian makes a phone dialog's content a flex COLUMN, where the toolbar's 160px basis was a 160px HEIGHT. */
+.gv-app.gv-modal .gv-search { display: block; flex: 0 0 auto; width: 100%; margin: 0 0 8px; }
 .gv-app.gv-modal .gv-picker-row .gv-btn { flex: 0 0 auto; }
 
 /* THE LOG'S DAY (page-log.js dateControl): a native date control that reads as part of the small line under the
