@@ -118,6 +118,12 @@ did it. On Today, **Choose another** starts any plan's day once without
 changing which plan is active. Leave a session and a **Session in progress**
 button on every page takes you back to the screen you left.
 
+**On a phone, in the Apex look**, Today opens with one poster and one big
+button. The poster is bright when something is waiting (today's workout, or a
+session you left open, which it offers to **Resume**) and dark when you are done
+or resting. **See the workout** unfolds the exercise list. Your level and week
+streak come next, then the plan and the week.
+
 Each exercise in the log, and on the guided screen, shows what you did **last
 time** (the date and up to six sets), your **best** set (the heaviest, with its own
 reps) and your **most reps** (with the weight you did them at). A timed

@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gym Vault home: day examples</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:var(--font-sans,-apple-system,system-ui,sans-serif);color:var(--foreground,#171717);background:var(--background,#fff)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.sw button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:var(--radius,8px);border:1px solid var(--border,#ddd);background:var(--background,#fff);color:var(--foreground,#171717);cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--primary,#171717);color:var(--primary-foreground,#fff)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px 24px;align-items:start}
+.opt{max-width:390px;width:100%}
+.opt h2{font-size:18px;margin:0 0 4px}.opt>p{font-size:14px;line-height:1.45;margin:0 0 14px;color:var(--muted-foreground,#666);min-height:3.9em}
+/* phone: the app's own dark Apex palette */
+.ph{--bg:#0a0b0d;--sf:#16191d;--ln:#262b31;--ink:#f2f4f5;--dim:#aeb5bd;--lime:#c3f04a;--amb:#f2b53c;--dk:#0a0b0d;background:var(--bg);color:var(--ink);border-radius:28px;overflow:hidden;font:400 17px/1.5 -apple-system,system-ui,sans-serif;padding:28px 0 32px}
+.ph *{box-sizing:border-box}.ph p,.ph h3{margin:0}
+.in{padding-left:20px;padding-right:20px}
+.d{font-family:'Barlow Condensed','Avenir Next Condensed',Impact,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;line-height:.95}
+.k{font-size:14px;font-weight:600;color:var(--dim);line-height:1.4}.k.l{color:var(--lime)}
+.dim{color:var(--dim)}
+.go,.gh{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:12px;width:calc(100% - 12px);margin:0 6px;min-height:64px;border:0;background:none;color:var(--dk);font:italic 800 25px/1 'Barlow Condensed',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.go::before,.gh::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--lime);transform:skewX(-10deg)}
+.gh{color:var(--ink);min-height:56px;font-size:21px}.gh::before{background:none;border:1.5px solid #59626c}
+.txt{display:flex;justify-content:space-between;gap:16px}.txt span{min-height:44px;display:flex;align-items:center;font-size:16px;font-weight:600;color:var(--dim)}
+.plan{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;font-size:16px;font-weight:600;color:var(--lime)}
+svg{flex:none;display:block}
+.bar{height:12px;background:#262b31;transform:skewX(-10deg)}.bar i{display:block;height:100%;width:97%;background:var(--lime)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.week div{background:#1a1e23;text-align:center;padding:10px 0;font-size:15px;font-weight:700;color:var(--dim);line-height:1.35}.week b{display:block;min-height:1.35em;color:var(--ink)}.week .t{outline:2px solid var(--lime);color:var(--lime)}
+.hex{position:relative;display:grid;place-items:center}.hex svg{position:absolute;inset:0;width:100%;height:100%}.hex b{position:relative}
+.out{color:transparent;-webkit-text-stroke:1.5px var(--lime)}
+
+.opt h2{font-size:17px}.opt>p{min-height:4.4em}
+.ps{margin-top:-28px;padding:36px 20px;background:var(--lime);color:#0a0b0d}.ps .t{margin:32px 0 18px}.ps .date{font-size:15px;font-weight:600}
+.ps .go{color:var(--lime)}.ps .go::before{background:#0a0b0d}
+.ps.q{background:linear-gradient(160deg,#1d2228,#0e1013);color:var(--ink)}.ps.q .date{color:var(--dim)}.ps.q .go{color:#0a0b0d}.ps.q .go::before{background:var(--lime)}
+details{border-bottom:1px solid var(--ln)}summary{display:flex;justify-content:space-between;align-items:center;min-height:64px;font-size:17px;font-weight:600;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details[open] summary svg{transform:rotate(180deg)}
+li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--ln);font-size:16px;line-height:1.35}li b{white-space:nowrap;color:var(--lime);font-weight:600}ul{margin:0;padding:0 0 8px;list-style:none}
+.nx{padding:32px 0 16px}.nx h3{font-size:32px;margin:8px 0 20px}
+</style></head><body><div class="row" id="R"></div>
+<script>
+const ar='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg>';
+const sw='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 3-3 3 3M13 18H7a2 2 0 0 1-2-2V6M22 15l-3 3-3-3M11 6h6a2 2 0 0 1 2 2v10"/></svg>';
+const hex=(n,s,c)=>`<span class="hex d" style="width:${s}px;height:${s*1.12}px;font-size:${s*.5}px;color:${c}"><svg viewBox="0 0 50 56" fill="none" stroke="${c}" stroke-width="4"><path d="M25 3 47 15.5v25L25 53 3 40.5v-25z"/></svg><b>${n}</b></span>`;
+const L='var(--lime)',Y='var(--amb)';
+const go=t=>`<button class="go" type="button">${t}${ar}</button>`,gh=t=>`<button class="gh" type="button">${t}</button>`;
+
+const plan=`<div class="plan"><span>Functional Strength · Rehab-safe</span>${sw}</div>`;
+const alt='<div class="txt"><span>Choose another</span><span>Log manually</span></div>';
+const dn='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const nb=t=>`<span style="white-space:nowrap">${t}</span>`;
+const LA=[['Kettlebell Deadlift','4 × 8'],['Reverse Lunge','3 × 8/side'],['Single-leg Glute Bridge','3 × 10/side'],['Band Lateral Walk','2 × 10 steps'],['Dead Bug','3 × 8/side'],['Kettlebell Suitcase Carry','3 × 20-30m/side']];
+const LB=[['Kettlebell Box Squat','4 × 8-10'],['Box Step-ups','3 × 8/side'],['Single-leg Sit-to-Stand','3 × 5/side'],['Single-leg Calf Raise','3 × 12/side'],['Side Plank','3 × 15-25s/side'],['Bird Dog','3 × 6/side'],['Farmer’s Carry','3 × 30m']];
+const list=(l,o)=>`<details ${o?'open':''}><summary><span>See the workout</span>${dn}</summary><ul>${l.map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join('')}</ul></details>`;
+const poster=(o)=>`<div class="ps ${o.q?'q':''}"><p class="date">${o.date}</p><h3 class="d t" style="font-size:${o.z||62}px">${o.t}</h3>${o.b?`<p style="font-weight:600;margin-bottom:4px">${o.b}</p>`:''}<p style="margin-bottom:28px">${o.s}</p>${o.go}</div>`;
+const nx=(k,t,b)=>`<div class="nx"><p class="k">${k}</p><h3 class="d">${t}</h3>${gh(b)}</div>`;
+const lvl=(n,r,w,x)=>`<div style="margin-top:24px"><div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">${hex(n,56,L)}<div style="flex:1"><h3 class="d" style="font-size:30px">Level ${n}</h3><p class="k" style="margin-top:4px">${r}</p></div><div style="text-align:right"><b class="d" style="font-size:30px;color:${Y}">12</b><p class="k">week streak</p></div></div><div class="bar"><i style="width:${w}%"></i></div><p style="margin-top:12px;color:${L};font-weight:600">${x}</p></div>`;
+const week=(t,done,run)=>`<div style="margin-top:36px">${plan}<div style="height:10px"></div><div class="week">${'MTWTFSS'.split('').map((d,i)=>`<div class="${i==t?'t':''}">${d}<b>${i==done?'✓':i==0?'A':i==3?'B':'–'}</b></div>`).join('')}</div></div>`;
+const L5=lvl(5,'Contender',97,'10 XP to Level 6');
+const B=`Squat, step<br>${nb('&amp; anti-twist')}`,out=t=>`<span class="out">${t}</span>`;
+const low=x=>`<div class="in">${x}</div>`;
+const days=[
+['1. Monday, workout A','Bright poster, one button. The exercise list is folded, so your level stays high.',
+ poster({date:'Monday 28 December',t:`Hinge, lunge<br>${nb('&amp; carry')}`,b:'Workout A',s:'6 exercises, about 30 minutes.',go:go('Start workout')})+low(list(LA)+alt+L5+week(0))],
+['2. Thursday, workout B, list open','The same screen after tapping "See the workout". Your real exercises and sets.',
+ poster({date:'Thursday 24 December',t:B,b:'Workout B',s:'7 exercises, about 40 minutes.',go:go('Start workout')})+low(list(LB,1)+alt+L5+week(3))],
+['3. Thursday, workout done','The poster goes dark, because nothing is left to do. The next workout is one tap away.',
+ poster({q:1,date:'Thursday 24 December',z:72,t:`Workout<br>${out('done')}`,b:'Squat, Step &amp; Anti-twist',s:'Logged for today. Nice work.',go:gh('Log another session')})+low(nx('Next up on Monday',`A · Hinge, lunge<br>${nb('&amp; carry')}`,'Start it now')+lvl(6,'Just reached',6,'New level')+week(3,3))],
+['4. Rest day','Dark and calm. You can still start the next workout early.',
+ poster({q:1,date:'Wednesday 23 December',z:72,t:`Rest ${out('day')}`,b:'Progress lives on rest days.',s:'Next up on Thursday: B · Squat, Step &amp; <span style="white-space:nowrap">Anti-twist.</span>',go:go('Start workout B')})+low('<div style="height:16px"></div>'+alt+L5+week(2))],
+['5. Rest day, session still open','Bright, because an unfinished session needs you. This is your screenshot.',
+ poster({date:'Wednesday 23 December',z:72,t:'Lunch<br>circuit',b:'Still open from 10 December',s:'Kept on this device. It saves to your vault when you finish.',go:go('Resume')})+low(nx('Today is a rest day. Next up on Thursday',`B · Squat, step<br>${nb('&amp; anti-twist')}`,'Start it now')+alt+L5+week(2))],
+['6. Two sessions in one day','How a Thursday looks if you switch your trail running plan back on. It is paused now.',
+ poster({date:'Thursday 24 December',t:B,b:'Workout B',s:'7 exercises, about 40 minutes.',go:go('Start workout')})+low(list(LB)+`<div style="border-bottom:1px solid var(--ln);padding-bottom:28px">${nx('Also today, about 30 minutes','Easy run','Start run')}</div>`+alt+L5+week(3))]];
+document.getElementById('R').innerHTML=days.map(d=>`<section class="opt"><h2>${d[0]}</h2><p>${d[1]}</p><div class="ph">${d[2]}</div></section>`).join('');
+</script></body></html>

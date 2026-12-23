@@ -8,6 +8,7 @@ const { makeIo } = require('./data');
 const { ConfirmModal } = require('./modals');
 const { isPaused, isFavourite, isRestDay, mainPlansOf, activePlanOf } = require('./plan-parse');
 const { makeDraftStore, EMPTY, LOST } = require('./draft-store');
+const { usesPhoneHome } = require('./page-home');
 const voiceClips = require('./voice-clips');
 const sound = require('./sound');
 const { skinClasses, accentFor, startModes } = require('./constants');
@@ -350,9 +351,13 @@ function resumeTarget(draft, mark) {
 }
 
 /* THE "SESSION IN PROGRESS" PILL (audit 25 Nov 2026, #24): on every page that
-   is not itself the session, log or setup page, while a draft exists. */
+   is not itself the session, log or setup page, while a draft exists. The phone home (page-home.js) leads with the
+   open session, so there the pill would be a second copy of it: `phoneHome` hides it on Today only. */
 const NO_PILL_PAGES = ['session', 'log', 'setup'];
-const showsSessionPill = (page, hasDraft) => !!hasDraft && NO_PILL_PAGES.indexOf(page) < 0;
+const showsSessionPill = (page, hasDraft, phoneHome) => !!hasDraft && NO_PILL_PAGES.indexOf(page) < 0 && !(phoneHome && page === 'dashboard');
+
+/* A pane this wide or less is a phone's. */
+const NARROW_PX = 480;
 
 function mountApp(view) {
   const plugin = view.plugin;
@@ -864,7 +869,7 @@ function mountApp(view) {
   function renderSessionPill() {
     if (!pillSlotEl) return;
     clear(pillSlotEl);
-    const show = showsSessionPill(ctx.state.page, !!ctx.state.logDraft);
+    const show = showsSessionPill(ctx.state.page, !!ctx.state.logDraft, usesPhoneHome(ctx) && !!ctx.data && !!ctx.data.present && !ctx.loadError);
     pillSlotEl.classList.toggle('gv-has-pill', show);
     if (!show) return;
     pillSlotEl.append(el('button', {
@@ -935,17 +940,28 @@ function mountApp(view) {
      split-pane must compact even when the window is wide — media queries
      can't see pane width). ResizeObserver is iOS 13.4+, under the floor. */
   let resizeObs = null;
+  /* ctx.isNarrow(): the same answer for a page that draws a different layout on a phone (Today, page-home.js). A hidden
+     tab reports 0 wide; the last real answer stands, so coming back does not redraw. */
+  let narrow = false;
+  ctx.isNarrow = () => narrow;
+  const setNarrow = w => {
+    if (!(w > 0) || narrow === (w <= NARROW_PX)) return;
+    narrow = w <= NARROW_PX;
+    if (ctx.state.page === 'dashboard' && ctx.data) ctx.rerender();
+  };
   const watchWidth = () => {
+    setNarrow(rootEl.clientWidth);
     if (typeof ResizeObserver === 'undefined') return;
     resizeObs = new ResizeObserver(entries => {
       const rect = entries[entries.length - 1].contentRect;
       const w = rect.width;
-      rootEl.classList.toggle('gv-narrow', w > 0 && w <= 480);
+      rootEl.classList.toggle('gv-narrow', w > 0 && w <= NARROW_PX);
       /* The PANE's height, the same way: a media query sees the window, and the
          window is 110px taller than the pane an iPhone actually gives a view. */
       const tier = paneHeightTier(rect.height);
       rootEl.classList.toggle('gv-short', tier >= 1);
       rootEl.classList.toggle('gv-shorter', tier >= 2);
+      setNarrow(w);
     });
     resizeObs.observe(rootEl);
   };

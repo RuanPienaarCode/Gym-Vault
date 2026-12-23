@@ -63,6 +63,17 @@ function fmtShort(iso) {
   return `${d.getDate()} ${MONTHS[d.getMonth()]}${y}`;
 }
 
+/* Long human date: "Monday 28 December", with the year when it is not this one. { weekday: false } leaves the day's name off. */
+const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const LONG_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function fmtLong(iso, opts) {
+  const d = fromISO(iso);
+  if (!d) return iso || '';
+  const day = opts && opts.weekday === false ? '' : `${LONG_DAYS[d.getDay()]} `;
+  const y = d.getFullYear() === new Date().getFullYear() ? '' : ` ${d.getFullYear()}`;
+  return `${day}${d.getDate()} ${LONG_MONTHS[d.getMonth()]}${y}`;
+}
+
 function monthLabel(iso) {
   const d = fromISO(iso);
   return d ? `${MONTHS[d.getMonth()]} ${d.getFullYear()}` : '';
@@ -77,5 +88,5 @@ function daysBetween(aIso, bIso) {
 
 module.exports = {
   ISO_DATE, toISO, fromISO, todayISO, weekdayKey, addDays,
-  startOfWeek, fmtShort, monthLabel, daysBetween,
+  startOfWeek, fmtShort, fmtLong, monthLabel, daysBetween,
 };
