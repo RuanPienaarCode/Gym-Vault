@@ -10651,6 +10651,20 @@ body .gv-app input.gv-wb-free { width: 100%; }
 .gv-app.gv-skin-apex .gv-room .gv-set-num { flex: 0 0 48px; font-family: var(--gv-body); font-size: var(--gv-fs-17); font-style: normal; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--gv-ink-dim); }
 .gv-app.gv-skin-apex .gv-room .gv-session-foot { display: flex; flex-wrap: wrap; gap: var(--gv-sp-12); margin: var(--gv-sp-16) 0 0; padding: 0; border: 0; }
 
+/* ---------- Goals ---------- */
+.gv-app .gv-room .gv-room-pair .gv-go-arrow { display: none; }
+.gv-app .gv-room .gv-room-goal { margin-top: var(--gv-sp-16); padding: var(--gv-sp-24) 20px var(--gv-sp-12); border: 1px solid var(--gv-line); background: var(--gv-surface); cursor: pointer; }
+.gv-app.gv-skin-apex .gv-room .gv-room-goal-name { font-size: var(--gv-fs-32); font-style: italic; font-weight: 900; line-height: 1; letter-spacing: 0; text-transform: uppercase; overflow-wrap: break-word; color: var(--gv-ink); }
+.gv-app .gv-room .gv-room-goal-line { margin-top: var(--gv-sp-8); font-size: var(--gv-fs-17); line-height: 1.4; overflow-wrap: break-word; color: var(--gv-ink-dim); }
+.gv-app .gv-room .gv-room-goal-line.is-over { color: var(--gv-amber-text); }
+.gv-app .gv-room .gv-room-goal-nums { margin: var(--gv-sp-16) 0 var(--gv-sp-12); font-size: var(--gv-fs-17); line-height: 1.2; }
+.gv-app.gv-skin-apex .gv-room .gv-room-goal-nums b { margin-right: var(--gv-sp-4); font-family: var(--gv-display); font-size: var(--gv-fs-44); font-style: italic; font-weight: 900; line-height: 1; color: var(--gv-accent-text); }
+.gv-room .gv-room-bar { height: 12px; margin: 0 3px var(--gv-sp-16); overflow: hidden; background: var(--gv-line-2); transform: skewX(-10deg); }
+.gv-room .gv-room-bar i { display: block; height: 100%; background: var(--gv-lime); }
+.gv-app .gv-room .gv-room-goal-acts { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--gv-sp-16); margin-top: var(--gv-sp-12); }
+.gv-app .gv-room .gv-room-goal-acts .gv-home-text { min-width: 44px; justify-content: center; }
+
 @supports selector(:focus-visible) {
+  .gv-app .gv-room .gv-room-goal:focus-visible,
   .gv-app .gv-room .gv-room-row:focus-visible { outline: 2px solid var(--gv-accent-line); outline-offset: 2px; }
 }
