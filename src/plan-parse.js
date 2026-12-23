@@ -330,6 +330,30 @@ function rxLabel(it, sep) {
   return `${it.sets} ${it.sets === 1 ? 'set' : 'sets'}`;
 }
 
+const AMOUNT_WORD = /^(lbs|kgs|reps?|secs?|seconds?|mins?|minutes?|hours?|met(re|er)s?|miles?|steps?|cals?|calories)$/i;
+const saysSomething = text => (text.match(/\p{L}{3,}/gu) || []).some(w => !AMOUNT_WORD.test(w));
+/* A dose and the note written after it in brackets, for a screen that shows them apart: "1 × 10 (slow, gentle)" is
+   { dose: '1 × 10', note: 'Slow, gentle' }. For showing only: the item is never changed. Brackets stay in the dose when they
+   are not at the end, hold only an amount ("(60kg)", "(20 lbs)", "(8 to 10 reps)"), do not pair up, or are all there is (or follow a bare "@" or "x"). */
+function splitDose(it) {
+  let head = String((it && it.target) || '').trim();
+  const notes = [];
+  while (head.endsWith(')')) {
+    let depth = 0, at = head.length - 1;
+    for (; at >= 0; at--) {
+      if (head[at] === ')') depth++;
+      else if (head[at] === '(' && --depth === 0) break;
+    }
+    if (at < 1) break;
+    const note = head.slice(at + 1, -1).trim(), rest = head.slice(0, at).trim();
+    if (!saysSomething(note) || !/[\p{L}\p{N}%+)'"]$/u.test(rest) || /(^|\s)x$/i.test(rest)) break;
+    notes.unshift(note);
+    head = rest;
+  }
+  const note = notes.join(', ');
+  return { dose: rxLabel({ sets: it && it.sets, target: head }), note: note.charAt(0).toUpperCase() + note.slice(1) };
+}
+
 /* An empty target is written as a bare `N x`, which parsePrescription reads
    back as {sets: N, target: ''} — keep the two ends of that in step. */
 function serializeItem(it, marker) {
@@ -553,7 +577,7 @@ function startDayFor(plan, todayKey, opts) {
 
 module.exports = {
   ROLE_RANK, roleOf, withRole,
-  isPaused, isFavourite, mainPlansOf, activePlanOf, alongsideKind, planRole, rxLabel,
+  isPaused, isFavourite, mainPlansOf, activePlanOf, alongsideKind, planRole, rxLabel, splitDose,
   parsePlanBody, serializePlanBody, parsePrescription, addItem, removeItemAt, moveItem, updateItem, itemSets, isRestDay,
   targetWeight, targetWeightOf, TARGET_WEIGHT, targetFirstNumber, targetIsDuration, targetDurationSeconds, startDayFor,
 };

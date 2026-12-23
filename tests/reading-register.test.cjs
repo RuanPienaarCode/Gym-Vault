@@ -64,11 +64,12 @@ const isSolid = c => !/gv-btn-ghost|gv-btn-danger-ghost/.test(c);
      function: starting a specific day from the plan is a real action. */
   /* ctx.start since issue #28: Settings → Start opens decides Guided or the
      log, and ctx.startAlt (the other way) sits beside it. */
-  /* L4: a day has its Start in two places, the opened row of the timeline (read view) and its edit-mode card. */
+  /* L4: a day has its Start in two places, the opened row of the timeline (read view) and its edit-mode card.
+     On a phone in Apex the opened day is its own panel (phoneDayPanel): the third view, with the same two ways in. */
   const starts = [...src.matchAll(/ctx\.start\(plan, day\)/g)];
-  assert.strictEqual(starts.length, 2,
-    'exactly two Start handlers, one per day in each view — dropping it from non-today days would remove a real action');
-  assert.strictEqual([...src.matchAll(/ctx\.startAlt\(plan, day\)/g)].length, 2, 'and the other way beside it, once per day in each view');
+  assert.strictEqual(starts.length, 3,
+    'exactly three Start handlers, one per day in each view — dropping it from non-today days would remove a real action');
+  assert.strictEqual([...src.matchAll(/ctx\.startAlt\(plan, day\)/g)].length, 3, 'and the other way beside it, once per day in each view');
 }
 
 /* ---- GUARD 2: plan-detail day cards are a hairline, not acting weight ---- */

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan page harness: an opened day, edit mode, the closed page</title>
+<link rel="stylesheet" href="gym.css">
+<style>
+  html,body{margin:0;height:100%}
+  body{--background-primary:#fff;--text-normal:#1b1e22;background:#fff}
+  body.theme-dark{--background-primary:#101113;--text-normal:#eef0f2;background:#101113}
+  #view{height:100%;overflow:hidden;display:flex;flex-direction:column;padding:0}
+  :focus{outline:none}
+</style></head>
+<body>
+<div id="view" class="view-content"></div>
+<script src="bundle.js"></script>
+<script>
+/* The real app on one plan's page, on made-up data.
+     ?plan=notes (long dose notes) | normal | odd (rest, empty, very long names, brackets) | one (a single day) | today (the notes day, on Today)
+     &open=N (the Nth row of the week)  &edit=1  &skin= &accent= &theme=  &wide=1 (not a phone)  &goal=1  &done=1 (the first day is done) */
+const P = new URLSearchParams(location.search), get = (k, d) => P.get(k) || d;
+const C = window.__clips, K = window.__constants;
+document.body.className = [get('theme', 'dark') === 'dark' ? 'theme-dark' : 'theme-light', P.get('wide') ? '' : 'is-mobile is-phone is-ios'].join(' ');
+window.__hostModal = true;
+const today = new Date(), iso = back => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const weekday = plus => ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][(today.getDay() + plus) % 7];
+const pic = (a, b) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="${a}"/><circle cx="40" cy="26" r="10" fill="${b}"/><path d="M22 70 40 38l18 32z" fill="${b}"/></svg>`);
+const PICS = { 'a.svg': pic('#c9d8c2', '#3d5a40'), 'b.svg': pic('#d9cfc0', '#5a4634'), 'c.svg': pic('#c2d0dc', '#34495a') };
+const file = p => (PICS[p] ? { path: p, name: p, extension: 'svg' } : null);
+const app = {
+  vault: { on: () => ({}), getAbstractFileByPath: file, getFileByPath: file, getFolderByPath: () => null, getMarkdownFiles: () => [], getFiles: () => [], getResourcePath: f => PICS[f.path] || '' },
+  metadataCache: { on: () => ({}), getFirstLinkpathDest: file }, workspace: { getLeaf: () => ({ openFile() {} }), on: () => ({}) }, saveLocalStorage() {}, loadLocalStorage: () => null };
+const settings = Object.assign({}, K.DEFAULT_SETTINGS, { onboarded: true, soundMode: 'off', skin: get('skin', 'apex'), accent: get('accent', 'lime') });
+const plugin = { app, settings, manifest: { id: 'gym-app' }, saveSettings: async () => {}, forEachView() {} };
+const contentEl = document.getElementById('view');
+contentEl.addClass = c => contentEl.classList.add(c); contentEl.empty = () => { contentEl.textContent = ''; };
+
+const ex = (name, fm) => ({ name, body: '', fm: Object.assign({ unit: 'reps', type: 'strength', muscles: ['core'], equipment: 'bodyweight' }, fm), file: { path: `Gym/Exercises/${name}.md` } });
+const plan = (name, fm, body) => ({ name, fm, file: { path: `Gym/Plans/${name}.md` }, model: C.parsePlanBody(body) });
+const WARM = 'Ten easy minutes for days that feel stiff. Short holds only, and nothing that bends you forward. Stop if anything turns sharp. If you do the floor work at home, keep the walk for last so you set off warm.\n\n- Recovery Walk | 1 x 5 min (easy, getting brisker)\n- Prone Press-up | 1 x 10 (slow, gentle on the shoulder)\n- Glute Bridge | 1 x 10\n- Standing March | 1 x 10/side\n- Kneeling Hip Flexor Stretch | 1 x 30s/side\n- Calf Stretch | 1 x 30s/side\n';
+const LIFT = '- Goblet Squat | 4 x 8 @ 24kg\n- Step-up | 3 x 10\n- Pallof Press | 3 x 12\n- Glute Bridge | 3 x 8-12\n- Calf Stretch | 2 x 45s\n';
+const PLANS = {
+  notes: plan('Run days · warm-up and cool-down', { parallel: 'true' }, `Do these around a run.\n\n## Before the run (any)\n\n${WARM}\n## On the track (any)\n\n${LIFT}\n## Before the run · back-safe (any)\n\n${WARM}\n## After the run (any)\n\n${WARM}`),
+  normal: plan('Functional Strength', { active: 'true' }, `Two lifts a week, one long walk.\n\n## Squat, step & anti-twist (${weekday(0)})\n\n${LIFT}\n## Hinge, lunge & carry (${weekday(2)})\n\n${LIFT}\n## Rest & Recovery (${weekday(3)})\n\n- Recovery Walk | 1 x 20 min\n`),
+  odd: plan('Odd things in one plan with a name that runs on', { active: 'true' }, `## Squat, step, anti-rotation & an unbelievably long finisher (${weekday(0)})\n\n- Single-arm Overhead Kettlebell Carry With Counterbalance | 3 x 40 m (each side)\n- Pallof Press | 3 x 5 (60kg)\n- Glute Bridge | 3 x (8-12) then hold\n- Not In The Library | 3 x 10 (30s rest (no more), smooth)\n- Step-up | as many as you can in the time that is left before the class starts\n- Calf Stretch |\n\n## Rest day (${weekday(1)})\n\nWalk, stretch, sleep.\n\n## Nothing yet (${weekday(2)})\n`),
+  one: plan('One day only', { active: 'true' }, `## Full session (any)\n\n${LIFT}`),
+};
+const which = get('plan', 'notes');
+if (which === 'today') { PLANS.today = plan('Every day', { active: 'true' }, `## Before the run · back-safe (${weekday(0)})\n\n${WARM}`); }
+const main = PLANS[which];
+const set = (exercise, n, v) => Object.assign({ exercise, set: n }, v);
+const data = { profile: { fm: {}, body: '' }, body: [], present: true, unreadable: 0, unreadablePaths: [], duplicateExercises: [], rootExists: true,
+  exercises: [ex('Recovery Walk', { type: 'cardio', equipment: 'outdoors', image: 'a.svg' }), ex('Prone Press-up', { type: 'mobility' }), ex('Glute Bridge', { image: 'b.svg' }), ex('Standing March', { image: 'c.svg' }),
+    ex('Kneeling Hip Flexor Stretch', { type: 'mobility', image: 'a.svg' }), ex('Calf Stretch', { type: 'mobility', image: 'b.svg' }), ex('Goblet Squat', { equipment: 'kettlebell', image: 'c.svg' }), ex('Step-up', { equipment: 'bench', image: 'a.svg' }),
+    ex('Pallof Press', { equipment: 'band' }), ex('Single-arm Overhead Kettlebell Carry With Counterbalance', { equipment: 'kettlebell' })],
+  plans: Object.values(PLANS).filter(p => p === main), goals: P.get('goal') ? [{ name: 'Three a week', fm: { metric: 'workouts-per-week', target: 3, direction: 'increase' }, file: { path: 'Gym/Goals/g.md', stat: { ctime: 0 } } }] : [],
+  workouts: [{ name: 'earlier', fm: { date: iso(22), plan: 'Something else', day: 'Hips' }, rows: [set('Glute Bridge', 1, { reps: 10 })], pain: [], file: { path: 'w1' } }] };
+if (P.get('done')) data.workouts.push({ name: 'done', fm: { date: iso(0), plan: main.name, day: main.model.days[0].name, duration_min: 31 }, rows: [set('Step-up', 1, { reps: 10 })], pain: [], file: { path: 'w2' } });
+
+(async () => {
+  const ctl = C.mountApp({ plugin, contentEl, registerEvent() {}, registerDomEvent() {} });
+  await ctl.start();
+  const ctx = window.__ctx = ctl.ctx;
+  ctx.reload = async () => { ctx.rerender(); };
+  for (const k of ['setFavourite', 'savePlan', 'trash']) if (ctx.io) ctx.io[k] = async () => {};
+  ctx.data = data; ctx.loadError = null;
+  if (which === 'today') { ctx.nav('dashboard'); ctx.rerender(); for (const d of contentEl.querySelectorAll('details.gv-home-list')) d.open = true; }
+  else {
+    if (P.get('edit')) ctx.state.plansUi = { plan: main.name, editing: true, open: null };
+    ctx.nav('plans', { plan: main.name });
+    ctx.rerender();
+    if (P.get('open')) contentEl.querySelectorAll('.gv-plan-rowhead')[+P.get('open')].click();
+  }
+  window.__up = true;
+})();
+</script>
+</body></html>
