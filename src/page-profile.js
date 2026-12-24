@@ -6,7 +6,7 @@
 const { el, ico, clear, fmt, fmtSeconds, sparkline, clickableCard, statTile, emptyLine } = require('./dom');
 const { progressOf } = require('./voice-pack');
 const sound = require('./sound');
-const { BODY_COLUMNS } = require('./constants');
+const { BODY_COLUMNS, accentFor } = require('./constants');
 const { todayISO, fmtShort } = require('./dates');
 const { weightSeries, bmi, num, workoutDates, workoutDate, compareWorkouts, isPainOnly } = require('./stats');
 const { allRecords } = require('./records');
@@ -486,6 +486,7 @@ function openCapture(ctx, pose, list, body, entries, ui) {
   const previous = list.length ? list[list.length - 1] : null;
   new PhotoCaptureModal(ctx.app, {
     pose,
+    skin: ctx.settings.skin, accent: accentFor(ctx.settings),
     ghostSrc: previous ? ctx.io.photoSrc(previous.file) : null,
     /* Resolves true once the photo is on disk, false if it was not — the
        modal keeps the shot for a retry on false and only closes on true. A
