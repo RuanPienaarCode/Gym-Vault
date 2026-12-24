@@ -176,13 +176,16 @@ const CALM_PALETTES = [
   ['forest', 'Forest — vanilla cream, sea green and dark teal'],
 ];
 
-/* The accent class an app root (or a gym modal) wears: the Calm palette while
-   the style is Calm and one is chosen, otherwise the user's accent. */
+/* Does the user's accent show in this look? Not under a Calm colour with an
+   accent of its own. Settings offers Accent color by this same rule. */
+function accentApplies(settings) {
+  return !(settings && settings.skin === 'calm' && calmPaletteOf(settings) !== 'accent');
+}
+
+/* The accent class an app root (or a gym modal) wears: the user's accent, or
+   the Calm palette when that brings its own. */
 function accentFor(settings) {
-  const s = settings || {};
-  const pal = calmPaletteOf(s);
-  if (s.skin === 'calm' && pal !== 'accent') return pal;
-  return s.accent || 'lime';
+  return accentApplies(settings) ? (settings && settings.accent) || 'lime' : calmPaletteOf(settings);
 }
 
 /* The stored Calm colour, or 'accent' (Sage) when it is missing or unknown. */
@@ -304,7 +307,7 @@ const GOAL_METRICS = [
 const MUSCLE_GROUPS = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms', 'core', 'glutes', 'quads', 'hamstrings', 'calves', 'full body'];
 
 module.exports = {
-  VIEW_TYPE, DEFAULT_SETTINGS, WEEK_STARTS, START_OPENS, startModes, WEEKDAYS, WEEKDAY_LABELS, SKINS, POSTER_SKINS, skinClasses, ACCENTS, CALM_PALETTES, accentFor, calmPaletteOf, MUSIC_APPS, SOUND_MODES,
+  VIEW_TYPE, DEFAULT_SETTINGS, WEEK_STARTS, START_OPENS, startModes, WEEKDAYS, WEEKDAY_LABELS, SKINS, POSTER_SKINS, skinClasses, ACCENTS, CALM_PALETTES, accentApplies, accentFor, calmPaletteOf, MUSIC_APPS, SOUND_MODES,
   GUIDE_MODES, GUIDE_MINUTES, GUIDE_REST, PAGE_TITLES,
   BODY_COLUMNS, WORKOUT_COLUMNS, EXERCISE_TYPES, GOAL_METRICS, MUSCLE_GROUPS,
 };
