@@ -27,7 +27,8 @@ const isDark = () => !!(document.body && document.body.classList.contains('theme
 /* ---- decoded sheets, shared and counted ---- */
 const SHEETS = new Map();   // sheet file -> { img, refs, ready }
 
-function decode(plugin, sheet, file) {
+/* `patience`, in ms: let go and reject when it has not answered by then, so the next one to ask starts afresh. */
+function decode(plugin, sheet, file, patience) {
   const key = plugin.app.vault.getResourcePath(file);
   let s = SHEETS.get(key);
   if (!s) {
@@ -54,7 +55,9 @@ function decode(plugin, sheet, file) {
     s.img.onload = s.img.onerror = null;
     s.img.src = '';   // iOS keeps the decoded pixels until the source goes
   };
-  return s.ready.then(() => ({ img: s.img, release }), e => { release(); throw e; });
+  let late = null;
+  const ready = !patience ? s.ready : Promise.race([s.ready, new Promise((ok, no) => { late = window.setTimeout(() => no(new Error('the clip took too long')), patience); })]);
+  return ready.then(() => { window.clearTimeout(late); return { img: s.img, release }; }, e => { window.clearTimeout(late); release(); throw e; });
 }
 
 /* The sheet, decoded. A stored file that will not draw is fetched once more, over itself. null when nobody wants it any more
@@ -226,4 +229,4 @@ function mountClip(host, opts) {
   return stop;
 }
 
-module.exports = { mountClip, canPlay, PATIENCE_MS };
+module.exports = { mountClip, canPlay, decode, isDark, PATIENCE_MS };

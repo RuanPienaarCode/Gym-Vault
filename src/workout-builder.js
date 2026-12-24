@@ -273,16 +273,13 @@ class WorkoutBuilderModal extends Modal {
     }
   }
 
-  /* A picture slot: the exercise's first frame when it has one (built when the slot nears the screen), else the neutral
-     slot with the type's icon. Decorative: the name is beside it. */
+  /* A picture slot: the exercise's picture (exercise-thumb.js addPicture, built when the slot nears the screen) over the
+     neutral slot with the type's icon. Decorative: the name is beside it. */
   slot(ex, cls) {
     const pics = el('span', { class: 'gv-exl-pics' }, thumb.placeholder(F.typeOf(ex)));
     const node = el('span', { class: `gv-exl-pic ${cls}`, 'aria-hidden': 'true' }, pics);
-    const build = () => {
-      let f = null;
-      try { f = thumb.frames(this.ctx, ex)[0]; } catch (e) { f = null; }
-      if (f) pics.append(thumb.pictureImg(f.src, 'gv-exl-img'));
-    };
+    const build = () => thumb.addPicture(pics, this.ctx, ex, 'gv-exl-img', this.lazy);
+    node._pics = pics;
     if (this.lazy) this.lazy.watch(node, build); else build();
     return node;
   }
@@ -325,11 +322,12 @@ class WorkoutBuilderModal extends Modal {
           el('span', { class: 'gv-exl-name' }, ex.name),
           el('span', { class: 'gv-exl-meta' }, metaLine(ex, calm))),
         mark);
-      row = el('div', { class: 'gv-exl-row gv-wb-row' }, this.slot(ex, 'gv-wb-pic'), pick);
-      row._pick = pick; row._mark = mark;
+      const pic = this.slot(ex, 'gv-wb-pic');
+      row = el('div', { class: 'gv-exl-row gv-wb-row' }, pic, pick);
+      row._pick = pick; row._mark = mark; row._pics = pic._pics;
       pick.addEventListener('click', () => this.toggle(ex));
       this.rows.set(key, row);
-    }
+    } else thumb.refreshStill(row._pics);
     this.paintRow(row, L.inTray(this.tray, ex.name));
     return row;
   }
