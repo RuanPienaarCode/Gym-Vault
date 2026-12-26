@@ -229,7 +229,7 @@ class GymPlugin extends Plugin {
       throw new Error('data.json is missing or broken');
     }
     const cold = this._isReal(raw) ? this._cold : null;
-    if (this._cold && !cold && !Object.keys(missed).length && same(raw, this._settingsBase)) return false;   // our own save
+    if (this._cold && !cold && !Object.keys(missed).length && same(Object.assign({}, DEFAULT_SETTINGS, raw), this._settingsBase)) return false;   // our own save
     this._taken = turn;
     const stored = Object.assign({}, DEFAULT_SETTINGS, raw);
     /* What data.json held as this device loaded it: saveSettings writes only

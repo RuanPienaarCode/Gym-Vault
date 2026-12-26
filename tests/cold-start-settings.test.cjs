@@ -561,6 +561,31 @@ process.exitCode = 1;   // a promise that never settles is a failure too
     }
   });
 
+  for (const [name, change] of [
+    ['one setting fewer', f => { delete f.guideRounds; }],
+    ['one setting more', f => { f.newerSetting = 1; }],
+    ['the settings in another order', f => { for (const k of Object.keys(f).reverse()) { const v = f[k]; delete f[k]; f[k] = v; } }],
+  ]) {
+    await check(`10e a first run; the other device writes the file with ${name}: the gym is not redrawn at every look`, () => clocked(async clock => {
+      const disk = device(null), p = disk.start();
+      await p.onload(); for (const fn of disk.layout) await fn(); await flush();
+      await pick(p, { skin: 'calm' });
+      const file = disk.data(), was = disk.text;
+      change(file); disk.text = JSON.stringify(file);
+      assert.notStrictEqual(disk.text, was);
+      await clock.run(3 * 60000);                                   // taken in by now
+      const drawn = disk.refreshed, reads = disk.ops.length;
+      await clock.run(10 * 60000);
+      assert.ok(disk.ops.length >= reads + 9, 'it did not look');
+      assert.strictEqual(disk.refreshed - drawn, 0, 'redrawn with nothing new in the file');
+      await phone({ p, disk }, { skin: 'floor' }, false);
+      await clock.run(2 * 60000);
+      holds({ p, disk }, { skin: 'floor' }, 'after a real change');
+      assert.strictEqual(disk.refreshed - drawn, 1, 'a real change is drawn, once');
+      p.onunload();
+    }));
+  }
+
   await check('11 the gym says it is waiting while a file is there but cannot be read, or is on its way; never on a true first run', () => clocked(async clock => {
     const late = async (text, more) => { const d = device(text, more), p = d.start(); p.onload(); await clock.run(6000); for (const fn of d.layout) await fn(); return { p, disk: d }; };
     for (const [name, text, more] of [['empty', '', {}], ['half', '{"a', {}], ['placeholder', null, { placeholder: true }], ['slow', JSON.stringify(REAL), { hang: new Promise(() => {}) }], ['failing', '{}', { fail: new Error('disk') }]]) {
