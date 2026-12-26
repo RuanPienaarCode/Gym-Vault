@@ -179,13 +179,13 @@ class GymPlugin extends Plugin {
     /* What data.json held as this device loaded it: saveSettings writes only
        the keys this device changed since, over whatever the file holds now. */
     this._settingsBase = clone(stored);
-    this._seen = this._settingsBase;
     const keep = Object.assign({}, missed);
     const now = this.settings ? this._sharedNow() : {};
     for (const k of saving.concat(this._unsavedKeys())) keep[k] = now[k];
     /* With no save left to put these in the file, it needs one of its own. */
-    const behind = !this._unsavedKeys().length && Object.keys(keep).some(k => !same(keep[k], stored[k]));
+    const behind = this._unsavedKeys().length ? [] : Object.keys(keep).filter(k => !same(keep[k], stored[k]));
     Object.assign(stored, keep);
+    this._seen = clone(stored);
     this._sharedLook = {};
     for (const f of LOOK_FIELDS) this._sharedLook[f] = stored[f];
     this._sharedFolder = stored.gymFolder;
@@ -194,7 +194,7 @@ class GymPlugin extends Plugin {
     this.deviceLook = this._lookStore.read();
     this.deviceFolder = this._folderStore.read();
     this.settings = applyFolder(applyLook(stored, this.deviceLook), this.deviceFolder);
-    if (behind) this.saveSettings().catch(e => console.error('gym-vault save after sync', e));
+    if (behind.length) this.saveSettings(behind).catch(e => console.error('gym-vault save after sync', e));
   }
 
   /* data.json as it is now. A save (or another reading) that lands while the
@@ -232,7 +232,7 @@ class GymPlugin extends Plugin {
 
   /* The settings changed here whose save has not ended: a sync landing
      meanwhile must not put the old value back, on screen or in the file. */
-  _unsavedKeys() { return [].concat(...(this._unsaved || [])); }
+  _unsavedKeys() { return [].concat(...(this._unsaved || []).map(hold => hold.keys)); }
 
   /* data.json was changed on disk by something else — the vault syncing another
      device's choice. Obsidian calls this; without it settings were read once at
@@ -248,7 +248,9 @@ class GymPlugin extends Plugin {
 
   /* THE ONE WAY A SETTING IS SAVED: set it on this.settings, then call this in
      the same step. What changed since the last look (this._seen) is noted here
-     and held against a sync until this save ends, well or not.
+     and held against a sync until it is in the file or this save has failed.
+     Answers once the first write is in the file; what a sync undid meanwhile is
+     written again behind it, in the same turn of the queue.
 
      data.json is shared, and this device may be behind it: another device
      saved a change that has not reached onExternalSettingsChange yet. Writing
@@ -263,21 +265,23 @@ class GymPlugin extends Plugin {
      Saves run one at a time. One whose read never answers fails and the next
      runs. One whose WRITE never answers keeps its place: starting another could
      let the old one land over the newer. */
-  saveSettings() {
+  saveSettings(also = []) {
     const now = clone(this._sharedNow()), seen = this._seen || {};
-    const keys = Object.keys(now).filter(k => !same(now[k], seen[k]));
+    const keys = Object.keys(now).filter(k => also.indexOf(k) >= 0 || !same(now[k], seen[k]));
     this._seen = now;
-    this._unsaved = (this._unsaved || []).concat([keys]);
-    const release = () => { this._unsaved = this._unsaved.filter(x => x !== keys); };
-    const saved = (this._saveQueue || Promise.resolve()).then(() => this._writeSettings(release));
+    const hold = { keys };
+    this._unsaved = (this._unsaved || []).concat(hold);
+    let landed;
+    const first = new Promise(resolve => { landed = resolve; });
+    const saved = (this._saveQueue || Promise.resolve()).then(() => this._writeSettings(hold, landed));
     this._saveQueue = saved.catch(() => {});
-    return saved;
+    return Promise.race([first, saved]);
   }
 
   /* Read, merge, write; then look again, because a sync can land on top of the
-     write or under it. Done when the file holds what this device holds.
-     release() runs in the same step as that last look, so no sync falls between. */
-  async _writeSettings(release) {
+     write or under it. Done when the file holds what this device holds. The
+     hold changes in the same step as each look, so no sync falls between. */
+  async _writeSettings(hold, landed) {
     try {
       for (let writes = 0; ; writes++) {
         let disk = null;
@@ -293,16 +297,28 @@ class GymPlugin extends Plugin {
         }
         if (writes && !disk) return;   // written, and nothing to compare it with
         const out = this._mergeFile(disk);
-        if (writes && (writes >= MAX_WRITES || Object.keys(out).every(k => same(out[k], disk[k])))) return;
+        if (writes) { hold.keys = Object.keys(out).filter(k => !same(out[k], disk[k])); landed(); }
+        if (writes && (writes >= MAX_WRITES || !hold.keys.length)) {
+          /* What the file holds, not what was last written: a sync taken in on
+             the way is not this device's change, and one of ours that never
+             stuck still is. */
+          this._settingsBase = this._written = Object.assign({}, this._settingsBase, disk);
+          return;
+        }
         /* The snapshot is taken BEFORE the write (a nested value edited during
            the await must not enter the base without reaching disk) and kept
            only once the write has landed (a failed write leaves this device's
            change unsaved, still counted as changed). */
         const written = JSON.stringify(out);
-        await this.saveData(JSON.parse(written));
+        try { await this.saveData(JSON.parse(written)); }
+        catch (e) {
+          if (!writes) throw e;
+          console.error('gym-vault save after sync', e);   // the caller has its answer
+          return;
+        }
         this._settingsBase = this._written = JSON.parse(written);
       }
-    } finally { release(); }
+    } finally { this._unsaved = this._unsaved.filter(x => x !== hold); }
   }
 
   /* What to write over `disk`. What another device changed is taken in here. */

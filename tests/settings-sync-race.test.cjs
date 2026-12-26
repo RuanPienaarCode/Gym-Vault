@@ -300,6 +300,68 @@ async function walk(run, limit, sample) {
     assert.strictEqual(disk.writes, 1);
   });
 
+  /* The write is waiting; a sync brings `data` and is read before it goes on. */
+  const syncDuringWrite = async (p, disk, data) => {
+    await flush();
+    while (disk.live()[0].kind !== 'write') await disk.step();
+    disk.data = data;
+    p.onExternalSettingsChange();
+    await flush(); await disk.step(1); await disk.step(1);
+  };
+
+  await check('8a picking the old value again after a sync is a change too: a second sync does not undo it', async () => {
+    const { p, disk } = await start();
+    disk.held = true;
+    p.settings.weekStart = 'sat';
+    let first = false;
+    p.saveSettings().then(() => { first = true; });
+    await syncDuringWrite(p, disk, synced());
+    p.settings.weekStart = 'mon';
+    p.saveSettings();
+    await flush();
+    while (!first) await disk.step();
+    disk.data = synced({ weekStart: 'sat' });
+    p.onExternalSettingsChange();
+    await flush();
+    await disk.drain();
+    assert.strictEqual(p.settings.weekStart, 'mon', 'on screen');
+    assert.strictEqual(disk.data.weekStart, 'mon', 'in data.json');
+  });
+
+  await check('8b a change taken in during a save is not this device\'s own: a newer one still arrives', async () => {
+    const { p, disk } = await start();
+    disk.held = true;
+    p.settings.weekStart = 'sat';
+    p.saveSettings();
+    await flush();
+    await disk.step(); await disk.step(); await disk.step();       // read; the file is written, the write has not ended
+    assert.strictEqual(disk.data.weekStart, 'sat');
+    await syncDuringWrite(p, disk, Object.assign({}, disk.data, { planRepo: 'v2' }));
+    await disk.drain();
+    disk.held = false;
+    assert.strictEqual(disk.data.planRepo, 'v2');
+    disk.data = Object.assign({}, disk.data, { planRepo: 'v3' });   // not heard of here yet
+    p.settings.openOnStartup = true;
+    await p.saveSettings();
+    assert.strictEqual(disk.data.planRepo, 'v3');
+    assert.strictEqual(p.settings.planRepo, 'v3');
+  });
+
+  await check('8c a change written over every time is still written by the next save', async () => {
+    const { p, disk } = await start();
+    const save = p.saveData;
+    p.saveData = async d => { await save(d); disk.data = Object.assign({}, disk.data, { weekStart: 'mon' }); };
+    p.settings.weekStart = 'sat';
+    await p.saveSettings();
+    await flush();                                                // the writes behind it
+    assert.ok(disk.writes > 1 && disk.writes < 10, `${disk.writes} writes`);
+    p.saveData = save;
+    p.settings.openOnStartup = true;
+    await p.saveSettings();
+    assert.strictEqual(p.settings.weekStart, 'sat', 'on screen');
+    assert.strictEqual(disk.data.weekStart, 'sat', 'in data.json');
+  });
+
   /* Every way a setting is written: each control of the real settings tab, a
      page writing through ctx.settings, and several keys at once. */
   const controls = [];
