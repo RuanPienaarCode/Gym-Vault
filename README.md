@@ -281,7 +281,8 @@ stay in the device voice.
 
 **Worth turning on.** Settings → *Download images for offline* (the *Download
 images* button), so the exercise library works with no connection. There's
-also an accent colour and five visual styles (Apex is the default; Lock In, a
+also an accent colour (hidden while Calm wears a colour with its own accent)
+and five visual styles (Apex is the default; Lock In, a
 black-and-one-hot-accent skin designed around the Blaze accent, Floor,
 Editorial, and Calm, a quiet one with soft cards and sentence-case type that
 pairs with the Olive accent, are also there).

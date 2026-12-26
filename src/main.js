@@ -102,7 +102,8 @@ class GymPlugin extends Plugin {
       name: 'Record your own count-in',
       callback: () => this.openPage('voice'),
     });
-    this.addSettingTab(new GymSettingTab(this.app, this));
+    this.settingTab = new GymSettingTab(this.app, this);
+    this.addSettingTab(this.settingTab);
 
     if (this.settings.openOnStartup) {
       this.app.workspace.onLayoutReady(() => {
@@ -138,7 +139,11 @@ class GymPlugin extends Plugin {
     }
   }
 
-  refreshViews() { this.forEachView(ctl => ctl.reload()); }
+  /* The open gym views, and the look rows of the settings tab if that is open. */
+  refreshViews() {
+    this.forEachView(ctl => ctl.reload());
+    if (this.settingTab) this.settingTab.syncLookRows();
+  }
 
   /* Open the gym and land on one of its pages — the settings tab's "Open
      the recorder" button and the command palette both need this. */
