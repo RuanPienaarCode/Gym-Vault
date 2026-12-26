@@ -126,7 +126,7 @@ const GUIDE_MINUTES = { min: 5, max: 90, step: 5 };
 const SKINS = [
   ['apex', 'Apex — forward-leaning slabs, giant condensed italic, one accent'],
   ['lockin', 'Lock In — black + one hot accent, slanted slabs, giant italic type'],
-  ['floor', 'Editorial Floor — one lime flood per screen, hard edges where you act'],
+  ['floor', 'Editorial Floor — a solid accent header, rows as blocks with an accent edge'],
   ['editorial', 'Editorial — magazine cover: huge type, hairlines, no floods'],
   ['calm', 'Calm — soft cards, quiet type, the accent as a gentle tint'],
 ];

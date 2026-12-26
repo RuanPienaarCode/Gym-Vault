@@ -577,7 +577,7 @@ const emptyLine = (...kids) => el('div', { class: 'gv-empty-line' }, ...kids);
    instead: 32, then 24, and past that ends in an ellipsis. CSS cannot count characters, so the steps are classes, the same
    idiom as the Today hero (page-dashboard.js heroTitleClass). The counts are what fits 375px at each step: 44px is ~19.1px a
    character in Barlow Condensed, so 343px (the pane less its 16px gutters) holds 17 and 291px (less the 44px Back arrow and
-   its 8px gap) holds 15. Floor, Editorial and Calm ignore the classes. tests/toolbar-title-fit.test.cjs. */
+   its 8px gap) holds 15. Editorial has one step (44px, then 32px at either class); Floor and Calm ignore the classes. tests/toolbar-title-fit.test.cjs. */
 const TITLE_FIT = { plain: [17, 24], back: [15, 20] };
 function toolbarTitleClass(text, hasBack) {
   const n = Array.from(String(text == null ? '' : text).trim()).length;
