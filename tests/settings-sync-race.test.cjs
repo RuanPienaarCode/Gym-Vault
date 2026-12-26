@@ -523,6 +523,22 @@ async function walk(run, limit, sample) {
     assert.strictEqual(disk.writes, 1);
   });
 
+  await check('17 nor does a second save that was waiting behind it undo the newer pick', async () => {
+    const { p, disk } = await start();
+    disk.held = true;
+    p.settings.weekStart = 'sat';
+    p.saveSettings();
+    p.settings.soundMode = 'beeps';
+    p.saveSettings();
+    await flush();
+    for (let i = 0; i < 4; i++) await disk.step();                 // the first is written; its look back is waiting
+    p.onunload();
+    disk.data = Object.assign({}, disk.data, { weekStart: 'sun' });   // picked in the plugin's new copy
+    await disk.drain();
+    assert.strictEqual(disk.data.weekStart, 'sun');
+    assert.strictEqual(disk.data.soundMode, 'beeps');
+  });
+
   await check('16 a change made just before the plugin is unloaded is still written', async () => {
     const { p, disk } = await start();
     disk.held = true;

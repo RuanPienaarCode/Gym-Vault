@@ -304,7 +304,8 @@ class GymPlugin extends Plugin {
           if (e === late && !writes) throw e;
           console.error('gym-vault re-read settings', e);
         }
-        if (writes && !disk) return;   // written, and nothing to compare it with
+        /* Written, and nothing to compare it with, or no longer ours to put right. */
+        if (writes && (!disk || this._unloaded)) return;
         const out = this._mergeFile(disk);
         if (writes) {
           hold.keys = Object.keys(out).filter(k => !same(out[k], disk[k]));
@@ -313,7 +314,7 @@ class GymPlugin extends Plugin {
              the way is not this device's change, and one of ours that did not
              stick still is. */
           if (Object.keys(disk).some(k => !same(disk[k], this._settingsBase[k]))) this._settingsBase = Object.assign({}, this._settingsBase, disk);
-          if (writes >= MAX_WRITES || !hold.keys.length || this._unloaded) return;
+          if (writes >= MAX_WRITES || !hold.keys.length) return;
         }
         /* The snapshot is taken BEFORE the write (a nested value edited during
            the await must not enter the base without reaching disk) and kept
