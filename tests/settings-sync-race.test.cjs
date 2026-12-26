@@ -1,0 +1,360 @@
+'use strict';
+/* A SYNCED data.json MUST NOT UNDO A SETTING THAT IS STILL BEING SAVED.
+
+   Week starts on = Saturday, picked here; a synced data.json arrives while that
+   is being written: the screen went back to Monday, and the next save of
+   anything wrote Monday to data.json. Only looks (Style, Accent...) were kept.
+
+   The real plugin methods on a fake disk. A read is two steps (the file is
+   looked at, the answer arrives) and so is a write (the file changes, the write
+   ends); the walk below runs every order those steps and the sync can come in,
+   and a large sample with a second change. All data is invented. */
+const assert = require('node:assert');
+const Module = require('node:module');
+require('./f3-stub');
+
+const GymPlugin = require('../src/main');
+const look = require('../src/device-look');
+const { rememberDetail } = require('../src/motion-library');
+
+const clone = v => (v === undefined || v === null ? null : JSON.parse(JSON.stringify(v)));
+const flush = async () => { for (let i = 0; i < 40; i++) await null; };
+const START = { gymFolder: 'Gym', weekStart: 'mon', planRepo: 'ours', soundMode: 'voice', skin: 'apex', accent: 'lime', oldKey: { keep: 1 } };
+
+/* held: every step waits for step(i). Otherwise the disk answers at once. */
+function boot(data, preset) {
+  const disk = { data: clone(data), held: false, ops: [], writes: 0 };
+  const store = new Map(Object.entries(preset || {}));
+  const p = Object.create(GymPlugin.prototype);
+  const op = (kind, effect) => new Promise((resolve, reject) => {
+    const o = { kind, value: undefined, reject };
+    o.steps = [() => { o.value = effect(); }, () => resolve(o.value)];
+    disk.ops.push(o);
+    if (!disk.held) { o.steps.shift()(); o.steps.shift()(); }
+  });
+  Object.assign(p, {
+    app: {
+      saveLocalStorage: (k, v) => { if (v === null || v === undefined) store.delete(k); else store.set(k, clone(v)); },
+      loadLocalStorage: k => (store.has(k) ? clone(store.get(k)) : null),
+      vault: { getFileByPath: () => null, getFolderByPath: () => null },
+      workspace: { onLayoutReady() {}, getLeavesOfType: () => [] },
+    },
+    loadData: () => op('read', () => { disk.lastRead = clone(disk.data); disk.seen = disk.landed; return clone(disk.data); }),
+    saveData: d => { const text = clone(d); return op('write', () => { disk.writes++; if (disk.landed && !disk.seen) disk.unseen = true; disk.data = text; }); },
+    refreshViews() {},
+  });
+  disk.live = () => disk.ops.filter(o => o.steps.length);
+  disk.step = async i => { disk.live()[i || 0].steps.shift()(); await flush(); };
+  disk.drain = async () => { for (let n = 0; disk.live().length; n++) { assert.ok(n < 200, 'saves never settle'); await disk.step(0); } };
+  return { p, disk };
+}
+const start = async (data, preset) => { const g = boot(data || START, preset); await g.p.loadSettings(); return g; };
+
+const results = [];
+const check = async (name, fn) => { try { await fn(); results.push([name, null]); } catch (e) { results.push([name, e]); } };
+process.exitCode = 1;   // a promise that never settles is a failure too
+
+/* Every order; with `sample`, that many picked by a fixed seed (two changes and
+   a sync have far too many). actions: what may happen once, at any point, in
+   list order. */
+async function walk(run, limit, sample) {
+  const stack = sample ? Array.from({ length: sample }, () => []) : [[]];
+  let count = 0, seed = Number(process.env.GYM_RACE_SEED) || 1;
+  const random = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  while (stack.length) {
+    const path = stack.pop();
+    const { disk, actions, finish } = await run();
+    const todo = actions.slice();
+    const trail = [];
+    let at = 0;
+    for (;;) {
+      const live = disk.live();
+      const n = live.length + (todo.length ? 1 : 0);
+      if (!n) break;
+      if (at === path.length && sample) path.push(random(n));
+      else if (at === path.length) { for (let c = 1; c < n; c++) stack.push(path.concat(c)); path.push(0); }
+      const c = path[at++];
+      assert.ok(at < 80, 'the save never settles: ' + trail.join(' > '));
+      if (c < live.length) { trail.push(`${live[c].kind}${live[c].steps.length === 2 ? ':disk' : ':ends'}`); await disk.step(c); }
+      else { const a = todo.shift(); trail.push(a.name); a(); await flush(); }
+    }
+    try { await finish(); } catch (e) { e.message = `${e.message}\norder: ${trail.join(' > ')}`; throw e; }
+    if (++count > limit) throw new Error(`more than ${limit} orders`);
+  }
+  return count;
+}
+
+(async () => {
+  await check('1 the reported case: a sync lands while Week starts on is being written, then anything is saved', async () => {
+    const { p, disk } = await start();
+    disk.held = true;
+    p.settings.weekStart = 'sat';
+    const saving = p.saveSettings();
+    await flush(); await disk.step(); await disk.step();           // read; the write is now waiting
+    assert.strictEqual(disk.live()[0].kind, 'write');
+    disk.data = Object.assign({}, START, { planRepo: 'theirs' });
+    p.onExternalSettingsChange();
+    await flush(); await disk.step(1); await disk.step(1);         // the synced file is read first
+    assert.strictEqual(p.settings.weekStart, 'sat', 'on screen, while saving');
+    assert.strictEqual(p.settings.planRepo, 'theirs', 'the synced change, while saving');
+    await disk.drain(); await saving;
+    disk.held = false;
+    p.settings.openOnStartup = true;
+    await p.saveSettings();
+    assert.strictEqual(p.settings.weekStart, 'sat', 'on screen, after the next save');
+    assert.strictEqual(disk.data.weekStart, 'sat', 'in data.json, after the next save');
+    assert.strictEqual(disk.data.planRepo, 'theirs');
+    assert.deepStrictEqual(disk.data.oldKey, { keep: 1 });
+  });
+
+  /* The other device's file is built on the OLD one: it never saw our change. */
+  const synced = more => Object.assign({}, START, { planRepo: 'theirs', newKey: { a: 1 } }, more);
+  for (const [name, theirs] of [['changed something else', {}], ['changed the same setting too', { weekStart: 'sun' }]]) {
+    await check(`2 every order of one save and one sync; the other device ${name}`, async () => {
+      let lost = 0;
+      const n = await walk(async () => {
+        const { p, disk } = await start();
+        disk.held = true;
+        let ended = false, late = false;
+        p.settings.weekStart = 'sat';
+        p.saveSettings().then(() => { ended = true; });
+        await flush();
+        const sync = () => { late = ended; disk.data = synced(theirs); disk.landed = true; disk.seen = false; p.onExternalSettingsChange(); };
+        return { disk, actions: [sync], finish: async () => {
+          const want = late ? (theirs.weekStart || 'mon') : 'sat';
+          for (let again = 0; again < 2; again++) {
+            const when = again ? 'after the next save' : 'settled';
+            assert.strictEqual(p.settings.weekStart, want, `weekStart on screen, ${when}`);
+            assert.strictEqual(disk.data.weekStart, want, `weekStart in data.json, ${when}`);
+            assert.deepStrictEqual(disk.data.oldKey, { keep: 1 });
+            /* Written over before anything here had read it: not knowable. */
+            if (disk.unseen) lost++;
+            else {
+              assert.strictEqual(p.settings.planRepo, 'theirs', `planRepo on screen, ${when}`);
+              assert.strictEqual(disk.data.planRepo, 'theirs', `planRepo in data.json, ${when}`);
+              assert.deepStrictEqual(disk.data.newKey, { a: 1 }, `the unknown key, ${when}`);
+            }
+            disk.held = false;
+            p.settings.openOnStartup = !p.settings.openOnStartup;
+            await p.saveSettings();
+          }
+        } };
+      }, 20000);
+      assert.ok(n > 10, `only ${n} orders`);
+      assert.ok(lost < n, 'no order had the synced file read');
+    });
+  }
+
+  await check('3 two changes and a sync, in 3000 orders: the last value picked here wins', async () => {
+    for (const second of [['weekStart', 'mon'], ['soundMode', 'beep']]) {
+      await walk(async () => {
+        const { p, disk } = await start();
+        disk.held = true;
+        let open = 1, late = false;
+        const done = () => { open--; };
+        p.settings.weekStart = 'sat';
+        p.saveSettings().then(done);
+        await flush();
+        let firstDone = false;
+        const sync = () => { late = open === 0; firstDone = open === 0; disk.data = synced({ weekStart: 'sun', soundMode: 'silent' }); disk.landed = true; disk.seen = false; p.onExternalSettingsChange(); };
+        const pick = () => { open++; p.settings[second[0]] = second[1]; p.saveSettings().then(done); };
+        return { disk, actions: [pick, sync], finish: async () => {
+          if (late || firstDone) { assert.strictEqual(p.settings.weekStart, 'sun'); return; }
+          assert.strictEqual(p.settings[second[0]], second[1], 'on screen');
+          assert.strictEqual(disk.data[second[0]], second[1], 'in data.json');
+          assert.strictEqual(disk.data.weekStart, p.settings.weekStart, 'the screen and data.json disagree');
+        } };
+      }, Infinity, Number(process.env.GYM_RACE_ORDERS) || 1500);
+    }
+  });
+
+  await check('4 a sync after the save ended wins, and so does one after a failed save', async () => {
+    const { p, disk } = await start();
+    p.settings.weekStart = 'sat';
+    await p.saveSettings();
+    disk.data = Object.assign({}, disk.data, { weekStart: 'sun' });
+    await p.onExternalSettingsChange();
+    assert.strictEqual(p.settings.weekStart, 'sun');
+    const save = p.saveData;
+    p.saveData = async () => { throw new Error('disk full'); };
+    p.settings.weekStart = 'sat';
+    await assert.rejects(() => p.saveSettings(), /disk full/);
+    p.saveData = save;
+    disk.data = Object.assign({}, disk.data, { weekStart: 'mon' });
+    await p.onExternalSettingsChange();
+    assert.strictEqual(p.settings.weekStart, 'mon', 'held after its save failed');
+    p.settings.soundMode = 'beep';
+    await p.saveSettings();
+    assert.strictEqual(disk.data.soundMode, 'beep', 'a failed save blocked the next');
+    assert.strictEqual(disk.data.weekStart, 'mon');
+  });
+
+  await check('5 a change back to the value last loaded still counts as a change', async () => {
+    const { p, disk } = await start();
+    const save = p.saveData;
+    p.saveData = async () => { throw new Error('disk full'); };
+    p.settings.weekStart = 'sat';
+    await assert.rejects(() => p.saveSettings());
+    p.saveData = save;
+    disk.data = Object.assign({}, disk.data, { weekStart: 'sun' });   // synced, not heard of here yet
+    p.settings.weekStart = 'mon';
+    await p.saveSettings();
+    assert.strictEqual(p.settings.weekStart, 'mon');
+    assert.strictEqual(disk.data.weekStart, 'mon');
+  });
+
+  /* The clock is ours for this one: a save that never answers. */
+  for (const stuck of ['read', 'write']) {
+    await check(`6 a save whose ${stuck} hangs lets later saves through, lets go of its value, and undoes nothing if it ends late`, async () => {
+      const real = { set: globalThis.setTimeout, clear: globalThis.clearTimeout };
+      const timers = new Map();
+      let id = 0;
+      globalThis.setTimeout = fn => { timers.set(++id, fn); return id; };
+      globalThis.clearTimeout = t => { timers.delete(t); };
+      try {
+        const { p, disk } = await start();
+        disk.held = true;
+        p.settings.weekStart = 'sat';
+        p.saveSettings();
+        await flush();
+        if (stuck === 'write') { await disk.step(); await disk.step(); }
+        const hung = disk.live()[0];
+        assert.strictEqual(hung.kind, stuck);
+        if (stuck === 'read') hung.steps.shift()();                 // it has looked at the old file
+        disk.held = false;
+        p.settings.soundMode = 'beep';
+        let done = false;
+        p.saveSettings().then(() => { done = true; });
+        await flush();
+        for (const [t, fn] of [...timers]) { timers.delete(t); fn(); }
+        await flush();
+        assert.ok(done, 'the next save never ran');
+        assert.strictEqual(disk.data.soundMode, 'beep');
+        assert.strictEqual(disk.data.weekStart, 'sat', 'the next save writes the hung one\'s change too');
+        assert.strictEqual(timers.size, 0, 'a timer was left running');
+        disk.data = Object.assign({}, disk.data, { weekStart: 'sun', planRepo: 'theirs' });
+        await p.onExternalSettingsChange();
+        assert.strictEqual(p.settings.weekStart, 'sun', 'held for ever');
+        while (hung.steps.length) { hung.steps.shift()(); await flush(); }
+        await disk.drain();
+        for (const [k, v] of [['weekStart', 'sun'], ['soundMode', 'beep'], ['planRepo', 'theirs']]) {
+          assert.strictEqual(p.settings[k], v, `${k} on screen after the late end`);
+          assert.strictEqual(disk.data[k], v, `${k} in data.json after the late end`);
+        }
+      } finally { globalThis.setTimeout = real.set; globalThis.clearTimeout = real.clear; }
+    });
+  }
+
+  await check('7 a device-only look and folder stay here through a save and a sync; the shared folder being saved survives', async () => {
+    const preset = { [look.LOOK_KEY]: { skin: 'calm', accent: 'blaze' }, [look.FOLDER_KEY]: 'Gym Anna' };
+    await walk(async () => {
+      const { p, disk } = await start(START, preset);
+      disk.held = true;
+      let ended = false, late = false;
+      p.setSharedFolder('Gym Two').then(() => { ended = true; });
+      await flush();
+      const sync = () => { late = ended; disk.data = synced({ skin: 'floor' }); disk.landed = true; disk.seen = false; p.onExternalSettingsChange(); };
+      return { disk, actions: [sync], finish: async () => {
+        assert.strictEqual(p.settings.gymFolder, 'Gym Anna');
+        assert.strictEqual(p.settings.skin, 'calm');
+        assert.strictEqual(p.settings.accent, 'blaze');
+        assert.strictEqual(p.sharedGymFolder(), late ? 'Gym' : 'Gym Two');
+        assert.strictEqual(disk.data.gymFolder, late ? 'Gym' : 'Gym Two');
+        assert.strictEqual(disk.data.accent, 'lime');
+        if (!disk.unseen) { assert.strictEqual(disk.data.skin, 'floor'); assert.strictEqual(p._sharedLook.skin, 'floor'); }
+      } };
+    }, 20000);
+  });
+
+  await check('8 a save on a quiet disk writes once', async () => {
+    const { p, disk } = await start();
+    p.settings.weekStart = 'sat';
+    await p.saveSettings();
+    assert.strictEqual(disk.writes, 1);
+  });
+
+  /* Every way a setting is written: each control of the real settings tab, a
+     page writing through ctx.settings, and several keys at once. */
+  const controls = [];
+  class Setting {
+    constructor() { this.name = ''; }
+    setName(n) { this.name = n; return this; } setDesc() { return this; } setHeading() { return this; }
+    control(kind, fn) {
+      const c = { kind, name: this.name, options: [], inputEl: { on: {}, addEventListener(t, f) { this.on[t] = f; } }, selectEl: { empty() {} },
+        addOption(k) { this.options.push(k); return this; }, setValue(v) { this.value = v; return this; }, setPlaceholder() { return this; }, onChange(f) { this.change = f; return this; } };
+      fn(c); controls.push(c); return this;
+    }
+    addDropdown(fn) { return this.control('dropdown', fn); }
+    addToggle(fn) { return this.control('toggle', fn); }
+    addText(fn) { return this.control('text', fn); }
+    addButton() { return this; } addExtraButton() { return this; }
+  }
+  const el = () => ({ empty() {}, createDiv: () => el(), createEl: () => el(), createSpan: () => el(), addClass() {}, setText() {}, append() {}, appendChild() {}, addEventListener() {}, style: {} });
+  const load = Module._load;
+  Module._load = (req, ...rest) => (req === 'obsidian'
+    ? { Setting, PluginSettingTab: class { constructor(app, plugin) { this.app = app; this.plugin = plugin; this.containerEl = el(); } }, Notice: class {}, setIcon() {}, normalizePath: x => x, Platform: { isMobile: false } }
+    : load(req, ...rest));
+  delete require.cache[require.resolve('../src/settings-tab')];
+  let GymSettingTab;
+  try { ({ GymSettingTab } = require('../src/settings-tab')); } finally { Module._load = load; }
+
+  const survives = async (name, act) => {
+    const { p, disk } = await start();
+    const before = clone(p.settings);
+    disk.held = true;
+    act(p);
+    await flush();
+    const changed = Object.keys(p.settings).filter(k => JSON.stringify(p.settings[k]) !== JSON.stringify(before[k]));
+    assert.ok(changed.length, `${name}: changed nothing`);
+    const want = clone(p.settings);
+    await disk.step(); await disk.step();
+    disk.data = synced();
+    p.onExternalSettingsChange();
+    await flush(); await disk.step(1); await disk.step(1);
+    for (const k of changed) assert.deepStrictEqual(p.settings[k], want[k], `${name}: ${k} on screen while saving`);
+    await disk.drain();
+    for (const k of changed) {
+      assert.deepStrictEqual(p.settings[k], want[k], `${name}: ${k} on screen`);
+      assert.deepStrictEqual(disk.data[k], want[k], `${name}: ${k} in data.json`);
+    }
+    assert.strictEqual(disk.data.planRepo, changed.includes('planRepo') ? want.planRepo : 'theirs', name);
+  };
+  const draw = p => { controls.length = 0; const tab = new GymSettingTab(p.app, p); tab.library = async () => [{ equipment: 'Dumbbell' }]; tab.display(); return tab; };
+
+  await check('9 every control of the settings tab survives a sync during its save', async () => {
+    const { p } = await start();
+    draw(p); await flush();
+    const names = controls.map(c => c.name).filter(n => n && !/on this device only|on this phone|^Voice$/.test(n));
+    for (const must of ['Style', 'Accent color', 'Rewards', 'Less motion', 'Animate exercise images', 'Exercise visual', 'Muscle map body', 'Start opens', 'Week starts on',
+      'Weight unit', 'Rest between sets', 'Open on startup', 'Gym folder', 'Plan library', 'Sound and voice', 'Music app']) assert.ok(names.includes(must), `${must} is not in the tab`);
+    for (const name of names) {
+      const g = await start();
+      draw(g.p); await flush();
+      const c = controls.find(x => x.name === name);
+      if (c.kind === 'text' && !c.inputEl.on.blur) continue;       // the new-playlist boxes save nothing by themselves
+      await survives(name, p2 => {
+        draw(p2);
+        const go = x => (x.kind === 'text' ? (x.change && x.change('Other'), x.inputEl.on.blur())
+          : x.change(x.kind === 'toggle' ? !x.value : x.options.find(o => String(o) !== String(x.value))));
+        const found = controls.find(x => x.name === name);
+        if (found) go(found); else p2.settings.equipmentHave = ['dumbbell'], p2.saveSettings();   // its switch is drawn a moment later
+      });
+    }
+  });
+
+  await check('10 a page writing through ctx.settings, and several settings at once', async () => {
+    await survives('the map\'s own switch', p => rememberDetail({ settings: p.settings, plugin: p }, 'detailed'));
+    await survives('guided setup', p => { Object.assign(p.settings, { guideMode: 'timed', guideMinutes: 45, guideRestSeconds: 90 }); p.saveSettings(); });
+    await survives('playlists', p => { p.settings.playlists = [{ name: 'Run', url: 'https://example.com/x' }]; p.saveSettings(); });
+    await survives('first run', p => { p.settings.onboarded = true; p.settings.runWeekNoticeSeen = true; p.saveSettings(); });
+  });
+
+  let failed = 0;
+  for (const [name, e] of results) {
+    if (e) { failed++; console.error('  FAIL ' + name + '\n       ' + String(e && e.message).split('\n').slice(0, 8).join(' | ')); }
+    else console.log('  ok   ' + name);
+  }
+  if (failed) { console.error(`settings-sync-race: ${failed} of ${results.length} failed`); process.exit(1); }
+  process.exitCode = 0;
+  console.log(`settings-sync-race OK (${results.length} checks)`);
+})();
