@@ -23,7 +23,7 @@ const { applyLook, sharedForSave, makeLookStore, LOOK_FIELDS, applyFolder, makeF
    never answers does not hold up every later save. */
 const READ_WAIT_MS = 30000;
 /* A sync landing on a save means writing again; never more often than this. */
-const MAX_WRITES = 3;
+const MAX_WRITES = 5;
 
 const clone = v => JSON.parse(JSON.stringify(v));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -186,9 +186,12 @@ class GymPlugin extends Plugin {
   async loadSettings() {
     /* Still being saved as this reading starts: kept even if that save ends first. */
     const saving = this._unsavedKeys();
+    const turn = this._turn = (this._turn || 0) + 1;
     const { raw, missed } = await this._readFile();
+    if (turn < this._taken) return;   // a later sync has been taken in already
     /* Half-synced or gone: keep what this device has. Defaults are for a first run. */
     if (this.settings && !isSettings(raw)) throw new Error('data.json is missing or broken');
+    this._taken = turn;
     const stored = Object.assign({}, DEFAULT_SETTINGS, raw);
     /* What data.json held as this device loaded it: saveSettings writes only
        the keys this device changed since, over whatever the file holds now. */
@@ -197,7 +200,7 @@ class GymPlugin extends Plugin {
     const now = this.settings ? this._sharedNow() : {};
     for (const k of saving.concat(this._unsavedKeys())) keep[k] = now[k];
     /* With no save left to put these in the file, it needs one of its own. */
-    const behind = this._unsavedKeys().length ? [] : Object.keys(keep).filter(k => !same(keep[k], stored[k]));
+    const behind = !this._unsavedKeys().length && Object.keys(keep).some(k => !same(keep[k], stored[k]));
     Object.assign(stored, keep);
     this._seen = clone(stored);
     this._sharedLook = {};
@@ -208,29 +211,36 @@ class GymPlugin extends Plugin {
     this.deviceLook = this._lookStore.read();
     this.deviceFolder = this._folderStore.read();
     this.settings = applyFolder(applyLook(stored, this.deviceLook), this.deviceFolder);
-    if (behind.length) this.saveSettings(behind).catch(e => console.error('gym-vault save after sync', e));
+    if (behind) this.saveSettings().catch(e => console.error('gym-vault save after sync', e));
   }
 
   /* data.json as it is now. A save (or another reading) that lands while the
      file is being read makes that reading old: read again. `missed` is what
-     another device had changed in an old reading and our own write, begun
-     before anything here had seen it, then put back. */
+     another device had in the old reading and our own write then replaced. Which
+     of the two is newer goes by the order the file was read in, never by the
+     values: a write holds what the file held when that save read it (`from`), so
+     a reading begun after that knows better. */
   async _readFile() {
-    const first = this._settingsBase;
     const missed = {};
+    let known = null;   // what the file held when this reading began; the first one is all news
     for (;;) {
-      const base = this._settingsBase;
+      const base = this._settingsBase, written = this._written;
+      const at = this._reads = (this._reads || 0) + 1;
       const raw = await this.loadData();
-      const now = this._settingsBase;
-      if (now === base) {
-        for (const k of Object.keys(missed)) if (!same(now[k], first[k]) || !same(raw && raw[k], first[k])) delete missed[k];
-        return { raw, missed };
+      const now = this._settingsBase, ours = this._written;
+      if (ours === written) {
+        for (const k of Object.keys(missed)) if (!same(raw && raw[k], ours.file[k])) delete missed[k];
+        if (now === base) return { raw, missed, at };
+        continue;
       }
-      if (!first || now !== this._written || !isSettings(raw)) continue;
-      const ours = this._unsavedKeys();
-      for (const k of Object.keys(raw)) {
-        if (!same(raw[k], first[k]) && same(now[k], first[k]) && ours.indexOf(k) < 0) missed[k] = raw[k];
+      if (at > ours.from && isSettings(raw)) {
+        const mine = this._unsavedKeys();
+        for (const k of Object.keys(raw)) {
+          if (mine.indexOf(k) >= 0 || (known && same(raw[k], known[k]))) continue;
+          if (same(raw[k], ours.file[k])) delete missed[k]; else missed[k] = raw[k];
+        }
       }
+      known = ours.file;
     }
   }
 
@@ -256,7 +266,10 @@ class GymPlugin extends Plugin {
      of data.json) and _sharedLook now holds what the file holds. A failed read,
      or a file that is broken or gone, leaves the settings this device has. */
   async onExternalSettingsChange() {
-    try { await this.loadSettings(); } catch (e) { console.error('gym-vault external settings', e); return; }
+    const reading = this.loadSettings();
+    const ended = within(reading, READ_WAIT_MS).catch(() => {}).then(() => { this._syncing = this._syncing.filter(x => x !== ended); });
+    this._syncing = (this._syncing || []).concat(ended);
+    try { await reading; } catch (e) { console.error('gym-vault external settings', e); return; }
     this.refreshViews();
   }
 
@@ -279,9 +292,9 @@ class GymPlugin extends Plugin {
      Saves run one at a time. One whose read never answers fails and the next
      runs. One whose WRITE never answers keeps its place: starting another could
      let the old one land over the newer. */
-  saveSettings(also = []) {
+  saveSettings() {
     const now = clone(this._sharedNow()), seen = this._seen || {};
-    const keys = Object.keys(now).filter(k => also.indexOf(k) >= 0 || !same(now[k], seen[k]));
+    const keys = Object.keys(now).filter(k => !same(now[k], seen[k]));
     this._seen = now;
     const hold = { keys };
     this._unsaved = (this._unsaved || []).concat(hold);
@@ -298,11 +311,17 @@ class GymPlugin extends Plugin {
   async _writeSettings(hold, landed) {
     try {
       for (let writes = 0; ; writes++) {
-        let disk = null;
+        let disk = null, from = this._reads || 0;
         const late = new Error('data.json did not answer');
         try {
-          const d = (await within(this._readFile(), READ_WAIT_MS, late)).raw;
-          disk = isSettings(d) ? d : null;
+          let d;
+          do {
+            /* A second write must not carry what a sync still being read is about to replace. */
+            while (writes && (this._syncing || []).length) await Promise.all(this._syncing);
+            d = await within(this._readFile(), READ_WAIT_MS, late);
+          } while (writes && (this._syncing || []).length);
+          if (isSettings(d.raw)) disk = d.raw;
+          from = d.at;
         } catch (e) {
           /* Not the fallback below: writing blind over a file that is only slow
              would undo what another device changed in it. */
@@ -312,14 +331,20 @@ class GymPlugin extends Plugin {
         /* Written, and nothing to compare it with, or no longer ours to put right. */
         if (writes && (!disk || this._unloaded)) return;
         const out = this._mergeFile(disk);
-        if (writes) {
-          hold.keys = Object.keys(out).filter(k => !same(out[k], disk[k]));
-          landed();
+        if (disk) {
+          const undone = Object.keys(out).filter(k => !same(out[k], disk[k]));
+          if (writes) {
+            /* Only what was picked HERE is held. Another device's change our
+               write put back is written again too, but a newer sync may replace it. */
+            hold.keys = hold.keys.filter(k => undone.indexOf(k) >= 0);
+            landed();
+          }
           /* What the file holds, not what was last written: a sync taken in on
              the way is not this device's change, and one of ours that did not
              stick still is. */
           if (Object.keys(disk).some(k => !same(disk[k], this._settingsBase[k]))) this._settingsBase = Object.assign({}, this._settingsBase, disk);
-          if (writes >= MAX_WRITES || !hold.keys.length) return;
+          /* Nothing to put in: every write can land on a sync nobody has read yet. */
+          if (!undone.length || writes >= MAX_WRITES) return;
         }
         /* The snapshot is taken BEFORE the write (a nested value edited during
            the await must not enter the base without reaching disk) and kept
@@ -332,7 +357,8 @@ class GymPlugin extends Plugin {
           console.error('gym-vault save after sync', e);   // the caller has its answer
           return;
         }
-        this._settingsBase = this._written = JSON.parse(written);
+        this._settingsBase = JSON.parse(written);
+        this._written = { file: this._settingsBase, from };
       }
     } finally { this._unsaved = this._unsaved.filter(x => x !== hold); }
   }

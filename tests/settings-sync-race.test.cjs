@@ -550,6 +550,92 @@ async function walk(run, limit, sample) {
     assert.strictEqual(disk.data.weekStart, 'sat');
   });
 
+  /* Picks here and syncs from another device close together, on a disk that
+     takes `ms` to answer a read and to land a write (our own clock). Each sync
+     has been taken in, and `pause` has passed, before the next one lands. */
+  const timed = async ({ ms, pause, picks, syncs, overlap }) => {
+    const { p, disk } = await start(Object.assign({}, START, { skin: 'calm' }));
+    const clock = [];
+    const theirs = {};
+    let now = 0, order = 0;
+    const after = (t, f) => new Promise(resolve => clock.push({ t: now + t, n: order++, f: () => resolve(f && f()) }));
+    const run = async done => { for (await flush(); clock.length && !(done && done()); await flush()) {
+      assert.ok(order < 2000, 'never settles');
+      clock.sort((a, b) => a.t - b.t || a.n - b.n);
+      const next = clock.shift(); now = next.t; next.f();
+    } };
+    p.loadData = () => { const d = clone(disk.data); return after(ms, () => d); };
+    p.saveData = d => { const t = clone(d); return after(ms, () => { disk.data = t; }); };
+    for (const v of picks) { p.settings.weekStart = v; p.saveSettings(); await flush(); }
+    if (overlap) { let begin = false; after(overlap).then(() => { begin = true; }); await run(() => begin); }
+    for (const change of syncs) {
+      let taken = false;
+      disk.data = Object.assign({}, disk.data, Object.assign(theirs, change));   // its file holds all it changed
+      const read = p.onExternalSettingsChange();
+      (overlap ? after(pause) : read.then(() => after(pause))).then(() => { taken = true; });
+      await run(() => taken);
+    }
+    await run();
+    const want = Object.assign({ weekStart: picks[picks.length - 1] }, ...syncs);
+    for (const when of ['settled', 'after the next save']) {
+      for (const [k, v] of Object.entries(want)) {
+        assert.strictEqual(p.settings[k], v, `${k} on screen, ${when}`);
+        assert.strictEqual(disk.data[k], v, `${k} in data.json, ${when}`);
+      }
+      p.settings.openOnStartup = !p.settings.openOnStartup;
+      p.saveSettings(); await run();
+    }
+  };
+  const looks = (...skins) => skins.map(skin => ({ skin }));
+  for (const [name, picks, syncs] of [
+    ['one pick, two syncs back and forth', ['sat'], looks('floor', 'calm')],
+    ['one pick, two syncs', ['sat'], looks('floor', 'lockin')],
+    ['two picks, three syncs back and forth', ['sat', 'sun'], looks('floor', 'lockin', 'calm')],
+    ['two picks, three syncs of different settings', ['sat', 'sun'], [{ skin: 'floor' }, { accent: 'ice' }, { skin: 'calm', planRepo: 'theirs' }]],
+  ]) {
+    await check(`18 ${name}: the other device's last word stays, and so does the pick`, async () => {
+      const wrong = [];
+      for (const ms of [0, 1, 5, 20]) for (const pause of [0, 10, 50, 200]) {
+        try { await timed({ ms, pause, picks, syncs }); } catch (e) { wrong.push(`disk ${ms} ms, pause ${pause} ms: ${e.message.split('\n')[0]}`); }
+      }
+      assert.deepStrictEqual(wrong, []);
+    });
+  }
+
+  await check('19 a second sync landing while the first is still being read has the last word', async () => {
+    const wrong = [];
+    for (const overlap of [5, 15, 25, 33, 39, 41, 55, 70]) for (const skins of [['floor', 'calm'], ['floor', 'lockin']]) {
+      try { await timed({ ms: 20, pause: 10, picks: ['sat'], syncs: looks(...skins), overlap }); } catch (e) { wrong.push(`${skins} from ${overlap} ms: ${e.message.split('\n')[0]}`); }
+    }
+    assert.deepStrictEqual(wrong, []);
+  });
+
+  await check('20 a save finding its change in the file already writes nothing', async () => {
+    const { p, disk } = await start();
+    disk.held = true;
+    p.settings.weekStart = 'sat'; p.saveSettings();
+    p.settings.weekStart = 'sun'; p.saveSettings();                // the first write takes both
+    await flush(); await disk.drain();
+    assert.strictEqual(disk.data.weekStart, 'sun');
+    assert.strictEqual(disk.writes, 1);
+  });
+
+  await check('21 a sync whose reading never answers holds up one save, once', () => stuckAt(4, async g => {
+    await g.finish(); await flush();
+    const read = g.p.loadData;
+    g.p.loadData = () => new Promise(() => {});
+    g.p.onExternalSettingsChange();
+    g.p.loadData = read;
+    const save = async v => { let end = 'waiting'; g.p.settings.weekStart = v; g.p.saveSettings().then(() => { end = 'saved'; }); await flush(); return () => end; };
+    const one = await save('sun');
+    assert.strictEqual(g.disk.data.weekStart, 'sun', 'the write itself waited');
+    await g.expire();
+    assert.strictEqual(one(), 'saved');
+    const two = await save('mon');
+    assert.strictEqual(two(), 'saved', 'the next save waited as well');
+    assert.strictEqual(g.disk.data.weekStart, 'mon');
+  }));
+
   /* Every way a setting is written: each control of the real settings tab, a
      page writing through ctx.settings, and several keys at once. */
   const controls = [];
