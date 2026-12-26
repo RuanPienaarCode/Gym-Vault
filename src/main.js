@@ -297,13 +297,14 @@ class GymPlugin extends Plugin {
         }
         if (writes && !disk) return;   // written, and nothing to compare it with
         const out = this._mergeFile(disk);
-        if (writes) { hold.keys = Object.keys(out).filter(k => !same(out[k], disk[k])); landed(); }
-        if (writes && (writes >= MAX_WRITES || !hold.keys.length)) {
+        if (writes) {
+          hold.keys = Object.keys(out).filter(k => !same(out[k], disk[k]));
+          landed();
           /* What the file holds, not what was last written: a sync taken in on
-             the way is not this device's change, and one of ours that never
-             stuck still is. */
-          this._settingsBase = this._written = Object.assign({}, this._settingsBase, disk);
-          return;
+             the way is not this device's change, and one of ours that did not
+             stick still is. */
+          if (Object.keys(disk).some(k => !same(disk[k], this._settingsBase[k]))) this._settingsBase = Object.assign({}, this._settingsBase, disk);
+          if (writes >= MAX_WRITES || !hold.keys.length) return;
         }
         /* The snapshot is taken BEFORE the write (a nested value edited during
            the await must not enter the base without reaching disk) and kept

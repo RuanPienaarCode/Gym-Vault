@@ -362,6 +362,42 @@ async function walk(run, limit, sample) {
     assert.strictEqual(disk.data.weekStart, 'sat', 'in data.json');
   });
 
+  await check('8d a change undone by a sync, whose second write fails, is written by the next save', async () => {
+    const { p, disk } = await start();
+    const save = p.saveData, error = console.error;
+    let n = 0;
+    p.saveData = async d => { if (++n > 1) throw new Error('disk full'); await save(d); disk.data = clone(START); };
+    p.settings.weekStart = 'sat';
+    console.error = () => {};
+    try { await p.saveSettings(); await flush(); } finally { console.error = error; }
+    assert.strictEqual(n, 2);
+    p.saveData = save;
+    p.settings.openOnStartup = true;
+    await p.saveSettings();
+    assert.strictEqual(p.settings.weekStart, 'sat', 'on screen');
+    assert.strictEqual(disk.data.weekStart, 'sat', 'in data.json');
+  });
+
+  await check('8e another device changing its mind while the file is being read keeps its last word', async () => {
+    const { p, disk } = await start();
+    disk.held = true;
+    p.settings.weekStart = 'sat';
+    p.saveSettings();
+    await flush();
+    for (let i = 0; i < 4; i++) await disk.step();                 // written; the look back is waiting
+    const ours = clone(disk.data);
+    disk.data = Object.assign({}, ours, { planRepo: 'theirs' });
+    p.onExternalSettingsChange();
+    await flush(); await disk.step(1);                             // read, not answered
+    disk.data = ours;                                              // and taken back
+    p.onExternalSettingsChange();
+    await flush();
+    await disk.step(); await disk.step();                          // the look back ends the save
+    await disk.drain();
+    assert.strictEqual(p.settings.planRepo, 'ours', 'on screen');
+    assert.strictEqual(disk.data.planRepo, 'ours', 'in data.json');
+  });
+
   /* Every way a setting is written: each control of the real settings tab, a
      page writing through ctx.settings, and several keys at once. */
   const controls = [];
