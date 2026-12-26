@@ -26,7 +26,7 @@ desktop and mobile.
   frames play by themselves; off keeps them still and you can still step
   through them. Reduced motion always starts paused. Push-ups, the bodyweight
   squat and pull-ups also have an animated *muscle map* — see *Muscle map*
-  below, and thirteen others a moving 3D body — see *Moving exercise clips*.
+  below, and twenty-five others a moving 3D body — see *Moving exercise clips*.
 - **Plans** — weekly training plans as readable notes (`## Day (mon)` +
   `- Exercise | 4 x 8-12 @ 20kg`); one plan is *active* and drives the
   dashboard. Star the ones you like and they move up the Plans list. The full
@@ -449,11 +449,14 @@ Photos** button switches between the map and the photos.
 
 ## Moving exercise clips
 
-Thirteen exercises show a moving 3D body doing the exercise, with the main
+Twenty-five exercises show a moving 3D body doing the exercise, with the main
 muscles in bright green and the helping ones in a darker green: Kettlebell
 Deadlift, Reverse Lunge, Single-leg Glute Bridge, Band Lateral Walk, Dead Bug,
 Kettlebell Suitcase Carry, Kettlebell Box Squat, Box Step-ups, Single-leg
-Sit-to-Stand, Single-leg Calf Raise, Side Plank, Bird Dog and Farmer's Carry.
+Sit-to-Stand, Single-leg Calf Raise, Side Plank, Bird Dog, Farmer's Carry,
+Romanian Deadlift, One-arm Dumbbell Row, Standing Dumbbell Press, Dumbbell Curl,
+Lateral Raise, Plank, Bulgarian Split Squat, Chin-ups, Overhead Triceps
+Extension, Tricep Dips (or Bench Dips), Goblet Squat and Dumbbell Floor Press.
 You see it on the live set, on the exercise page and full screen, where a
 **Movement / Photos** button switches between the clip and the photos.
 
@@ -470,8 +473,8 @@ You see it on the live set, on the exercise page and full screen, where a
   `Gym/Attachments/Exercise clips/`. Until it arrives, or with no connection,
   the exercise shows its usual pictures. No note is changed. You can delete the
   folder at any time; a clip is downloaded again when next needed.
-- Some of the standing exercises also have a larger, sharper clip (about
-  200 to 290 KB) for full screen only. It is downloaded and kept the first time you open that
+- Some of the exercises also have a larger, sharper clip (about
+  180 to 290 KB) for full screen only. It is downloaded and kept the first time you open that
   exercise full screen. The usual clip plays until it arrives, and carries on with
   no connection.
 
@@ -503,8 +506,8 @@ file you asked for. To stop that, use Settings → *Download images for offline*
 (the *Download images* button): it fetches every remote image once, stores it
 in `Gym/Attachments/` and points the notes at the local copies, so nothing is
 fetched for images afterwards. It also downloads the moving clips your exercises
-use, for the body you chose, for both the light and the dark theme (about 4 MB if
-you have all thirteen). It does not fetch the larger full-screen clips, so opening
+use, for the body you chose, for both the light and the dark theme (about 7 MB if
+you have all twenty-five). It does not fetch the larger full-screen clips, so opening
 an exercise full screen can still download one of those. Videos keep streaming because they are large.
 
 The music button opens Spotify or Apple Music in a new window only when you tap

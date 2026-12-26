@@ -4,9 +4,10 @@
      node scripts/refresh-clips.mjs <folder of clips> [another folder] --check     say what differs, change nothing
 
    A folder holds <key>-<male|female>-<dark|light>.webp and, for some clips, <key>-<male|female>-dark-large.webp; the large
-   ones may be in a folder of their own. clips.json is read from the first folder or the one above it. Everything is checked
-   first (whole files, 4 x 3 frames, all sheets of a clip alike, large = 1.5 times, same play and timing as the code) and on
-   any fault nothing is written. Afterwards: npm run build. */
+   ones may be in a folder of their own. The folders together must hold every clip once, as it is now: a clip's `version` is
+   not looked at, and a file name found twice is taken from the last folder. clips.json (listing every clip) is read from
+   the first folder or the one above it. Everything is checked first (whole files, 4 x 3 frames, all sheets of a clip alike,
+   large = 1.5 times, same play and timing as the code) and on any fault nothing is written. Afterwards: npm run build. */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, dirname, join } from 'node:path';

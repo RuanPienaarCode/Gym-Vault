@@ -26,8 +26,8 @@ window.__asked = [];
 window.__requestUrl = async o => {
   window.__asked.push(o.url);
   if (P.get('slow')) await new Promise(ok => setTimeout(ok, Number(P.get('slow'))));
-  if (P.get('offline') || o.url.indexOf(C.list.CLIPS_BASE) !== 0) throw new Error('offline');
-  const r = await fetch(o.url.replace(C.list.CLIPS_BASE, get('clips', '/clips')));
+  if (P.get('offline') || o.url.indexOf(C.list.CLIPS_BASE + '/') !== 0) throw new Error('offline');
+  const r = await fetch(get('clips', '/clips') + o.url.slice(o.url.lastIndexOf('/')));
   if (!r.ok) throw new Error('HTTP ' + r.status);
   return { status: r.status, headers: { 'content-type': r.headers.get('content-type') }, arrayBuffer: await r.arrayBuffer() };
 };
@@ -52,22 +52,22 @@ contentEl.addClass = c => contentEl.classList.add(c); contentEl.empty = () => { 
 const name = get('ex', 'Dead Bug'), clip = C.list.clipNamed(name);
 const image = P.get('photos') && clip ? clip.stock.map(s => s[0]) : null;
 const ex = (n, fm) => ({ name: n, body: '1. Set up.\n2. Move slowly.\n3. Come back.', fm: Object.assign({ unit: 'reps', type: 'strength', muscles: ['core'], equipment: 'bodyweight' }, fm), file: { path: 'Gym/Exercises/' + n + '.md' } });
-const plan = '## Day A (any)\n\n- ' + name + ' | 3 x 10\n- Plank | 2 x 30s\n';
+const plan = '## Day A (any)\n\n- ' + name + ' | 3 x 10\n- Wall Sit | 2 x 30s\n';
 
 (async () => {
   const ctl = C.mountApp({ plugin, contentEl, registerEvent() {}, registerDomEvent() {} });
   await ctl.start();
   const ctx = window.__ctx = ctl.ctx;
   ctx.data = { profile: { fm: {}, body: '' }, body: [], present: true, unreadable: 0, unreadablePaths: [], duplicateExercises: [], rootExists: true,
-    exercises: [ex(name, image ? { image } : {}), ex('Plank', { unit: 'seconds' })], goals: [], workouts: [],
+    exercises: [ex(name, image ? { image } : {}), ex('Wall Sit', { unit: 'seconds' })], goals: [], workouts: [],
     plans: [{ name: 'Sample plan', fm: { active: 'true' }, file: { path: 'Gym/Plans/Sample plan.md' }, model: C.parsePlanBody(plan) }] };
   ctx.loadError = null;
   const view = get('view', 'set');
-  if (P.get('all')) ctx.data.exercises = Object.values(C.list.CLIPS).map(c => ex(c.name)).concat(ex('Plank', { unit: 'seconds' }));
+  if (P.get('all')) ctx.data.exercises = Object.values(C.list.CLIPS).map(c => ex(c.name)).concat(ex('Wall Sit', { unit: 'seconds' }));
   if (P.get('stored')) for (const e of ctx.data.exercises) for (const th of ['dark', 'light']) {
     const c = C.list.clipNamed(e.name); if (!c) continue;
     const s = C.list.sheetFor(c, settings, th), r = await fetch(get('clips', '/clips') + '/' + s.file);
-    await vault.createBinary('Gym/Attachments/Exercise clips/' + s.file.replace('.webp', '.' + C.list.CLIPS_VERSION + '.webp'), await r.arrayBuffer());
+    await vault.createBinary('Gym/Attachments/Exercise clips/' + s.file.replace('.webp', '.' + s.version + '.webp'), await r.arrayBuffer());
   }
   if (view === 'set') {
     const p = ctx.activePlan(); ctx.startGuided(p, p.model.days[0]);

@@ -5,7 +5,7 @@
    failed for the player, so opening the exercise still can. Lists themselves leave a sheet that would not draw alone for
    RETRY_MS, or every redraw would open it again.
 
-   MEMORY. A sheet is twelve frames, 6 to 16 MB once decoded, and a phone must not hold one for every row. So the sheets are
+   MEMORY. A sheet is twelve frames, 5 to 21 MB once decoded, and a phone must not hold one for every row. So the sheets are
    opened one after another, the one frame is copied to a canvas of at most SIDE pixels (under 0.2 MB), and the sheet is let go.
    The small picture is kept, so a redraw or a second list opens nothing and shows it at once. */
 

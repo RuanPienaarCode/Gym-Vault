@@ -27,7 +27,7 @@ const lib = () => [H.ex(SUIT, { type: 'cardio' }), H.ex('Plank', { unit: 'second
 /* Put sheets in the vault as the store keeps them: 'suitcase-male-dark'. `short` leaves that many bytes off the end. */
 function keep(vault, names, short) {
   for (const n of names) {
-    const [key, body, th] = n.split('-'), p = `Gym/Attachments/Exercise clips/${n}.${C.CLIPS_VERSION}.webp`;
+    const [key, body, th] = n.split('-'), p = `Gym/Attachments/Exercise clips/${n}.${C.CLIPS[key].version}.webp`;
     vault.files.set(p, { path: p, stat: { size: C.CLIPS[key].bytes[`${body}-${th}`] - (short || 0) } });
   }
 }
@@ -90,7 +90,7 @@ for (const [where, open] of Object.entries(LISTS)) {
     const b = await boot({ kept: ['suitcase-male-dark', 'suitcase-male-light'] }), slot = open(b); await settle();
     theme(false); await settle();
     assert.match(reads().pop()[3], /suitcase-male-light\./); assert.strictEqual(slot(/Suitcase/).querySelectorAll('canvas').length, 1);
-    b.vault.files.delete(`Gym/Attachments/Exercise clips/suitcase-male-dark.${C.CLIPS_VERSION}.webp`);
+    b.vault.files.delete(`Gym/Attachments/Exercise clips/suitcase-male-dark.v1.webp`);
     theme(true); await settle(); assert.ok(iconShows(slot(/Suitcase/)));
   });
 }
