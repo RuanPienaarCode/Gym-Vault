@@ -19,13 +19,20 @@ const { isChallenge } = require('./challenge');
 const { openChallenge, openNewChallenge } = require('./challenge-flow');
 const { applyLook, sharedForSave, makeLookStore, LOOK_FIELDS, applyFolder, makeFolderStore, cleanFolder } = require('./device-look');
 
-/* A save still unanswered after this long no longer holds up the next one. */
-const SAVE_WAIT_MS = 15000;
+/* A save gives up on reading data.json after this long, so that a read that
+   never answers does not hold up every later save. */
+const READ_WAIT_MS = 30000;
 /* A sync landing on a save means writing again; never more often than this. */
 const MAX_WRITES = 3;
 
 const clone = v => JSON.parse(JSON.stringify(v));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/* The promise's own end, or a rejection with `late` when it takes longer than ms. */
+const within = (promise, ms, late) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => reject(late), ms);
+  promise.then(v => { clearTimeout(timer); resolve(v); }, e => { clearTimeout(timer); reject(e); });
+});
 
 class GymPlugin extends Plugin {
   async onload() {
@@ -250,23 +257,20 @@ class GymPlugin extends Plugin {
      THIS device changed since it loaded (compared with the snapshot taken at
      load) laid over it. A key changed elsewhere and left alone here is taken
      into this device's settings too, or the next save would put the old value
-     back. Saves run one at a time, but one that hangs is given up on after
-     SAVE_WAIT_MS: what it held is let go, as after a failed save, and the next
-     one runs. A file that cannot be read falls back to writing this device's
-     settings, as before. */
+     back. A file that cannot be read falls back to writing this device's
+     settings, as before.
+
+     Saves run one at a time. One whose read never answers fails and the next
+     runs. One whose WRITE never answers keeps its place: starting another could
+     let the old one land over the newer. */
   saveSettings() {
     const now = clone(this._sharedNow()), seen = this._seen || {};
     const keys = Object.keys(now).filter(k => !same(now[k], seen[k]));
     this._seen = now;
     this._unsaved = (this._unsaved || []).concat([keys]);
     const release = () => { this._unsaved = this._unsaved.filter(x => x !== keys); };
-    const turn = this._saveQueue || Promise.resolve();
-    const saved = turn.then(() => this._writeSettings(release));
-    this._saveQueue = turn.then(() => new Promise(next => {
-      const timer = setTimeout(() => { release(); next(); }, SAVE_WAIT_MS);
-      const end = () => { clearTimeout(timer); next(); };
-      saved.then(end, end);
-    }));
+    const saved = (this._saveQueue || Promise.resolve()).then(() => this._writeSettings(release));
+    this._saveQueue = saved.catch(() => {});
     return saved;
   }
 
@@ -277,10 +281,16 @@ class GymPlugin extends Plugin {
     try {
       for (let writes = 0; ; writes++) {
         let disk = null;
+        const late = new Error('data.json did not answer');
         try {
-          const d = (await this._readFile()).raw;
+          const d = (await within(this._readFile(), READ_WAIT_MS, late)).raw;
           disk = d && typeof d === 'object' && !Array.isArray(d) ? d : null;
-        } catch (e) { console.error('gym-vault re-read settings', e); }
+        } catch (e) {
+          /* Not the fallback below: writing blind over a file that is only slow
+             would undo what another device changed in it. */
+          if (e === late && !writes) throw e;
+          console.error('gym-vault re-read settings', e);
+        }
         if (writes && !disk) return;   // written, and nothing to compare it with
         const out = this._mergeFile(disk);
         if (writes && (writes >= MAX_WRITES || Object.keys(out).every(k => same(out[k], disk[k])))) return;

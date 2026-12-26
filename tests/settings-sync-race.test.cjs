@@ -27,6 +27,7 @@ function boot(data, preset) {
   const store = new Map(Object.entries(preset || {}));
   const p = Object.create(GymPlugin.prototype);
   const op = (kind, effect) => new Promise((resolve, reject) => {
+    if (kind === 'write') assert.ok(!disk.live().some(x => x.kind === 'write'), 'two writes at once');
     const o = { kind, value: undefined, reject };
     o.steps = [() => { o.value = effect(); }, () => resolve(o.value)];
     disk.ops.push(o);
@@ -203,47 +204,73 @@ async function walk(run, limit, sample) {
     assert.strictEqual(disk.data.weekStart, 'mon');
   });
 
-  /* The clock is ours for this one: a save that never answers. */
-  for (const stuck of ['read', 'write']) {
-    await check(`6 a save whose ${stuck} hangs lets later saves through, lets go of its value, and undoes nothing if it ends late`, async () => {
-      const real = { set: globalThis.setTimeout, clear: globalThis.clearTimeout };
-      const timers = new Map();
-      let id = 0;
-      globalThis.setTimeout = fn => { timers.set(++id, fn); return id; };
-      globalThis.clearTimeout = t => { timers.delete(t); };
-      try {
-        const { p, disk } = await start();
-        disk.held = true;
-        p.settings.weekStart = 'sat';
-        p.saveSettings();
-        await flush();
-        if (stuck === 'write') { await disk.step(); await disk.step(); }
-        const hung = disk.live()[0];
-        assert.strictEqual(hung.kind, stuck);
-        if (stuck === 'read') hung.steps.shift()();                 // it has looked at the old file
-        disk.held = false;
-        p.settings.soundMode = 'beep';
-        let done = false;
-        p.saveSettings().then(() => { done = true; });
-        await flush();
-        for (const [t, fn] of [...timers]) { timers.delete(t); fn(); }
-        await flush();
-        assert.ok(done, 'the next save never ran');
-        assert.strictEqual(disk.data.soundMode, 'beep');
-        assert.strictEqual(disk.data.weekStart, 'sat', 'the next save writes the hung one\'s change too');
-        assert.strictEqual(timers.size, 0, 'a timer was left running');
-        disk.data = Object.assign({}, disk.data, { weekStart: 'sun', planRepo: 'theirs' });
-        await p.onExternalSettingsChange();
-        assert.strictEqual(p.settings.weekStart, 'sun', 'held for ever');
-        while (hung.steps.length) { hung.steps.shift()(); await flush(); }
-        await disk.drain();
-        for (const [k, v] of [['weekStart', 'sun'], ['soundMode', 'beep'], ['planRepo', 'theirs']]) {
-          assert.strictEqual(p.settings[k], v, `${k} on screen after the late end`);
-          assert.strictEqual(disk.data[k], v, `${k} in data.json after the late end`);
-        }
-      } finally { globalThis.setTimeout = real.set; globalThis.clearTimeout = real.clear; }
-    });
-  }
+  /* The clock is ours for these: a disk that never answers. */
+  const stuckAt = async (steps, fn) => {
+    const real = { set: globalThis.setTimeout, clear: globalThis.clearTimeout };
+    const timers = new Map();
+    let id = 0;
+    globalThis.setTimeout = f => { timers.set(++id, f); return id; };
+    globalThis.clearTimeout = t => { timers.delete(t); };
+    try {
+      const { p, disk } = await start();
+      const g = { p, disk, timers, first: 'waiting', second: 'waiting' };
+      g.expire = async () => { for (const [t, f] of [...timers]) { timers.delete(t); f(); } await flush(); };
+      disk.held = true;
+      p.settings.weekStart = 'sat';
+      p.saveSettings().then(() => { g.first = 'saved'; }, () => { g.first = 'failed'; });
+      await flush();
+      for (let i = 0; i < steps; i++) await disk.step();
+      g.hung = disk.live()[0];
+      disk.held = false;
+      p.settings.soundMode = 'beep';
+      p.saveSettings().then(() => { g.second = 'saved'; }, () => { g.second = 'failed'; });
+      await flush();
+      g.finish = async () => { while (g.hung.steps.length) { g.hung.steps.shift()(); await flush(); } };
+      g.holds = (want, when) => { for (const [k, v] of Object.entries(want)) {
+        assert.strictEqual(p.settings[k], v, `${k} on screen ${when}`);
+        assert.strictEqual(disk.data[k], v, `${k} in data.json ${when}`);
+      } };
+      g.sync = async more => { disk.data = Object.assign({}, disk.data, more); await p.onExternalSettingsChange(); await flush(); };
+      await fn(g);
+      assert.strictEqual(timers.size, 0, 'a timer was left running');
+    } finally { globalThis.setTimeout = real.set; globalThis.clearTimeout = real.clear; }
+  };
+
+  await check('6a a save whose read never answers is given up: the next one runs, and a late answer writes nothing', () => stuckAt(1, async g => {
+    assert.strictEqual(g.hung.kind, 'read');
+    await g.expire();
+    assert.strictEqual(g.second, 'saved', 'the next save never ran');
+    assert.strictEqual(g.first, 'failed', 'a save that wrote nothing must not say it did');
+    g.holds({ soundMode: 'beep', weekStart: 'sat' }, 'after the next save');
+    await g.sync({ weekStart: 'sun', planRepo: 'theirs' });
+    const writes = g.disk.writes;
+    await g.finish();
+    assert.strictEqual(g.disk.writes, writes, 'the old save wrote after all');
+    g.holds({ weekStart: 'sun', soundMode: 'beep', planRepo: 'theirs' }, 'after the late answer');
+  }));
+
+  await check('6b a look back that never answers does not hold up a save already written', () => stuckAt(4, async g => {
+    assert.strictEqual(g.hung.kind, 'read');
+    assert.strictEqual(g.disk.data.weekStart, 'sat');
+    await g.expire();
+    assert.strictEqual(g.first, 'saved');
+    assert.strictEqual(g.second, 'saved');
+    g.holds({ soundMode: 'beep', weekStart: 'sat' }, 'after both');
+    await g.finish();
+    g.holds({ soundMode: 'beep', weekStart: 'sat' }, 'after the late answer');
+  }));
+
+  await check('6c no write starts while another is unanswered; when it ends the later change lands', () => stuckAt(2, async g => {
+    assert.strictEqual(g.hung.kind, 'write');
+    await g.expire();
+    assert.strictEqual(g.disk.writes, 0);
+    assert.strictEqual(g.disk.live().length, 1, 'something else touched the disk');
+    await g.finish();
+    assert.deepStrictEqual([g.first, g.second], ['saved', 'saved']);
+    g.holds({ soundMode: 'beep', weekStart: 'sat' }, 'after both');
+    await g.sync({ weekStart: 'sun' });
+    g.holds({ weekStart: 'sun' }, 'after a later sync');
+  }));
 
   await check('7 a device-only look and folder stay here through a save and a sync; the shared folder being saved survives', async () => {
     const preset = { [look.LOOK_KEY]: { skin: 'calm', accent: 'blaze' }, [look.FOLDER_KEY]: 'Gym Anna' };
