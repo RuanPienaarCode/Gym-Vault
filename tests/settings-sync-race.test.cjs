@@ -637,6 +637,20 @@ async function walk(run, limit, sample) {
     await g.expire();
   }));
 
+  await check('22 a write undone while a sync reading hangs: the save has answered, and the pick goes back once that reading is given up', () => stuckAt(4, async g => {
+    const read = g.p.loadData;
+    g.p.loadData = () => new Promise(() => {});
+    g.disk.data = Object.assign({}, g.disk.data, { weekStart: 'mon', planRepo: 'theirs' });   // the look back has not read yet
+    g.p.onExternalSettingsChange();
+    g.p.loadData = read;
+    await g.finish();
+    assert.strictEqual(g.first, 'saved', 'the answer waited for the sync');
+    assert.strictEqual(g.disk.data.weekStart, 'mon', 'written while a sync was being read');
+    await g.expire(); await flush();
+    assert.strictEqual(g.second, 'saved', 'the next save never ran');
+    g.holds({ weekStart: 'sat', soundMode: 'beep', planRepo: 'theirs' }, 'after both');
+  }));
+
   /* Every way a setting is written: each control of the real settings tab, a
      page writing through ctx.settings, and several keys at once. */
   const controls = [];

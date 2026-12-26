@@ -310,7 +310,6 @@ class GymPlugin extends Plugin {
      hold changes in the same step as each look, so no sync falls between. */
   async _writeSettings(hold, landed) {
     try {
-      let waited = false;
       for (let writes = 0; ; writes++) {
         let disk = null, from = this._reads || 0;
         const late = new Error('data.json did not answer');
@@ -343,9 +342,9 @@ class GymPlugin extends Plugin {
           if (!undone.length || writes >= MAX_WRITES) return;
           /* A second write must not carry what a sync still being read is about
              to replace: let that end, and look once more. */
-          if (writes && !waited && (this._syncing || []).length) {
+          if (writes && (this._syncing || []).length) {
             await Promise.all(this._syncing);
-            waited = true; writes--;
+            writes--;
             continue;
           }
         }
@@ -362,7 +361,6 @@ class GymPlugin extends Plugin {
         }
         this._settingsBase = JSON.parse(written);
         this._written = { file: this._settingsBase, from };
-        waited = false;
       }
     } finally { this._unsaved = this._unsaved.filter(x => x !== hold); }
   }
