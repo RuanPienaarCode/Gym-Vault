@@ -23,6 +23,8 @@ const { parseFrontmatter } = require('./markdown');
 const { copyName, duplicateFm } = require('./workout-builder-logic');
 const { openBuilder } = require('./workout-builder');
 const { usesPhoneHome, goButton, ghostButton, textButton, titleWords, titleFit } = require('./page-home');
+const thumb = require('./exercise-thumb');
+const { hasClip } = require('./exercise-still');
 const { room, roomTitle, roomLabel, iconSlab, rowText, searchField, brightCard, pair } = require('./phone-ui');
 
 /* SAVES OF ONE PLAN ARE SERIAL, AND THE REFRESH WAITS FOR THEM (L2-01).
@@ -193,6 +195,10 @@ function planMatches(p, q) {
 
 function render(ctx, root) {
   const { data } = ctx;
+  /* The page's stills are built near the screen; a redraw or leaving the page retires them. */
+  if (ctx.state.planPictures) ctx.state.planPictures.disconnect();
+  const lazy = ctx.state.planPictures = thumb.lazyBuilder();
+  ctx.state.pageCleanup = () => lazy.disconnect();
   const openName = ctx.state.params && ctx.state.params.plan;
   const open = data.plans.find(p => p.name === openName);
   if (open) return renderDetail(ctx, root, open);
@@ -472,9 +478,10 @@ function daysLabel(days) {
 
    shortDay: the three-letter weekday ("Wed"), or "Any day" for an `any` heading.
    exerciseOf: the exercise note a plan line names (the same fold stats.sameName uses everywhere).
-   frameOf: the first picture an exercise has (its own `image` frames, resolved by page-exercise-detail's
+   frameOf: the first picture an exercise's NOTE has (its own `image` frames, resolved by page-exercise-detail's
             resolveExerciseImages: vault path, wikilink or https, the one rule), or null. page-exercise-detail is
-            loaded only when a note really has an `image`, so a vault with no pictures never pays for it. */
+            loaded only when a note really has an `image`, so a vault with no pictures never pays for it. With none, the
+            slot shows the clip's still, when its sheet is on the device (exercise-thumb.js addStill). */
 const shortDay = wk => (wk === 'any' ? 'Any day' : (WEEKDAY_LABELS[wk] || String(wk)).slice(0, 3));
 const exerciseOf = (ctx, name) => ((ctx.data && ctx.data.exercises) || []).find(e => sameName(e.name, name)) || null;
 function frameOf(ctx, ex) {
@@ -490,11 +497,17 @@ const TYPE_ICON = { strength: 'dumbbell', cardio: 'footprints', mobility: 'activ
 const slotIcon = ex => TYPE_ICON[String((ex && ex.fm && ex.fm.type) || '').trim().toLowerCase()] || 'dumbbell';
 
 /* The 56px picture slot: the picture when there is one (a frame that fails to load, offline say, falls back to the
-   neutral slot rather than a broken image), else the neutral slot with the type icon. Decorative: the name is beside it. */
-function pictureSlot(src, ex) {
+   neutral slot rather than a broken image), else the neutral slot with the type icon, under the clip's still
+   of the first of `exs` that has one here. Decorative: the name is beside it. */
+function pictureSlot(ctx, src, ex, exs) {
   const slot = el('span', { class: 'gv-plan-slot', 'aria-hidden': 'true' });
   const neutral = () => { slot.className = 'gv-plan-slot gv-plan-slot-neutral'; clear(slot); slot.append(ico(slotIcon(ex))); };
-  if (!src) { neutral(); return slot; }
+  if (!src) {
+    neutral();
+    const lazy = ctx.state.planPictures;
+    if (lazy && exs.some(x => x && hasClip(ctx, x))) lazy.watch(slot, () => thumb.addStill(slot, ctx, exs, lazy));
+    return slot;
+  }
   const img = el('img', { class: 'gv-plan-slot-img', src, alt: '', loading: 'lazy', decoding: 'async' });
   img.addEventListener('error', neutral);
   slot.append(img);
@@ -516,7 +529,8 @@ function planCards(ctx, shown, activeNow) {
     const active = role === 'active';
     const days = p.model.days;
     const names = planExerciseNames(p);
-    /* The first exercise of the plan that has a picture; the neutral slot (typed by the first exercise) otherwise. */
+    /* The first exercise of the plan whose note has a picture; else the first with a still from its clip; else the neutral
+       slot (typed by the first exercise). */
     let src = null, shownEx = null;
     for (const n of names) {
       const ex = exerciseOf(ctx, n);
@@ -535,7 +549,7 @@ function planCards(ctx, shown, activeNow) {
       { class: `gv-card gv-plan-card${active ? ' active' : ''}${paused ? ' is-paused' : ''}`,
         'aria-label': `Open ${p.name}, ${tagWord.toLowerCase()}${paused ? ', paused' : ''}` },
       () => ctx.nav('plans', { plan: p.name }),
-      pictureSlot(src, shownEx),
+      pictureSlot(ctx, src, shownEx, src ? [] : names.map(n => exerciseOf(ctx, n))),
       el('div', { class: 'gv-plan-main' },
         el('div', { class: 'gv-plan-name' }, el('span', { class: 'gv-plan-name-text' }, p.name), paused ? el('span', { class: 'gv-plan-paused' }, 'Paused') : ''),
         week,
@@ -1105,9 +1119,9 @@ function editDayCard(ctx, plan, day, phone) {
    bounces straight back to the library when it can't resolve one, which
    would only replace "goes nowhere" with "goes to the wrong somewhere".
 
-   The row (refinement L4): the picture slot (the exercise's first image, else a neutral slot with its type's icon), the
-   name, a grey line with the kit it needs and when it was last done (each only when the notes say so), and the dose
-   as a pill. The dose is the plan line's own words: rxLabel, "3 × 10", never recomputed.
+   The row (refinement L4): the picture slot (the exercise's first image, else its clip's still, else a neutral slot with
+   its type's icon), the name, a grey line with the kit it needs and when it was last done (each only when the notes say
+   so), and the dose as a pill. The dose is the plan line's own words: rxLabel, "3 × 10", never recomputed.
 
    `is-long` (a dose or a word of the name past LONG characters) lets the pill take a line of its own where the name would
    otherwise be squeezed until its words break. On a phone everything is stacked at the full width: name, dose, the dose's
@@ -1121,7 +1135,7 @@ function planItemRow(ctx, it, noNote, phone) {
   const split = phone ? splitDose(it) : null;
   const under = split ? [split.dose && el('span', { class: 'gv-day-item-rx gv-plan-dose' }, split.dose), split.note && el('span', { class: 'gv-room-dose-note' }, split.note)].filter(Boolean) : [];
   const ex = exerciseOf(ctx, it.exercise);
-  const slot = pictureSlot(frameOf(ctx, ex), ex);
+  const slot = pictureSlot(ctx, frameOf(ctx, ex), ex, [ex]);
   const dose = rx && !phone ? el('span', { class: 'gv-day-item-rx gv-plan-dose' }, rx) : '';
   if (!ex) {
     /* Say so in place (finding 45) rather than leave a line that does nothing
