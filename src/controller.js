@@ -759,7 +759,7 @@ function mountApp(view) {
       if (ctx.data.unreadable || (ctx.data.rootExists && stillIndexing())) {
         renderNotReady(ctx, pageEl);
       } else {
-        renderSetup(ctx, pageEl);
+        (ctx.plugin.settingsLate ? renderSettingsLate : renderSetup)(ctx, pageEl);
       }
     } else {
       const page = pages[ctx.state.page] || pages.dashboard;
@@ -1124,6 +1124,15 @@ function renderNotReady(ctx, root) {
   root.append(card);
 }
 
+/* No gym here, but nobody can say so yet: the settings, and with them the
+   folder the gym is in, are still to come (main.js _look). */
+function renderSettingsLate(ctx, root) {
+  root.append(el('div', { class: 'gv-setup' },
+    el('div', { class: 'gv-setup-logo' }, ico('history')),
+    el('h2', { class: 'gv-setup-title' }, 'Waiting for your settings'),
+    el('p', { class: 'gv-setup-sub' }, 'Your gym opens by itself as soon as they can be read on this device.')));
+}
+
 /* Empty vault — first-run setup card (silent adoption handles the existing-
    data case before this ever shows; see data.present). */
 function renderSetup(ctx, root) {
@@ -1144,6 +1153,7 @@ function renderSetup(ctx, root) {
       class: 'gv-btn gv-btn-hero', type: 'button',
       onclick: async () => {
         try {
+          if (ctx.plugin.settingsLate) { await ctx.reload(); return; }
           await ctx.io.scaffold();
           ctx.plugin.settings.onboarded = true;
           /* A new gym's running plan never counted by the calendar. */

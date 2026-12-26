@@ -493,6 +493,244 @@ process.exitCode = 1;   // a promise that never settles is a failure too
     both({ p, disk }, {}, 'after two minutes');
   }));
 
+  /* ---- The review of 26 Dec 2026 ---- */
+  /* Another device: it has the file as it is, changes something in it, and that syncs here. */
+  const phone = async (g, values, notice) => { g.disk.text = JSON.stringify(Object.assign(g.disk.data(), values)); g.disk.unread = true; if (notice !== false) await g.p.onExternalSettingsChange(); await flush(); };
+  const holds = (g, want, when) => { for (const k of Object.keys(want)) { assert.deepStrictEqual(g.disk.data()[k], want[k], `${k} in data.json ${when}`); assert.deepStrictEqual(g.p.settings[k], want[k], `${k} on screen ${when}`); } };
+
+  for (const [name, also] of [['alone', {}], ['with another setting changed too', { soundMode: 'silent', planRepo: 'https://example.com/other' }], ['back to the default', { weekStart: 'mon' }]]) {
+    await check(`10 a first run, saved; another device changes the same setting, ${name}: the newer choice stays`, async () => {
+      const g = await boot(null);
+      await pick(g.p, { weekStart: 'sat', skin: 'calm' });
+      const theirs = Object.assign({ skin: 'floor', weekStart: 'sun' }, also);
+      await phone(g, theirs);
+      holds(g, theirs, 'after the notice');
+      await pick(g.p, { accent: 'rose' });
+      holds(g, Object.assign({ accent: 'rose' }, theirs), 'after the next save here');
+    });
+  }
+
+  await check('10a the same with no notice: met by the next save, or by our own look', () => clocked(async clock => {
+    for (const meet of [p => pick(p, { accent: 'rose' }), () => clock.run(2 * 60000)]) {
+      const disk = device(null), p = disk.start();
+      await p.onload(); for (const fn of disk.layout) await fn(); await flush();
+      await pick(p, { skin: 'calm' });
+      await phone({ p, disk }, { skin: 'floor' }, false);
+      await meet(p); await flush();
+      holds({ p, disk }, { skin: 'floor' }, 'later');
+      p.onunload();
+    }
+  }));
+
+  await check('10b another device on a first version of the plugin, which writes every setting it knows and keeps the rest', async () => {
+    const g = await boot(null);
+    await pick(g.p, { skin: 'calm' });
+    const has = g.disk.data();
+    for (const k of ['guideRounds', 'quietMotion', 'calmPalette', 'voiceURI']) delete has[k];
+    g.disk.text = JSON.stringify(has);
+    await phone(g, { skin: 'floor' });
+    holds(g, { skin: 'floor' }, 'after the notice');
+  });
+
+  await check('10c an unrelated file still loses to what was picked here, also after another device changed ours', async () => {
+    const g = await boot(null);
+    await pick(g.p, { weekStart: 'sat' });
+    await phone(g, { soundMode: 'silent' });
+    g.disk.arrive();
+    await g.p.onExternalSettingsChange(); await flush();
+    both(g, { weekStart: 'sat' }, 'after the real one arrived');
+    await phone(g, { weekStart: 'mon' });
+    both(g, { weekStart: 'mon' }, 'after a later sync');
+  });
+
+  await check('10d two devices, both on a first run, over many rounds: the last choice always stays, on both', async () => {
+    const a = await boot(null), b = await boot(null);
+    await pick(a.p, { skin: 'calm', weekStart: 'sat' });
+    await pick(b.p, { skin: 'floor', soundMode: 'silent' });       // before a's file reached it
+    const sync = async (from, to) => { to.disk.text = from.disk.text; to.disk.unread = true; await to.p.onExternalSettingsChange(); await flush(); };
+    await sync(a, b);                                              // a's file lands on b's
+    holds(b, { skin: 'floor', soundMode: 'silent', weekStart: 'sat' }, 'on b');
+    await sync(b, a);
+    holds(a, { skin: 'floor', soundMode: 'silent', weekStart: 'sat' }, 'on a');
+    let [here, there] = [a, b];
+    for (let i = 0; i < 12; i++) {
+      const v = { skin: ['apex', 'calm', 'floor'][i % 3], planRepo: `https://example.com/${i}` };
+      await pick(here.p, v); await sync(here, there);
+      holds(there, v, `round ${i}`); holds(here, v, `round ${i}`);
+      if (i % 5) [here, there] = [there, here];
+    }
+  });
+
+  await check('11 the gym says it is waiting while a file is there but cannot be read, or is on its way; never on a true first run', () => clocked(async clock => {
+    const late = async (text, more) => { const d = device(text, more), p = d.start(); p.onload(); await clock.run(6000); for (const fn of d.layout) await fn(); return { p, disk: d }; };
+    for (const [name, text, more] of [['empty', '', {}], ['half', '{"a', {}], ['placeholder', null, { placeholder: true }], ['slow', JSON.stringify(REAL), { hang: new Promise(() => {}) }], ['failing', '{}', { fail: new Error('disk') }]]) {
+      const g = await late(text, more);
+      assert.strictEqual(g.p.settingsLate, true, name);
+      g.disk.hang = g.disk.fail = null;
+      const drawn = g.disk.refreshed;
+      g.disk.arrive();
+      await g.p.onExternalSettingsChange(); await flush();
+      assert.strictEqual(g.p.settingsLate, false, `${name}, arrived`);
+      assert.ok(g.disk.refreshed > drawn);
+      g.p.onunload();
+    }
+    for (const text of [null, '{}', JSON.stringify(REAL)]) { const g = await late(text); assert.strictEqual(g.p.settingsLate, false, String(text)); g.p.onunload(); }
+    /* The placeholder goes and no file comes: the setup card is drawn after all. */
+    const g = await late(null, { placeholder: true });
+    g.disk.placeholder = false;
+    const drawn = g.disk.refreshed;
+    await clock.run(2 * 60000);
+    assert.strictEqual(g.p.settingsLate, false);
+    assert.ok(g.disk.refreshed > drawn, 'still showing the waiting card');
+    g.p.onunload();
+  }));
+
+  await check('11a settings that arrive in the middle of the setup do not split the notes over two folders', async () => {
+    const { makeIo } = require('../src/data');
+    const p = { settings: { gymFolder: 'Gym' }, _ownWrites: new Map() }, made = new Set();
+    p.app = { vault: {
+      adapter: { exists: async () => false }, getAbstractFileByPath: () => null, getFileByPath: () => null, getFolderByPath: () => null, getFiles: () => [], getMarkdownFiles: () => [], getRoot: () => ({ children: [] }),
+      createFolder: async x => { made.add(x.split('/')[0]); }, create: async x => { made.add(x.split('/')[0]); if (/Exercises/.test(x)) p.settings.gymFolder = 'Training'; return { path: x }; },
+    } };
+    await makeIo(p).scaffold();
+    assert.deepStrictEqual([...made], ['Gym']);
+  });
+
+  await check('12 a copy of the plugin that was unloaded does not write its late pick over a newer one', () => clocked(async clock => {
+    let answer;
+    const disk = device(JSON.stringify(REAL), { hang: new Promise(r => { answer = r; }) });
+    const old = disk.start();
+    old.onload(); await clock.run(6000);
+    pick(old, { weekStart: 'sat' }); await flush();
+    old.onunload();
+    disk.hang = null;
+    const p = disk.start(); await p.onload(); await flush();
+    both({ p, disk }, { weekStart: 'sat' }, 'after the reload');
+    await pick(p, { weekStart: 'mon' });
+    answer(); await clock.run(60000);
+    both({ p, disk }, { weekStart: 'mon' }, 'after the old copy woke up');
+  }));
+
+  await check('13 Obsidian is closed right after the kept pick went into the file: it does not beat a newer choice at the next start', async () => {
+    const g = await boot('');
+    await quiet(() => pick(g.p, { weekStart: 'sat' }));
+    g.disk.arrive(); g.disk.held = true;
+    g.p.onExternalSettingsChange(); await flush();
+    while (!g.disk.writes.length) await g.disk.step();
+    g.p.onunload(); g.disk.ops = []; g.disk.held = false;
+    g.disk.text = JSON.stringify(Object.assign(g.disk.data(), { weekStart: 'mon' }));
+    const p = g.disk.start(); await p.loadSettings(); await flush();
+    both({ p, disk: g.disk }, { weekStart: 'mon' }, 'after the next start');
+    assert.strictEqual(g.disk.store.size, 0);
+  });
+
+  await check('13a a pick kept later than the one that is in the file is still put in', async () => {
+    const g = await boot(null);
+    await pick(g.p, { weekStart: 'sat' });
+    const saved = g.disk.text;
+    g.disk.text = saved.slice(0, 40);
+    await quiet(() => pick(g.p, { soundMode: 'silent' }));
+    assert.strictEqual(g.disk.text, saved.slice(0, 40), 'written over a file that cannot be read');
+    g.disk.text = JSON.stringify(Object.assign(JSON.parse(saved), { weekStart: 'sun' }));
+    const p = g.disk.start(); await p.loadSettings(); await flush();
+    holds({ p, disk: g.disk }, { weekStart: 'sun', soundMode: 'silent' }, 'at the next start');
+    assert.strictEqual(g.disk.store.size, 0);
+  });
+
+  await check('13b a pick is not undone by a reading that began before its save had ended', async () => {
+    const g = await boot('');
+    await quiet(() => pick(g.p, { weekStart: 'sat' }));             // kept: that save has ended
+    g.disk.arrive();
+    g.disk.held = true;
+    const saving = g.p.saveSettings();                              // our own look does this
+    await flush();
+    const [read] = g.disk.live();
+    const run = async (o, n) => { for (let i = 0; i < n; i++) { o.steps.shift()(); await flush(); } };
+    await run(read, 2);                                             // the save has read the real file
+    g.p.onExternalSettingsChange(); await flush();
+    const slow = g.disk.live().find(o => o.kind === 'read');
+    await run(slow, 1);                                             // so has this reading, but its answer is slow
+    while (g.disk.live().some(o => o !== slow)) await run(g.disk.live().find(o => o !== slow), 2);
+    await saving;
+    assert.strictEqual(g.disk.data().weekStart, 'sat');
+    g.disk.held = false;
+    await run(slow, 1);
+    both(g, { weekStart: 'sat' }, 'after the slow answer');
+  });
+
+  await check('13c the same as 13, but the file is late again at that next start and a save is what meets it', async () => {
+    const g = await boot('');
+    await quiet(() => pick(g.p, { weekStart: 'sat' }));
+    const kept = new Map(g.disk.store);
+    g.disk.arrive(); await g.p.onExternalSettingsChange(); await flush();
+    const inFile = Object.assign(g.disk.data(), { weekStart: 'sun' });
+    for (const [k, v] of kept) g.disk.store.set(k, v);              // closed before it was cleared
+    g.disk.text = '';
+    const p = g.disk.start(); await quiet(() => p.loadSettings());
+    g.disk.text = JSON.stringify(inFile);
+    await pick(p, { accent: 'cyan' }); await flush();
+    both({ p, disk: g.disk }, { weekStart: 'sun', accent: 'cyan' }, 'after the save');
+  });
+
+  await check('13d a change made as the plugin unloads is saved once the real settings are in, whatever is still kept', async () => {
+    const g = await boot('');
+    await quiet(() => pick(g.p, { weekStart: 'sat' }));
+    g.disk.arrive(); g.disk.held = true;
+    g.p.onExternalSettingsChange(); await flush();
+    while (!g.disk.live().some(o => o.kind === 'write')) await g.disk.step();
+    const saving = pick(g.p, { soundMode: 'silent' });
+    g.p.onunload();
+    g.disk.held = false;
+    while (g.disk.live().length) await g.disk.step();
+    await saving; await flush();
+    assert.strictEqual(g.disk.data().soundMode, 'silent');
+  });
+
+  await check('13e the stamp stays short, and never drops the device that has just saved', async () => {
+    const g = await boot(null);
+    await pick(g.p, { weekStart: 'sat' });
+    const [mineId] = Object.keys(g.disk.data().pickedBy), many = { [mineId]: 1 };
+    for (let i = 0; i < 40; i++) many[`other${i}`] = 1;
+    await phone(g, { pickedBy: many });
+    await pick(g.p, { soundMode: 'silent' });
+    const ids = Object.keys(g.disk.data().pickedBy);
+    assert.ok(ids.length <= 20 && ids.indexOf(mineId) >= 0, ids.join());
+  });
+
+  await check('14a the open gym is drawn again after a save met the real file, also when only this device\'s look changed', async () => {
+    const g = await boot('');
+    g.p.setDeviceLook(true);
+    let drawn = null;
+    g.p.refreshViews = () => { drawn = [g.p.settings.skin, g.p.settingsLate]; };
+    g.disk.arrive();
+    await pick(g.p, { soundMode: 'silent' }); await flush();
+    assert.deepStrictEqual(drawn, ['calm', false]);
+  });
+
+  for (const [name, text, take] of [['by a notice', '', g => g.p.onExternalSettingsChange()], ['by a save', '', g => pick(g.p, { soundMode: 'silent' })], ['after a first run', null, g => g.p.onExternalSettingsChange()]]) {
+    await check(`14 "this device only", switched on while on the defaults, does not keep the defaults when the real settings come ${name}`, async () => {
+      const g = await boot(text);
+      g.p.setDeviceLook(true);
+      g.p.setDeviceFolder(g.p.settings.gymFolder);
+      await g.p.setLook('accent', 'cyan');                           // picked, so it stays
+      g.disk.arrive();
+      await quiet(() => take(g)); await flush();
+      assert.deepStrictEqual([g.p.settings.skin, g.p.settings.accent, g.p.settings.rewards, g.p.settings.gymFolder], ['calm', 'cyan', false, 'Training']);
+      assert.ok(g.p.deviceLook && g.p.deviceFolder === 'Training', 'the switches went off');
+      assert.deepStrictEqual([g.disk.data().skin, g.disk.data().accent, g.disk.data().gymFolder], ['calm', 'rose', 'Training']);
+    });
+  }
+
+  await check('15 an open list in the settings is not redrawn under the finger either', () => focus(on => clocked(async clock => {
+    const log = [], list = Object.assign(textBox(), { tagName: 'SELECT', type: 'select-one' }), tab = tabOn(log, { _pendingCommits: [] });
+    on(list); tab.redrawOpen();
+    await clock.run(60000);
+    assert.deepStrictEqual(log, []);
+    on(null); list.leave();
+    await clock.run(2000);
+    assert.deepStrictEqual(log, ['drawn']);
+  })));
+
   let failed = 0;
   for (const [name, e] of results) {
     if (e) { failed++; console.error('  FAIL ' + name + '\n       ' + String(e && e.message).split('\n').slice(0, 6).join(' | ')); }

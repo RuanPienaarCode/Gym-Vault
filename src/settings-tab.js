@@ -466,6 +466,7 @@ class GymSettingTab extends PluginSettingTab {
       .addButton(b => b
         .setButtonText('Create starter files')
         .onClick(async () => {
+          if (this.plugin.settingsLate) { new Notice('Gym: still waiting for your settings, so nothing was created.', 6000); return; }
           try {
             await makeIo(this.plugin).scaffold();
             this.plugin.settings.onboarded = true;
@@ -680,13 +681,14 @@ class GymSettingTab extends PluginSettingTab {
   }
 
   /* The real settings came in after a start on the defaults: every row is out
-     of date. Not under a box being typed in: half a folder name is no choice.
+     of date. Not under an open list, or a box being typed in: half a folder
+     name is no choice.
      It is drawn again once that box is left, after the box's own commit and
      after the tap that left it has landed on its button or next box. */
   redrawOpen() {
     if (!this._lookRows || !this._lookRows.accent) return;   // not on screen
     const a = document.activeElement;
-    if (a && a.tagName === 'INPUT' && a.type !== 'checkbox' && this.containerEl.contains(a)) {
+    if (a && (a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox')) && this.containerEl.contains(a)) {
       a.addEventListener('blur', () => setTimeout(() => this.redrawOpen(), 500), { once: true });
       return;
     }

@@ -110,7 +110,7 @@ function makeStore(app, key, clean) {
 
 const makeLookStore = app => makeStore(app, LOOK_KEY, cleanLook);
 const makeFolderStore = app => makeStore(app, FOLDER_KEY, cleanFolder);
-const makeUnsavedStore = app => makeStore(app, UNSAVED_KEY, v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null));
+const makeUnsavedStore = app => makeStore(app, UNSAVED_KEY, v => (v && typeof v.id === 'string' && v.n > 0 && v.of && v.values ? v : null));
 
 module.exports = {
   LOOK_KEY, FOLDER_KEY, LOOK_FIELDS: FIELDS,
