@@ -1,7 +1,7 @@
 'use strict';
 
-const { PluginSettingTab, Setting, Notice } = require('obsidian');
-const { SKINS, WEEK_STARTS, START_OPENS, ACCENTS, CALM_PALETTES, calmPaletteOf, MUSIC_APPS, SOUND_MODES, GUIDE_REST } = require('./constants');
+const { PluginSettingTab, Setting, Notice, Platform } = require('obsidian');
+const { SKINS, WEEK_STARTS, START_OPENS, ACCENTS, CALM_PALETTES, accentApplies, calmPaletteOf, MUSIC_APPS, SOUND_MODES, GUIDE_REST } = require('./constants');
 const { isMusicUrl, parseMusicTarget, appLabel } = require('./music-link');
 const { makeIo } = require('./data');
 const { downloadForOffline } = require('./exercise-clip-store');
@@ -106,52 +106,46 @@ class GymSettingTab extends PluginSettingTab {
   }
 
   /* Style, then Calm colour directly under it (only while Calm is on; it has
-     been moved three times and stays there), then Accent, then the
-     device-only switch, then the rows that change how much moves. */
+     been moved three times and stays there), then Accent (only while the look
+     uses it), then the device-only switch, then the rows that change how much
+     moves. */
   renderLook(c) {
     const device = this.plugin.deviceLook ? ' Applies to this device only.' : '';
-    new Setting(c)
+    const look = this._lookRows = { container: c, device };
+    look.style = new Setting(c)
       .setName('Style')
       .setDesc(`How the gym looks. Lock In is made for the Blaze accent.${device}`)
       .addDropdown(d => {
+        look.styleList = d;
         for (const [key, label] of SKINS) d.addOption(key, label);
         d.setValue(this.plugin.settings.skin || 'apex')
           .onChange(v => {
             this.plugin.setLook('skin', v);
-            this.display(); // the Calm colour list appears/disappears with the style
+            this.redrawFrom('style'); // the Calm colour and Accent rows come and go with the style
           });
       });
 
-    /* Only Calm has colours of its own, so its list lives directly under Style
-       and only while Calm is on (a row further down the tab was missed). */
-    if (this.plugin.settings.skin === 'calm') {
-      new Setting(c)
-        .setName('Calm colour')
-        .setDesc(`The colours Calm wears: a soft page and its own accent, each with a dark mode. Sage follows your Accent color; the others bring their own.${device}`)
-        .addDropdown(d => {
-          for (const [key, label] of CALM_PALETTES) d.addOption(key, label);
-          d.setValue(calmPaletteOf(this.plugin.settings))
-            .onChange(v => this.plugin.setLook('calmPalette', v));
-        });
-    }
+    if (this.plugin.settings.skin === 'calm') this.renderCalmColour();
 
-    new Setting(c)
+    look.accent = new Setting(c)
       .setName('Accent color')
-      .setDesc(`The highlight color threading through the whole app. Olive is the softest. A Calm colour other than Sage brings its own and ignores this.${device}`)
+      .setDesc(`The highlight color threading through the whole app. Olive is the softest.${device}`)
       .addDropdown(d => {
+        look.accentList = d;
         for (const [key, label] of ACCENTS) d.addOption(key, label);
         d.setValue(this.plugin.settings.accent || 'lime')
           .onChange(v => this.plugin.setLook('accent', v));
       });
+    this.syncLookRows();
 
-    new Setting(c)
+    look.deviceRow = new Setting(c)
       .setName('Look and feel on this device only')
       .setDesc('For a shared vault: on means Style, Calm colour, Accent, Rewards and Less motion change this phone or computer only, and the other devices keep theirs. Off follows the shared choice.')
       .addToggle(t => t
         .setValue(!!this.plugin.deviceLook)
         .onChange(v => {
           this.plugin.setDeviceLook(v);
-          this.display();
+          this.redrawFrom('deviceRow');
         }));
 
     new Setting(c)
@@ -210,6 +204,54 @@ class GymSettingTab extends PluginSettingTab {
           await this.plugin.saveSettings();
           this.plugin.refreshViews();
         }));
+  }
+
+  /* Only Calm has colours of its own, so its list lives directly under Style
+     and only while Calm is on (a row further down the tab was missed). */
+  renderCalmColour() {
+    const look = this._lookRows;
+    look.calm = new Setting(look.container)
+      .setName('Calm colour')
+      .setDesc(`The colours Calm wears: a soft page and its own accent, each with a dark mode. Sage uses your Accent color; the others bring their own, so Accent color is hidden while one is on.${look.device}`)
+      .addDropdown(d => {
+        look.calmList = d;
+        for (const [key, label] of CALM_PALETTES) d.addOption(key, label);
+        d.setValue(calmPaletteOf(this.plugin.settings))
+          .onChange(v => this.plugin.setLook('calmPalette', v));
+      });
+  }
+
+  /* The look rows follow the look this device shows, whoever changed it: a
+     pick here or a synced data.json. In place, not by display(): that would
+     drop a half-typed box further down and take the keyboard off the list. */
+  syncLookRows() {
+    const look = this._lookRows;
+    if (!look || !look.accent || !look.accent.settingEl) return;   // not on screen
+    const s = this.plugin.settings;
+    const show = (row, on) => { row.settingEl.style.display = on ? '' : 'none'; };
+    if (s.skin === 'calm' && !look.calm) {
+      this.renderCalmColour();
+      look.container.insertBefore(look.calm.settingEl, look.accent.settingEl);
+    }
+    /* Shown before its value is set: Obsidian sizes a list when that happens,
+       and a hidden one measures nothing. */
+    look.styleList.setValue(s.skin || 'apex');
+    if (look.calm) {
+      show(look.calm, s.skin === 'calm');
+      look.calmList.setValue(calmPaletteOf(s));
+    }
+    show(look.accent, accentApplies(s));
+    look.accentList.setValue(s.accent || 'lime');
+  }
+
+  /* Redraw the tab, leaving the keyboard on the look row that was just used.
+     Not on a phone: focusing a list there can open its picker again. */
+  redrawFrom(name) {
+    const old = this._lookRows[name].settingEl;
+    const held = !!old && !(Platform && Platform.isMobile) && old.contains(document.activeElement);
+    this.display();
+    const control = held && this._lookRows[name].settingEl.querySelector('select, input');
+    if (control) control.focus({ preventScroll: true });
   }
 
   renderWorkouts(c) {
@@ -640,6 +682,7 @@ class GymSettingTab extends PluginSettingTab {
   /* Obsidian calls hide() when the settings dialog closes. The voices
      listener is on window.speechSynthesis, which outlives this tab. */
   hide() {
+    this._lookRows = null;   // a sync has no rows to move now
     if (this._stopVoices) { this._stopVoices(); this._stopVoices = null; }
     /* Typing into a box and closing the dialog is still an edit. */
     for (const commit of this._pendingCommits || []) commit();

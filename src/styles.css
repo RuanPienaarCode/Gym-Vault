@@ -377,7 +377,13 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 
 /* ---------- header + nav (reading register) ---------- */
 
-.gv-head { display: flex; align-items: center; gap: 12px; padding: 14px var(--gv-page-gutter) 6px; }
+/* A style may colour these two bars through tokens; one that sets none keeps the values after the comma.
+     --gv-band-bg, -ink, -rule      the bars: fill, text and icons, the rule under the tabs
+     --gv-band-hover, -hover-ink    a head button or tab under the pointer
+     --gv-tab-on-bg, -ink, -line    the active tab and the head button of the open page: fill, text, box-shadow
+     --gv-band-focus, --gv-tab-on-focus, --gv-band-focus-gap   the keyboard outline (KEYBOARD FOCUS below)
+   Floor and Editorial set them (SKIN: FLOOR, SKIN: EDITORIAL). tests/flood-hairline.test.cjs */
+.gv-head { display: flex; align-items: center; gap: 12px; padding: 14px var(--gv-page-gutter) 6px; background: var(--gv-band-bg, transparent); }
 .gv-head-actions { margin-left: auto; display: flex; gap: 4px; flex: 0 0 auto; }
 .gv-app .gv-head-btn {
   display: inline-flex;
@@ -387,27 +393,28 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--gv-ink-dim);
+  color: var(--gv-band-ink, var(--gv-ink-dim));
   cursor: pointer;
   box-shadow: none;
 }
 @media (hover: hover) {
-  .gv-app .gv-head-btn:hover { color: var(--gv-ink); background: var(--gv-lime-ghost); }
+  .gv-app .gv-head-btn:hover { color: var(--gv-band-hover-ink, var(--gv-ink)); background: var(--gv-band-hover, var(--gv-lime-ghost)); }
 }
-.gv-app .gv-head-btn.on { background: var(--gv-ink); color: var(--gv-lime-hi); }
+.gv-app .gv-head-btn.on { background: var(--gv-tab-on-bg, var(--gv-ink)); color: var(--gv-tab-on-ink, var(--gv-lime-hi)); box-shadow: var(--gv-tab-on-line, none); }
 /* --gv-ink flips to near-white in dark mode (see the .theme-dark block
    above), which would strand lime-hi text at ~1.3:1 — flip the flood itself
    to lime instead, same idiom as .gv-btn / .gv-session-complete-ico below. */
-.theme-dark .gv-app .gv-head-btn.on { background: var(--gv-lime); color: var(--gv-ink-fixed); }
+.theme-dark .gv-app .gv-head-btn.on { background: var(--gv-tab-on-bg, var(--gv-lime)); color: var(--gv-tab-on-ink, var(--gv-ink-fixed)); }
 .gv-head-btn .gv-ico svg { width: 19px; height: 19px; }
 .gv-logo { display: flex; align-items: center; gap: 10px; }
-.gv-logo .gv-ico { background: var(--gv-ink); color: var(--gv-lime-hi); padding: 6px; }
-.theme-dark .gv-app .gv-logo .gv-ico { background: var(--gv-lime); color: var(--gv-ink-fixed); }
+.gv-logo .gv-ico { background: var(--gv-tab-on-bg, var(--gv-ink)); color: var(--gv-tab-on-ink, var(--gv-lime-hi)); padding: 6px; }
+.theme-dark .gv-app .gv-logo .gv-ico { background: var(--gv-tab-on-bg, var(--gv-lime)); color: var(--gv-tab-on-ink, var(--gv-ink-fixed)); }
 .gv-logo-text {
   font-family: var(--gv-display);
   font-size: var(--gv-fs-20);
   text-transform: uppercase;
   letter-spacing: 0.03em;
+  color: var(--gv-band-title, var(--gv-ink));
 }
 
 .gv-nav {
@@ -417,7 +424,8 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
   overflow-x: auto;
   scrollbar-width: none;
   flex: 0 0 auto;
-  border-bottom: 2px solid var(--gv-ink);
+  background: var(--gv-band-bg, transparent);
+  border-bottom: var(--gv-band-rule, 2px solid var(--gv-ink));
 }
 .gv-nav::-webkit-scrollbar { display: none; }
 /* `flex: 1 1 auto` — the tabs divide the whole bar instead of huddling at
@@ -442,7 +450,7 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
   padding: 10px 12px 11px;
   border: 0;
   background: transparent;
-  color: var(--gv-ink-dim);
+  color: var(--gv-band-ink, var(--gv-ink-dim));
   font-size: var(--gv-fs-13);
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -453,10 +461,10 @@ body.is-phone .mod-root .workspace-leaf-content .view-content.gv-app {
 }
 .gv-nav-btn .gv-ico svg { width: 20px; height: 20px; }
 @media (hover: hover) {
-  .gv-app .gv-nav-btn:hover { color: var(--gv-ink); background: var(--gv-lime-ghost); }
+  .gv-app .gv-nav-btn:hover { color: var(--gv-band-hover-ink, var(--gv-ink)); background: var(--gv-band-hover, var(--gv-lime-ghost)); }
 }
-.gv-app .gv-nav-btn.on { background: var(--gv-ink); color: var(--gv-lime-hi); }
-.theme-dark .gv-app .gv-nav-btn.on { background: var(--gv-lime); color: var(--gv-ink-fixed); }
+.gv-app .gv-nav-btn.on { background: var(--gv-tab-on-bg, var(--gv-ink)); color: var(--gv-tab-on-ink, var(--gv-lime-hi)); box-shadow: var(--gv-tab-on-line, none); }
+.theme-dark .gv-app .gv-nav-btn.on { background: var(--gv-tab-on-bg, var(--gv-lime)); color: var(--gv-tab-on-ink, var(--gv-ink-fixed)); }
 
 .gv-page {
   flex: 1 1 auto;
@@ -632,6 +640,20 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   .theme-dark .gv-app [role='button']:focus-visible,
   .theme-dark .gv-app [role='switch']:focus-visible,
   .theme-dark .gv-app a:focus-visible { outline-color: var(--gv-lime); }
+  /* On the header and the tab bar the outline takes the bar's own tokens: an accent outline on Floor's accent band
+     would not show, and the tab bar scrolls sideways, so it cuts off an outline drawn outside a tab. */
+  .gv-app .gv-head-btn:focus-visible,
+  .gv-app .gv-nav-btn:focus-visible { outline-color: var(--gv-band-focus, var(--gv-lime-deep)); outline-offset: var(--gv-band-focus-gap, 2px); }
+  .theme-dark .gv-app .gv-head-btn:focus-visible,
+  .theme-dark .gv-app .gv-nav-btn:focus-visible { outline-color: var(--gv-band-focus, var(--gv-lime)); }
+  .gv-app .gv-head-btn.on:focus-visible,
+  .gv-app .gv-nav-btn.on:focus-visible { outline-color: var(--gv-tab-on-focus, var(--gv-lime-deep)); }
+  .theme-dark .gv-app .gv-head-btn.on:focus-visible,
+  .theme-dark .gv-app .gv-nav-btn.on:focus-visible { outline-color: var(--gv-tab-on-focus, var(--gv-lime)); }
+  /* Floor's dark blocks are dark in the light theme too, where the deep accent is under 3:1 on them. */
+  .gv-app.gv-skin-floor .gv-hero-action:not(.gv-setup-start) button:focus-visible,
+  .gv-app.gv-skin-floor .gv-logtop button:focus-visible,
+  .gv-app.gv-skin-floor .gv-log-ex-head button:focus-visible { outline-color: var(--gv-lime); }
 }
 @supports not selector(:focus-visible) {
   .gv-app button:focus,
@@ -642,6 +664,20 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
   .theme-dark .gv-app [role='button']:focus,
   .theme-dark .gv-app [role='switch']:focus,
   .theme-dark .gv-app a:focus { outline-color: var(--gv-lime); }
+  /* On the header and the tab bar the outline takes the bar's own tokens: an accent outline on Floor's accent band
+     would not show, and the tab bar scrolls sideways, so it cuts off an outline drawn outside a tab. */
+  .gv-app .gv-head-btn:focus,
+  .gv-app .gv-nav-btn:focus { outline-color: var(--gv-band-focus, var(--gv-lime-deep)); outline-offset: var(--gv-band-focus-gap, 2px); }
+  .theme-dark .gv-app .gv-head-btn:focus,
+  .theme-dark .gv-app .gv-nav-btn:focus { outline-color: var(--gv-band-focus, var(--gv-lime)); }
+  .gv-app .gv-head-btn.on:focus,
+  .gv-app .gv-nav-btn.on:focus { outline-color: var(--gv-tab-on-focus, var(--gv-lime-deep)); }
+  .theme-dark .gv-app .gv-head-btn.on:focus,
+  .theme-dark .gv-app .gv-nav-btn.on:focus { outline-color: var(--gv-tab-on-focus, var(--gv-lime)); }
+  /* Floor's dark blocks are dark in the light theme too, where the deep accent is under 3:1 on them. */
+  .gv-app.gv-skin-floor .gv-hero-action:not(.gv-setup-start) button:focus,
+  .gv-app.gv-skin-floor .gv-logtop button:focus,
+  .gv-app.gv-skin-floor .gv-log-ex-head button:focus { outline-color: var(--gv-lime); }
 }
 
 .gv-toolbar {
@@ -1632,8 +1668,11 @@ body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; 
 .gv-heat-wrap { overflow-x: auto; padding: 0; }
 .gv-heat { display: flex; gap: 4px; min-width: 340px; }
 .gv-heat-col { display: flex; flex-direction: column; gap: 4px; }
-.gv-heat-cell { width: 13px; height: 13px; background: var(--gv-lime-ghost); }
-.theme-dark .gv-app .gv-heat-cell { background: var(--gv-line); }
+/* The rest-day grey is a token, so the dark theme changes it without a rule that out-ranks .on and .future: such a rule
+   painted every trained day grey in dark (Floor, Editorial and Calm). tests/flood-hairline.test.cjs F1 */
+.gv-heat { --gv-heat-off: var(--gv-lime-ghost); }
+.theme-dark .gv-app .gv-heat { --gv-heat-off: var(--gv-line); }
+.gv-heat-cell { width: 13px; height: 13px; background: var(--gv-heat-off); }
 .gv-heat-cell.on { background: var(--gv-lime); }
 .gv-heat-cell.future { background: transparent; border: 1px dashed var(--gv-line-2); }
 .gv-heat-cell.today { outline: 2px solid var(--gv-ink); outline-offset: 1px; }
@@ -4148,15 +4187,224 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   text-transform: uppercase;
 }
 
+/* FLOOR AND EDITORIAL: a control's edge holds 3:1. The hairline grey is about 1.5:1 on either paper. */
+.gv-app.gv-skin-floor .gv-btn-danger-ghost,
+.gv-app.gv-skin-floor .gv-wb-pick:not(.on) .gv-wb-mark,
+.gv-app.gv-skin-floor .gv-plan-roleopt:not(.on) .gv-radio,
+.gv-app.gv-skin-editorial .gv-plan-roleopt:not(.on) .gv-radio,
+.theme-dark .gv-app.gv-skin-floor .gv-switch:not(.on),
+.theme-dark .gv-app.gv-skin-editorial .gv-switch:not(.on),
+.theme-dark .gv-app.gv-skin-floor .gv-add-line,
+.theme-dark .gv-app.gv-skin-editorial .gv-add-line,
+.theme-dark .gv-app.gv-skin-floor .gv-btn-ghost,
+.theme-dark .gv-app.gv-skin-floor .gv-btn-hero-ghost,
+.theme-dark .gv-app.gv-skin-floor .gv-icon-btn:not(.gv-icon-btn-on):not(.gv-plan-fav),
+.theme-dark .gv-app.gv-skin-floor .gv-dial-step,
+.theme-dark .gv-app.gv-skin-floor .gv-segmented-btn:not(.on),
+.theme-dark .gv-app.gv-skin-floor .gv-search:not(:focus),
+.theme-dark .gv-app.gv-skin-floor .gv-set-input:not(:focus),
+.theme-dark .gv-app.gv-skin-floor .gv-log-set:not(.done) .gv-set-done { border-color: var(--gv-ink-dim); }
+
 /* ============================================================================
-   SKIN: EDITORIAL — settings › Style. Pure 01 "Editorial Athlete": magazine
-   cover, hairlines everywhere, NO floods — the accent survives only as the
-   highlighter sweep, thin fills and display numerals. Kept at the end of the
-   file so its (0,3,0) rules beat both registers above on ties.
+   SKIN: FLOOR — settings › Style. "Flood": the header and the tab bar are one solid
+   band of the accent on every page, and the only flood on it. Rows are blocks with an
+   accent edge, and what used to flood lower down (Today's panel, the log heads) is dark.
+   Ruan's pick, 24 Dec 2026 ("A, Flood against hairline"). tests/flood-hairline.test.cjs
    ============================================================================ */
 
-/* Today: bigger cover type; the action slab collapses back into the page. */
-.gv-app.gv-skin-editorial .gv-hero-title { font-size: var(--gv-fs-72); line-height: 0.84; }
+.gv-app.gv-skin-floor {
+  --gv-on-ink: #f4f7ee;                      /* text on a dark block, in both themes */
+  --gv-block: var(--gv-ink-fixed);           /* the log bar and the exercise heads */
+  --gv-block-line: var(--gv-ink-fixed);
+  --gv-band-bg: var(--gv-lime);
+  --gv-band-ink: var(--gv-ink-fixed);
+  --gv-band-title: var(--gv-ink-fixed);
+  --gv-band-rule: 2px solid var(--gv-ink-fixed);
+  --gv-band-hover: var(--gv-lime-hi);
+  --gv-band-hover-ink: var(--gv-ink-fixed);
+  --gv-tab-on-bg: var(--gv-ink-fixed);
+  --gv-tab-on-ink: var(--gv-lime-hi);
+  --gv-band-focus: var(--gv-ink-fixed);
+  --gv-tab-on-focus: var(--gv-lime-hi);
+  --gv-band-focus-gap: -4px;
+}
+/* On near-black the dark blocks lift a step, or they would be the page. */
+.theme-dark .gv-app.gv-skin-floor { --gv-block: var(--gv-line); --gv-block-line: var(--gv-line-2); }
+
+.gv-app.gv-skin-floor .gv-toolbar-title { font-size: var(--gv-fs-32); line-height: 1; }
+/* A title straight on the page (Profile) keeps off the band. */
+.gv-app.gv-skin-floor .gv-page > .gv-toolbar-title { margin-top: var(--gv-sp-16); }
+
+/* Rows as blocks: a gap instead of a shared hairline, and the 6px edge. An option row's edge is grey until it is on. */
+.gv-app.gv-skin-floor .gv-card-list > .gv-card,
+.gv-app.gv-skin-floor .gv-goal-card,
+.gv-app.gv-skin-floor .gv-alsotoday,
+.gv-app.gv-skin-floor .gv-plan-row,
+.gv-app.gv-skin-floor .gv-exl-row {
+  margin-bottom: var(--gv-sp-8);
+  border: 1px solid var(--gv-line);
+  border-left: 6px solid var(--gv-lime);
+  background: var(--gv-surface);
+  box-shadow: none;
+}
+.gv-app.gv-skin-floor .gv-card-list > .gv-optrow:not(.on),
+.gv-app.gv-skin-floor .gv-card-list > .gv-plan-card:not(.active),
+.gv-app.gv-skin-floor .gv-plan-row:not(.next) { border-left-color: var(--gv-line-2); }
+.gv-app.gv-skin-floor .gv-card-list > .gv-runday.today { border-color: var(--gv-lime); }
+.gv-app.gv-skin-floor .gv-card-list > .gv-runday.done,
+.gv-app.gv-skin-floor .gv-card-list > .gv-rec-new { background: var(--gv-lime-ghost); }
+.gv-app.gv-skin-floor .gv-rec-new::after { left: var(--gv-sp-12); }
+/* The edge is 5px wider than the hairline it replaces: the padding gives that back, so a row's words and buttons still fit. */
+.gv-app.gv-skin-floor .gv-card-list > .gv-card:not(.gv-session-card),
+.gv-app.gv-skin-floor .gv-goal-card,
+.gv-app.gv-skin-floor .gv-alsotoday { padding-left: var(--gv-sp-12); }
+.gv-app.gv-skin-floor .gv-plan-row { padding: 0 var(--gv-sp-8) 0 var(--gv-sp-12); }
+.gv-app.gv-skin-floor .gv-plan-row::before { display: none; }
+.gv-app.gv-skin-floor .gv-plan-num { border-radius: 0; background: transparent; }
+.gv-app.gv-skin-floor .gv-exl-row { padding-left: var(--gv-sp-8); padding-right: var(--gv-sp-8); }
+@media (hover: hover) {
+  .gv-app.gv-skin-floor .gv-goal-card:hover,
+  .gv-app.gv-skin-floor .gv-card-list > .gv-plan-card:hover,
+  .gv-app.gv-skin-floor .gv-card-list > .gv-optrow:hover,
+  .gv-app.gv-skin-floor .gv-exl-row:hover { background: var(--gv-lime-ghost); }
+  .gv-app.gv-skin-floor .gv-session-head:hover { box-shadow: none; }
+}
+
+/* The action panel: dark, with the button as its one lit part. The speed stripes ran through the small text (F4). */
+.gv-app.gv-skin-floor .gv-hero-action { background: var(--gv-ink-fixed); color: var(--gv-on-ink); }
+.gv-app.gv-skin-floor .gv-speed { display: none; }
+.gv-app.gv-skin-floor .gv-hero-action .gv-shout { color: var(--gv-on-ink); }
+.gv-app.gv-skin-floor .gv-btn-go { background: var(--gv-lime); color: var(--gv-ink-fixed); }
+@media (hover: hover) {
+  .gv-app.gv-skin-floor .gv-btn-go:hover { background: var(--gv-lime-hi); }
+}
+
+/* Logging: the bar and the exercise heads are dark blocks under the band. */
+.gv-app.gv-skin-floor .gv-logtop { background: var(--gv-block); color: var(--gv-on-ink); border-bottom: 1px solid var(--gv-block-line); }
+.gv-app.gv-skin-floor .gv-logtop .gv-icon-btn,
+.gv-app.gv-skin-floor .gv-logtop .gv-btn-ghost { border-color: rgba(245, 247, 239, 0.45); color: var(--gv-lime-hi); }
+.gv-app.gv-skin-floor .gv-logtop-sub,
+.gv-app.gv-skin-floor .gv-log-clock { color: var(--gv-lime-hi); }
+.gv-app.gv-skin-floor .gv-log-ex-head { border: 2px solid var(--gv-block-line); border-left: 6px solid var(--gv-lime); background: var(--gv-block); color: var(--gv-on-ink); }
+.gv-app.gv-skin-floor .gv-log-ex-target,
+.gv-app.gv-skin-floor .gv-log-card.unlogged .gv-log-ex-name { color: #b8c4a8; }
+.gv-app.gv-skin-floor .gv-log-ex-head .gv-icon-btn-small { border-color: rgba(245, 247, 239, 0.45); color: var(--gv-on-ink); }
+
+/* ============================================================================
+   SKIN: EDITORIAL — settings › Style. "Hairline": no boxes and no floods. Big Anton
+   titles, a heavy rule above each list, hairlines between rows, large plain numbers,
+   thin outline buttons, an underlined tab. The accent is the highlighter sweep, thin
+   fills and the one button that starts the work. Ruan's pick, 24 Dec 2026 ("A, Flood
+   against hairline"). Kept at the end of the file so its (0,3,0) rules beat both
+   registers above on ties. tests/flood-hairline.test.cjs
+   ============================================================================ */
+
+.gv-app.gv-skin-editorial {
+  --gv-edge: 1px solid var(--gv-ink-dim);    /* a control's thin outline: 3:1 on the page, which the hairline greys are not */
+  --gv-band-rule: 1px solid var(--gv-line-2);
+  --gv-tab-on-bg: transparent;
+  --gv-tab-on-ink: var(--gv-ink);
+  --gv-tab-on-line: inset 0 -4px 0 var(--gv-lime-deep);
+  --gv-band-focus: var(--gv-lime-deep);
+  --gv-tab-on-focus: var(--gv-lime-deep);
+  --gv-band-focus-gap: -4px;
+  --gv-rw-xp-bg: transparent;                /* the XP panel is open on the page too, under one hairline */
+  --gv-rw-xp-pad: 14px 0;
+  --gv-rw-xp-edges: 1px 0 0;
+}
+.theme-dark .gv-app.gv-skin-editorial {
+  --gv-tab-on-line: inset 0 -4px 0 var(--gv-lime);
+  --gv-band-focus: var(--gv-lime);
+  --gv-tab-on-focus: var(--gv-lime);
+}
+
+/* Type does the work: a bare wordmark and bigger titles. */
+.gv-app.gv-skin-editorial .gv-logo .gv-ico { display: none; }
+.gv-app.gv-skin-editorial .gv-logo-text { font-size: var(--gv-fs-32); letter-spacing: 0; line-height: 1; }
+.gv-app.gv-skin-editorial .gv-toolbar-title { font-size: var(--gv-fs-44); line-height: 1; }
+.gv-app.gv-skin-editorial .gv-toolbar-title.is-long,
+.gv-app.gv-skin-editorial .gv-toolbar-title.is-xlong { font-size: var(--gv-fs-32); }
+/* At this size History's title and its count do not fit one line on a 320px phone: the count drops under it. */
+.gv-app.gv-skin-editorial .gv-toolbar.gv-toolbar-history .gv-toolbar-title { flex: 1 0 auto; }
+/* The bigger title keeps its two buttons beside it on a phone (Goals, Running), down to 375px wide. */
+.gv-app.gv-skin-editorial.gv-narrow .gv-toolbar > .gv-toolbar-actions > .gv-btn { padding-left: 8px; padding-right: 8px; letter-spacing: 0.08em; }
+.gv-app.gv-skin-editorial .gv-page > .gv-toolbar-title { margin-top: var(--gv-sp-16); }
+
+/* No boxes: what was a card is open on the page, between hairlines. */
+.gv-app.gv-skin-editorial .gv-card,
+.gv-app.gv-skin-editorial .gv-hero,
+.gv-app.gv-skin-editorial .gv-week,
+.gv-app.gv-skin-editorial .gv-tiles,
+.gv-app.gv-skin-editorial .gv-tile,
+.gv-app.gv-skin-editorial .gv-plan-runrow,
+.gv-app.gv-skin-editorial .gv-setup { background: transparent; border-left: 0; border-right: 0; }
+.gv-app.gv-skin-editorial .gv-card,
+.gv-app.gv-skin-editorial .gv-hero,
+.gv-app.gv-skin-editorial .gv-plan-runrow { padding-left: 0; padding-right: 0; }
+.gv-app.gv-skin-editorial .gv-hero { border-top: 0; }
+/* One hairline between two of them, not each one's own pair. */
+.gv-app.gv-skin-editorial .gv-card { border-bottom: 0; }
+/* The accent bar at a card's left edge needs a box to sit in: here it would touch the words. */
+.gv-app.gv-skin-editorial .gv-goal-card.done,
+.gv-app.gv-skin-editorial .gv-plan-card.active,
+.gv-app.gv-skin-editorial .gv-runday.today,
+.gv-app.gv-skin-editorial .gv-optrow.on { box-shadow: none; }
+.gv-app.gv-skin-editorial .gv-runday.today .gv-runday-day { color: var(--gv-lime-deep); }
+.theme-dark .gv-app.gv-skin-editorial .gv-runday.today .gv-runday-day { color: var(--gv-lime); }
+.gv-app.gv-skin-editorial .gv-card.gv-rem-note { padding-left: var(--gv-sp-12); }
+/* The newest record and a finished run day stay marked: a tinted row, its words clear of the tint's edge. */
+.gv-app.gv-skin-editorial .gv-card.gv-runday.done,
+.gv-app.gv-skin-editorial .gv-card.gv-rec-new { padding-left: var(--gv-sp-12); padding-right: var(--gv-sp-12); background: var(--gv-lime-ghost); }
+.gv-app.gv-skin-editorial .gv-rec-new::after { left: var(--gv-sp-12); }
+
+/* Lists open with a heavy rule. */
+.gv-app.gv-skin-editorial .gv-card-list,
+.gv-app.gv-skin-editorial .gv-goal-grid,
+.gv-app.gv-skin-editorial .gv-session-list,
+.gv-app.gv-skin-editorial .gv-plan-timeline { border-top: 3px solid var(--gv-ink); }
+.gv-app.gv-skin-editorial .gv-plan-roles-label,
+.gv-app.gv-skin-editorial .gv-picker-group { padding-bottom: var(--gv-sp-8); border-bottom: 3px solid var(--gv-ink); }
+.gv-app.gv-skin-editorial .gv-picker-row { margin-top: 0; }
+.gv-app.gv-skin-editorial .gv-card-list { border-bottom: 1px solid var(--gv-line); }
+.gv-app.gv-skin-editorial .gv-card-list > .gv-card:first-child,
+.gv-app.gv-skin-editorial .gv-goal-grid > .gv-card:first-child { border-top: 0; }
+.gv-app.gv-skin-editorial .gv-session-head { padding-left: 0; padding-right: 0; }
+.gv-app.gv-skin-editorial .gv-session-date-num { font-size: var(--gv-fs-32); }
+.gv-app.gv-skin-editorial .gv-set-table { padding-left: 0; padding-right: 0; }
+.gv-app.gv-skin-editorial .gv-exl-ghead { border-top: 3px solid var(--gv-ink); background: var(--gv-bg); }
+@media (hover: hover) {
+  .gv-app.gv-skin-editorial .gv-goal-card:hover,
+  .gv-app.gv-skin-editorial .gv-plan-card:hover,
+  .gv-app.gv-skin-editorial .gv-session-head:hover { box-shadow: none; }
+}
+
+/* A plan's days: a plain numeral on hairlines, no circle and no line between them. */
+.gv-app.gv-skin-editorial .gv-plan-row::before { display: none; }
+.gv-app.gv-skin-editorial .gv-plan-num { border: 0; background: transparent; font-size: var(--gv-fs-32); font-weight: 400; }
+
+/* Secondary buttons are thin outlines. */
+.gv-app.gv-skin-editorial .gv-btn-ghost,
+.gv-app.gv-skin-editorial .gv-btn-danger-ghost,
+.gv-app.gv-skin-editorial .gv-btn-hero-ghost:not(.gv-hero-freestyle),
+.gv-app.gv-skin-editorial .gv-dial-step,
+.gv-app.gv-skin-editorial .gv-wb-pick:not(.on) .gv-wb-mark,
+.gv-app.gv-skin-editorial .gv-icon-btn:not(.gv-icon-btn-on):not(.gv-plan-fav) { background: transparent; border: var(--gv-edge); }
+/* The pixel the outline gave up goes into the padding, so these stay level with a filled button beside them. */
+.gv-app.gv-skin-editorial .gv-btn-ghost,
+.gv-app.gv-skin-editorial .gv-btn-danger-ghost { padding-top: 11px; padding-bottom: 11px; }
+.gv-app.gv-skin-editorial .gv-btn-ghost.gv-btn-small,
+.gv-app.gv-skin-editorial .gv-btn-danger-ghost.gv-btn-small { padding-top: 8px; padding-bottom: 8px; }
+
+/* A search box is a line to write on; its focus recolours the line. */
+.gv-app.gv-skin-editorial .gv-search { padding-left: 0; border: 0; border-bottom: 2px solid var(--gv-ink); background: transparent; }
+.gv-app.gv-skin-editorial .gv-search:focus { border-bottom-color: var(--gv-lime-deep); }
+.theme-dark .gv-app.gv-skin-editorial .gv-search:focus { border-bottom-color: var(--gv-lime); }
+.gv-app.gv-skin-editorial .gv-segmented-btn { border: var(--gv-edge); }
+.gv-app.gv-skin-editorial .gv-segmented-btn:not(.on) { background: transparent; }
+
+/* Today: cover type; the action slab collapses back into the page. The line-height is never under 1: this title wraps, and
+   below that Anton's capitals and the highlighter band ran over the line above (F3). */
+.gv-app.gv-skin-editorial .gv-hero-title { font-size: var(--gv-fs-72); line-height: 1.02; }
 .gv-app.gv-skin-editorial .gv-hero-action {
   margin: 20px 0 0;
   padding: 0 0 22px;
@@ -4181,11 +4429,11 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-app.gv-skin-editorial .gv-day.done { background: var(--gv-lime-hi); }
 .gv-app.gv-skin-editorial .gv-day.done .gv-day-name,
 .gv-app.gv-skin-editorial .gv-day.done .gv-day-dot { color: #141a0e; }
-.gv-app.gv-skin-editorial .gv-day.today { background: var(--gv-surface); box-shadow: inset 0 -5px 0 var(--gv-lime-deep); }
+.gv-app.gv-skin-editorial .gv-day.today { background: transparent; box-shadow: inset 0 -5px 0 var(--gv-lime-deep); }
 .gv-app.gv-skin-editorial .gv-day.today .gv-day-name { color: var(--gv-ink); }
 .gv-app.gv-skin-editorial .gv-day.today .gv-day-dot { color: var(--gv-lime-deep); }
-/* Editorial's today cell is the SURFACE, which is dark in dark mode: lime-deep
-   is 3.5:1 there (volt 2.5). Same flip as the floor skin's twins. */
+/* Editorial's today cell is the bare page, which is dark in dark mode: lime-deep
+   is about 3.5:1 there (volt 2.5). Same flip as the floor skin's twins. */
 .theme-dark .gv-app.gv-skin-editorial .gv-day.today .gv-day-dot { color: var(--gv-lime); }
 
 /* Stats: the numbers ARE the artwork — bigger, no icons. */
@@ -4214,8 +4462,8 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
   color: var(--gv-ink);
   border-bottom: 3px solid var(--gv-ink);
 }
-.gv-app.gv-skin-editorial .gv-logtop .gv-icon-btn { border-color: var(--gv-line-2); color: var(--gv-ink); background: transparent; }
-.gv-app.gv-skin-editorial .gv-logtop .gv-btn-ghost { border-color: var(--gv-line-2); color: var(--gv-ink); background: transparent; }
+.gv-app.gv-skin-editorial .gv-logtop .gv-icon-btn,
+.gv-app.gv-skin-editorial .gv-logtop .gv-btn-ghost { border: var(--gv-edge); color: var(--gv-ink); }
 .gv-app.gv-skin-editorial .gv-logtop-sub { color: var(--gv-ink-dim); }
 .gv-app.gv-skin-editorial .gv-log-clock { color: var(--gv-lime-deep); }
 .theme-dark .gv-app.gv-skin-editorial .gv-log-clock { color: var(--gv-lime); }
@@ -4223,7 +4471,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-app.gv-skin-editorial .gv-log-ex-name { font-size: var(--gv-fs-24); }
 .gv-app.gv-skin-editorial .gv-log-ex-target { color: var(--gv-ink-dim); }
 .gv-app.gv-skin-editorial .gv-log-card.unlogged .gv-log-ex-name { color: var(--gv-ink-dim); }
-.gv-app.gv-skin-editorial .gv-log-ex-head .gv-icon-btn-small { border-color: var(--gv-line-2); color: var(--gv-ink-dim); }
+.gv-app.gv-skin-editorial .gv-log-ex-head .gv-icon-btn-small { color: var(--gv-ink-dim); }
 .gv-app.gv-skin-editorial .gv-log-set {
   border: 0;
   border-bottom: 1px solid var(--gv-line);
@@ -4234,7 +4482,6 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .gv-app.gv-skin-editorial .gv-log-set.done {
   background: var(--gv-lime-ghost);
   color: var(--gv-ink);
-  box-shadow: inset 4px 0 0 var(--gv-lime);
 }
 .gv-app.gv-skin-editorial .gv-log-set.done .gv-set-num { color: var(--gv-lime-deep); }
 /* On the dark ghost fill lime-deep is 3.1:1; the dark-mode rule above this one
@@ -4252,9 +4499,9 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
    (its `border-bottom` shorthand ties and comes later): focus recolours the underline. */
 .gv-app.gv-skin-editorial .gv-set-input:focus { border-bottom-color: var(--gv-lime-deep); }
 .theme-dark .gv-app.gv-skin-editorial .gv-set-input:focus { border-bottom-color: var(--gv-lime); }
-.gv-app.gv-skin-editorial .gv-set-done { width: 44px; height: 44px; border-color: var(--gv-line-2); }
+.gv-app.gv-skin-editorial .gv-set-done { width: 44px; height: 44px; border: var(--gv-edge); background: transparent; color: var(--gv-ink-dim); }
 .gv-app.gv-skin-editorial .gv-log-set.done .gv-set-done { background: var(--gv-lime); border-color: var(--gv-lime); color: var(--gv-ink-fixed); }
-.gv-app.gv-skin-editorial .gv-add-set { border: 2px dashed var(--gv-line-2); color: var(--gv-ink-dim); margin-top: 10px; }
+.gv-app.gv-skin-editorial .gv-add-set { border: 1px dashed var(--gv-ink-dim); color: var(--gv-ink-dim); margin-top: 10px; }
 .gv-app.gv-skin-editorial .gv-btn-finish { letter-spacing: 0.1em; }
 
 /* Progress + PB elements: hairlines and a highlight, never a flood. */
@@ -4346,7 +4593,7 @@ body.is-phone .gv-app .gv-mm-mini .gv-mm-svg { width: 100%; height: 100%; max-he
 .theme-dark .gv-app .gv-rw-quest-togo { color: var(--gv-lime); }
 
 /* Session complete: the XP card and the medal unlocked. */
-.gv-rw-xp { margin: 12px 0 0; padding: 14px 16px; background: var(--gv-surface); border: 1px solid var(--gv-line); text-align: left; }
+.gv-rw-xp { margin: 12px 0 0; padding: var(--gv-rw-xp-pad, 14px 16px); background: var(--gv-rw-xp-bg, var(--gv-surface)); border: 1px solid var(--gv-line); border-width: var(--gv-rw-xp-edges, 1px); text-align: left; }
 .gv-rw-xp-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
 .gv-rw-xp-big { font-family: var(--gv-display); font-size: var(--gv-fs-44); font-weight: 400; line-height: 0.9; color: var(--gv-lime-deep); }
 .theme-dark .gv-app .gv-rw-xp-big { color: var(--gv-lime); }
@@ -7989,8 +8236,7 @@ body.is-mobile .gv-app .gv-day-item-link,
 /* THE LOG'S DAY (page-log.js dateControl): a native date control that reads as part of the small line under the
    title, in that line's colour, with a dashed underline to say it can be tapped and no box. The host styles
    input[type=date] itself, so this carries `.gv-app .gv-logtop input` (0,3,1). color-scheme follows the paper
-   the header is drawn on, so the native picker icon shows: Floor's header is an ink slab (dark in light mode,
-   near-white in dark mode); every other skin draws it on the page's own paper. */
+   the header is drawn on, so the native picker icon shows: Floor's header is a dark block in both themes; every other skin draws it on the page's own paper. */
 .gv-app .gv-logtop input.gv-log-date {
   -webkit-appearance: none;
   appearance: none;
@@ -8017,7 +8263,6 @@ body.is-mobile .gv-app .gv-day-item-link,
   color-scheme: dark;
   cursor: pointer;
 }
-.theme-dark .gv-app .gv-logtop input.gv-log-date { color-scheme: light; }
 .gv-app.gv-skin-editorial .gv-logtop input.gv-log-date,
 .gv-app.gv-skin-apex .gv-logtop input.gv-log-date,
 .gv-app.gv-skin-lockin .gv-logtop input.gv-log-date,
@@ -8808,7 +9053,8 @@ body.is-phone .gv-modal .setting-item-control input[type='text'] { flex: 1 1 100
 .gv-app .gv-plan-row.next .gv-plan-num { border-color: var(--gv-accent-line, var(--gv-lime)); }
 .gv-app .gv-plan-row.rest .gv-plan-num { border-style: dashed; }
 .gv-app .gv-plan-rowmain { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gv-sp-4); }
-.gv-app .gv-plan-rowname { font-family: var(--gv-display); font-size: var(--gv-fs-20); line-height: 1.1; text-transform: uppercase; overflow-wrap: anywhere; }
+/* white-space: the row head is a <button>, which Obsidian sets to nowrap, so a long name ran under "Up next". */
+.gv-app .gv-plan-rowname { font-family: var(--gv-display); font-size: var(--gv-fs-20); line-height: 1.1; text-transform: uppercase; white-space: normal; text-align: left; overflow-wrap: anywhere; }
 .gv-app .gv-plan-rowsub { font-size: var(--gv-fs-15); font-weight: 500; line-height: 1.35; white-space: normal; text-align: left; overflow-wrap: anywhere; color: var(--gv-ink-dim); }
 .gv-app .gv-plan-row.rest .gv-plan-rowname { color: var(--gv-ink-dim); }
 .gv-app .gv-plan-rowend { flex: 0 0 auto; display: flex; align-items: center; gap: var(--gv-sp-8); color: var(--gv-ink-dim); }

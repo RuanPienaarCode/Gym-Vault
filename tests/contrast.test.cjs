@@ -112,7 +112,7 @@ const PROBES = [
   text('.gv-btn primary label', ['button.gv-btn', 'span']),
   text('.gv-btn-ghost label', ['button.gv-btn.gv-btn-ghost', 'span']),
   text('.gv-nav-btn.on label', ['nav.gv-nav', 'button.gv-nav-btn.on', 'span.gv-nav-label']),
-  glyph('.gv-head-btn.on glyph', ['div.gv-head-actions', 'button.gv-head-btn.on', 'span.gv-ico', 'svg']),
+  glyph('.gv-head-btn.on glyph', ['div.gv-head', 'div.gv-head-actions', 'button.gv-head-btn.on', 'span.gv-ico', 'svg']),
   text('.gv-chip.on', ['div.gv-chips', 'button.gv-chip.on']),
   text('.gv-tag', ['span.gv-tag']),
   text('.gv-tag-type', ['span.gv-tag.gv-tag-type']),
@@ -229,7 +229,7 @@ const PROBES = [
   text('.gv-nav-btn (off)', ['nav.gv-nav', 'button.gv-nav-btn', 'span.gv-nav-label']),
   glyph('.gv-icon-btn glyph', ['div.gv-toolbar', 'button.gv-icon-btn', 'span.gv-ico', 'svg']),
   glyph('.gv-icon-btn-on glyph', ['div.gv-rc-controls', 'button.gv-icon-btn.gv-icon-btn-on', 'span.gv-ico', 'svg']),
-  glyph('.gv-head-btn glyph (off)', ['div.gv-head-actions', 'button.gv-head-btn', 'span.gv-ico', 'svg']),
+  glyph('.gv-head-btn glyph (off)', ['div.gv-head', 'div.gv-head-actions', 'button.gv-head-btn', 'span.gv-ico', 'svg']),
   glyph('.gv-timed-play glyph', ['div.gv-timed-controls', 'button.gv-timed-play', 'span.gv-ico', 'svg']),
   /* PAUSED TIMERS: the "Paused" line on each timer, and the hold's Done. The hold's line sits in the
      counter zone: probed here on the idle zone only, because the stage floods are painted by layers this cascade
