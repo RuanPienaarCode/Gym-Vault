@@ -18,7 +18,8 @@
      L8  text on the band under the pointer, and today's row in Running, hold 4.5:1
      L9  the focus outline holds 3:1 inside Floor's dark blocks, and on setup's pinned bar, which is pale
      L10 the log date's picker icon suits the bar it sits on
-     L11 the newest record and a finished run day stay tinted, and read */
+     L11 the newest record and a finished run day stay tinted, and read
+     L12 Editorial's bigger title leaves Goals and Running their buttons on the title's row, down to 375px */
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -210,6 +211,18 @@ check('L11 the newest record and a finished run day keep their tint', () => {
     }
   });
   assert.notStrictEqual(get(cx.appChain(ctx('editorial', 'light'), 'div.gv-card-list', 'div.gv-card.gv-recrow.gv-rec-new'), 'padding', 'padding-left'), '0', 'the bar touches the name');
+});
+check('L12 editorial: the title and its two buttons share a row on a phone', () => {
+  /* Measured in WebKit at 44px: Goals 99 + gap 10 + buttons 251, Running 135 + 10 + 210; a 375px phone has 343. */
+  const c = cx.appChain(ctx('editorial', 'light'), 'div.gv-toolbar', 'div.gv-toolbar-actions', 'button.gv-btn.gv-btn-ghost');
+  const app = c.find(n => n.classes && (n.classes.has ? n.classes.has('gv-app') : n.classes.includes('gv-app')));
+  if (app.classes.add) app.classes.add('gv-narrow'); else app.classes.push('gv-narrow');
+  const side = parseInt(get(c, 'padding-left'), 10), track = parseFloat(get(c, 'letter-spacing'));
+  /* name, width at the base padding and 0.12em tracking, that padding, letters in the two 12px labels */
+  for (const [name, w, pad, letters] of [['Goals', 99 + 10 + 251, 16, 13], ['Running', 135 + 10 + 210, 11, 11]]) {
+    const need = Math.ceil(w - 4 * (pad - side) - letters * 12 * (0.12 - track));
+    assert.ok(need <= 343, `${name} needs ${need}px of 343`);
+  }
 });
 
 if (failed) { console.error(`\n${failed} check(s) failed`); process.exit(1); }
