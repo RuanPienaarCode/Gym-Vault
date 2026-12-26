@@ -28,6 +28,10 @@ const MAX_WRITES = 3;
 const clone = v => JSON.parse(JSON.stringify(v));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+/* Obsidian's loadData() does not throw on a broken data.json: it answers
+   undefined for one, null for a missing one. Neither is a set of settings. */
+const isSettings = v => !!v && typeof v === 'object' && !Array.isArray(v);
+
 /* The promise's own end, or a rejection with `late` when it takes longer than ms. */
 const within = (promise, ms, late) => new Promise((resolve, reject) => {
   const timer = setTimeout(() => reject(late), ms);
@@ -119,6 +123,9 @@ class GymPlugin extends Plugin {
     }
   }
 
+  /* A look back still under way must not write over what a newer copy of the plugin saved. */
+  onunload() { this._unloaded = true; }
+
   hasGymData() {
     const root = normalizePath(this.settings.gymFolder || 'Gym');
     const v = this.app.vault;
@@ -175,6 +182,8 @@ class GymPlugin extends Plugin {
     /* Still being saved as this reading starts: kept even if that save ends first. */
     const saving = this._unsavedKeys();
     const { raw, missed } = await this._readFile();
+    /* Half-synced or gone: keep what this device has. Defaults are for a first run. */
+    if (this.settings && !isSettings(raw)) throw new Error('data.json is missing or broken');
     const stored = Object.assign({}, DEFAULT_SETTINGS, raw);
     /* What data.json held as this device loaded it: saveSettings writes only
        the keys this device changed since, over whatever the file holds now. */
@@ -212,9 +221,9 @@ class GymPlugin extends Plugin {
         for (const k of Object.keys(missed)) if (!same(now[k], first[k]) || !same(raw && raw[k], first[k])) delete missed[k];
         return { raw, missed };
       }
-      if (!first || now !== this._written) continue;
+      if (!first || now !== this._written || !isSettings(raw)) continue;
       const ours = this._unsavedKeys();
-      for (const k of Object.keys(raw || {})) {
+      for (const k of Object.keys(raw)) {
         if (!same(raw[k], first[k]) && same(now[k], first[k]) && ours.indexOf(k) < 0) missed[k] = raw[k];
       }
     }
@@ -239,8 +248,8 @@ class GymPlugin extends Plugin {
      load, so this device's next save wrote its stale copy over the change.
      It goes back through loadSettings so the per-device look is re-applied (a
      Style or Accent chosen for THIS DEVICE still wins here and still stays out
-     of data.json) and _sharedLook now holds what the file holds. A failed read
-     leaves the settings this device has. */
+     of data.json) and _sharedLook now holds what the file holds. A failed read,
+     or a file that is broken or gone, leaves the settings this device has. */
   async onExternalSettingsChange() {
     try { await this.loadSettings(); } catch (e) { console.error('gym-vault external settings', e); return; }
     this.refreshViews();
@@ -288,7 +297,7 @@ class GymPlugin extends Plugin {
         const late = new Error('data.json did not answer');
         try {
           const d = (await within(this._readFile(), READ_WAIT_MS, late)).raw;
-          disk = d && typeof d === 'object' && !Array.isArray(d) ? d : null;
+          disk = isSettings(d) ? d : null;
         } catch (e) {
           /* Not the fallback below: writing blind over a file that is only slow
              would undo what another device changed in it. */
@@ -304,7 +313,7 @@ class GymPlugin extends Plugin {
              the way is not this device's change, and one of ours that did not
              stick still is. */
           if (Object.keys(disk).some(k => !same(disk[k], this._settingsBase[k]))) this._settingsBase = Object.assign({}, this._settingsBase, disk);
-          if (writes >= MAX_WRITES || !hold.keys.length) return;
+          if (writes >= MAX_WRITES || !hold.keys.length || this._unloaded) return;
         }
         /* The snapshot is taken BEFORE the write (a nested value edited during
            the await must not enter the base without reaching disk) and kept

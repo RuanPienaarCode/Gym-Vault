@@ -23,7 +23,7 @@ const START = { gymFolder: 'Gym', weekStart: 'mon', planRepo: 'ours', soundMode:
 
 /* held: every step waits for step(i). Otherwise the disk answers at once. */
 function boot(data, preset) {
-  const disk = { data: clone(data), held: false, ops: [], writes: 0 };
+  const disk = { data: clone(data), held: false, ops: [], writes: 0, bad: null, texts: [] };
   const store = new Map(Object.entries(preset || {}));
   const p = Object.create(GymPlugin.prototype);
   const op = (kind, effect) => new Promise((resolve, reject) => {
@@ -40,8 +40,8 @@ function boot(data, preset) {
       vault: { getFileByPath: () => null, getFolderByPath: () => null },
       workspace: { onLayoutReady() {}, getLeavesOfType: () => [] },
     },
-    loadData: () => op('read', () => { disk.lastRead = clone(disk.data); disk.seen = disk.landed; return clone(disk.data); }),
-    saveData: d => { const text = clone(d); return op('write', () => { disk.writes++; if (disk.landed && !disk.seen) disk.unseen = true; disk.data = text; }); },
+    loadData: () => op('read', () => { disk.lastRead = clone(disk.data); disk.seen = disk.landed; return disk.bad ? disk.bad[0] : clone(disk.data); }),
+    saveData: d => { const text = clone(d); return op('write', () => { if (disk.landed && text.planRepo !== 'theirs') disk.over = true; disk.writes++; if (disk.landed && !disk.seen) disk.unseen = true; disk.data = text; disk.bad = null; disk.texts.push(text); }); },
     refreshViews() {},
   });
   disk.live = () => disk.ops.filter(o => o.steps.length);
@@ -396,6 +396,142 @@ async function walk(run, limit, sample) {
     await disk.drain();
     assert.strictEqual(p.settings.planRepo, 'ours', 'on screen');
     assert.strictEqual(disk.data.planRepo, 'ours', 'in data.json');
+  });
+
+  /* A half-written or missing data.json. Obsidian's loadData does not throw: it
+     answers undefined for broken JSON and null for no file. disk.bad = [answer]. */
+  const RICH = Object.assign({}, START, { gymFolder: 'Iron', playlists: [{ name: 'Run', url: 'u' }], accent: 'blaze', onboarded: true });
+  const intact = (o, where) => { for (const k of ['gymFolder', 'playlists', 'accent', 'soundMode', 'onboarded', 'oldKey']) assert.deepStrictEqual(o[k], RICH[k], `${k} ${where}`); };
+  const BAD = [['undefined (broken JSON)', undefined], ['null (no file)', null], ['an array', ['x']], ['a string', 'x']];
+  const pressed = async () => {
+    const { p, disk } = await start(RICH);
+    disk.held = true;
+    const g = { p, disk, ended: false };
+    p.settings.weekStart = 'sat';
+    p.saveSettings().then(() => { g.ended = true; }, () => { g.ended = true; });
+    await flush();
+    return g;
+  };
+  for (const [name, bad] of BAD) {
+    for (const [route, steps] of [['lands after our write, before the look back', 4], ['is read while our write is still open', 2]]) {
+      await check(`11a a broken file that ${route} is never replaced by defaults (${name})`, async () => {
+        const { p, disk } = await pressed();
+        for (let i = 0; i < steps; i++) await disk.step();
+        disk.bad = [bad];
+        p.onExternalSettingsChange();
+        await flush(); await disk.step(1); await disk.step(1);     // the synced reading ends first
+        await disk.drain();
+        for (const t of disk.texts) intact(t, 'in a write nobody asked for');
+        intact(p.settings, 'on screen');
+        assert.strictEqual(p.settings.weekStart, 'sat');
+        assert.strictEqual(disk.writes, 1);
+      });
+    }
+    await check(`11 the file reads as ${name}, from every step of a save on: nothing is lost, and no write holds defaults`, async () => {
+      const n = await walk(async () => {
+        const { p, disk } = await pressed();
+        const breaks = () => { disk.bad = [bad]; p.onExternalSettingsChange(); };
+        return { disk, actions: [breaks], finish: async () => {
+          for (const t of disk.texts) { intact(t, 'in a write nobody asked for'); assert.strictEqual(t.weekStart, 'sat'); }
+          intact(p.settings, 'on screen');
+          assert.strictEqual(p.settings.weekStart, 'sat', 'the setting being saved');
+          assert.ok(!('0' in p.settings), 'the reading was taken in as settings');
+          disk.held = false;
+          p.settings.openOnStartup = true;
+          await p.saveSettings(); await flush();
+          intact(disk.data, 'in data.json after the next save');
+          assert.strictEqual(disk.data.weekStart, 'sat');
+          assert.strictEqual(disk.data.planRepo, 'ours');
+          assert.strictEqual(disk.data.openOnStartup, true);
+        } };
+      }, 20000);
+      assert.ok(n > 10, `only ${n} orders`);
+    });
+
+    await check(`12 ... and when a whole file arrives later it is taken in (${name})`, async () => {
+      let strict = 0;
+      await walk(async () => {
+        const g = await pressed();
+        const { p, disk } = g;
+        let reading = 0;
+        const notice = () => { reading++; p.onExternalSettingsChange().then(() => { reading--; }); };
+        const breaks = () => { disk.bad = [bad]; notice(); };
+        const heals = () => {
+          g.late = g.ended && !reading;
+          g.two = reading > 0;
+          g.either = g.ended && g.two;
+          disk.bad = null; disk.data = Object.assign({}, RICH, { planRepo: 'theirs', newKey: { a: 1 } });
+          disk.landed = true; disk.seen = false;
+          notice();
+        };
+        return { disk, actions: [breaks, heals], finish: async () => {
+          for (const k of ['weekStart', 'planRepo']) assert.strictEqual(p.settings[k], disk.data[k], `${k}: the screen and data.json disagree`);
+          for (const [o, where] of [[p.settings, 'on screen'], [disk.data, 'in data.json']]) {
+            intact(o, where);
+            /* The broken file was still being read when the save ended: that
+               sync landed on the save, so the pick may stay. */
+            if (!g.either) assert.strictEqual(o.weekStart, g.late ? 'mon' : 'sat', `weekStart ${where}`);
+            /* KNOWN GAP, with whole files too: our write lands on the good file
+               while two notices are being read at once. */
+            if (disk.unseen || (g.two && disk.over)) continue;
+            strict++;
+            assert.strictEqual(o.planRepo, 'theirs', `planRepo ${where}`);
+            assert.deepStrictEqual(o.newKey, { a: 1 }, `newKey ${where}`);
+          }
+        } };
+      }, Infinity, Number(process.env.GYM_RACE_ORDERS) || 600);
+      assert.ok(strict > 200, `only ${strict} strict readings`);
+    });
+
+    await check(`13 ... and with no save open: this device keeps its settings, and its next save writes them (${name})`, async () => {
+      const { p, disk } = await start(RICH);
+      const error = console.error;
+      console.error = () => {};
+      try { disk.bad = [bad]; await p.onExternalSettingsChange(); await flush(); } finally { console.error = error; }
+      assert.strictEqual(disk.writes, 0, 'wrote with nothing pressed');
+      intact(p.settings, 'on screen');
+      p.settings.weekStart = 'sat';
+      await p.saveSettings(); await flush();
+      intact(disk.data, 'in data.json');
+      assert.strictEqual(disk.data.weekStart, 'sat');
+      assert.strictEqual(disk.data.planRepo, 'ours');
+    });
+  }
+
+  await check('14 a first run with no file starts on the defaults and can save', async () => {
+    const { p, disk } = boot(null);
+    disk.bad = [null];
+    await p.loadSettings();
+    assert.strictEqual(p.settings.gymFolder, 'Gym');
+    p.settings.weekStart = 'sat';
+    await p.saveSettings();
+    assert.strictEqual(disk.data.weekStart, 'sat');
+    assert.strictEqual(disk.data.gymFolder, 'Gym');
+  });
+
+  await check('15 once the plugin is unloaded, a slow look back writes nothing more', async () => {
+    const { p, disk } = await start();
+    disk.held = true;
+    p.settings.weekStart = 'sat';
+    p.saveSettings();
+    await flush();
+    for (let i = 0; i < 4; i++) await disk.step();                 // written; the look back is waiting
+    if (p.onunload) p.onunload();
+    disk.data = Object.assign({}, disk.data, { weekStart: 'sun' });   // picked in the plugin's new copy
+    await disk.drain();
+    assert.strictEqual(disk.data.weekStart, 'sun');
+    assert.strictEqual(disk.writes, 1);
+  });
+
+  await check('16 a change made just before the plugin is unloaded is still written', async () => {
+    const { p, disk } = await start();
+    disk.held = true;
+    p.settings.weekStart = 'sat';
+    p.saveSettings();
+    await flush();
+    if (p.onunload) p.onunload();
+    await disk.drain();
+    assert.strictEqual(disk.data.weekStart, 'sat');
   });
 
   /* Every way a setting is written: each control of the real settings tab, a
