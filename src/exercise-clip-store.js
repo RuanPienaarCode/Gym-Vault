@@ -10,7 +10,7 @@
 
 const { requestUrl, normalizePath } = require('obsidian');
 const { existingAtIn, ensureFolderAt, markOwnWrite, isImageResponse } = require('./data');
-const { clipFor, sheetFor, CLIPS_VERSION } = require('./exercise-clips');
+const { clipFor, sheetFor } = require('./exercise-clips');
 
 const FOLDER = 'Exercise clips';
 /* A failed download is not asked for again on every logged set: each one redraws the page. */
@@ -19,7 +19,7 @@ const failedAt = new Map();   // vault path -> when
 const inFlight = new Map();   // vault path -> the one download running
 
 const attachments = plugin => `${normalizePath((plugin.settings || {}).gymFolder || 'Gym')}/Attachments`;
-const sheetName = sheet => sheet.file.replace(/\.webp$/, `.${CLIPS_VERSION}.webp`);
+const sheetName = sheet => sheet.file.replace(/\.webp$/, `.${sheet.version}.webp`);
 const sheetPath = (plugin, sheet) => `${attachments(plugin)}/${FOLDER}/${sheetName(sheet)}`;
 
 /* The stored sheet's file, or null when it is missing or not whole. */

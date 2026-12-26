@@ -12,9 +12,9 @@ const check = (name, fn) => { try { fn(); console.log('  ok   ' + name); } catch
 const ex = (name, image) => ({ name, fm: image === undefined ? {} : { image }, file: { path: `Gym/Exercises/${name}.md` } });
 const FED = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 
-check('R1 thirteen exercises, each with four sheets and a still frame inside the sheet', () => {
+check('R1 twenty-five exercises, each with four sheets and a still frame inside the sheet', () => {
   const keys = Object.keys(C.CLIPS);
-  assert.strictEqual(keys.length, 13);
+  assert.strictEqual(keys.length, 25);
   for (const k of keys) {
     const c = C.CLIPS[k];
     assert.deepStrictEqual(Object.keys(c.bytes).sort(), ['female-dark', 'female-light', 'male-dark', 'male-light'], k);
@@ -49,7 +49,7 @@ check('R5 a clip is found by the exercise name, whatever its case, spacing or ap
   assert.strictEqual(C.clipNamed('  dead   bug ').key, 'deadbug');
   assert.strictEqual(C.clipNamed("Farmer's Carry").key, 'farmer');
   assert.strictEqual(C.clipNamed('Farmer\u2019s Carry').key, 'farmer');
-  for (const n of ['Goblet Squat', 'Push-ups', 'Pull-ups', 'Plank', '', null, 'constructor', '__proto__']) assert.strictEqual(C.clipNamed(n), null, String(n));
+  for (const n of ['Bodyweight Squat', 'Push-ups', 'Pull-ups', 'Wall Sit', '', null, 'constructor', '__proto__']) assert.strictEqual(C.clipNamed(n), null, String(n));
 });
 
 check('R6 body from the setting (unset means male), theme as asked: the sheet, its address and its size', () => {
@@ -59,7 +59,7 @@ check('R6 body from the setting (unset means male), theme as asked: the sheet, i
   assert.strictEqual(C.sheetFor(c, { exerciseBody: 'female' }, 'light').file, 'deadbug-female-light.webp');
   assert.strictEqual(C.sheetFor(c, { exerciseBody: 'nonsense' }, 'dark').file, 'deadbug-male-dark.webp');
   const s = C.sheetFor(c, { exerciseBody: 'female' }, 'dark');
-  assert.strictEqual(s.url, `${C.CLIPS_BASE}/deadbug-female-dark.webp`);
+  assert.strictEqual(s.url, `${C.CLIPS_BASE}/v1/deadbug-female-dark.webp`);
   assert.strictEqual(s.bytes, c.bytes['female-dark']);
   assert.ok(/^https:\/\//.test(C.CLIPS_BASE), 'https only');
 });
@@ -70,7 +70,7 @@ check('R6b the larger sheet: dark, in the body in use, its own file and size; no
   try {
     assert.strictEqual(C.largeSheetFor(c, {}), null);
     C.LARGE.farmer = { w: 434, h: 1028, bytes: { male: 2000, female: 2002 } };
-    assert.deepStrictEqual(C.largeSheetFor(c, { exerciseBody: 'female' }), { file: 'farmer-female-dark-large.webp', url: `${C.CLIPS_BASE}/farmer-female-dark-large.webp`, bytes: 2002, w: 434, h: 1028, width: 1736, height: 3084 });
+    assert.deepStrictEqual(C.largeSheetFor(c, { exerciseBody: 'female' }), { file: 'farmer-female-dark-large.webp', version: 'v1', url: `${C.CLIPS_BASE}/v1/farmer-female-dark-large.webp`, bytes: 2002, w: 434, h: 1028, width: 1736, height: 3084 });
     assert.strictEqual(C.largeSheetFor(c, {}).bytes, 2000);
   } finally { if (was) C.LARGE.farmer = was; else delete C.LARGE.farmer; }
 });

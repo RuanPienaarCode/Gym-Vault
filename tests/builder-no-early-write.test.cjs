@@ -199,8 +199,7 @@ check('N8 the list builds a row\'s picture only when its slot nears the screen',
     const imgs = () => S.flat(s.m.contentEl).filter(n => n.tag === 'img');
     assert.strictEqual(imgs().length, 0, 'no picture is built when the list is drawn');
     assert.ok(watched.length >= 5, 'every slot is watched instead');
-    const io = watched[0].io;
-    io.cb(watched.map(w => ({ target: w.n, isIntersecting: true })));
+    for (const w of [...watched]) w.io.cb([{ target: w.n, isIntersecting: true }]);   // each by the observer that watches it: the plan card behind the builder has its own
     assert.ok(imgs().length > 0, 'the observer builds the picture of a slot that came near');
     assert.ok(imgs().every(i => /ring-row/.test(i.attrs.src)), 'only the exercise that has a picture gets one');
   } finally { delete global.IntersectionObserver; }

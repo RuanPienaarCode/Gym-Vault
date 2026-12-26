@@ -76,8 +76,8 @@ check('N3 a folder that is not right is refused, and nothing is written', () => 
     timing: [f => { f.list.calf.stepMs += 5; f.save(); }, /calf.*stepMs/],
     halfLarge: [f => fs.unlinkSync(path.join(f.dir, 'deadlift-male-dark-large.webp')), /deadlift-male-dark-large/],
     wrongLarge: [f => { for (const b of ['male', 'female']) fs.writeFileSync(path.join(f.dir, `deadlift-${b}-dark-large.webp`), webp(400, 300, 2000, 'VP8X')); }, /deadlift.*large/],
-    newClip: [f => { f.list.plank = f.list.calf; f.save(); }, /plank/],
-    strayLarge: [f => fs.writeFileSync(path.join(f.dir, 'plank-male-dark-large.webp'), webp(400, 300, 2000, 'VP8X')), /plank/],
+    newClip: [f => { f.list.burpee = f.list.calf; f.save(); }, /burpee: in clips/],
+    strayLarge: [f => fs.writeFileSync(path.join(f.dir, 'burpee-male-dark-large.webp'), webp(400, 300, 2000, 'VP8X')), /burpee/],
   };
   for (const [k, [spoil, says]] of Object.entries(cases)) {
     const f = folder(k); spoil(f);

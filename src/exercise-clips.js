@@ -14,17 +14,18 @@ const { USUAL, LARGE } = require('./exercise-clip-sizes');
 const { urlKey } = require('./url-key');
 const { motionFor, visualPrefs } = require('./motion-library');
 
-/* Where the sheets are downloaded from: one folder holding <key>-<body>-<theme>.webp and the larger
-   <key>-<body>-dark-large.webp. A changed clip gets a NEW address (a new tag) and a new CLIPS_VERSION, never a changed file
-   at the old one: stored copies are found again by version and size. */
-const CLIPS_BASE = 'https://raw.githubusercontent.com/RuanPienaarCode/gym-vault-clips/v1';
-const CLIPS_VERSION = 'v1';
+/* Where the sheets are downloaded from: one folder per version (a tag), holding <key>-<body>-<theme>.webp and the larger
+   <key>-<body>-dark-large.webp. A published file never changes. A new or changed clip comes out under a NEW tag and only its
+   own `version` below moves: that is in its address and in the name it is stored under, so every other clip keeps both, and
+   nobody downloads it again. */
+const CLIPS_BASE = 'https://raw.githubusercontent.com/RuanPienaarCode/gym-vault-clips';
 
 const COLS = 4, ROWS = 3, FRAMES = COLS * ROWS;
 const FED = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 
 /* still: the frame shown when nothing may move. stock: the pictures the starter notes and the plan library give this
-   exercise, as [url, bytes] - see isStock. Each also gets its key and its measured w, h and bytes (exercise-clip-sizes.js). */
+   exercise, as [url, bytes] - see isStock. also: a second name for the same movement. version: v1 when not given. Each also
+   gets its key and its measured w, h and bytes (exercise-clip-sizes.js). */
 const CLIPS = {
   deadlift: { name: 'Kettlebell Deadlift', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
     stock: [['https://wger.de/media/exercise-images/1003/772d6e47-3865-4944-9255-7435d0b06782.png', 197184]] },
@@ -52,11 +53,36 @@ const CLIPS = {
     stock: [['https://wger.de/media/exercise-images/957/0fd94587-6021-4763-856e-7227f5fcba2a.png', 77955]] },
   farmer: { name: "Farmer's Carry", play: 'loop', stepMs: 110, dwellMs: 0, still: 0,
     stock: [[FED + 'Farmers_Walk/0.jpg', 54501], [FED + 'Farmers_Walk/1.jpg', 51227]] },
+  rdl: { version: 'v2', name: 'Romanian Deadlift', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'Romanian_Deadlift/0.jpg', 59859], [FED + 'Romanian_Deadlift/1.jpg', 57367]] },
+  row: { version: 'v2', name: 'One-arm Dumbbell Row', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'One-Arm_Dumbbell_Row/0.jpg', 70752], [FED + 'One-Arm_Dumbbell_Row/1.jpg', 71407]] },
+  press: { version: 'v2', name: 'Standing Dumbbell Press', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'Standing_Dumbbell_Press/0.jpg', 51603], [FED + 'Standing_Dumbbell_Press/1.jpg', 52825]] },
+  curl: { version: 'v2', name: 'Dumbbell Curl', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'Dumbbell_Bicep_Curl/0.jpg', 57223], [FED + 'Dumbbell_Bicep_Curl/1.jpg', 58066]] },
+  latraise: { version: 'v2', name: 'Lateral Raise', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'Side_Lateral_Raise/0.jpg', 57101], [FED + 'Side_Lateral_Raise/1.jpg', 56355]] },
+  plank: { version: 'v2', name: 'Plank', play: 'there-and-back', stepMs: 105, dwellMs: 2500, still: 11,
+    stock: [[FED + 'Plank/0.jpg', 43296], [FED + 'Plank/1.jpg', 43135]] },
+  bulgarian: { version: 'v2', name: 'Bulgarian Split Squat', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'Split_Squat_with_Dumbbells/0.jpg', 136429], [FED + 'Split_Squat_with_Dumbbells/1.jpg', 143547]] },
+  chinup: { version: 'v2', name: 'Chin-ups', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'Chin-Up/0.jpg', 45846], [FED + 'Chin-Up/1.jpg', 45627]] },
+  ohtri: { version: 'v2', name: 'Overhead Triceps Extension', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'Seated_Triceps_Press/0.jpg', 59013], [FED + 'Seated_Triceps_Press/1.jpg', 60767]] },
+  /* bench dips: hands on a box behind you. Straight-bar Dips is another movement and has no clip. */
+  dips: { version: 'v2', name: 'Tricep Dips', also: ['Bench Dips'], play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'Bench_Dips/0.jpg', 58381], [FED + 'Bench_Dips/1.jpg', 58433]] },
+  gobletsquat: { version: 'v2', name: 'Goblet Squat', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11,
+    stock: [[FED + 'Goblet_Squat/0.jpg', 34299], [FED + 'Goblet_Squat/1.jpg', 34362]] },
+  floorpress: { version: 'v2', name: 'Dumbbell Floor Press', play: 'there-and-back', stepMs: 105, dwellMs: 600, still: 0,
+    stock: [[FED + 'Dumbbell_Floor_Press/0.jpg', 44549], [FED + 'Dumbbell_Floor_Press/1.jpg', 45309]] },
 };
-for (const key of Object.keys(CLIPS)) Object.assign(CLIPS[key], USUAL[key], { key });
+for (const key of Object.keys(CLIPS)) Object.assign(CLIPS[key], USUAL[key], { key, version: CLIPS[key].version || 'v1' });
 
 const normName = s => String(s === null || s === undefined ? '' : s).replace(/[\u2018\u2019]/g, "'").trim().toLowerCase().replace(/\s+/g, ' ');
-const BY_NAME = new Map(Object.values(CLIPS).map(c => [normName(c.name), c]));
+const BY_NAME = new Map(Object.values(CLIPS).flatMap(c => [c.name].concat(c.also || []).map(n => [normName(n), c])));
 const clipNamed = name => BY_NAME.get(normName(name)) || null;
 
 /* The frames in playing order. there-and-back runs up to the last frame and back to frame 1 (0 is where it starts again). */
@@ -74,14 +100,14 @@ const cell = ({ w, h }, frame) => [(frame % COLS) * w, Math.floor(frame / COLS) 
 /* The one sheet to play. The body is Settings -> "Muscle map body", read by the same rule the muscle map uses. */
 function sheetFor(clip, settings, theme) {
   const variant = `${visualPrefs(settings).body}-${theme === 'dark' ? 'dark' : 'light'}`;
-  return sheet(`${clip.key}-${variant}.webp`, clip, clip.bytes[variant]);
+  return sheet(clip, `${clip.key}-${variant}.webp`, clip, clip.bytes[variant]);
 }
-const sheet = (file, { w, h }, bytes) => ({ file, url: `${CLIPS_BASE}/${file}`, bytes, w, h, width: w * COLS, height: h * ROWS });
+const sheet = ({ version }, file, { w, h }, bytes) => ({ file, version, url: `${CLIPS_BASE}/${version}/${file}`, bytes, w, h, width: w * COLS, height: h * ROWS });
 
 /* The larger sheet for full screen: the same frames at 1.5 times the size, always dark. null when this clip has none. */
 function largeSheetFor(clip, settings) {
   const large = LARGE[clip.key], body = visualPrefs(settings).body;
-  return large ? sheet(`${clip.key}-${body}-dark-large.webp`, large, large.bytes[body]) : null;
+  return large ? sheet(clip, `${clip.key}-${body}-dark-large.webp`, large, large.bytes[body]) : null;
 }
 
 /* Is this `image:` value a picture the APP gave the exercise, not one the user chose? Either a link to a starter host (the rule
@@ -108,4 +134,4 @@ function clipFor(ex, sizeOf) {
   return list.every(v => isStock(clip, v, sizeOf)) ? clip : null;
 }
 
-module.exports = { CLIPS, LARGE, CLIPS_BASE, CLIPS_VERSION, FRAMES, clipNamed, clipFor, sequence, holdMs, cell, sheetFor, largeSheetFor };
+module.exports = { CLIPS, LARGE, CLIPS_BASE, FRAMES, clipNamed, clipFor, sequence, holdMs, cell, sheetFor, largeSheetFor };

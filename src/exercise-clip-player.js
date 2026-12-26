@@ -1,7 +1,7 @@
 'use strict';
 /* PLAYING ONE CLIP (exercise-clips.js has the frames and their timing; exercise-clip-store.js gets the sheet).
 
-   A canvas the size of ONE frame, drawn from a sheet that is never in the page. A whole sheet is 6 to 16 MB once decoded, so
+   A canvas the size of ONE frame, drawn from a sheet that is never in the page. A whole sheet is 5 to 21 MB once decoded, so
    it is held only while something is being drawn from it: a still picture, a card scrolled away, a hidden window and the
    card under the full-screen viewer all let theirs go, and the canvas keeps the last frame. Two views of one sheet share it.
 
@@ -10,7 +10,7 @@
    for the next view. The time already waited is on the caller's clock, so a page rebuilt meanwhile does not start it again;
    away for longer than REDRAW_MS is a new visit, with the full time.
 
-   FULL SCREEN also has a larger sheet for some clips (LARGE, 18 to 27 MB decoded). The usual one plays first; the larger is
+   FULL SCREEN also has a larger sheet for some clips (LARGE, 16 to 47 MB decoded). The usual one plays first; the larger is
    downloaded meanwhile, and once decoded takes over between two ticks: same canvas, frame and beat, only sharper. The usual
    one is let go in that same step. If the larger cannot be had, the usual one just plays on.
 

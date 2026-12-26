@@ -107,7 +107,7 @@ const check = async (name, fn) => {
   await check('K6 offline download: one body, both themes, only the exercises that show a clip', async () => {
     const p = plugin({ exerciseBody: 'female' });
     const was = C.LARGE.farmer; C.LARGE.farmer = { w: 434, h: 1028, bytes: { male: 2000, female: 2002 } };   // never the large ones
-    const list = [{ name: 'Dead Bug', fm: {} }, { name: 'Side Plank', fm: { image: 'Photos/mine.jpg' } }, { name: 'Plank', fm: {} }, { name: "Farmer's Carry", fm: {} }];
+    const list = [{ name: 'Dead Bug', fm: {} }, { name: 'Side Plank', fm: { image: 'Photos/mine.jpg' } }, { name: 'Wall Sit', fm: {} }, { name: "Farmer's Carry", fm: {} }];
     const r = await S.downloadClips(p, list);
     assert.deepStrictEqual(asked.map(u => u.split('/').pop()).sort(), ['deadbug-female-dark.webp', 'deadbug-female-light.webp', 'farmer-female-dark.webp', 'farmer-female-light.webp']);
     assert.deepStrictEqual(r, { saved: 4, failed: 0 });
