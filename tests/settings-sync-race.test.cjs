@@ -620,20 +620,21 @@ async function walk(run, limit, sample) {
     assert.strictEqual(disk.writes, 1);
   });
 
-  await check('21 a sync whose reading never answers holds up one save, once', () => stuckAt(4, async g => {
+  await check('21 a sync whose reading never answers holds up no save', () => stuckAt(4, async g => {
     await g.finish(); await flush();
     const read = g.p.loadData;
     g.p.loadData = () => new Promise(() => {});
     g.p.onExternalSettingsChange();
     g.p.loadData = read;
-    const save = async v => { let end = 'waiting'; g.p.settings.weekStart = v; g.p.saveSettings().then(() => { end = 'saved'; }); await flush(); return () => end; };
-    const one = await save('sun');
-    assert.strictEqual(g.disk.data.weekStart, 'sun', 'the write itself waited');
+    for (const v of ['sun', 'mon']) {
+      let end = 'waiting';
+      g.p.settings.weekStart = v;
+      g.p.saveSettings().then(() => { end = 'saved'; });
+      await flush();
+      assert.strictEqual(end, 'saved', v);
+      assert.strictEqual(g.disk.data.weekStart, v);
+    }
     await g.expire();
-    assert.strictEqual(one(), 'saved');
-    const two = await save('mon');
-    assert.strictEqual(two(), 'saved', 'the next save waited as well');
-    assert.strictEqual(g.disk.data.weekStart, 'mon');
   }));
 
   /* Every way a setting is written: each control of the real settings tab, a

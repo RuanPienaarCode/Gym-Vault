@@ -310,16 +310,12 @@ class GymPlugin extends Plugin {
      hold changes in the same step as each look, so no sync falls between. */
   async _writeSettings(hold, landed) {
     try {
+      let waited = false;
       for (let writes = 0; ; writes++) {
         let disk = null, from = this._reads || 0;
         const late = new Error('data.json did not answer');
         try {
-          let d;
-          do {
-            /* A second write must not carry what a sync still being read is about to replace. */
-            while (writes && (this._syncing || []).length) await Promise.all(this._syncing);
-            d = await within(this._readFile(), READ_WAIT_MS, late);
-          } while (writes && (this._syncing || []).length);
+          const d = await within(this._readFile(), READ_WAIT_MS, late);
           if (isSettings(d.raw)) disk = d.raw;
           from = d.at;
         } catch (e) {
@@ -345,6 +341,13 @@ class GymPlugin extends Plugin {
           if (Object.keys(disk).some(k => !same(disk[k], this._settingsBase[k]))) this._settingsBase = Object.assign({}, this._settingsBase, disk);
           /* Nothing to put in: every write can land on a sync nobody has read yet. */
           if (!undone.length || writes >= MAX_WRITES) return;
+          /* A second write must not carry what a sync still being read is about
+             to replace: let that end, and look once more. */
+          if (writes && !waited && (this._syncing || []).length) {
+            await Promise.all(this._syncing);
+            waited = true; writes--;
+            continue;
+          }
         }
         /* The snapshot is taken BEFORE the write (a nested value edited during
            the await must not enter the base without reaching disk) and kept
@@ -359,6 +362,7 @@ class GymPlugin extends Plugin {
         }
         this._settingsBase = JSON.parse(written);
         this._written = { file: this._settingsBase, from };
+        waited = false;
       }
     } finally { this._unsaved = this._unsaved.filter(x => x !== hold); }
   }
