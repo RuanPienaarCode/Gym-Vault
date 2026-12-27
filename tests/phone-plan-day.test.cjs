@@ -2,14 +2,14 @@
 /* One plan's page on a phone in Apex: an opened day has room, says what it is, and is started before its exercises are
    read (design/12-roomy-screens.html's pieces). The real controller and page. */
 const assert = require('node:assert/strict');
-const { test } = require('node:test');
+const { test, mock } = require('node:test');
 const H = require('./live-session-harness');
 const { parsePlanBody, serializePlanBody } = require('../src/plan-parse');
 const { addDays, todayISO, weekdayKey, fmtShort } = require('../src/dates');
 const { WEEKDAY_LABELS } = require('../src/constants');
 
 const today = weekdayKey(todayISO()), next = weekdayKey(addDays(todayISO(), 1));
-const BODY = `## Before the run (any)
+const bodyWith = lift => `## Before the run (any)
 
 Ten easy minutes. Short holds only.
 
@@ -18,7 +18,7 @@ Ten easy minutes. Short holds only.
 - Glute Bridge | 1 x 10
 - Not In The Library | 3 x 5 (60kg)
 
-## Lift (${next})
+## Lift (${lift})
 
 - Glute Bridge | 3 x 8
 
@@ -28,6 +28,18 @@ Walk, stretch, sleep.
 
 ## Nothing yet (any)
 `;
+const BODY = bodyWith(next);
+/* Lift is tomorrow, on each day of one week (Monday 21 to Sunday 27 December 2026). On the Sunday "tomorrow" is in the
+   next week, so this week's Lift was missed and the any-day session is next (plan-week-timeline.test.cjs, "mixed"). */
+async function eachDay(fn) {
+  for (let d = 21; d <= 27; d++) {
+    mock.timers.enable({ apis: ['Date'], now: new Date(2026, 11, d, 12) });
+    try {
+      const lift = weekdayKey(addDays(todayISO(), 1));
+      await fn({ body: bodyWith(lift), lift, sunday: weekdayKey(todayISO()) === 'sun', on: todayISO() });
+    } finally { mock.timers.reset(); }
+  }
+}
 const ex = (name, fm) => ({ name, body: '', fm: { unit: 'reps', type: 'strength', equipment: 'bodyweight', ...fm }, file: { path: `Gym/Exercises/${name}.md` } });
 const EXERCISES = [ex('Recovery Walk', { equipment: 'outdoors' }), ex('Prone Press-up'), ex('Glute Bridge', { equipment: 'bench' })];
 const mk = (body, fm) => ({ name: 'Run days', fm: fm || { active: 'true' }, file: { path: 'Gym/Plans/Run days.md' }, model: parsePlanBody(body || BODY) });
@@ -109,10 +121,13 @@ test('with "Start opens the log" the second button is Guided', async () => {
 });
 
 test('a closed day says when and how much in plain words, and which is next', async () => {
-  const { heads } = await open();
-  assert.deepEqual(heads().map(h => h.querySelector('.gv-plan-rowsub').textContent),
-    [`Up next, ${WEEKDAY_LABELS[next]}, 1 exercise`, 'Any day, 4 exercises', 'Any day, rest', 'Any day, no exercises yet']);
-  assert.deepEqual(heads().map(h => h.querySelector('.gv-plan-num').textContent), ['1', '2', '', '3']);
+  await eachDay(async ({ body, lift, sunday, on }) => {
+    const { heads } = await open({ body });
+    const first = `${WEEKDAY_LABELS[lift]}, 1 exercise`, second = 'Any day, 4 exercises';
+    assert.deepEqual(heads().map(h => h.querySelector('.gv-plan-rowsub').textContent),
+      [...(sunday ? [first, `Up next, ${second}`] : [`Up next, ${first}`, second]), 'Any day, rest', 'Any day, no exercises yet'], on);
+    assert.deepEqual(heads().map(h => h.querySelector('.gv-plan-num').textContent), ['1', '2', '', '3'], on);
+  });
 });
 
 test('a done day says when and how long', async () => {
@@ -133,14 +148,16 @@ test('a rest day and an empty day: a quieter Start, no empty list, the add actio
 });
 
 test('one filled Start on the screen: the bar steps back while a day is open', async () => {
-  const { page, at, panel } = await open({ day: 'Before the run' });
-  const root = page.querySelector('.gv-plan-page');
-  assert.ok(panel && root.matches('.has-open'));
-  assert.equal(byLabel(page.querySelector('.gv-plan-bar'), 'Start Lift').length, 1, 'the bar and its Start stay');
-  H.click(at('Before the run'));
-  assert.ok(!root.matches('.has-open'));
-  H.click(at('Rest day'));
-  assert.ok(!root.matches('.has-open'), 'a rest day has no filled Start, so the bar keeps its own');
+  await eachDay(async ({ body, sunday, on }) => {
+    const { page, at, panel } = await open({ body, day: 'Before the run' });
+    const root = page.querySelector('.gv-plan-page');
+    assert.ok(panel && root.matches('.has-open'));
+    assert.equal(byLabel(page.querySelector('.gv-plan-bar'), `Start ${sunday ? 'Before the run' : 'Lift'}`).length, 1, `the bar and its Start stay, ${on}`);
+    H.click(at('Before the run'));
+    assert.ok(!root.matches('.has-open'));
+    H.click(at('Rest day'));
+    assert.ok(!root.matches('.has-open'), 'a rest day has no filled Start, so the bar keeps its own');
+  });
 });
 
 test('the page keeps every control it had, reading and editing', async () => {
