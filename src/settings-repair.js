@@ -22,7 +22,7 @@ const question = (facts, again) => [
   'Your gym notes are not touched.',
   'Kept: a copy of the old file, and what you changed in settings while it could not be read.',
   'Starts fresh: all other settings, such as the style, sounds and playlists, on your other devices too.',
-  'Does another device still show your own settings? Then press Cancel and change one setting there first, such as the day the week starts. No repair is needed then.',
+  'Does another device still show your own settings? Then press Cancel, change one setting there, such as the day the week starts, and give it a few minutes to arrive here. No repair is needed then.',
   folderLine(facts),
 ].filter(Boolean);
 

@@ -49,7 +49,7 @@ const press = b => { const n = H.byText(H.page(b.ctx), 'Repair settings') || lin
     const b = await boot({ repairSettings: async () => { runs++; return { end: 'done', copy: 'x.json' }; } });
     const q = press(b), said = q.message.join('\n');
     assert.strictEqual(q.title, 'Repair your settings?');
-    assert.ok(/Your gym notes are not touched\./.test(said) && /Kept: a copy of the old file/.test(said) && /Starts fresh: all other settings/.test(said) && /your other devices too/.test(said) && /change one setting there first, such as the day the week starts/.test(said) && !/damaged|broken/i.test(said), said);
+    assert.ok(/Your gym notes are not touched\./.test(said) && /Kept: a copy of the old file/.test(said) && /Starts fresh: all other settings/.test(said) && /your other devices too/.test(said) && said.includes('Does another device still show your own settings? Then press Cancel, change one setting there, such as the day the week starts, and give it a few minutes to arrive here. No repair is needed then.') && !/damaged|broken/i.test(said), said);
     assert.ok(!/gym folder/i.test(said), 'the gym is here, so its folder is no question');
     assert.strictEqual(runs, 0);
     await q.onConfirm();
