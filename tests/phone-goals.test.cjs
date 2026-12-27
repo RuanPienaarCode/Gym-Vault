@@ -9,7 +9,7 @@ const { addDays, todayISO, fmtShort } = require('../src/dates');
 const goal = (name, fm) => ({ name, fm: { metric: 'exercise-reps', direction: 'increase', ...fm }, file: { path: `Gym/Goals/${name}.md`, stat: { ctime: 0 } } });
 const GOALS = [
   goal('10 push-ups', { exercise: 'Push-ups', target: 10 }),
-  goal('20 push-ups challenge', { exercise: 'Push-ups', target: 20, challenge: 'weekly', started: addDays(todayISO(), -15) }),
+  goal('20 push-ups challenge', { exercise: 'Push-ups', target: 20, challenge: 'weekly', started: addDays(todayISO(), -14) }),
   goal('Squat 80', { metric: 'exercise-weight', exercise: 'Goblet Squat', target: 80 }),
   goal('Typo', { exercise: 'Pusj-ups', target: 5, deadline: addDays(todayISO(), 12) }),
   goal('Four a week', { metric: 'workouts-per-week', target: 4 }),
