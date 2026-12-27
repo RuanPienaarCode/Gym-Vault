@@ -32,9 +32,9 @@ const LOOK_MS = 2000, LOOK_MAX_MS = 60000;
 /* The key in data.json that says whose picks it holds (_startCold), and how many devices it remembers. */
 const STAMP = 'pickedBy', STAMPS = 20;
 /* A data.json that cannot be read is called broken once it has held the same
-   bytes for this long with Obsidian awake. A sync writes a file this small in
-   seconds, and a phone waits a minute between looks, so three minutes is
-   several looks with nothing moving; longer, and few would have the gym open
+   bytes over looks that add up to this (_watchBroken). A sync writes a file
+   this small in seconds, and the looks settle at one a minute, so that is
+   three of them or more with nothing moving; longer, and few would have the gym open
    when the button came. Being wrong costs little: the bytes are copied, and
    the real file still wins when it comes. */
 const BROKEN_MS = 180000;
@@ -357,7 +357,9 @@ class GymPlugin extends Plugin {
      repair is offered (settings-repair.js). Over as soon as settings are read. */
   get settingsBroken() { return !!(this._cold && this.settingsLate && this._cold.still && this._cold.still.ms >= BROKEN_MS); }
 
-  /* `wait`, not the clock: while a phone sleeps the sync sleeps too. */
+  /* Adds up the waits between the looks, not the clock: hours asleep count as
+     the one wait they fell in. That wait does count whole, so short visits add
+     up too, and someone who never stays a minute still gets the button. */
   async _watchBroken(wait) {
     const bytes = this._cold && this.settingsLate ? await this._brokenBytes() : null;
     if (!this._cold) return;
@@ -384,33 +386,40 @@ class GymPlugin extends Plugin {
   /* THE REPAIR, asked for by the person. Read once more; copy the broken file;
      prove the copy; only then save, the ordinary way, and only over those same
      bytes (_writeSettings, `over`). Answers { end, copy }:
+       ask       the gym folder is no longer what the person agreed to (`agreed`,
+                 a repairFolder() answer): nothing was changed, ask again
        read      the settings can be read, and are loaded
        changed   the file is not the one that was called broken: a sync is at work
        uncopied  no proven copy, so nothing was changed
        unsaved   copied, but the new settings are not in the file
        done
      and throws when the file gives an error or no answer. */
-  repairSettings() {
+  repairSettings(agreed = this.repairFolder()) {
+    /* A yes to something else than the one under way gets an answer of its own. */
+    if (this._repairing && !same(agreed, this._agreed)) return this._repairing.catch(() => {}).then(() => this.repairSettings(agreed));
     if (!this._repairing) {
+      this._agreed = agreed;
       const over = () => { this._repairing = null; };
-      this._repairing = this._repair();
+      this._repairing = this._repair(agreed);
       this._repairing.then(over, over);
     }
     return this._repairing;
   }
 
-  async _repair() {
+  async _repair(agreed) {
     await within(this.onExternalSettingsChange(), READ_WAIT_MS, new Error('data.json did not answer'));
     if (!this._cold) return { end: 'read' };
     const bytes = await this._readBroken();
     if (!bytes && !this.settingsLate && isSettings(await this.loadData())) return { end: 'read' };   // repaired already
     if (!bytes || !this.settingsBroken || !sameBytes(bytes, this._cold.still.bytes)) return { end: 'changed' };
+    if (!same(agreed, this.repairFolder())) return { end: 'ask' };
     let copy;
     try { copy = await within(this._copyBeside(bytes), READ_WAIT_MS, new Error('the copy did not answer')); }
     catch (e) { console.error('gym-vault copy broken settings', e); return { end: 'uncopied' }; }
     if (!this._cold) return { end: 'read' };
-    const was = this.sharedGymFolder(), { folder, found } = this.repairFolder();
-    if (found) this._followFolder(folder);
+    /* As agreed, whatever notes came since; only a folder picked meanwhile is newer. */
+    const was = this.sharedGymFolder(), found = agreed.found && !this._picks.of.gymFolder;
+    if (found) this._followFolder(agreed.folder);
     /* Obsidian says nothing of a write that failed: what is read back counts. */
     try { await within(this.saveSettings(bytes), 2 * READ_WAIT_MS, new Error('the save did not answer')); } catch (e) { console.error('gym-vault save repaired settings', e); }
     if (!this._cold) return { end: 'read' };
@@ -422,7 +431,7 @@ class GymPlugin extends Plugin {
   /* A dated name nothing has yet. Answers it once the copy reads back the same. */
   async _copyBeside(bytes) {
     const dir = this.manifest.dir, disk = this.app.vault.adapter, d = new Date();
-    const stem = `data.broken-${todayISO()}-${[d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join('')}`;
+    const stem = `data.old-${todayISO()}-${[d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join('')}`;
     let name = `${stem}.json`;
     for (let i = 2; await disk.exists(`${dir}/${name}`); i++) name = `${stem}-${i}.json`;
     await disk.writeBinary(`${dir}/${name}`, bytes);
@@ -432,16 +441,24 @@ class GymPlugin extends Plugin {
 
   /* The folder choice went with the file. The gym folder a repaired file will
      hold: `found` when it is the one other folder with a whole gym in it and
-     there is nothing where the settings say; `sure` when nothing speaks against
-     it. This device's own folder is not the shared one. */
+     there is nothing where the settings say; `sure` when it was picked, or the
+     gym is there and no other folder looks like one (as hasGymData sees it).
+     One that was found may be an archive, so never sure. This device's `own`
+     folder is not the shared one. */
   repairFolder() {
-    const folder = this.sharedGymFolder(), v = this.app.vault;
-    if (this._picks && this._picks.of.gymFolder) return { folder, found: false, sure: true };
-    const others = v.getMarkdownFiles().filter(f => /.\/Profile\.md$/.test(f.path)).map(f => f.path.slice(0, -'/Profile.md'.length))
-      .filter(root => root !== folder && root !== this.deviceFolder && v.getFolderByPath(`${root}/Exercises`) && v.getFolderByPath(`${root}/Plans`));
+    const folder = this.sharedGymFolder(), own = this.deviceFolder || null, v = this.app.vault;
+    if (this._picks && this._picks.of.gymFolder) return { folder, found: false, sure: true, own };
+    const roots = new Set();
+    for (const { path } of v.getMarkdownFiles()) {
+      const by = [/^(.+)\/Profile\.md$/.exec(path), /^(.+?)\/Exercises\//.exec(path)];
+      if (by[0] && !/\/Exercises$/.test(by[0][1])) roots.add(by[0][1]);   // not an exercise called Profile
+      if (by[1]) roots.add(by[1][1]);
+    }
+    const others = [...roots].filter(root => root !== folder && root !== own);
+    const whole = others.filter(root => v.getFileByPath(`${root}/Profile.md`) && v.getFolderByPath(`${root}/Exercises`) && v.getFolderByPath(`${root}/Plans`));
     const here = this.hasGymData(folder);
-    if (!here && others.length === 1) return { folder: others[0], found: true, sure: true };
-    return { folder, found: false, sure: here && !others.length };
+    if (!here && whole.length === 1) return { folder: whole[0], found: true, sure: false, own };
+    return { folder, found: false, sure: here && !others.length, own };
   }
 
   /* Not a pick: nobody chose it, so it must not beat the real file's folder. */

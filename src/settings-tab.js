@@ -14,7 +14,7 @@ const { quietMotionOn } = require('./quiet-motion');
 const { WEIGHT_UNITS, weightUnit } = require('./units');
 const { kitChoices } = require('./swap');
 const { labelFor } = require('./equipment');
-const { BROKEN, REPAIR, askRepair } = require('./settings-repair');
+const { BROKEN, REPAIR, WHAT, askRepair } = require('./settings-repair');
 
 /* A TEXT BOX IS NOT COMMITTED UNTIL YOU STOP TYPING.
 
@@ -84,8 +84,8 @@ class GymSettingTab extends PluginSettingTab {
        about 25 rows with no headings were hard to scan. Look, Workouts, Sound
        and voice, Files. Labels changed, setting keys did not. */
     if (this.plugin.settingsBroken) {
-      new Setting(c).setName('Settings file').setDesc(BROKEN)
-        .addButton(b => b.setButtonText(REPAIR).setCta().onClick(() => askRepair(this.plugin)));
+      new Setting(c).setName(BROKEN).setDesc(WHAT)
+        .addButton(b => b.setButtonText(REPAIR).setCta().onClick(() => askRepair(this.plugin, () => this.focusFirst())));
     }
     new Setting(c).setName('Look').setHeading();
     this.renderLook(c);
@@ -701,6 +701,13 @@ class GymSettingTab extends PluginSettingTab {
     this.hide();
     this._draft = draft;
     this.display();
+  }
+
+  /* After the repair its button is gone, and the keyboard with it: on to the
+     first setting, unless the person has gone somewhere since. */
+  focusFirst() {
+    const at = document.activeElement, first = this.containerEl.querySelector('select, input, button');
+    if (first && (!at || at === document.body)) first.focus();
   }
 
   /* Obsidian calls hide() when the settings dialog closes. The voices

@@ -16,7 +16,7 @@ const { paintLeaf, clearLeaf } = require('./leaf-paper');
 const { todayISO } = require('./dates');
 const { QUIET_CLASS, quietMotionOn } = require('./quiet-motion');
 const overlapUi = require('./overlap-ui');
-const { BROKEN, REPAIR, askRepair } = require('./settings-repair');
+const { BROKEN, REPAIR, WHAT, askRepair } = require('./settings-repair');
 const pages = {
   dashboard: require('./page-dashboard'),
   exercises: require('./page-exercises'),
@@ -711,6 +711,18 @@ function mountApp(view) {
     heading.focus({ preventScroll: true });
   }
 
+  /* The button that was pressed went with the redraw, and the keyboard with it:
+     draw, then the heading, unless the person has gone somewhere since. A
+     redraw that began before may end after it, so while the keyboard is still
+     there it stays (rerender). */
+  let held = null;
+  const focused = () => ((pageEl && pageEl.ownerDocument) || document).activeElement;
+  ctx.refocus = async () => {
+    await ctx.reload();
+    const at = focused();
+    if (!at || at.tagName === 'BODY') { focusPageHeading(); held = focused(); }
+  };
+
   /* Has Obsidian's metadata cache finished its first pass? `initialized` is
      false until it has (it is not in the published typings, so only an
      EXPLICIT false counts as "still indexing" — a host that does not say is
@@ -734,6 +746,7 @@ function mountApp(view) {
     const scroll = scrollDecision(
       { page: drawnPage, view: drawnView, scrollTop: pageEl.scrollTop },
       { page: ctx.state.page, view: viewKey(ctx.state.page, ctx.state.params), cause: route ? route.cause : 'rerender', savedTop: route ? route.savedTop : undefined });
+    const holds = held && pageEl.contains(held) && focused() === held;
     clear(pageEl);
     /* Focus mode is OPT-IN PER RENDER: cleared here, re-added by the counting
        screens in page-session.js. A sticky class would hide the nav on a page
@@ -774,7 +787,8 @@ function mountApp(view) {
     drawnView = viewKey(ctx.state.page, ctx.state.params);
     drawnISO = todayISO();
     pageEl.scrollTop = clampScroll(scroll.top, pageEl.scrollHeight, pageEl.clientHeight);
-    if (scroll.focus) focusPageHeading();
+    if (scroll.focus || holds) focusPageHeading();
+    held = holds ? focused() : null;
   };
 
   ctx.reload = async () => {
@@ -1130,9 +1144,9 @@ function renderNotReady(ctx, root) {
 function renderSettingsLate(ctx, root) {
   root.append(el('div', { class: 'gv-setup' },
     el('div', { class: 'gv-setup-logo' }, ico('history')),
-    el('h2', { class: 'gv-setup-title' }, 'Waiting for your settings'),
-    el('p', { class: 'gv-setup-sub' }, ctx.plugin.settingsBroken ? BROKEN : 'Your gym opens by itself as soon as they can be read on this device.'),
-    ctx.plugin.settingsBroken ? el('button', { class: 'gv-btn gv-btn-hero gv-repair-btn', type: 'button', onclick: () => askRepair(ctx.plugin) }, el('span', {}, REPAIR)) : null));
+    el('h2', { class: 'gv-setup-title' }, ctx.plugin.settingsBroken ? BROKEN : 'Waiting for your settings'),
+    el('p', { class: 'gv-setup-sub' }, ctx.plugin.settingsBroken ? WHAT : 'Your gym opens by itself as soon as they can be read on this device.'),
+    ctx.plugin.settingsBroken ? el('button', { class: 'gv-btn gv-btn-hero gv-repair-btn', type: 'button', onclick: () => askRepair(ctx.plugin, ctx.refocus) }, el('span', {}, REPAIR)) : null));
 }
 
 /* Empty vault — first-run setup card (silent adoption handles the existing-

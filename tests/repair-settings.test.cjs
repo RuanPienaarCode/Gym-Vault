@@ -7,14 +7,15 @@
 
    The cases:
     1  offered only for a file that is there, cannot be read as settings, and
-       has held the same bytes for three minutes of Obsidian being open
+       has held the same bytes over three minutes of looking
     2  never for a slow or failing file, a placeholder, no file, {} or a file
        that keeps changing
     3  repaired: a proven copy beside it, then fresh settings with the picks
     4  readable or changed by the time of the press: nothing is replaced
     5  no copy, no repair; an earlier copy is never touched
     6  the real file from another device afterwards wins, but for the picks
-    7  a gym in another folder is found again, when there is exactly one */
+    7  a gym in another folder is found again, when there is exactly one, and
+       only what the question said is saved */
 const assert = require('node:assert');
 require('./f3-stub');
 
@@ -122,7 +123,7 @@ process.exitCode = 1;   // a promise that never settles is a failure too
     });
   }
 
-  await check('1a a phone asleep does not count: the sync was asleep too', async clock => {
+  await check('1a hours asleep count as the one wait they fell in, not as hours', async clock => {
     const disk = device(HALF), p = await open(disk, clock);
     await clock.run(MIN);
     clock.sleep(8 * 60 * MIN);
@@ -180,7 +181,7 @@ process.exitCode = 1;   // a promise that never settles is a failure too
       const r = await g.p.repairSettings();
       assert.strictEqual(r.end, 'done');
       const [copy] = g.disk.copies();
-      assert.ok(/^\.obsidian\/plugins\/gym-app\/data\.broken-\d{4}-\d\d-\d\d-\d{6}\.json$/.test(copy), copy);
+      assert.ok(/^\.obsidian\/plugins\/gym-app\/data\.old-\d{4}-\d\d-\d\d-\d{6}\.json$/.test(copy), copy);
       assert.strictEqual(r.copy, copy.split('/').pop());
       same(g.disk.files.get(copy), was);
       for (const [k, v] of Object.entries(Object.assign({}, DEFAULT_SETTINGS, { weekStart: 'sat', accent: 'cyan' }))) assert.deepStrictEqual(g.disk.data()[k], v, k);
@@ -282,10 +283,10 @@ process.exitCode = 1;   // a promise that never settles is a failure too
     const g = await broken(clock), real = Date.now, D = globalThis.Date;
     globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(2026, 11, 27, 9, 5, 7); } };
     try {
-      const taken = `${DIR}/data.broken-2026-12-27-090507.json`;
+      const taken = `${DIR}/data.old-2026-12-27-090507.json`;
       g.disk.files.set(taken, Buffer.from('earlier'));
       const r = await g.p.repairSettings();
-      assert.deepStrictEqual([r.end, r.copy], ['done', 'data.broken-2026-12-27-090507-2.json']);
+      assert.deepStrictEqual([r.end, r.copy], ['done', 'data.old-2026-12-27-090507-2.json']);
       assert.strictEqual(g.disk.files.get(taken).toString(), 'earlier');
       same(g.disk.files.get(`${DIR}/${r.copy}`), HALF);
     } finally { globalThis.Date = D; Date.now = real; }
@@ -347,7 +348,7 @@ process.exitCode = 1;   // a promise that never settles is a failure too
   await check('7 a gym in another folder is found again, and that is no pick: the real file still wins over it', async clock => {
     const notes = ['Fitness/Training/Profile.md', 'Fitness/Training/Exercises/A.md', 'Fitness/Training/Plans/P.md', 'People/Profile.md'];
     const g = await broken(clock, undefined, { notes });
-    assert.deepStrictEqual(g.p.repairFolder(), { folder: 'Fitness/Training', found: true, sure: true });
+    assert.deepStrictEqual(g.p.repairFolder(), { folder: 'Fitness/Training', found: true, sure: false, own: null });
     await g.p.repairSettings();
     assert.deepStrictEqual([g.p.settings.gymFolder, g.disk.data().gymFolder], ['Fitness/Training', 'Fitness/Training']);
     g.disk.put(Object.assign({}, REAL, { gymFolder: 'Elsewhere' }));
@@ -365,7 +366,7 @@ process.exitCode = 1;   // a promise that never settles is a failure too
       const g = await broken(clock, undefined, { notes });
       if (prepare) await prepare(g.p);
       const was = g.p.settings.gymFolder;
-      assert.deepStrictEqual(g.p.repairFolder(), { folder: was, found: false, sure: was === 'New' }, notes[0]);
+      assert.deepStrictEqual(g.p.repairFolder(), { folder: was, found: false, sure: was === 'New', own: null }, notes[0]);
       await g.p.repairSettings();
       assert.strictEqual(g.p.settings.gymFolder, was);
       g.p.onunload();
@@ -376,7 +377,7 @@ process.exitCode = 1;   // a promise that never settles is a failure too
     const gym = f => [`${f}/Profile.md`, `${f}/Exercises/A.md`, `${f}/Plans/P.md`];
     const g = await broken(clock, undefined, { notes: gym('Susan').concat(gym('Training')) });
     g.p.setDeviceFolder('Susan');
-    assert.deepStrictEqual(g.p.repairFolder(), { folder: 'Training', found: true, sure: true });
+    assert.deepStrictEqual(g.p.repairFolder(), { folder: 'Training', found: true, sure: false, own: 'Susan' });
     assert.strictEqual((await g.p.repairSettings()).end, 'done');
     assert.deepStrictEqual([g.disk.data().gymFolder, g.p.settings.gymFolder, g.p.sharedGymFolder()], ['Training', 'Susan', 'Training']);
     await pick(g.p, { weekStart: 'sat' });
@@ -388,11 +389,77 @@ process.exitCode = 1;   // a promise that never settles is a failure too
 
   await check('7c a leftover at "Gym" beside a whole gym elsewhere: nothing is switched, and it is not called sure', async clock => {
     const g = await broken(clock, undefined, { notes: ['Gym/Exercises/A.md', 'Training/Profile.md', 'Training/Exercises/A.md', 'Training/Plans/P.md'] });
-    assert.deepStrictEqual(g.p.repairFolder(), { folder: 'Gym', found: false, sure: false });
+    assert.deepStrictEqual(g.p.repairFolder(), { folder: 'Gym', found: false, sure: false, own: null });
     g.p.onunload();
     const one = await broken(clock, undefined, { notes: ['Gym/Profile.md', 'Gym/Exercises/A.md', 'Gym/Plans/P.md'] });
-    assert.deepStrictEqual(one.p.repairFolder(), { folder: 'Gym', found: false, sure: true });
+    assert.deepStrictEqual(one.p.repairFolder(), { folder: 'Gym', found: false, sure: true, own: null });
     one.p.onunload();
+  });
+
+  await check('7d any other folder that could be a gym is a reason for doubt, also half of one', async clock => {
+    const whole = ['Gym/Profile.md', 'Gym/Exercises/A.md', 'Gym/Plans/P.md'];
+    for (const [other, sure] of [['Old/Profile.md', false], ['Old/Exercises/Legs/A.md', false], ['Old/Plans/P.md', true], ['Exercises/A.md', true], ['Gym/Exercises/Profile.md', true]]) {
+      const g = await broken(clock, undefined, { notes: whole.concat(other) });
+      assert.deepStrictEqual(g.p.repairFolder(), { folder: 'Gym', found: false, sure, own: null }, other);
+      g.p.onunload();
+    }
+  });
+
+  await check('7d2 a gym below a folder that is itself called Exercises is found', async clock => {
+    const root = 'Health/Exercises/Gym', g = await broken(clock, undefined, { notes: [`${root}/Profile.md`, `${root}/Exercises/A.md`, `${root}/Plans/P.md`] });
+    assert.strictEqual(g.p.repairFolder().folder, root);
+    g.p.onunload();
+  });
+
+  await check('7e notes come or go while the question is open: nothing is changed, not even a copy, and the new answer is saved after a new yes', async clock => {
+    const gym = f => [`${f}/Profile.md`, `${f}/Exercises/A.md`, `${f}/Plans/P.md`];
+    for (const [name, before, after, own, then] of [
+      ['an archive arrives', [], gym('Archive/Gym 2024'), null, 'Archive/Gym 2024'],
+      ['a second gym arrives', gym('Training'), gym('Training').concat(gym('Old')), null, 'Gym'],
+      ['the gym goes', gym('Training'), [], null, 'Gym'],
+      ['a second one, on a device with its own', gym('Susan').concat(gym('Training')), gym('Susan').concat(gym('Training'), gym('Old')), 'Susan', 'Gym'],
+    ]) {
+      const g = await broken(clock, undefined, { notes: before });
+      if (own) g.p.setDeviceFolder(own);
+      const asked = g.p.repairFolder();
+      g.disk.notes = after;
+      assert.strictEqual((await g.p.repairSettings(asked)).end, 'ask', name);
+      same(g.disk.files.get(DATA), HALF, name);
+      assert.deepStrictEqual([g.disk.saves, g.disk.copies().length, g.p.settingsBroken], [0, 0, true], name);
+      assert.strictEqual((await g.p.repairSettings(g.p.repairFolder())).end, 'done', name);
+      assert.strictEqual(g.disk.data().gymFolder, then, name);
+      g.p.onunload();
+    }
+  });
+
+  await check('7f notes arrive after the yes, while the copy is made: what was agreed is saved', async clock => {
+    const gym = f => [`${f}/Profile.md`, `${f}/Exercises/A.md`, `${f}/Plans/P.md`];
+    for (const [before, after, want] of [[gym('Training'), gym('Training').concat(gym('Old')), 'Training'], [[], gym('Old'), 'Gym']]) {
+      const g = await broken(clock, undefined, { notes: before });
+      g.disk.on.write = () => { g.disk.notes = after; };
+      assert.strictEqual((await g.p.repairSettings(g.p.repairFolder())).end, 'done');
+      assert.deepStrictEqual([g.disk.data().gymFolder, g.p.settings.gymFolder], [want, want]);
+      g.p.onunload();
+    }
+  });
+
+  await check('7g a folder picked while the copy is made is newer than the one that was found', async clock => {
+    const g = await broken(clock, undefined, { notes: ['Training/Profile.md', 'Training/Exercises/A.md', 'Training/Plans/P.md'] });
+    g.disk.on.write = () => { pick(g.p, { gymFolder: 'Mine' }); };
+    await g.p.repairSettings(g.p.repairFolder()); await flush();
+    assert.deepStrictEqual([g.disk.data().gymFolder, g.p.settings.gymFolder], ['Mine', 'Mine']);
+    g.p.onunload();
+  });
+
+  await check('7h a yes to another folder while a repair runs is not told that one was saved', async clock => {
+    const gym = f => [`${f}/Profile.md`, `${f}/Exercises/A.md`, `${f}/Plans/P.md`];
+    const g = await broken(clock, undefined, { notes: gym('Training') }), first = g.p.repairFolder();
+    let second;
+    g.disk.on.write = () => { g.disk.on = {}; g.disk.notes = gym('Old'); second = g.p.repairSettings(g.p.repairFolder()); };
+    assert.strictEqual((await g.p.repairSettings(first)).end, 'done');
+    assert.strictEqual((await second).end, 'read');
+    assert.deepStrictEqual([g.disk.data().gymFolder, g.disk.copies().length], ['Training', 1]);
+    g.p.onunload();
   });
 
   await check('8 the file gives an error at the press: not called changed', async clock => {
