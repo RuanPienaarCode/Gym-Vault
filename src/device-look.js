@@ -23,6 +23,8 @@ const { SKINS, ACCENTS, CALM_PALETTES } = require('./constants');
 
 const LOOK_KEY = 'gym-app-device-look';
 const FOLDER_KEY = 'gym-app-device-folder';
+/* Settings picked while data.json could not be read (main.js _startCold). */
+const UNSAVED_KEY = 'gym-app-unsaved-settings';
 /* What a device may choose for itself: how it looks (Style, Accent) and how
    loud it is (Calm colours, Rewards, Calm motion). Everything else stays shared. */
 const FIELDS = ['skin', 'accent', 'calmPalette', 'rewards', 'quietMotion'];
@@ -108,9 +110,10 @@ function makeStore(app, key, clean) {
 
 const makeLookStore = app => makeStore(app, LOOK_KEY, cleanLook);
 const makeFolderStore = app => makeStore(app, FOLDER_KEY, cleanFolder);
+const makeUnsavedStore = app => makeStore(app, UNSAVED_KEY, v => (v && typeof v.id === 'string' && v.n > 0 && v.of && v.values ? v : null));
 
 module.exports = {
   LOOK_KEY, FOLDER_KEY, LOOK_FIELDS: FIELDS,
   cleanLook, applyLook, sharedForSave, makeLookStore,
-  cleanFolder, applyFolder, makeFolderStore,
+  cleanFolder, applyFolder, makeFolderStore, makeUnsavedStore,
 };

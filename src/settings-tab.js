@@ -466,6 +466,7 @@ class GymSettingTab extends PluginSettingTab {
       .addButton(b => b
         .setButtonText('Create starter files')
         .onClick(async () => {
+          if (this.plugin.settingsLate) { new Notice('Gym: still waiting for your settings, so nothing was created.', 6000); return; }
           try {
             await makeIo(this.plugin).scaffold();
             this.plugin.settings.onboarded = true;
@@ -652,21 +653,20 @@ class GymSettingTab extends PluginSettingTab {
     /* Name and link get a row each rather than sharing one: two text inputs
        plus a button in a single Setting's control area is unusable on a
        phone, which is where a playlist actually gets added. */
-    let draftName = '';
-    let draftUrl = '';
+    const draft = this._draft || (this._draft = { name: '', url: '' });   // see redrawOpen
     new Setting(c)
       .setName('Add a playlist')
       .setDesc('What you want to call it.')
-      .addText(t => t.setPlaceholder('Name').onChange(v => { draftName = v; }));
+      .addText(t => t.setPlaceholder('Name').setValue(draft.name).onChange(v => { draft.name = v; }));
     new Setting(c)
       .setDesc('The share link.')
-      .addText(t => t.setPlaceholder('https://open.spotify.com/playlist/…').onChange(v => { draftUrl = v; }))
+      .addText(t => t.setPlaceholder('https://open.spotify.com/playlist/…').setValue(draft.url).onChange(v => { draft.url = v; }))
       .addButton(b => b
         .setButtonText('Add')
         .onClick(async () => {
-          const name = draftName.trim();
+          const name = draft.name.trim();
           if (!name) { new Notice('Gym: give the playlist a name.', 5000); return; }
-          if (!isMusicUrl(draftUrl)) {
+          if (!isMusicUrl(draft.url)) {
             new Notice('Gym: that is not a Spotify or Apple Music link. Copy the share link from the app and paste it here.', 7000);
             return;
           }
@@ -674,15 +674,35 @@ class GymSettingTab extends PluginSettingTab {
              same way at play time): kind and id only, so the `?si=` share token
              and any utm_* / locale / query tracking a copied link carries is not
              stored in the vault (L6-03). */
-          this.plugin.settings.playlists = current().concat([{ name, url: parseMusicTarget(draftUrl).https }]);
+          this.plugin.settings.playlists = current().concat([{ name, url: parseMusicTarget(draft.url).https }]);
+          this._draft = null;
           await save();
         }));
+  }
+
+  /* The real settings came in after a start on the defaults: every row is out
+     of date. Not under an open list, or a box being typed in: half a folder
+     name is no choice.
+     It is drawn again once that box is left, after the box's own commit and
+     after the tap that left it has landed on its button or next box. */
+  redrawOpen() {
+    if (!this._lookRows || !this._lookRows.accent) return;   // not on screen
+    const a = document.activeElement;
+    if (a && (a.tagName === 'SELECT' || (a.tagName === 'INPUT' && a.type !== 'checkbox')) && this.containerEl.contains(a)) {
+      a.addEventListener('blur', () => setTimeout(() => this.redrawOpen(), 500), { once: true });
+      return;
+    }
+    const draft = this._draft;   // a playlist half filled in is not in the settings yet
+    this.hide();
+    this._draft = draft;
+    this.display();
   }
 
   /* Obsidian calls hide() when the settings dialog closes. The voices
      listener is on window.speechSynthesis, which outlives this tab. */
   hide() {
     this._lookRows = null;   // a sync has no rows to move now
+    this._draft = null;
     if (this._stopVoices) { this._stopVoices(); this._stopVoices = null; }
     /* Typing into a box and closing the dialog is still an edit. */
     for (const commit of this._pendingCommits || []) commit();

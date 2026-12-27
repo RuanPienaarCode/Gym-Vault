@@ -298,11 +298,12 @@ function isImageResponse(res) {
   return false;
 }
 
-function makeIo(plugin) {
+/* `folder`: stay in this one, whatever the settings say later (scaffold). */
+function makeIo(plugin, folder) {
   const app = plugin.app;
   const v = app.vault;
 
-  const root = () => normalizePath(plugin.settings.gymFolder || 'Gym');
+  const root = () => normalizePath(folder || plugin.settings.gymFolder || 'Gym');
   const paths = {
     root,
     exercises: () => `${root()}/Exercises`,
@@ -1427,6 +1428,8 @@ function makeIo(plugin) {
   }
 
   async function scaffold() {
+    /* The settings can arrive half way, with another folder in them. */
+    if (!folder) return makeIo(plugin, root()).scaffold();
     await ensureFolder(root());
     await ensureFolder(paths.exercises());
     await ensureFolder(paths.plans());

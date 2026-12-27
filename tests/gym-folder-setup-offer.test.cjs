@@ -109,6 +109,19 @@ async function boot(metadataCache, data, extra) {
     assert.ok(b.loads() > before, 'and the view reloads afterwards');
   });
 
+  await check('11. the settings are still to come: say so, and offer no setup in a folder that may be the wrong one', async () => {
+    const b = await boot({ initialized: true }, { rootExists: false });
+    const tap = H.page(b.ctx).querySelectorAll('button').find(x => /Create my gym/.test(x.textContent));
+    b.ctx.plugin.settingsLate = true;
+    H.click(tap);                                    // a card drawn just before
+    await H.flush(); await H.flush();
+    assert.strictEqual(b.scaffolds(), 0, 'starter notes were written');
+    assert.ok(/Waiting for your settings/.test(text(b)) && !hasCreate(b), text(b).slice(0, 120));
+    b.ctx.plugin.settingsLate = false;
+    b.ctx.rerender();
+    assert.ok(hasCreate(b), 'a true first run gets the setup card');
+  });
+
   const failed = results.filter(([, e]) => e);
   for (const [name, e] of results) console.log(`${e ? 'FAIL' : 'ok  '} ${name}${e ? `\n       ${String(e.message).split('\n')[0]}` : ''}`);
   if (failed.length) { console.error(`${failed.length} of ${results.length} gym-folder checks failed`); process.exit(1); }

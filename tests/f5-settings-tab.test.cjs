@@ -63,6 +63,20 @@ const addPlaylist = async (name, url) => {
 };
 
 (async () => {
+  await check('"Create starter files" waits for the settings: the gym folder may be another one', async () => {
+    const made = [], was = plugin.app.vault;
+    plugin.app.vault = {
+      adapter: { exists: async () => false }, getAbstractFileByPath: () => null, getFileByPath: () => null, getFolderByPath: () => null, getFiles: () => [], getMarkdownFiles: () => [],
+      createFolder: async p => { made.push(p); }, create: async p => { made.push(p); return { path: p }; },
+    };
+    const tap = async late => { plugin.settingsLate = late; await added.buttons.filter(b => b.label === 'Create starter files').pop()._click(); };
+    try {
+      await tap(true);
+      assert.deepStrictEqual(made, []);
+      await tap(false);
+      assert.ok(made.length > 0, 'and works once they are in');
+    } finally { plugin.app.vault = was; plugin.settingsLate = false; }
+  });
   await check('L6-03 a Spotify link is saved without its ?si= share token', async () => {
     const saved = await addPlaylist('Run', 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=abc123def456');
     assert.ok(saved, 'the playlist was not saved');
