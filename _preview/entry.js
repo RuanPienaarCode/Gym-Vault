@@ -135,3 +135,7 @@ window.__clips = { mountApp: require('../src/controller').mountApp, list: requir
 
 /* The view's own keyboard handling, for _preview/keyboard.html. */
 window.__GymView = require('../src/view').GymView;
+
+/* The plugin itself and its settings page, for _preview/repair.html. */
+window.__GymPlugin = require('../src/main');
+window.__GymSettingTab = require('../src/settings-tab').GymSettingTab;

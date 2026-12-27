@@ -161,7 +161,7 @@ class ConfirmModal extends Modal {
   onOpen() {
     this.modalEl.addClass('gv-modal');
     this.titleEl.setText(this.t);
-    this.contentEl.createEl('p', { text: this.m });
+    for (const text of [].concat(this.m)) this.contentEl.createEl('p', { text });
     new Setting(this.contentEl)
       .addButton(b => b.setButtonText('Cancel').onClick(() => this.close()))
       .addButton(b => b.setButtonText(this.cl).setWarning().onClick(() => {

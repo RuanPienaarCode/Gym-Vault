@@ -31,9 +31,20 @@ const START_WAIT_MS = 5000;
 const LOOK_MS = 2000, LOOK_MAX_MS = 60000;
 /* The key in data.json that says whose picks it holds (_startCold), and how many devices it remembers. */
 const STAMP = 'pickedBy', STAMPS = 20;
+/* A data.json that cannot be read is called broken once it has held the same
+   bytes for this long with Obsidian awake. A sync writes a file this small in
+   seconds, and a phone waits a minute between looks, so three minutes is
+   several looks with nothing moving; longer, and few would have the gym open
+   when the button came. Being wrong costs little: the bytes are copied, and
+   the real file still wins when it comes. */
+const BROKEN_MS = 180000;
 
 const clone = v => JSON.parse(JSON.stringify(v));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const sameBytes = (a, b) => {
+  const x = new Uint8Array(a), y = new Uint8Array(b);
+  return x.length === y.length && x.every((v, i) => v === y[i]);
+};
 
 /* Obsidian's loadData() does not throw on a broken data.json: it answers
    undefined for one, null for a missing one. Neither is a set of settings, and
@@ -149,8 +160,8 @@ class GymPlugin extends Plugin {
     });
   }
 
-  hasGymData() {
-    const root = normalizePath(this.settings.gymFolder || 'Gym');
+  hasGymData(folder = this.settings.gymFolder) {
+    const root = normalizePath(folder || 'Gym');
     const v = this.app.vault;
     return !!v.getFileByPath(`${root}/Profile.md`) || !!v.getFolderByPath(`${root}/Exercises`);
   }
@@ -328,13 +339,115 @@ class GymPlugin extends Plugin {
   _lookLater(wait) {
     if (!this._cold || this._unloaded) return;
     this._lookTimer = setTimeout(async () => {
+      const was = this.settingsBroken;
       try { await within(this.onExternalSettingsChange(), READ_WAIT_MS, new Error('data.json did not answer')); }
       catch (e) { console.error('gym-vault look for settings', e); }
       if (this._cold && this._kept && !this._unloaded) {
         try { await this.saveSettings(); } catch (e) { console.error('gym-vault save kept settings', e); }
       }
+      await this._watchBroken(wait);
+      if (this._cold && !this._unloaded && this.settingsBroken !== was) this._redraw();
       this._lookLater(Math.min(wait * 2, LOOK_MAX_MS));
     }, wait);
+  }
+
+  _redraw() { this.refreshViews(); if (this.settingTab) this.settingTab.redrawOpen(); }
+
+  /* data.json is there, cannot be read, and has not moved for BROKEN_MS: the
+     repair is offered (settings-repair.js). Over as soon as settings are read. */
+  get settingsBroken() { return !!(this._cold && this.settingsLate && this._cold.still && this._cold.still.ms >= BROKEN_MS); }
+
+  /* `wait`, not the clock: while a phone sleeps the sync sleeps too. */
+  async _watchBroken(wait) {
+    const bytes = this._cold && this.settingsLate ? await this._brokenBytes() : null;
+    if (!this._cold) return;
+    const still = this._cold.still;
+    this._cold.still = !bytes ? null : still && sameBytes(still.bytes, bytes) ? { bytes, ms: still.ms + wait } : { bytes, ms: 0 };
+  }
+
+  /* The bytes of a data.json that is there and holds no settings; null for one
+     that is gone, does not answer, has iCloud's placeholder beside it, or can
+     be read. The bytes first: settings that land between the two are seen. */
+  async _brokenBytes() { try { return await this._readBroken(); } catch (e) { return null; } }
+
+  async _readBroken() {
+    const dir = this.manifest && this.manifest.dir, disk = this.app.vault.adapter;
+    if (!dir || !disk) return null;
+    const read = async () => {
+      if (await disk.exists(`${dir}/.data.json.icloud`) || !await disk.exists(`${dir}/data.json`)) return null;
+      const bytes = await disk.readBinary(`${dir}/data.json`);
+      return isObject(await this.loadData()) ? null : bytes;
+    };
+    return within(read(), READ_WAIT_MS, new Error('data.json did not answer'));
+  }
+
+  /* THE REPAIR, asked for by the person. Read once more; copy the broken file;
+     prove the copy; only then save, the ordinary way, and only over those same
+     bytes (_writeSettings, `over`). Answers { end, copy }:
+       read      the settings can be read, and are loaded
+       changed   the file is not the one that was called broken: a sync is at work
+       uncopied  no proven copy, so nothing was changed
+       unsaved   copied, but the new settings are not in the file
+       done
+     and throws when the file gives an error or no answer. */
+  repairSettings() {
+    if (!this._repairing) {
+      const over = () => { this._repairing = null; };
+      this._repairing = this._repair();
+      this._repairing.then(over, over);
+    }
+    return this._repairing;
+  }
+
+  async _repair() {
+    await within(this.onExternalSettingsChange(), READ_WAIT_MS, new Error('data.json did not answer'));
+    if (!this._cold) return { end: 'read' };
+    const bytes = await this._readBroken();
+    if (!bytes && !this.settingsLate && isSettings(await this.loadData())) return { end: 'read' };   // repaired already
+    if (!bytes || !this.settingsBroken || !sameBytes(bytes, this._cold.still.bytes)) return { end: 'changed' };
+    let copy;
+    try { copy = await within(this._copyBeside(bytes), READ_WAIT_MS, new Error('the copy did not answer')); }
+    catch (e) { console.error('gym-vault copy broken settings', e); return { end: 'uncopied' }; }
+    if (!this._cold) return { end: 'read' };
+    const was = this.sharedGymFolder(), { folder, found } = this.repairFolder();
+    if (found) this._followFolder(folder);
+    /* Obsidian says nothing of a write that failed: what is read back counts. */
+    try { await within(this.saveSettings(bytes), 2 * READ_WAIT_MS, new Error('the save did not answer')); } catch (e) { console.error('gym-vault save repaired settings', e); }
+    if (!this._cold) return { end: 'read' };
+    if (this.settingsLate && found) this._followFolder(was);
+    this._redraw();
+    return { end: this.settingsLate ? 'unsaved' : 'done', copy };
+  }
+
+  /* A dated name nothing has yet. Answers it once the copy reads back the same. */
+  async _copyBeside(bytes) {
+    const dir = this.manifest.dir, disk = this.app.vault.adapter, d = new Date();
+    const stem = `data.broken-${todayISO()}-${[d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join('')}`;
+    let name = `${stem}.json`;
+    for (let i = 2; await disk.exists(`${dir}/${name}`); i++) name = `${stem}-${i}.json`;
+    await disk.writeBinary(`${dir}/${name}`, bytes);
+    if (!sameBytes(await disk.readBinary(`${dir}/${name}`), bytes)) throw new Error('the copy is not the same');
+    return name;
+  }
+
+  /* The folder choice went with the file. The gym folder a repaired file will
+     hold: `found` when it is the one other folder with a whole gym in it and
+     there is nothing where the settings say; `sure` when nothing speaks against
+     it. This device's own folder is not the shared one. */
+  repairFolder() {
+    const folder = this.sharedGymFolder(), v = this.app.vault;
+    if (this._picks && this._picks.of.gymFolder) return { folder, found: false, sure: true };
+    const others = v.getMarkdownFiles().filter(f => /.\/Profile\.md$/.test(f.path)).map(f => f.path.slice(0, -'/Profile.md'.length))
+      .filter(root => root !== folder && root !== this.deviceFolder && v.getFolderByPath(`${root}/Exercises`) && v.getFolderByPath(`${root}/Plans`));
+    const here = this.hasGymData(folder);
+    if (!here && others.length === 1) return { folder: others[0], found: true, sure: true };
+    return { folder, found: false, sure: here && !others.length };
+  }
+
+  /* Not a pick: nobody chose it, so it must not beat the real file's folder. */
+  _followFolder(folder) {
+    if (!this.deviceFolder) this.settings.gymFolder = folder;
+    this._sharedFolder = this._seen.gymFolder = this._settingsBase.gymFolder = folder;
   }
 
   /* _readFile, and while cold whether settings are there or on their way after
@@ -342,11 +455,16 @@ class GymPlugin extends Plugin {
      systems puts .data.json.icloud where a file is still to be downloaded. */
   async _look() {
     const read = await this._readFile();
-    if (this._cold && !isSettings(read.raw)) {
+    if (this._cold && !(isSettings(read.raw) && this._isReal(read.raw))) {   // a real one: whoever asked takes it in
       let late = read.raw !== null && !isObject(read.raw);
       const dir = this.manifest && this.manifest.dir, disk = this.app.vault.adapter;
       if (read.raw === null && dir && disk) late = await disk.exists(`${dir}/data.json`) || await disk.exists(`${dir}/.data.json.icloud`);
-      if (this._cold && late !== this.settingsLate) { this.settingsLate = late; this.refreshViews(); }
+      if (this._cold && late !== this.settingsLate) {
+        const was = this.settingsBroken;
+        this.settingsLate = late;
+        this._cold.still = null;   // the three minutes start again
+        if (was !== this.settingsBroken) this._redraw(); else this.refreshViews();
+      }
     }
     return read;
   }
@@ -432,8 +550,11 @@ class GymPlugin extends Plugin {
 
      Saves run one at a time. One whose read never answers fails and the next
      runs. One whose WRITE never answers keeps its place: starting another could
-     let the old one land over the newer. */
-  saveSettings() {
+     let the old one land over the newer.
+
+     `over`: the bytes of a broken data.json that has been copied (_repair).
+     Only over those is one that cannot be read written. */
+  saveSettings(over) {
     const now = clone(this._sharedNow()), seen = this._seen || {};
     const keys = Object.keys(now).filter(k => !same(now[k], seen[k]));
     this._seen = now;
@@ -444,7 +565,7 @@ class GymPlugin extends Plugin {
       for (const k of Object.keys(picks.of)) values[k] = now[k];
       this._kept = this._unsavedStore.write(Object.assign({ values }, picks));
     }
-    const hold = { keys };
+    const hold = { keys, over };
     this._unsaved = (this._unsaved || []).concat(hold);
     let landed;
     const first = new Promise(resolve => { landed = resolve; });
@@ -476,7 +597,8 @@ class GymPlugin extends Plugin {
         /* Written, and nothing to compare it with, or no longer ours to put right. */
         if (writes && (!disk || this._unloaded)) return;
         if (this._unloaded && this._cold && this._kept) return;   // the next copy of the plugin has the picks
-        if (this._cold && !disk && (failed || this.settingsLate)) {
+        const copied = this._cold && !disk && !writes && !failed && hold.over ? await this._brokenBytes() : null;
+        if (this._cold && !disk && (failed || this.settingsLate) && !(copied && !this._unloaded && sameBytes(copied, hold.over))) {
           if (this._kept || !Object.keys(this._picks.of).length) return;
           throw new Error('data.json cannot be read, and this device cannot keep the change');
         }

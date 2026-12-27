@@ -21,6 +21,7 @@ const rewardsUi = require('./rewards-ui');
 const { coveredToday } = require('./overlap-ui');
 const { nudgeCard } = require('./page-reminders');
 const phoneHome = require('./page-home');
+const { repairLine } = require('./settings-repair');
 
 /* The kit today's session needs, as chips under the prescription. Nothing
    when it's all bodyweight — "No equipment" is worth saying on the setup
@@ -267,11 +268,12 @@ function render(ctx, root) {
     next: () => nudgeNext(ctx, todays, todayKeyName),
   });
   const mains = typeof ctx.mainPlans === 'function' ? ctx.mainPlans() : [];
+  const repair = repairLine(ctx);
 
   /* Apex on a phone has a home screen of its own (page-home.js), drawn from the same rules. */
   if (phoneHome.usesPhoneHome(ctx)) {
     phoneHome.render(ctx, root, {
-      today, todays, streak, plan, mains, nudge, estMinutes, dayLabel, ladderToday, ladderText,
+      today, todays, streak, plan, mains, nudge, repair, estMinutes, dayLabel, ladderToday, ladderText,
       next: nextPlannedDay(ctx, todayKeyName),
       slots: { level: levelSlot, quest: questSlot },
       dayList: (t, rest) => phoneList(ctx, t, rest, today),
@@ -285,6 +287,7 @@ function render(ctx, root) {
     rewardsUi.mountToday(ctx, { level: levelSlot, quest: questSlot, chip: null, day: null, stage: null, streak: streak > 0 ? () => phoneHome.streakNode(streak) : null });
     return;
   }
+  if (repair) page.append(repair);
   if (nudge) page.append(nudge);
 
   /* AN OPEN SESSION OUTRANKS TODAY'S PLAN. The nav bar stays visible during

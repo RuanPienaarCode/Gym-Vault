@@ -60,7 +60,7 @@ export function setIcon(node, name) {
   svg.append(p);
   node.append(svg);
 }
-export class Notice {}
+export class Notice { constructor(text) { (window.__notices = window.__notices || []).push(text); } }
 /* A minimal working Modal for _preview/challenge.html: a full-screen box on
    the page, contentEl/modalEl/scope, open() → onOpen(), close() → onClose().
    Obsidian's own HTMLElement helpers (addClass, empty) are added only to the
@@ -113,7 +113,7 @@ export class Modal {
 }
 export class Plugin {}
 export class ItemView {}
-export class PluginSettingTab {}
+export class PluginSettingTab { constructor(app) { this.app = app; this.containerEl = helpers(document.createElement('div')); this.containerEl.createDiv = o => { const n = helpers(document.createElement('div')); n.className = (o && o.cls) || ''; this.containerEl.append(n); return n; }; } }
 /* Buttons only: what ConfirmModal draws. */
 export class Setting {
   constructor(host) {
@@ -128,8 +128,35 @@ export class Setting {
     return this;
   }
 }
+/* The rows of a settings page (repair.html), in the elements Obsidian draws them with. They need window.__hostModal too. */
+const plainSetting = Setting.prototype;
+const row = s => {
+  if (s.settingEl) return s;
+  const div = (cls, ...kids) => { const n = document.createElement('div'); n.className = cls; n.append(...kids); return n; };
+  s.nameEl = div('setting-item-name'); s.descEl = div('setting-item-description'); s.controlEl = div('setting-item-control');
+  s.settingEl = div('setting-item', div('setting-item-info', s.nameEl, s.descEl), s.controlEl);
+  s.row.replaceWith(s.settingEl); s.row = s.controlEl;
+  return s;
+};
+const field = (tag, more) => function (fn) {
+  const n = document.createElement(tag), api = { inputEl: n, selectEl: n, setValue: v => { n.value = v; return api; }, onChange: f => { n.addEventListener('change', () => f(n.value)); return api; },
+    setPlaceholder: v => { n.placeholder = v; return api; }, setDisabled: () => api, setIcon: () => api, setTooltip: () => api, onClick: () => api,
+    addOption: (v, label) => { n.append(Object.assign(document.createElement('option'), { value: v, textContent: label })); return api; } };
+  n.empty = () => { n.textContent = ''; };
+  if (more) more(n, api);
+  row(this).controlEl.append(n); fn(api); return this;
+};
+Object.assign(plainSetting, {
+  setName(t) { row(this).nameEl.textContent = t; return this; },
+  setDesc(t) { row(this).descEl.textContent = t; return this; },
+  setHeading() { row(this).settingEl.classList.add('setting-item-heading'); return this; },
+  addText: field('input', n => { n.type = 'text'; }), addDropdown: field('select', n => { n.className = 'dropdown'; }),
+  addToggle: field('div', (n, api) => { n.className = 'checkbox-container'; api.setValue = v => { n.classList.toggle('is-enabled', !!v); return api; }; }),
+  addExtraButton: field('div'),
+});
 export class TFile {}
 export class TFolder {}
 export const normalizePath = p => p;
+export const Platform = { isMobile: true };
 /* A harness that needs downloads sets window.__requestUrl (clips.html). */
 export const requestUrl = o => (window.__requestUrl ? window.__requestUrl(o) : undefined);

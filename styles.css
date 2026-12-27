@@ -11154,3 +11154,31 @@ body .gv-app input.gv-wb-free { width: 100%; }
   .gv-app .gv-room .gv-room-goal:focus-visible,
   .gv-app .gv-room .gv-room-row:focus-visible { outline: 2px solid var(--gv-accent-line); outline-offset: 2px; }
 }
+
+/* ===== A SETTINGS FILE THAT IS BROKEN FOR GOOD ===== src/settings-repair.js: one quiet line on Today, in every style. */
+.gv-app .gv-repair-line {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  margin: var(--gv-sp-8) 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--gv-body);
+  font-size: var(--gv-fs-15);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  color: var(--gv-ink-dim);
+}
+.gv-app .gv-setup .gv-btn.gv-repair-btn { min-height: 44px; }
+.gv-app .gv-repair-line span { text-decoration: underline; text-underline-offset: 3px; color: var(--gv-ink); }
+
+@supports selector(:focus-visible) {
+  .gv-app .gv-repair-line:focus-visible { outline: 2px solid var(--gv-accent-line); outline-offset: 2px; }
+}

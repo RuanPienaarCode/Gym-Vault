@@ -77,6 +77,10 @@ const addPlaylist = async (name, url) => {
       assert.ok(made.length > 0, 'and works once they are in');
     } finally { plugin.app.vault = was; plugin.settingsLate = false; }
   });
+  await check('a settings file that is broken for good: one button for it, only while it is broken', () => {
+    const drawn = broken => { plugin.settingsBroken = broken; added.buttons.length = 0; tab.display(); return added.buttons.filter(b => b.label === 'Repair settings').length; };
+    assert.deepStrictEqual([drawn(true), drawn(false)], [1, 0]);
+  });
   await check('L6-03 a Spotify link is saved without its ?si= share token', async () => {
     const saved = await addPlaylist('Run', 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M?si=abc123def456');
     assert.ok(saved, 'the playlist was not saved');

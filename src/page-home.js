@@ -178,6 +178,7 @@ function render(ctx, root, p) {
         : goButton('Go to Plans', goPlans) };
   }
   page.append(posterNode(today, poster));
+  if (p.repair) page.append(p.repair);
   if (p.nudge) page.append(p.nudge);
 
   /* ---- the workout the poster is not offering ---- */

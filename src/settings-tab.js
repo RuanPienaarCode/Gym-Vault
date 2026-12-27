@@ -14,6 +14,7 @@ const { quietMotionOn } = require('./quiet-motion');
 const { WEIGHT_UNITS, weightUnit } = require('./units');
 const { kitChoices } = require('./swap');
 const { labelFor } = require('./equipment');
+const { BROKEN, REPAIR, askRepair } = require('./settings-repair');
 
 /* A TEXT BOX IS NOT COMMITTED UNTIL YOU STOP TYPING.
 
@@ -82,6 +83,10 @@ class GymSettingTab extends PluginSettingTab {
     /* FOUR SECTIONS, Obsidian's own heading rows (audit 25 Nov 2026, #31):
        about 25 rows with no headings were hard to scan. Look, Workouts, Sound
        and voice, Files. Labels changed, setting keys did not. */
+    if (this.plugin.settingsBroken) {
+      new Setting(c).setName('Settings file').setDesc(BROKEN)
+        .addButton(b => b.setButtonText(REPAIR).setCta().onClick(() => askRepair(this.plugin)));
+    }
     new Setting(c).setName('Look').setHeading();
     this.renderLook(c);
     new Setting(c).setName('Workouts').setHeading();

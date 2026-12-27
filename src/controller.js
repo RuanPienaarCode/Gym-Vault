@@ -16,6 +16,7 @@ const { paintLeaf, clearLeaf } = require('./leaf-paper');
 const { todayISO } = require('./dates');
 const { QUIET_CLASS, quietMotionOn } = require('./quiet-motion');
 const overlapUi = require('./overlap-ui');
+const { BROKEN, REPAIR, askRepair } = require('./settings-repair');
 const pages = {
   dashboard: require('./page-dashboard'),
   exercises: require('./page-exercises'),
@@ -1130,7 +1131,8 @@ function renderSettingsLate(ctx, root) {
   root.append(el('div', { class: 'gv-setup' },
     el('div', { class: 'gv-setup-logo' }, ico('history')),
     el('h2', { class: 'gv-setup-title' }, 'Waiting for your settings'),
-    el('p', { class: 'gv-setup-sub' }, 'Your gym opens by itself as soon as they can be read on this device.')));
+    el('p', { class: 'gv-setup-sub' }, ctx.plugin.settingsBroken ? BROKEN : 'Your gym opens by itself as soon as they can be read on this device.'),
+    ctx.plugin.settingsBroken ? el('button', { class: 'gv-btn gv-btn-hero gv-repair-btn', type: 'button', onclick: () => askRepair(ctx.plugin) }, el('span', {}, REPAIR)) : null));
 }
 
 /* Empty vault — first-run setup card (silent adoption handles the existing-

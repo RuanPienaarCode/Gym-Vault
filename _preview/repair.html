@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A settings file that is broken for good</title>
+<script>
+const P = new URLSearchParams(location.search), get = (k, d) => P.get(k) || d;
+if (P.get('host')) document.write('<link rel="stylesheet" href="' + encodeURI(P.get('host')) + '">');
+</script>
+<link rel="stylesheet" href="gym.css">
+<style>
+  html,body{margin:0;height:100%}
+  #view{height:100%;overflow:hidden;display:flex;flex-direction:column;padding:0}
+</style></head>
+<body>
+<div id="view" class="view-content"></div>
+<script src="bundle.js"></script>
+<script>
+/* The real plugin (src/main.js) on an invented disk whose data.json is cut off half way.
+     ?show=card|today|settings|ask  &skin=apex|lockin|floor|editorial|calm  &theme=dark|light
+     &nogym=1  no gym in the folder  &other=1  the gym is in "Training"  &host=URL (Obsidian's app.css)
+   window.__plugin, window.__disk and window.__notices are there to drive it by hand. */
+const show = get('show', 'card'), C = window.__clips, DIR = '.obsidian/plugins/gym-app', DATA = `${DIR}/data.json`;
+document.body.className = `${get('theme', 'dark') === 'dark' ? 'theme-dark' : 'theme-light'} is-mobile is-phone is-ios`;
+window.__hostModal = true;
+const noGym = show === 'card' || P.get('nogym') || P.get('other');
+const disk = window.__disk = new Map([[DATA, new TextEncoder().encode('{"gymFolder":"Training","skin":"ca').buffer]]);
+const store = new Map(), text = p => new TextDecoder().decode(disk.get(p));
+const inGym = p => (noGym ? P.get('other') && /^Training\/(Profile\.md|Exercises|Plans)$/.test(p) : /^Gym\/(Profile\.md|Exercises|Plans)$/.test(p)) ? { path: p, children: [] } : null;
+const app = {
+  vault: { on: () => ({}), getAbstractFileByPath: () => null, getFileByPath: inGym, getFolderByPath: inGym, getFiles: () => [], getResourcePath: () => '',
+    getMarkdownFiles: () => (P.get('other') ? [{ path: 'Training/Profile.md' }] : []),
+    adapter: { exists: async p => disk.has(p), readBinary: async p => { if (!disk.has(p)) throw new Error('ENOENT'); return disk.get(p); }, writeBinary: async (p, b) => { disk.set(p, b.slice(0)); } } },
+  metadataCache: { on: () => ({}), getFirstLinkpathDest: () => null },
+  workspace: { on: () => ({}), getLeaf: () => ({ openFile() {} }), getLeavesOfType: () => (window.__ctl ? [{ view: { appCtl: window.__ctl } }] : []) },
+  saveLocalStorage: (k, v) => { if (v) store.set(k, JSON.stringify(v)); else store.delete(k); }, loadLocalStorage: k => (store.has(k) ? JSON.parse(store.get(k)) : null) };
+const contentEl = document.getElementById('view');
+contentEl.addClass = c => contentEl.classList.add(c); contentEl.empty = () => { contentEl.textContent = ''; };
+const move = name => ({ name, body: '', fm: { unit: 'reps', type: 'strength', muscles: ['legs'], equipment: 'bodyweight' }, file: { path: `Gym/Exercises/${name}.md` } });
+const data = { profile: { fm: {}, body: '' }, body: [], present: !noGym, unreadable: 0, unreadablePaths: [], duplicateExercises: [], rootExists: !noGym, workouts: [], goals: [],
+  exercises: ['Goblet squat', 'Step-up', 'Calf raise'].map(move),
+  plans: noGym ? [] : [{ name: 'Example plan', fm: { active: 'true' }, file: { path: 'Gym/Plans/Example plan.md' }, model: C.parsePlanBody('## Legs (any)\n\n- Goblet squat | 4 x 8\n- Step-up | 3 x 10\n- Calf raise | 3 x 15\n') }] };
+
+(async () => {
+  const plugin = window.__plugin = new window.__GymPlugin();
+  Object.assign(plugin, { app, manifest: { id: 'gym-app', dir: DIR }, _ownWrites: new Map(),
+    loadData: async () => { if (!disk.has(DATA)) return null; try { return JSON.parse(text(DATA)); } catch (e) { return undefined; } },
+    saveData: async d => { disk.set(DATA, new TextEncoder().encode(JSON.stringify(d)).buffer); } });
+  await plugin.loadSettings();
+  await plugin.setLook('skin', get('skin', 'apex'));
+  for (let i = 0; i < 4; i++) await plugin._watchBroken(60000);     // three minutes and more
+  if (show === 'settings') {
+    plugin.settingTab = new window.__GymSettingTab(app, plugin);
+    plugin.settingTab.containerEl.className = 'vertical-tab-content';
+    const modal = document.createElement('div');
+    modal.className = 'modal mod-settings'; modal.style.cssText = 'height:100%;width:100%;max-width:none;max-height:none;overflow:auto';
+    modal.append(plugin.settingTab.containerEl); contentEl.append(modal);
+    plugin.settingTab.display();
+  } else {
+    const ctl = C.mountApp({ plugin, contentEl, registerEvent() {}, registerDomEvent() {} });
+    await ctl.start();
+    const ctx = ctl.ctx;
+    ctx.reload = async () => { ctx.settings = plugin.settings; ctx.data = data; ctx.loadError = null; ctx.rerender(); };
+    window.__ctl = { ctx, reload: () => ctx.reload() };
+    await ctx.reload();
+    if (show === 'ask') contentEl.querySelector('.gv-repair-line, .gv-setup button').click();
+  }
+  window.__up = true;
+})();
+</script>
+</body></html>
