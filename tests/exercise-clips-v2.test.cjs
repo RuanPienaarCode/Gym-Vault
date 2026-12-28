@@ -132,8 +132,9 @@ check('T5 a copy already on the device is used as it is, offline too; a new clip
 });
 
 check('T6 no other exercise starts or stops showing a clip', () => {
-  const should = new Set([...Object.keys(OLD), ...Object.keys(NEW)]);
-  assert.strictEqual(Object.keys(C.CLIPS).length, 25);
+  const v3 = ['Barbell Deadlift', 'Barbell Bench Press', 'Barbell Squat', 'Barbell Floor Press'];   // exercise-clips-barbell.test.cjs
+  const should = new Set([...Object.keys(OLD), ...Object.keys(NEW), ...v3]);
+  assert.strictEqual(Object.keys(C.CLIPS).length, 29);
   for (const e of SEED_EXERCISES) assert.strictEqual(!!C.clipNamed(e.name), should.has(e.name), e.name);
   /* names in the plan library that share a word with a clip */
   for (const n of ['Alternating Push-up Plank', 'Bear Plank to Inchworm & T-spine Rotation', 'Plank Hip Rotation', 'Bodyweight Squat', 'Jump Squat', 'Pistol Squat Progression', 'Spanish Squat', 'Double Kettlebell Front Squat',

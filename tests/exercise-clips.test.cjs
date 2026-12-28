@@ -12,9 +12,9 @@ const check = (name, fn) => { try { fn(); console.log('  ok   ' + name); } catch
 const ex = (name, image) => ({ name, fm: image === undefined ? {} : { image }, file: { path: `Gym/Exercises/${name}.md` } });
 const FED = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 
-check('R1 twenty-five exercises, each with four sheets and a still frame inside the sheet', () => {
+check('R1 twenty-nine exercises, each with four sheets and a still frame inside the sheet', () => {
   const keys = Object.keys(C.CLIPS);
-  assert.strictEqual(keys.length, 25);
+  assert.strictEqual(keys.length, 29);
   for (const k of keys) {
     const c = C.CLIPS[k];
     assert.deepStrictEqual(Object.keys(c.bytes).sort(), ['female-dark', 'female-light', 'male-dark', 'male-light'], k);
