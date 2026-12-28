@@ -16,9 +16,9 @@ desktop and mobile.
   set per exercise. Each exercise opens a detail page: how-to steps (the note
   body, rendered as markdown), an image or video, your bests and recent sets.
   Media comes from `image:` / `video:` frontmatter — a vault path (offline,
-  synced) or an https URL. Starter images are from
+  synced) or an https URL. Starter images are linked from
   [free-exercise-db](https://github.com/yuhonas/free-exercise-db)
-  (public domain / Unlicense) and [wger.de](https://wger.de) (CC-BY-SA 4.0);
+  (ownership unclear, being replaced) and [wger.de](https://wger.de) (CC-BY-SA 4.0);
   see *Third-party material* below. Tap any image — on the exercise page or the
   thumbnail on the live set — to open it full screen: the frames large, an
   animation you can pause, and previous/next (or swipe). Settings →
@@ -636,9 +636,11 @@ own register. Award keys look like `session:<workout file>`,
 
 - **Fonts.** *Anton* (Vernon Adams) and *Barlow Condensed* (the Barlow Project
   Authors) are embedded in the stylesheet, under the SIL Open Font License 1.1.
-- **Exercise images.** The starter exercises link demonstration images from
-  [free-exercise-db](https://github.com/yuhonas/free-exercise-db), released
-  under the Unlicense (public domain).
+- **Photos from free-exercise-db.** Many starter exercises link photos from
+  [free-exercise-db](https://github.com/yuhonas/free-exercise-db). That
+  project's exercise data is under the Unlicense. Its photos are different: the
+  project says not to assume they are public domain. We do not know who owns
+  them. Our licences do not cover them. We are replacing them.
 - **Exercise photos and videos.** Some starter exercises link media from
   [wger.de](https://wger.de), licensed CC-BY-SA 4.0. The exercise notes that
   use it credit the authors.
@@ -646,7 +648,8 @@ own register. Award keys look like `session:<workout file>`,
   Female - Realistic* by Dan Ulrich, in Blender's Human Base Meshes bundle,
   released under CC0 (public domain).
 - **Downloaded plans.** Plans you download through Plans → Browse come from
-  the plan library repository and are licensed CC BY 4.0.
+  the plan library repository. Their text is licensed CC BY 4.0. That licence
+  does not cover the photos and videos they link to.
 
 The full licence text for both fonts, and the attributions, are in
 [NOTICE](NOTICE).

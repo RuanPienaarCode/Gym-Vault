@@ -10,9 +10,12 @@ Gym Vault also bundles the "Barlow Condensed" typeface (latin subset, woff2,
 (@fontsource/barlow-condensed 5.3.0) and are embedded as data URIs in
 styles.css (source: src/font.css), for the Apex style, the same way as Anton.
 
-Seed exercise demonstration images are linked from the free-exercise-db
-project (https://github.com/yuhonas/free-exercise-db), released under the
-Unlicense (public domain).
+Many seed exercises link demonstration photos from the free-exercise-db
+project (https://github.com/yuhonas/free-exercise-db). That project's exercise
+data is released under the Unlicense. Its photos are different: the project
+says not to assume they are public domain. We do not know who owns them. The
+photos are linked, not included. Our licences do not cover them. We are
+replacing them.
 
 Some seed exercises additionally link demonstration photos and videos from
 the wger project (https://wger.de), licensed CC-BY-SA 4.0 — videos by
