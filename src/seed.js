@@ -7,10 +7,12 @@
    file here is written with writeIfAbsent: a re-run never overwrites real
    data. */
 
-/* Demonstration media, two open sources:
-     - yuhonas/free-exercise-db (Unlicense — public domain): start/finish
-       photo pairs. Only true movement matches; where the nearest match is a
-       variant (parallel-bar dips, kettlebell pistol) the note body says so.
+/* Demonstration media, two sources:
+     - yuhonas/free-exercise-db: start/finish photo pairs. Who owns them is
+       unclear (the Unlicense covers that project's data, not safely its
+       photos). Linked, not under our licence, being replaced. Only true
+       movement matches; where the nearest match is a variant (parallel-bar
+       dips, kettlebell pistol) the note body says so.
      - wger.de (CC-BY-SA 4.0): extra photos and the only open exercise
        VIDEOS around (by Goulart). Attribution lives in the note bodies and
        in NOTICE; the media streams from wger.de when online.
