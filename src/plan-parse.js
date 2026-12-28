@@ -103,16 +103,16 @@ function targetFirstNumber(target) {
 }
 
 /* A HOLD PER REP: "10 (5s holds)" is ten reps, each held 5 s - reps, not a time.
-   A rep count (a range gives its highest number), then a bracket holding only a
-   time, or a time said to be a hold. Any other bracket (a rest, a tempo, a
+   A rep count (a range, or a list of reps per set such as "5-3-1", gives its
+   highest number), then a bracket holding only a time, or a time said to be a hold. Any other bracket (a rest, a tempo, a
    pause) is not read here. The count is followed by no unit, so "20s (3s holds)"
    stays a time. */
-const HOLD_PER_REP = /^\s*(\d+)(?:\s*(?:-|\u2013|to)\s*(\d+))?(?:\s*(?:reps?\b|\/\s*[a-z]+|(?:each|per)\s+[a-z]+))*\s*\(\s*(?:(\d+)\s*(?:s|secs?|seconds?)(?:\s+holds?\b[^)\d]*)?|holds?\s+(?:for\s+)?(\d+)\s*(?:s|secs?|seconds?)\b[^)\d]*)\s*\)/i;
+const HOLD_PER_REP = /^\s*(\d+(?:\s*(?:-|\u2013|to)\s*\d+)*)(?:\s*(?:reps?\b|\/\s*[a-z]+|(?:each|per)\s+[a-z]+))*\s*\(\s*(?:(\d+)\s*(?:s|secs?|seconds?)(?:\s+holds?\b[^)\d]*)?|holds?\s+(?:for\s+)?(\d+)\s*(?:s|secs?|seconds?)\b[^)\d]*)\s*\)/i;
 
 /* → { reps, hold } or null. */
 function holdPerRep(target) {
   const m = String(target || '').replace(TARGET_WEIGHT, '').match(HOLD_PER_REP);
-  return m ? { reps: +(m[2] || m[1]), hold: +(m[3] || m[4]) } : null;
+  return m ? { reps: Math.max(...m[1].match(/\d+/g).map(Number)), hold: +(m[2] || m[3]) } : null;
 }
 
 /* Does the target read as a duration? ("30-45s", "60 sec", "2 min") */

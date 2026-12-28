@@ -137,10 +137,17 @@ function isRunOnlyDay(items) {
 }
 
 /* A target that names a side is done once per side: "30s/side" is 30 s left and
-   30 s right. Only the wordings the plugin's own plans use ("/side", "/leg",
-   "each side"). A run is measured in distance, not sides. */
-const TWO_SIDED = /\/\s*(?:side|leg)\b|\beach\s+side\b/i;
-const isTwoSided = item => !!item && !isRun(item) && TWO_SIDED.test(item.target || '');
+   30 s right. "/side", "/leg" or "/arm", and "per" or "each" before one of
+   those. Not "a side" in prose, "each way" or a total naming left and right. A
+   run is measured in distance, not sides. */
+const TWO_SIDED = /\/\s*(?:side|leg|arm)\b|\b(?:each|per)\s+(?:side|leg|arm)\b/i;
+/* "60s (30s per side)" is a total with its split in the bracket: played once. */
+const STARTS_WITH_TIME = /^\s*[\d.\u2013-]+\s*(?:s|secs?|seconds?|mins?|minutes?)\b/i;
+const sideWords = target => {
+  const t = String(target || '').replace(/\bw\//gi, 'with '); // "w/arm" is "with arm"
+  return STARTS_WITH_TIME.test(t) ? t.replace(/\([^)]*\d[^)]*\)/g, '') : t;
+};
+const isTwoSided = item => !!item && !isRun(item) && TWO_SIDED.test(sideWords(item.target));
 /* The pause between the sides: as long as the lead-in, enough to turn over and
    hear the 3-2-1. */
 const SWITCH_SECONDS = 5;
@@ -650,8 +657,11 @@ function timedSetValues(entry, set, seconds) {
   /* A HOLD PER REP is logged as reps, never as a time: the slot was sized from
      the rep count, so the reps stand, and its length (moves included) is not a
      hold anybody did. */
-  if (entry && holdPerRep(entry.target)) {
-    return set && set.touched ? {} : { weight_kg: '' };
+  const held = entry && holdPerRep(entry.target);
+  if (held) {
+    if (set && set.touched) return {};
+    /* A slot cut short to fit the clock did not fit the reps in. */
+    return Math.round(seconds) >= held.reps * (held.hold + MOVE_SECONDS) ? {} : { reps: '', weight_kg: '' };
   }
   if (entry && entry.duration) {
     if (set && set.touched) return {}; // the typed figure wins; don't write over it
