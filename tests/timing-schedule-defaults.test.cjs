@@ -17,7 +17,9 @@ const check = (name, fn) => checks.push([name, fn]);
 
 const unitByName = new Map(seed.SEED_EXERCISES.map(e => [e.name.toLowerCase(), e.unit || null]));
 function dayItems(day) {
-  return day.items.map(it => ({ exercise: it.exercise, target: it.target, unit: unitByName.get(it.exercise.toLowerCase()) || null, sets: it.sets }));
+  /* The side marker is stripped: a two-sided target schedules two intervals a set since 28 Dec 2026, which
+     tests/timed-two-sides.test.cjs covers. Everything else about these days is still compared. */
+  return day.items.map(it => ({ exercise: it.exercise, target: String(it.target || '').replace(/\/(side|leg)\b/i, ''), unit: unitByName.get(it.exercise.toLowerCase()) || null, sets: it.sets }));
 }
 const days = [];
 for (const plan of [seed.SEED_PLAN, seed.SEED_RUN_PLAN, seed.SEED_REST_PLAN]) {

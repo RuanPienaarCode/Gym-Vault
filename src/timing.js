@@ -159,7 +159,9 @@ function applyAhead(schedule, reached, timing) {
   const ivs = schedule.intervals;
   if (!ivs.length) return schedule;
   let keep = Math.min(Math.max(0, Math.round(Number(reached)) || 0), ivs.length - 1);
-  while (keep + 1 < ivs.length && (ivs[keep + 1].kind === 'warmup' || (ivs[keep + 1].kind === 'transition' && ivs[keep + 1].leadIn))) keep++;
+  /* Nor is a two-sided set split: its switch and right side are kept with the left. */
+  while (keep + 1 < ivs.length && (ivs[keep + 1].kind === 'warmup' || (ivs[keep + 1].kind === 'transition' && ivs[keep + 1].leadIn)
+    || ivs[keep + 1].kind === 'switch' || ivs[keep + 1].side === 'right')) keep++;
   const config = Object.assign({}, schedule.source.config, timingToConfig(timing), { prefix: ivs.slice(0, keep + 1) });
   return buildSchedule(schedule.source.items, config);
 }

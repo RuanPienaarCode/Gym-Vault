@@ -230,7 +230,7 @@ function render(ctx, root) {
        will never match a later, genuinely new one. render()'s own fresh-
        session branch is the other half — it only ever applies this for the
        SAME draft, and only once. */
-    ctx.state.sessionCarry = { draft: ctx.state.logDraft, records: sess.records, goalCount: sess.goalCount, metGoals: sess.metGoals, paused: pausedSnapshot(sess) };
+    ctx.state.sessionCarry = { draft: ctx.state.logDraft, records: sess.records, goalCount: sess.goalCount, metGoals: sess.metGoals, paused: pausedSnapshot(sess, ctx.state.logDraft) };
     syncLive(ctx.state.logDraft, sess);
     ctx.state.session = null;
   };
@@ -580,11 +580,20 @@ function watchAway(sess, root) {
    `pos` on the next set, so it brings its own. */
 const restedFrom = sess => (Number.isInteger(sess.restAfter) ? sess.restAfter : sess.pos.entryIndex);
 
-function pausedSnapshot(sess) {
+/* Where the LEFT side of a two-sided set sits, seen from its switch or its right side (timed-plan places the three in a row);
+   -1 anywhere else. */
+function leftOfPair(intervals, index) {
+  const iv = intervals[index];
+  if (iv && iv.side === 'right') return index - 2;
+  return iv && iv.kind === 'switch' ? index - 1 : -1;
+}
+
+function pausedSnapshot(sess, draft) {
   const tp = sess.timed;
   if (tp) {
     return tp.paused
-      ? { kind: 'timed', index: tp.index, bankedSeconds: tp.bankedSeconds, spokenAt: tp.spokenAt, announcedFor: tp.announcedFor }
+      ? { kind: 'timed', index: tp.index, bankedSeconds: tp.bankedSeconds, spokenAt: tp.spokenAt, announcedFor: tp.announcedFor,
+        leftDone: !!(tp.completed && tp.completed[leftOfPair((draft.timed && draft.timed.intervals) || [], tp.index)]) }
       : null;
   }
   if (sess.phase === 'resting' && sess.rest && sess.rest.paused && sess.pendingPos) {
@@ -610,8 +619,8 @@ function pausedSnapshot(sess) {
 
    A paused circuit is left out: its schedule is not kept, so after a relaunch
    there is nothing to put the pause back on. */
-function liveBlock(sess) {
-  const snap = pausedSnapshot(sess);
+function liveBlock(sess, draft) {
+  const snap = pausedSnapshot(sess, draft);
   return {
     records: (sess.records || []).map(r => ({ key: r.key, exercise: r.exercise, kind: r.kind, val: r.val, prev: r.prev })),
     goalCount: sess.goalCount || 0,
@@ -621,7 +630,7 @@ function liveBlock(sess) {
 }
 
 function syncLive(draft, sess) {
-  if (draft && sess) draft.live = liveBlock(sess);
+  if (draft && sess) draft.live = liveBlock(sess, draft);
 }
 
 /* Mirror, then write the device-local copy now — for the in-place changes
@@ -664,11 +673,16 @@ function restorePaused(sess, draft, snap) {
        start (a hand-logged set has moved things on), and not a work interval
        whose set has since been handled on the overview. */
     if (snap.index < tp.index) return;
-    if (iv.kind === 'work') {
-      const entry = draft.entries[iv.entryIndex];
-      const set = entry && entry.sets && entry.sets[iv.setIndex];
-      if (set && flow.isHandled(set)) return;
+    /* The switch between two sides belongs to the set the right side writes. */
+    const own = iv.kind === 'switch' ? intervals[snap.index + 1] : iv;
+    if (own && own.kind === 'work') {
+      const entry = draft.entries[own.entryIndex];
+      const set = entry && entry.sets && entry.sets[own.setIndex];
+      /* As timed-plan.initialIndex: figures typed on the left do not settle a two-sided set. */
+      if (set && (iv.kind === 'switch' || iv.side ? set.done : flow.isHandled(set))) return;
     }
+    /* A left side played to its end before leaving still counts toward the set. */
+    if (snap.leftDone) tp.completed = Object.assign({}, tp.completed, { [leftOfPair(intervals, snap.index)]: true });
     tp.index = snap.index;
     Object.assign(tp, timerState.frozenClock(snap.bankedSeconds), { spokenAt: snap.spokenAt, announcedFor: snap.announcedFor });
     return;
@@ -2635,9 +2649,10 @@ function announcementFor(schedule, index) {
   if (!iv) return null;
   if (iv.kind === 'transition') return iv.leadIn ? `Starting with ${iv.exercise}` : `Next, ${iv.exercise}`;
   if (iv.kind === 'rest') return `Rest, then ${iv.exercise}`;
+  if (iv.kind === 'switch') return 'Switch sides';
   if (iv.kind === 'work') {
     const prev = schedule.intervals[index - 1];
-    return prev && (prev.kind === 'transition' || prev.kind === 'rest') ? null : iv.exercise;
+    return prev && (prev.kind === 'transition' || prev.kind === 'rest' || prev.kind === 'switch') ? null : iv.exercise;
   }
   return iv.exercise;
 }
@@ -2664,6 +2679,11 @@ function advanceTimed(ctx, draft, sess, opts) {
   const skip = !!(opts && opts.skip);
   if (!tp.completed) tp.completed = {};
   if (!tp.given) tp.given = {};
+  if (!tp.wrote) tp.wrote = {};
+  /* TWO SIDES ARE ONE SET: nothing is written or marked on the left side. The right side settles it - logged when
+     either side was played to its end, skipped only when both were skipped. */
+  const isSet = !!iv && iv.kind === 'work' && iv.side !== 'left';
+  const leftDone = !!iv && iv.side === 'right' && !!tp.completed[leftOfPair(draft.timed.intervals, tp.index)];
   /* An interval the session has already been through: played to its end (any kind -
      a transition counts, not only a work interval), or skipped with its time handed
      back. Stepping Back puts the clock at 0 on it again, but the time it took is
@@ -2685,7 +2705,7 @@ function advanceTimed(ctx, draft, sess, opts) {
      next exercise. markSkipped's rule is unchanged for a timed skip: an un-ticked
      set goes back to being a plan prefill, which is what a skipped interval is;
      a set already ticked (an interval of the run that was played) is left alone. */
-  if (iv && iv.kind === 'work' && skip) {
+  if (isSet && skip && !leftDone) {
     const at = timedPlan.positionFor(draft, iv);
     if (at) flow.markSkipped(draft, at);
     keepDraft(ctx);
@@ -2725,10 +2745,11 @@ function advanceTimed(ctx, draft, sess, opts) {
     }
   }
 
-  if (iv && !skip) {
-    const first = !played;
-    tp.completed[tp.index] = true;
-    if (iv.kind === 'work' && first) {
+  if (iv && (!skip || (isSet && leftDone))) {
+    const first = !played && !tp.wrote[tp.index];
+    if (!skip) tp.completed[tp.index] = true;
+    if (isSet && first) {
+      tp.wrote[tp.index] = true;
       const entry = draft.entries[iv.entryIndex];
       const set = timedPlan.setFor(draft, iv);
       if (entry && set) {
@@ -2776,6 +2797,7 @@ function timedTopBar(ctx, draft, sess, schedule, iv) {
     ? lines.positionLine(workDone, workTotal, iv.round, schedule.continuous ? 0 : schedule.rounds)
     : iv.kind === 'transition' ? (iv.leadIn ? 'Get ready' : 'Next up')
       : iv.kind === 'rest' ? `Up next: ${iv.exercise}`
+        : iv.kind === 'switch' ? 'Right side next'
         : iv.kind === 'warmup' ? 'Warm-up' : 'Cool-down';
 
   /* THE CLOCK: time spent of the circuit's own planned total, in the header where the
@@ -2885,7 +2907,8 @@ function renderTimedInterval(ctx, root, draft, sess, iv) {
   /* A REST says "Rest" in the heading and names what is next on the line under it; the picture is the next exercise's, as on a transition. */
   const isRest = iv.kind === 'rest';
   root.append(exerciseBlock(ctx, sess, entry || { exercise: iv.exercise, target: iv.target || '' },
-    { timed: true, target: iv.target || '', pos: top.label, title: isRest ? 'Rest' : '' }));
+    { timed: true, target: iv.target || '', pos: top.label, title: isRest ? 'Rest' : iv.kind === 'switch' ? 'Switch sides' : '' }));
+  const sideName = iv.side === 'left' ? 'Left side' : iv.side === 'right' ? 'Right side' : '';
 
   const ring = countdown.countdownRing(200);
   const digits = el('div', { class: 'gv-timed-count' }, String(Math.ceil(iv.seconds)));
@@ -2906,6 +2929,8 @@ function renderTimedInterval(ctx, root, draft, sess, iv) {
      disappears moves them. Empty (so hidden) while running. */
   const dial = el('div', { class: 'gv-timed-dial', 'data-urgency': 'calm' }, ring.svg, digits,
     el('div', { class: 'gv-rc-hint' }, tp.paused ? 'Paused' : ''));
+  /* Which side, inside the ring above the numeral: like "Paused" below it, it costs no height. */
+  if (sideName) dial.append(el('div', { class: 'gv-timed-side' }, sideName));
   let urgency = 'calm';
   /* THE DIAL FILLS WHATEVER THE SCREEN HAS LEFT (Ruan, 25 Nov 2026). The slot
      flex-grows into the height the name, picture, reps box and controls did
@@ -2993,10 +3018,10 @@ function renderTimedInterval(ctx, root, draft, sess, iv) {
     tp.announcedFor = tp.index;
     const words = announcementFor(schedule, tp.index);
     if (words) {
-      live.textContent = `${words}, ${Math.round(iv.seconds)} seconds`;
+      live.textContent = `${words}, ${sideName ? `${sideName}, ` : ''}${Math.round(iv.seconds)} seconds`;
       if (!sess.muted) sound.cue('begin', words, ctx.settings);
     } else {
-      live.textContent = `${iv.exercise}, ${Math.round(iv.seconds)} seconds`;
+      live.textContent = `${iv.exercise}, ${sideName ? `${sideName}, ` : ''}${Math.round(iv.seconds)} seconds`;
     }
     sess.pendingCallouts = [];
   }
