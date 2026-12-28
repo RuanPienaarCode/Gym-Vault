@@ -102,8 +102,22 @@ function targetFirstNumber(target) {
   return m ? +m[1] : null;
 }
 
+/* A HOLD PER REP: "10 (5s holds)" is ten reps, each held 5 s - reps, not a time.
+   A rep count (a range gives its highest number), then a bracket holding only a
+   time, or a time said to be a hold. Any other bracket (a rest, a tempo, a
+   pause) is not read here. The count is followed by no unit, so "20s (3s holds)"
+   stays a time. */
+const HOLD_PER_REP = /^\s*(\d+)(?:\s*(?:-|\u2013|to)\s*(\d+))?(?:\s*(?:reps?\b|\/\s*[a-z]+|(?:each|per)\s+[a-z]+))*\s*\(\s*(?:(\d+)\s*(?:s|secs?|seconds?)(?:\s+holds?\b[^)\d]*)?|holds?\s+(?:for\s+)?(\d+)\s*(?:s|secs?|seconds?)\b[^)\d]*)\s*\)/i;
+
+/* → { reps, hold } or null. */
+function holdPerRep(target) {
+  const m = String(target || '').replace(TARGET_WEIGHT, '').match(HOLD_PER_REP);
+  return m ? { reps: +(m[2] || m[1]), hold: +(m[3] || m[4]) } : null;
+}
+
 /* Does the target read as a duration? ("30-45s", "60 sec", "2 min") */
 function targetIsDuration(target) {
+  if (holdPerRep(target)) return false;
   return /\d\s*(s\b|sec|min)/i.test(target || '');
 }
 
@@ -123,6 +137,7 @@ function targetIsDuration(target) {
    range is. Returns null when the target names no duration at all, so a rep
    count is never mistaken for a clock. */
 function targetDurationSeconds(target) {
+  if (holdPerRep(target)) return null;
   const m = (target || '').match(/(\d+(?:\.\d+)?)\s*(?:[-\u2013]\s*\d+(?:\.\d+)?\s*)?(s|secs?|seconds?|min|mins?|minutes?)\b/i);
   if (!m) return null;
   const n = +m[1];
@@ -579,5 +594,5 @@ module.exports = {
   ROLE_RANK, roleOf, withRole,
   isPaused, isFavourite, mainPlansOf, activePlanOf, alongsideKind, planRole, rxLabel, splitDose,
   parsePlanBody, serializePlanBody, parsePrescription, addItem, removeItemAt, moveItem, updateItem, itemSets, isRestDay,
-  targetWeight, targetWeightOf, TARGET_WEIGHT, targetFirstNumber, targetIsDuration, targetDurationSeconds, startDayFor,
+  targetWeight, targetWeightOf, TARGET_WEIGHT, targetFirstNumber, targetIsDuration, targetDurationSeconds, holdPerRep, startDayFor,
 };

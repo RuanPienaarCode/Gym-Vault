@@ -55,7 +55,7 @@
      only what is still ahead (src/timing.js applyAhead) - and because the prefix
      lives in the config, a later skip's give-back rebuild keeps the past too. */
 
-const { targetFirstNumber, targetDurationSeconds } = require('./plan-parse');
+const { targetFirstNumber, targetDurationSeconds, holdPerRep } = require('./plan-parse');
 const { isOpenEnded } = require('./counter-target');
 
 /* Every duration below is seconds. These are the defaults a fresh install
@@ -145,6 +145,9 @@ const isTwoSided = item => !!item && !isRun(item) && TWO_SIDED.test(item.target 
    hear the 3-2-1. */
 const SWITCH_SECONDS = 5;
 
+/* Between two held reps: letting go and setting up again. */
+const MOVE_SECONDS = 2;
+
 /* How long one interval of this exercise runs. A duration prescription wins
    over the generic default — `Plank | 1 x 90s` means 90 seconds, and quietly
    replacing that with 45 would be the app overruling the plan.
@@ -157,8 +160,12 @@ const SWITCH_SECONDS = 5;
    — the author wrote a duration, so honour it — while still offering a rep
    box, because reps are what gets logged. Don't "fix" this into agreement. */
 function workSecondsFor(item, config) {
+  const general = Math.max(MIN_INTERVAL_S, Math.round(config.workSeconds));
+  /* A hold per rep: every rep's hold and the time to move between reps. */
+  const held = isRun(item) ? null : holdPerRep(item && item.target);
+  if (held) return Math.max(general, held.reps * (held.hold + MOVE_SECONDS));
   const written = writtenSecondsFor(item);
-  return written !== null ? written : Math.max(MIN_INTERVAL_S, Math.round(config.workSeconds));
+  return written !== null ? written : general;
 }
 
 /* The time the plan itself prescribes for this exercise, or null when it
@@ -639,6 +646,12 @@ function timedSetValues(entry, set, seconds) {
   if (entry && entry.distance) {
     const before = set ? secondsFromMinutes(set.minutes) : null;
     return { minutes: minutesText((before || 0) + Math.round(Number(seconds))) };
+  }
+  /* A HOLD PER REP is logged as reps, never as a time: the slot was sized from
+     the rep count, so the reps stand, and its length (moves included) is not a
+     hold anybody did. */
+  if (entry && holdPerRep(entry.target)) {
+    return set && set.touched ? {} : { weight_kg: '' };
   }
   if (entry && entry.duration) {
     if (set && set.touched) return {}; // the typed figure wins; don't write over it
