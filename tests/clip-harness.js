@@ -15,7 +15,8 @@ function sizeOf(s) {
   const { CLIPS, LARGE } = require(path.join(H.SRC, 'exercise-clips'));
   const [, key, body, theme] = /([a-z]+)-(male|female)-(dark|light)/.exec(s);
   const big = isLarge(s) ? LARGE[key] : null, c = big || CLIPS[key];
-  return { w: c.w, h: c.h, bytes: big ? big.bytes[body] : c.bytes[`${body}-${theme}`] };
+  const { cols = 4, rows = 3 } = CLIPS[key];
+  return { w: c.w, h: c.h, cols, rows, bytes: big ? big.bytes[body] : c.bytes[`${body}-${theme}`] };
 }
 const orig = Module._load;
 let host = null;
@@ -54,7 +55,7 @@ H.document.createElement = tag => {
         if (n.src !== v) return;
         if (imgs.mode === 'broken' || (imgs.mode === 'large broken' && isLarge(v))) { if (n.onerror) n.onerror(); return; }
         const c = sizeOf(v);
-        n.naturalWidth = c.w * 4; n.naturalHeight = c.h * 3 - (imgs.mode === 'short' ? 1 : 0);
+        n.naturalWidth = c.w * c.cols; n.naturalHeight = c.h * c.rows - (imgs.mode === 'short' ? 1 : 0);
         if (n.onload) n.onload();
       });
     } });
@@ -114,7 +115,7 @@ function madeUpLarge(...clips) {
 }
 const reduceMotion = () => { H.win.matchMedia = q => ({ matches: /reduce/.test(q) }); };
 /* the frame a recorded draw shows */
-const frameOf = (clip, d) => { const c = sizeOf(d[3]); return (d[2] / c.h) * 4 + d[1] / c.w; };
+const frameOf = (clip, d) => { const c = sizeOf(d[3]); return (d[2] / c.h) * c.cols + d[1] / c.w; };
 
 /* run the cases in order, report, exit non-zero on a failure */
 const cases = [];

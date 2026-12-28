@@ -28,9 +28,9 @@ function folder(name) {
   const dir = path.join(tmp, name, 'clips'); fs.mkdirSync(dir, { recursive: true });
   const list = {}; let n = 1000;
   for (const [k, c] of Object.entries(C.CLIPS)) {
-    const w = c.w + 2, h = c.h + 4;
-    list[k] = { name: c.name, w, h, cols: 4, rows: 3, frames: 12, play: c.play, stepMs: c.stepMs, dwellMs: c.dwellMs, still: c.still };
-    for (const v of ['male-dark', 'male-light', 'female-dark', 'female-light']) fs.writeFileSync(path.join(dir, `${k}-${v}.webp`), webp(w * 4, h * 3, n += 2, ['VP8X', 'VP8L', 'VP8 '][n % 3]));
+    const w = c.w + 2, h = c.h + 4, { cols = 4, rows = 3, frames = 12 } = c;
+    list[k] = { name: c.name, w, h, cols, rows, frames, play: c.play, stepMs: c.stepMs, dwellMs: c.dwellMs, still: c.still };
+    for (const v of ['male-dark', 'male-light', 'female-dark', 'female-light']) fs.writeFileSync(path.join(dir, `${k}-${v}.webp`), webp(w * cols, h * rows, n += 2, ['VP8X', 'VP8L', 'VP8 '][n % 3]));
   }
   const d = list.deadlift;
   for (const b of ['male', 'female']) fs.writeFileSync(path.join(dir, `deadlift-${b}-dark-large.webp`), webp(Math.round(d.w * 1.5) * 4, Math.round(d.h * 1.5) * 3, n += 2, 'VP8X'));

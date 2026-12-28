@@ -1004,16 +1004,19 @@ function liveRecap(ctx, sess, entry, cls) {
   return node.querySelector('.gv-recap-line') ? node : '';
 }
 
-/* The exercise's picture on the live set: its Muscle Map when it has a motion
-   (motion-library.js), its moving clip when it has one (exercise-clip-ui.js),
-   the photo cross-fade for everything else. All are the
+/* The exercise's picture on the live set: its moving clip when it has one
+   (exercise-clip-ui.js), else its Muscle Map when it has a motion
+   (motion-library.js), else the photo cross-fade. An exercise with both shows
+   the clip, with the map in the viewer and in the frame if the clip cannot be had. All are the
    same frame (the thumbnail in the poster skins, the larger one in Floor and
    Editorial) and all open the full-screen viewer on a tap. */
 function exerciseMedia(ctx, sess, ex) {
   const frames = resolveExerciseImages(ctx, ex).slice(0, MEDIA_MAX_FRAMES);
   const motion = canDraw() ? motionFor(ex) : null;
   const photos = () => guidedImageBlock(sess, ex, frames, viewerOpts(ctx));
-  return (motion && sessionMuscleMap(ctx, sess, ex, motion, frames)) || sessionClip(ctx, sess, ex, frames, photos) || photos();
+  const figure = () => (motion && sessionMuscleMap(ctx, sess, ex, motion, frames)) || photos();
+  const muscleMap = motion ? () => ({ ex, motion, steps: noteSteps(ex.body), onDetail: d => rememberDetail(ctx, d) }) : null;
+  return sessionClip(ctx, sess, ex, frames, figure, muscleMap) || figure();
 }
 
 /* THE MUSCLE MAP IN THE FRAME. The bare figure (mini: no switch, no legend, no

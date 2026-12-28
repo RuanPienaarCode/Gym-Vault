@@ -56,14 +56,16 @@ let active = null;
 
 class MediaViewerModal extends Modal {
   /* opts: { name, frames: [{src, tag}], startIndex, skin, accent, settings,
-     returnFocus, cycleMs, muscleMap, clip, start }. `settings` is the plugin's, read
+     returnFocus, cycleMs, muscleMap, clip, start, behind }. `settings` is the plugin's, read
      for `animateMedia` (autoPlayMedia) and the map's body and detail.
      returnFocus is the element focus goes back to on close (default: whatever
      had focus when this was opened).
      muscleMap: { ex, motion, steps, startMs, onDetail } puts the exercise's
      Muscle Map in the dialog; `start: 'photos'` opens on the photos instead of
      the map (the exercise page's "Photos" link).
-     clip: { plugin, clip } puts its moving clip there instead of a map. */
+     clip: { plugin, clip } puts its moving clip there instead of a map. With
+     both, the clip comes first and a button switches between the two
+     (`behind: 'muscle'`: the map comes first, also behind the photos). */
   constructor(app, opts) {
     super(app);
     opts = opts || {};
@@ -74,8 +76,10 @@ class MediaViewerModal extends Modal {
     this.settings = opts.settings || {};
     this.cycleMs = opts.cycleMs || MEDIA_CYCLE_MS;
     this.startIndex = opts.startIndex;
-    this.map = opts.muscleMap && opts.muscleMap.motion ? opts.muscleMap : opts.clip || null;
-    this.isClip = !!this.map && this.map === opts.clip;
+    this.muscle = opts.muscleMap && opts.muscleMap.motion ? opts.muscleMap : null;
+    this.clip = opts.clip || null;
+    this.map = (opts.behind === 'muscle' && this.muscle) || this.clip || this.muscle;
+    this.isClip = !!this.map && this.map === this.clip;
     /* Which picture is showing. No photos at all means the map, and no map the photos. */
     this.mode = this.map && (opts.start !== 'photos' || !this.frames.length) ? 'map' : 'photos';
     this.mapStop = null;
@@ -110,7 +114,10 @@ class MediaViewerModal extends Modal {
     this.modeBtn = this.map && this.frames.length
       ? el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-mv-mode', type: 'button' }) : null;
     if (this.modeBtn) this.modeBtn.addEventListener('click', () => this._setMode(this.mode === 'map' ? 'photos' : 'map'));
-    const bar = el('div', { class: 'gv-mv-bar' }, el('h2', { class: 'gv-display gv-mv-title' }, this.name), this.modeBtn || '', closeBtn);
+    this.swapBtn = this.muscle && this.clip
+      ? el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-mv-mode gv-clip-switch', type: 'button' }) : null;
+    if (this.swapBtn) this.swapBtn.addEventListener('click', () => this._swapPicture());
+    const bar = el('div', { class: 'gv-mv-bar' }, el('h2', { class: 'gv-display gv-mv-title' }, this.name), this.swapBtn || '', this.modeBtn || '', closeBtn);
 
     this.stage = el('div', { class: 'gv-mv-stage' });
     this.mapHost = this.map ? el('div', { class: 'gv-mv-map' }) : null;
@@ -207,6 +214,21 @@ class MediaViewerModal extends Modal {
     this._enter(mode);
   }
 
+  /* Clip to muscle map, or back. */
+  _swapPicture() {
+    if (this.closed) return;
+    this.map = this.isClip ? this.muscle : this.clip;
+    this.isClip = this.map === this.clip;
+    this._enter('map');
+  }
+
+  /* A button that goes would take the keys with it. */
+  _drop(btn) {
+    if (!btn) return;
+    if (document.activeElement === btn) this.modalEl.focus();
+    btn.remove();
+  }
+
   /* A map that cannot build (any exception) leaves the photos, and the dialog
      still works: a visual must never cost the user the check they came for. */
   _startMap() {
@@ -240,13 +262,13 @@ class MediaViewerModal extends Modal {
   /* The clip is on its way: there is nothing to play or step yet. */
   _loading() { return this.isClip && !!this.mapStop && !this.mapStop.isReady(); }
 
-  /* No clip after all: the photos, with nothing to switch to; or the line that says so. */
+  /* No clip after all: the muscle map where there is one, else the photos, with nothing to switch to; or the line that
+     says so. */
   _clipFailed() {
     if (this.closed) return;
-    if (this.modeBtn) {
-      if (document.activeElement === this.modeBtn) this.modalEl.focus();   // a button that goes would take the keys with it
-      this.modeBtn.remove(); this.modeBtn = null;
-    }
+    this._drop(this.swapBtn); this.swapBtn = this.clip = null;
+    if (this.muscle) { this.map = this.muscle; this.isClip = false; this._enter('map'); return; }
+    this._drop(this.modeBtn); this.modeBtn = null;
     this._enter('photos');
   }
 
@@ -347,6 +369,11 @@ class MediaViewerModal extends Modal {
   _sync() {
     if (!this.tagEl) return;
     this._syncMissing();
+    if (this.swapBtn) {
+      clear(this.swapBtn);
+      this.swapBtn.append(ico(this.isClip ? 'person-standing' : 'box'), el('span', {}, this.isClip ? 'Muscle map' : '3D clip'));
+      this.swapBtn.setAttribute('aria-label', this.isClip ? 'Show the muscle map' : 'Show the 3D clip');
+    }
     if (this.modeBtn) {
       clear(this.modeBtn);
       const toPhotos = this.mode === 'map';

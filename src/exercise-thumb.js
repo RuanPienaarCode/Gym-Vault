@@ -18,7 +18,7 @@
    IntersectionObserver the <img> is created at once with loading="lazy", which is what the browser then defers. */
 
 const { el, ico } = require('./dom');
-const { hasClip, storedStill, stillCanvas, makeStill } = require('./exercise-still');
+const { hasClip, goesAhead, storedStill, stillCanvas, makeStill } = require('./exercise-still');
 
 const TYPE_ICONS = { strength: 'dumbbell', cardio: 'heart-pulse', mobility: 'activity', skill: 'target' };
 const typeIcon = type => TYPE_ICONS[String(type || '').toLowerCase()] || 'dumbbell';
@@ -82,10 +82,13 @@ function addStill(host, ctx, exs, lazy) {
   draw();
 }
 
-/* The picture of one exercise in a list: the note's own, else the clip's still, else nothing (the icon shows). */
+/* The picture of one exercise in a list: the note's own, else the clip's still, else nothing (the icon shows). The still
+   goes over a starter photo that shows another version of the movement (goesAhead); the photo stays underneath, so it
+   is there again if the page turns to a theme with no sheet here (.gv-still-on hides it). */
 function addPicture(host, ctx, ex, cls, lazy) {
   const f = frames(ctx, ex)[0];
-  if (f) host.append(pictureImg(f.src, cls)); else addStill(host, ctx, [ex], lazy);
+  if (f) host.append(pictureImg(f.src, cls));
+  if (!f || goesAhead(ctx, ex)) addStill(host, ctx, [ex], lazy);
 }
 
 /* Builds `fn` when `node` is near the screen. Returns { watch(node, fn), followTheme(host), disconnect() }:

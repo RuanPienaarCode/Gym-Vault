@@ -33,6 +33,12 @@ const USUAL = {
   bbbench: { w: 632, h: 592, bytes: { 'male-dark': 190304, 'male-light': 191534, 'female-dark': 191912, 'female-light': 192866 } },
   bbsquat: { w: 626, h: 632, bytes: { 'male-dark': 223924, 'male-light': 207718, 'female-dark': 225598, 'female-light': 209602 } },
   bbfloor: { w: 638, h: 422, bytes: { 'male-dark': 164064, 'male-light': 165008, 'female-dark': 171174, 'female-light': 171792 } },
+  pullup: { w: 350, h: 694, bytes: { 'male-dark': 350314, 'male-light': 332642, 'female-dark': 359840, 'female-light': 342658 } },
+  pushup: { w: 442, h: 262, bytes: { 'male-dark': 181000, 'male-light': 178294, 'female-dark': 179658, 'female-light': 177182 } },
+  swing: { w: 450, h: 646, bytes: { 'male-dark': 308070, 'male-light': 286178, 'female-dark': 300616, 'female-light': 282386 } },
+  pushpress: { w: 174, h: 664, bytes: { 'male-dark': 214664, 'male-light': 192890, 'female-dark': 207684, 'female-light': 188810 } },
+  cablerow: { w: 588, h: 492, bytes: { 'male-dark': 346720, 'male-light': 330982, 'female-dark': 369664, 'female-light': 357246 } },
+  getup: { w: 430, h: 640, bytes: { 'male-dark': 297000, 'male-light': 279382, 'female-dark': 287710, 'female-light': 270676 } },
 };
 
 const LARGE = {
@@ -54,6 +60,12 @@ const LARGE = {
   gobletsquat: { w: 420, h: 1014, bytes: { male: 230022, female: 224252 } },
   bbdeadlift: { w: 777, h: 1002, bytes: { male: 324206, female: 320134 } },
   bbsquat: { w: 939, h: 948, bytes: { male: 351954, female: 381842 } },
+  pullup: { w: 525, h: 1041, bytes: { male: 538560, female: 562964 } },
+  pushup: { w: 663, h: 393, bytes: { male: 288200, female: 285008 } },
+  swing: { w: 675, h: 969, bytes: { male: 490046, female: 477680 } },
+  pushpress: { w: 261, h: 996, bytes: { male: 335050, female: 327588 } },
+  cablerow: { w: 882, h: 738, bytes: { male: 541110, female: 577712 } },
+  getup: { w: 645, h: 960, bytes: { male: 463946, female: 454772 } },
 };
 
 module.exports = { USUAL, LARGE };

@@ -12,32 +12,32 @@ const check = (name, fn) => { try { fn(); console.log('  ok   ' + name); } catch
 const ex = (name, image) => ({ name, fm: image === undefined ? {} : { image }, file: { path: `Gym/Exercises/${name}.md` } });
 const FED = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
 
-check('R1 twenty-nine exercises, each with four sheets and a still frame inside the sheet', () => {
+check('R1 thirty-five exercises, each with four sheets and a still frame inside the sheet', () => {
   const keys = Object.keys(C.CLIPS);
-  assert.strictEqual(keys.length, 29);
+  assert.strictEqual(keys.length, 35);
   for (const k of keys) {
     const c = C.CLIPS[k];
     assert.deepStrictEqual(Object.keys(c.bytes).sort(), ['female-dark', 'female-light', 'male-dark', 'male-light'], k);
-    assert.ok(c.still >= 0 && c.still < C.FRAMES && c.w > 0 && c.h > 0 && c.stepMs > 0, k);
+    assert.ok(c.still >= 0 && c.still < c.frames && c.w > 0 && c.h > 0 && c.stepMs > 0, k);
     assert.ok(c.play === 'loop' || c.play === 'there-and-back', k);
   }
 });
 
 check('R2 there-and-back plays 0 to 11 and back to 1; loop plays 0 to 11 and starts again', () => {
-  assert.deepStrictEqual(C.sequence({ play: 'there-and-back' }), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
-  assert.deepStrictEqual(C.sequence({ play: 'loop' }), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.deepStrictEqual(C.sequence({ play: 'there-and-back', frames: 12 }), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  assert.deepStrictEqual(C.sequence({ play: 'loop', frames: 12 }), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 });
 
 check('R3 the wait is added at frame 11 only, and never on a loop', () => {
-  const c = { play: 'there-and-back', stepMs: 105, dwellMs: 150 };
+  const c = { play: 'there-and-back', stepMs: 105, dwellMs: 150, frames: 12 };
   assert.strictEqual(C.holdMs(c, 11), 255);
   assert.strictEqual(C.holdMs(c, 10), 105);
   assert.strictEqual(C.holdMs(c, 0), 105);
-  assert.strictEqual(C.holdMs({ play: 'loop', stepMs: 110, dwellMs: 90 }, 11), 110);
+  assert.strictEqual(C.holdMs({ play: 'loop', stepMs: 110, dwellMs: 90, frames: 12 }, 11), 110);
 });
 
 check('R4 frames sit left to right, then down', () => {
-  const c = { w: 100, h: 50 };
+  const c = { w: 100, h: 50, cols: 4 };
   assert.deepStrictEqual(C.cell(c, 0), [0, 0]);
   assert.deepStrictEqual(C.cell(c, 3), [300, 0]);
   assert.deepStrictEqual(C.cell(c, 4), [0, 50]);
@@ -49,7 +49,7 @@ check('R5 a clip is found by the exercise name, whatever its case, spacing or ap
   assert.strictEqual(C.clipNamed('  dead   bug ').key, 'deadbug');
   assert.strictEqual(C.clipNamed("Farmer's Carry").key, 'farmer');
   assert.strictEqual(C.clipNamed('Farmer\u2019s Carry').key, 'farmer');
-  for (const n of ['Bodyweight Squat', 'Push-ups', 'Pull-ups', 'Wall Sit', '', null, 'constructor', '__proto__']) assert.strictEqual(C.clipNamed(n), null, String(n));
+  for (const n of ['Bodyweight Squat', 'Pike Push-ups', 'Scapular Pull-ups', 'Wall Sit', '', null, 'constructor', '__proto__']) assert.strictEqual(C.clipNamed(n), null, String(n));
 });
 
 check('R6 body from the setting (unset means male), theme as asked: the sheet, its address and its size', () => {
@@ -70,7 +70,7 @@ check('R6b the larger sheet: dark, in the body in use, its own file and size; no
   try {
     assert.strictEqual(C.largeSheetFor(c, {}), null);
     C.LARGE.farmer = { w: 434, h: 1028, bytes: { male: 2000, female: 2002 } };
-    assert.deepStrictEqual(C.largeSheetFor(c, { exerciseBody: 'female' }), { file: 'farmer-female-dark-large.webp', version: 'v1', url: `${C.CLIPS_BASE}/v1/farmer-female-dark-large.webp`, bytes: 2002, w: 434, h: 1028, width: 1736, height: 3084 });
+    assert.deepStrictEqual(C.largeSheetFor(c, { exerciseBody: 'female' }), { file: 'farmer-female-dark-large.webp', version: 'v1', url: `${C.CLIPS_BASE}/v1/farmer-female-dark-large.webp`, bytes: 2002, w: 434, h: 1028, cols: 4, width: 1736, height: 3084 });
     assert.strictEqual(C.largeSheetFor(c, {}).bytes, 2000);
   } finally { if (was) C.LARGE.farmer = was; else delete C.LARGE.farmer; }
 });

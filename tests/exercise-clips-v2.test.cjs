@@ -133,13 +133,14 @@ check('T5 a copy already on the device is used as it is, offline too; a new clip
 
 check('T6 no other exercise starts or stops showing a clip', () => {
   const v3 = ['Barbell Deadlift', 'Barbell Bench Press', 'Barbell Squat', 'Barbell Floor Press'];   // exercise-clips-barbell.test.cjs
-  const should = new Set([...Object.keys(OLD), ...Object.keys(NEW), ...v3]);
-  assert.strictEqual(Object.keys(C.CLIPS).length, 29);
+  const v4 = ['Pull-ups', 'Push-ups', 'Kettlebell Swing', 'Kettlebell Push Press', 'Seated Cable Row', 'Turkish Get-Up'];   // exercise-clips-six.test.cjs
+  const should = new Set([...Object.keys(OLD), ...Object.keys(NEW), ...v3, ...v4]);
+  assert.strictEqual(Object.keys(C.CLIPS).length, 35);
   for (const e of SEED_EXERCISES) assert.strictEqual(!!C.clipNamed(e.name), should.has(e.name), e.name);
   /* names in the plan library that share a word with a clip */
   for (const n of ['Alternating Push-up Plank', 'Bear Plank to Inchworm & T-spine Rotation', 'Plank Hip Rotation', 'Bodyweight Squat', 'Jump Squat', 'Pistol Squat Progression', 'Spanish Squat', 'Double Kettlebell Front Squat',
-    'Kettlebell Narrow Squat', 'Kettlebell Row', 'Renegade Row', 'Inverted Rows', 'Rowing Machine', 'Kettlebell Press', 'Kettlebell Floor Press', 'Kettlebell Push Press', 'Dumbbell Push Press', 'Dumbbell Front Raise', 'Dumbbell Floor Fly',
-    'Kettlebell Curl', 'Hammer Curls', 'McGill Curl-up', 'Leg Curl', 'Chin Tucks', 'Calf Raises', 'Kettlebell Single-leg Deadlift', 'Kettlebell Suitcase Deadlift', 'Dumbbell Tricep Kickback', 'Pull-ups', 'Hanging Knee Raise']) assert.strictEqual(C.clipNamed(n), null, n);
+    'Kettlebell Narrow Squat', 'Kettlebell Row', 'Renegade Row', 'Inverted Rows', 'Rowing Machine', 'Kettlebell Press', 'Kettlebell Floor Press', 'Dumbbell Push Press', 'Dumbbell Front Raise', 'Dumbbell Floor Fly',
+    'Kettlebell Curl', 'Hammer Curls', 'McGill Curl-up', 'Leg Curl', 'Chin Tucks', 'Calf Raises', 'Kettlebell Single-leg Deadlift', 'Kettlebell Suitcase Deadlift', 'Dumbbell Tricep Kickback', 'Negative Pull-ups', 'Hanging Knee Raise']) assert.strictEqual(C.clipNamed(n), null, n);
 });
 
 const PLAN = '## Day A (any)\n\n- Tricep Dips | 3 x 10\n- Straight-bar Dips | 3 x 5\n';

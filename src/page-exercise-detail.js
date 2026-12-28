@@ -26,7 +26,7 @@ const { prefersReducedMotion } = require('./confetti');
 const { editExercise } = require('./page-exercises');
 const { mountMuscleMap, canDraw } = require('./muscle-map');
 const { motionFor, noteSteps, visualPrefs, rememberDetail } = require('./motion-library');
-const { pageClip } = require('./exercise-clip-ui');
+const { pageClip, switchButton, clipToShow } = require('./exercise-clip-ui');
 
 /* The live Muscle Map on this page, if any. A re-render of this page (or a
    move to another exercise, which is the same page) stops it before drawing
@@ -103,19 +103,8 @@ function render(ctx, root) {
 
   /* Media: the Muscle Map for an exercise that has a motion, or its moving clip
      (exercise-clip-ui.js), with its photos one tap away; the photos and video for everything else. */
-  stopMap();
-  const motion = canDraw() ? motionFor(ex) : null;
-  const map = motion ? motionBlock(ctx, ex, motion) : null;
-  const clip = map ? null : pageClip(ctx, ex, resolveExerciseImages(ctx, ex), () => mediaBlock(ctx, ex, { videoOnly: true }));
-  if (map) root.append(map);
-  else if (clip) {
-    stopDetailMap = clip.stop;
-    ctx.state.pageCleanup = stopMap;
-    root.append(clip.block);
-  } else {
-    const media = mediaBlock(ctx, ex);
-    if (media) root.append(media);
-  }
+  const top = pictureBlock(ctx, ex);
+  if (top) root.append(top);
 
   /* Bests */
   const bests = claimedBests(ctx.data.workouts, ex);
@@ -309,6 +298,40 @@ function mediaBlock(ctx, ex, opts) {
   return wrap.childNodes.length ? wrap : null;
 }
 
+/* THE TOP OF THE EXERCISE PAGE: the clip, else the Muscle Map, else the photos and video. An exercise with both a clip and a
+   map (Pull-ups, Push-ups) swaps the one for the other in place. `figure`: the map was asked for; `noClip`: the clip has
+   just failed, so no button back to it. */
+function pictureBlock(ctx, ex, { figure = false, noClip = false } = {}) {
+  stopMap();
+  const motion = canDraw() ? motionFor(ex) : null;
+  let block = null;
+  /* replaces what is up now; `button` takes the focus the pressed one had */
+  const swap = (to, button) => {
+    if (!block || !block.parentNode) return;
+    const next = pictureBlock(ctx, ex, to);
+    if (!next) return;
+    block.parentNode.insertBefore(next, block);
+    block.remove();
+    const at = button && next.querySelector(button);
+    if (at) at.focus();
+  };
+  /* the clip failed by itself: the keys follow only if they were in what goes */
+  const held = () => (block && block.contains(document.activeElement) ? '.gv-mm-stage' : null);
+  const clip = figure ? null : pageClip(ctx, ex, resolveExerciseImages(ctx, ex), () => mediaBlock(ctx, ex, { videoOnly: true }), motion ? {
+    viewer: { ex, motion, steps: noteSteps(ex.body), onDetail: d => rememberDetail(ctx, d) },
+    show: () => swap({ figure: true }, '.gv-clip-switch'),
+    instead: () => swap({ figure: true, noClip: true }, held()),
+  } : null);
+  if (clip) {
+    stopDetailMap = clip.stop;
+    ctx.state.pageCleanup = stopMap;
+    block = clip.block;
+  } else {
+    block = (motion && motionBlock(ctx, ex, motion, noClip ? null : () => swap({}, '.gv-clip-switch'))) || mediaBlock(ctx, ex);
+  }
+  return block;
+}
+
 /* THE MUSCLE MAP ON THE EXERCISE PAGE, in place of the photo row. It carries its
    own Basic/Detailed switch; a tap on it (or the corner badge) opens the viewer
    on the map, large; "Photos" opens the same viewer on the originals. A VIDEO is
@@ -317,7 +340,7 @@ function mediaBlock(ctx, ex, opts) {
    no photos, so the seeded Pull-ups (a map, three photos and a video) could not
    reach its video at all. A map that cannot build returns null and the page
    shows its photos exactly as before. */
-function motionBlock(ctx, ex, motion) {
+function motionBlock(ctx, ex, motion, toClip) {
   const block = el('div', { class: 'gv-mm-block' });
   const wrap = el('div', { class: 'gv-card gv-mm-card' });
   const extra = el('div', { class: 'gv-mm-photos-host' });
@@ -327,9 +350,11 @@ function motionBlock(ctx, ex, motion) {
   const video = (ex.fm.video || '').toString().trim();
   const steps = noteSteps(ex.body);
   const onDetail = d => rememberDetail(ctx, d);
+  const clip = toClip ? clipToShow(ctx, ex) : null;   // one that failed a moment ago is not offered
   const openViewer = (start, returnFocus) => openMediaViewer(ctx.app, {
     name: ex.name, frames: images, startIndex: 0, skin: st.skin || 'apex', accent: accentFor(st), settings: st,
-    returnFocus: returnFocus || null, start, muscleMap: { ex, motion, steps, onDetail },
+    returnFocus: returnFocus || null, start, behind: 'muscle', muscleMap: { ex, motion, steps, onDetail },
+    clip: clip ? { plugin: ctx.plugin, clip } : null,
   });
   try {
     stopDetailMap = mountMuscleMap(wrap, {
@@ -361,6 +386,7 @@ function motionBlock(ctx, ex, motion) {
     });
     wrap.append(vbtn);
   }
+  if (clip) wrap.append(switchButton('clip', toClip));
   return block;
 }
 
