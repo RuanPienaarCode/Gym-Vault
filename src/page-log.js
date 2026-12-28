@@ -11,7 +11,7 @@ const { el, ico, fmtSeconds, numericInput } = require('./dom');
 const { recapEl } = require('./recap');
 const { todayISO, fmtShort, fromISO, toISO } = require('./dates');
 const { setCounts, sameName, workoutDate, countLabel } = require('./stats');
-const { targetFirstNumber, targetWeight, targetIsDuration, targetDurationSeconds, itemSets } = require('./plan-parse');
+const { targetFirstNumber, targetWeight, targetIsDuration, targetDurationSeconds, holdPerRep, itemSets } = require('./plan-parse');
 const { weightUnit, unitLabel, unitWord, targetWeightIn, aimText, ownRows, workoutsIn } = require('./units');
 /* An edit is in its note's own unit (it is saved back under that header); a live
    draft is in the unit of the setting. */
@@ -377,7 +377,8 @@ function makeEntry(ctx, exercise, sets, target, liftUnit) {
      bug this codebase keeps shipping. `km` is the one unit that still wins
      outright: a run is measured in distance, not time, however its target
      reads. */
-  const duration = !distance && (unit === 'seconds' || targetIsDuration(target || ''));
+  /* "10 (5s holds)" is counted in reps even against a note measured in seconds. */
+  const duration = !distance && !holdPerRep(target) && (unit === 'seconds' || targetIsDuration(target || ''));
   const weighted = unit === 'kg' || targetWeight(target || '') !== null;
   /* "65% max" is open-ended (counter-target.isOpenEnded): its 65 is a
      percentage, so nothing is prefilled - not 65 reps, not 65 seconds. */

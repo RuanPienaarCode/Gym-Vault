@@ -20,7 +20,7 @@ const records = require('./records');
 const { num, sameName, sessionsInWeek, weekStreak, sessionTotals, workoutDate, liftedWeight, sessionsOf } = require('./stats');
 const { weekdayKey, addDays, startOfWeek, toISO, fromISO, todayISO, daysBetween } = require('./dates');
 const { weekRangeLabel, monthName } = require('./month-calendar');
-const { targetIsDuration, targetWeight, itemSets } = require('./plan-parse');
+const { targetIsDuration, holdPerRep, targetWeight, itemSets } = require('./plan-parse');
 const { targetRange } = require('./counter-target');
 const { weekSchedule } = require('./rewards');
 const { WEEKDAY_LABELS } = require('./constants');
@@ -54,7 +54,7 @@ function entryShape(exercise, target) {
   const unit = exercise && exercise.fm ? exercise.fm.unit : null;
   const t = target || '';
   const distance = unit === 'km';
-  const duration = !distance && (unit === 'seconds' || targetIsDuration(t));
+  const duration = !distance && !holdPerRep(t) && (unit === 'seconds' || targetIsDuration(t));
   const weighted = unit === 'kg' || targetWeight(t) !== null;
   return { distance, duration, weighted };
 }

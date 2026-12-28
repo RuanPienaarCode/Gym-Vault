@@ -80,7 +80,8 @@ for (const minutes of [5, 10, 20, 30, 45]) {
 {
   const s = tp.buildSchedule(CIRCUIT, { minutes: 28 });
   CIRCUIT.forEach((_, e) => {
-    const seen = works(s).filter(w => w.entryIndex === e).map(w => w.setIndex);
+    /* A two-sided set (6/leg) is two work intervals and one set: its right side stands for it. */
+    const seen = works(s).filter(w => w.entryIndex === e && w.side !== 'left').map(w => w.setIndex);
     assert.deepStrictEqual(seen, seen.map((_, i) => i), 'set indexes run 0..n');
     assert.strictEqual(seen.length, s.setsPerEntry[e]);
   });
@@ -95,7 +96,8 @@ for (const minutes of [5, 10, 20, 30, 45]) {
   const before = tp.buildSchedule(CIRCUIT, cfg);
   const after = tp.giveTimeBack(before, 200);
   assert.strictEqual(after.totalSeconds, before.totalSeconds + 200);
-  const keep = before.intervals.length - 1; // the last one may have been cut to fit
+  /* The last SET may have been cut or stretched to fit: one interval, or left, switch and right. */
+  const keep = before.intervals.length - (before.intervals[before.intervals.length - 1].side ? 3 : 1);
   assert.deepStrictEqual(after.intervals.slice(0, keep), before.intervals.slice(0, keep));
   assert.ok(after.workTotalSeconds > before.workTotalSeconds, 'the time became more work');
   after.setsPerEntry.forEach((n, i) => assert.ok(n >= before.setsPerEntry[i], 'set counts only ever grow'));

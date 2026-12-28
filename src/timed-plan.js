@@ -9,6 +9,10 @@
 
      lead-in → [ transition | rest → work ] × n → cool-down
 
+   A TWO-SIDED exercise (isTwoSided) plays `work (left) → switch → work (right)`
+   where others play one `work`. The two work intervals carry `side` and the SAME
+   {entryIndex, setIndex}: they are one set. A pair is placed whole or not at all.
+
    `work` intervals are the only ones that touch the draft. Each carries the
    {entryIndex, setIndex} of the set it completes, so a finished interval
    writes into the exact same draft.entries[i].sets[j] object the log overview
@@ -51,7 +55,7 @@
      only what is still ahead (src/timing.js applyAhead) - and because the prefix
      lives in the config, a later skip's give-back rebuild keeps the past too. */
 
-const { targetFirstNumber, targetDurationSeconds } = require('./plan-parse');
+const { targetFirstNumber, targetDurationSeconds, holdPerRep } = require('./plan-parse');
 const { isOpenEnded } = require('./counter-target');
 
 /* Every duration below is seconds. These are the defaults a fresh install
@@ -132,6 +136,25 @@ function isRunOnlyDay(items) {
   return list.length > 0 && list.every(isOneOffRun);
 }
 
+/* A target that names a side is done once per side: "30s/side" is 30 s left and
+   30 s right. "/side", "/leg" or "/arm", and "per" or "each" before one of
+   those. Not "a side" in prose, "each way" or a total naming left and right. A
+   run is measured in distance, not sides. */
+const TWO_SIDED = /\/\s*(?:side|leg|arm)\b|\b(?:each|per)\s+(?:side|leg|arm)\b/i;
+/* "60s (30s per side)" is a total with its split in the bracket: played once. */
+const STARTS_WITH_TIME = /^\s*[\d.\u2013-]+\s*(?:s|secs?|seconds?|mins?|minutes?)\b/i;
+const sideWords = target => {
+  const t = String(target || '').replace(/\bw\//gi, 'with '); // "w/arm" is "with arm"
+  return STARTS_WITH_TIME.test(t) ? t.replace(/\([^)]*\d[^)]*\)/g, '') : t;
+};
+const isTwoSided = item => !!item && !isRun(item) && TWO_SIDED.test(sideWords(item.target));
+/* The pause between the sides: as long as the lead-in, enough to turn over and
+   hear the 3-2-1. */
+const SWITCH_SECONDS = 5;
+
+/* Between two held reps: letting go and setting up again. */
+const MOVE_SECONDS = 2;
+
 /* How long one interval of this exercise runs. A duration prescription wins
    over the generic default — `Plank | 1 x 90s` means 90 seconds, and quietly
    replacing that with 45 would be the app overruling the plan.
@@ -144,8 +167,12 @@ function isRunOnlyDay(items) {
    — the author wrote a duration, so honour it — while still offering a rep
    box, because reps are what gets logged. Don't "fix" this into agreement. */
 function workSecondsFor(item, config) {
+  const general = Math.max(MIN_INTERVAL_S, Math.round(config.workSeconds));
+  /* A hold per rep: every rep's hold and the time to move between reps. */
+  const held = isRun(item) ? null : holdPerRep(item && item.target);
+  if (held) return Math.max(general, held.reps * (held.hold + MOVE_SECONDS));
   const written = writtenSecondsFor(item);
-  return written !== null ? written : Math.max(MIN_INTERVAL_S, Math.round(config.workSeconds));
+  return written !== null ? written : general;
 }
 
 /* The time the plan itself prescribes for this exercise, or null when it
@@ -256,7 +283,7 @@ function buildSchedule(items, config) {
   const spent = arr => arr.reduce((n, i) => n + i.seconds, 0);
   /* The cool-down intervals a prefix already holds are not placed again. */
   const cool = prefix ? coolAll.slice(prefix.filter(i => i.kind === 'cooldown').length) : coolAll;
-  const inLoop = i => i.kind === 'work' || i.kind === 'rest' || (i.kind === 'transition' && !i.leadIn);
+  const inLoop = i => i.kind === 'work' || i.kind === 'switch' || i.kind === 'rest' || (i.kind === 'transition' && !i.leadIn);
 
   /* Warm-up and cool-down come out of the time the user asked for, not on
      top of it: "30 minutes" has to mean 30 minutes, or the toggles silently
@@ -311,7 +338,8 @@ function buildSchedule(items, config) {
   if (prefix) {
     let lastWork = null;
     for (const iv of prefix) {
-      if (iv.kind !== 'work') continue;
+      /* A pair is one set: counted on its right side (a prefix never splits one). */
+      if (iv.kind !== 'work' || iv.side === 'left') continue;
       lastWork = iv;
       setsPerEntry[iv.entryIndex]++;
       placedWork++;
@@ -327,6 +355,16 @@ function buildSchedule(items, config) {
      dial is the promise, so the last set is cut to the time left rather than
      dropped: a circuit stops because the time ran out, never because the next
      set was longer than what remained. */
+  /* The seconds left over go on the set before; on a pair, the same on each side. */
+  const stretchLast = () => {
+    const at = intervals.map(i => i.kind).lastIndexOf('work');
+    if (remaining <= 0 || at < tailStart) return;
+    if (!intervals[at].side) { intervals[at].seconds += remaining; return; }
+    const each = Math.floor(remaining / 2);
+    intervals[at - 2].seconds += each;
+    intervals[at].seconds += each;
+    intervals[at - 1].seconds += remaining - each * 2; // the odd second, so the sides stay equal
+  };
   outer:
   while (!continuous && !finished && intervals.length < MAX_INTERVALS) {
     if (totalRounds && round >= totalRounds) break;
@@ -348,17 +386,24 @@ function buildSchedule(items, config) {
       }
       gapPlayed = false;
       let seconds = work;
+      const sided = isTwoSided(item);
 
       /* Always place the FIRST work interval, whatever the budget says: a
          one-minute session still has to be a session, not an empty screen. */
       if (placedWork > 0) {
         const room = remaining - gap;
-        if (room < Math.min(work, MIN_CUT_SET_S)) {
-          const stretch = intervals.map(i => i.kind).lastIndexOf('work');
-          if (remaining > 0 && stretch >= tailStart) intervals[stretch].seconds += remaining;
+        /* A pair is never cut, so a session can never end after one side. Left out,
+           it can leave minutes over: only a small leftover (the size a single set
+           could leave) stretches the set before, else the session ends early. */
+        if (sided && room < work * 2 + SWITCH_SECONDS) {
+          if (room < MIN_CUT_SET_S) stretchLast();
           break outer;
         }
-        seconds = Math.min(work, room);
+        if (!sided && room < Math.min(work, MIN_CUT_SET_S)) {
+          stretchLast();
+          break outer;
+        }
+        if (!sided) seconds = Math.min(work, room);
       }
 
       if (gap > 0 && gapKind === 'rest') {
@@ -372,11 +417,21 @@ function buildSchedule(items, config) {
           entryIndex: null, setIndex: null, round, target: '', unit: null,
         });
       }
-      intervals.push({
+      const set = {
         kind: 'work', exercise: item.exercise, seconds,
         entryIndex, setIndex: setsPerEntry[entryIndex], round,
         target: item.target || '', unit: item.unit || null,
-      });
+      };
+      if (sided) {
+        intervals.push(
+          Object.assign({}, set, { side: 'left' }),
+          { kind: 'switch', exercise: item.exercise, seconds: SWITCH_SECONDS, entryIndex: null, setIndex: null, round, target: set.target, unit: null },
+          Object.assign({}, set, { side: 'right' }),
+        );
+        remaining -= seconds + SWITCH_SECONDS;
+      } else {
+        intervals.push(set);
+      }
       setsPerEntry[entryIndex]++;
       placedWork++;
       remaining -= seconds + gap;
@@ -436,10 +491,13 @@ function giveTimeBack(schedule, seconds, index) {
     });
   }
   const iv = schedule.intervals[index];
+  const last = workIntervals(schedule).pop();
+  /* Either side of the last pair: both were cut or stretched together. */
+  const onLast = !!iv && (iv === last || (iv.side === 'left' && schedule.intervals[index + 2] === last));
   /* An interval inside a frozen prefix (a mid-workout timing change) keeps its length, so there is nothing to refit. */
   const frozen = Array.isArray(config.prefix) && index < config.prefix.length;
-  const refit = iv && !frozen && iv === workIntervals(schedule).pop()
-    ? workSecondsFor(items[iv.entryIndex], config) - iv.seconds
+  const refit = onLast && !frozen
+    ? (workSecondsFor(items[iv.entryIndex], config) - iv.seconds) * (iv.side ? 2 : 1)
     : 0;
   return buildSchedule(items, { ...config, extraSeconds: config.extraSeconds + freed + refit });
 }
@@ -499,7 +557,8 @@ function initialIndex(schedule, draft, isHandled) {
     if (iv.kind !== 'work') continue;
     const entry = draft && draft.entries && draft.entries[iv.entryIndex];
     const set = entry && entry.sets && entry.sets[iv.setIndex];
-    if (!set || !isHandled(set)) {
+    /* A two-sided set is settled by its right side, a tick or a skip - not by a figure typed on the left. */
+    if (!set || !(iv.side ? set.done || set.skipped === true : isHandled(set))) {
       if (firstWork) return 0;
       const prev = intervals[i - 1];
       return prev && (prev.kind === 'transition' || prev.kind === 'rest') ? i - 1 : i;
@@ -595,6 +654,15 @@ function timedSetValues(entry, set, seconds) {
     const before = set ? secondsFromMinutes(set.minutes) : null;
     return { minutes: minutesText((before || 0) + Math.round(Number(seconds))) };
   }
+  /* A HOLD PER REP is logged as reps, never as a time: the slot was sized from
+     the rep count, so the reps stand, and its length (moves included) is not a
+     hold anybody did. */
+  const held = entry && holdPerRep(entry.target);
+  if (held) {
+    if (set && set.touched) return {};
+    /* A slot cut short to fit the clock did not fit the reps in. */
+    return Math.round(seconds) >= held.reps * (held.hold + MOVE_SECONDS) ? {} : { reps: '', weight_kg: '' };
+  }
   if (entry && entry.duration) {
     if (set && set.touched) return {}; // the typed figure wins; don't write over it
     return { seconds: String(Math.round(seconds)) };
@@ -609,5 +677,5 @@ function timedSetValues(entry, set, seconds) {
 
 module.exports = {
   timedSetValues, minutesText, secondsFromMinutes, positionFor, setFor,
-  TIMED_DEFAULTS, MIN_INTERVAL_S, isRunOnlyDay, buildSchedule, giveTimeBack, takeTimeBack, workSecondsFor, workIntervals, initialIndex,
+  TIMED_DEFAULTS, MIN_INTERVAL_S, SWITCH_SECONDS, isTwoSided, isRunOnlyDay, buildSchedule, giveTimeBack, takeTimeBack, workSecondsFor, workIntervals, initialIndex,
 };
