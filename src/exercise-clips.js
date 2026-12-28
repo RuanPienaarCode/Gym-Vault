@@ -78,6 +78,11 @@ const CLIPS = {
     stock: [[FED + 'Goblet_Squat/0.jpg', 34299], [FED + 'Goblet_Squat/1.jpg', 34362]] },
   floorpress: { version: 'v2', name: 'Dumbbell Floor Press', play: 'there-and-back', stepMs: 105, dwellMs: 600, still: 0,
     stock: [[FED + 'Dumbbell_Floor_Press/0.jpg', 44549], [FED + 'Dumbbell_Floor_Press/1.jpg', 45309]] },
+  /* the barbell lifts: the library gives them no picture. The floor press is filmed from the top down, so its still is frame 0. */
+  bbdeadlift: { version: 'v3', name: 'Barbell Deadlift', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11, stock: [] },
+  bbbench: { version: 'v3', name: 'Barbell Bench Press', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11, stock: [] },
+  bbsquat: { version: 'v3', name: 'Barbell Squat', play: 'there-and-back', stepMs: 105, dwellMs: 150, still: 11, stock: [] },
+  bbfloor: { version: 'v3', name: 'Barbell Floor Press', play: 'there-and-back', stepMs: 105, dwellMs: 600, still: 0, stock: [] },
 };
 for (const key of Object.keys(CLIPS)) Object.assign(CLIPS[key], USUAL[key], { key, version: CLIPS[key].version || 'v1' });
 

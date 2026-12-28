@@ -1437,7 +1437,12 @@ function makeIo(plugin, folder) {
     await ensureFolder(paths.goals());
     /* What a swap goes by is looked up in the built-in list (swap.js), so a later correction
        reaches every vault: it is not copied into the note. */
-    for (const { pattern, difficulty, explosive, ...ex } of SEED_EXERCISES) await createExercise(ex);
+    /* Someone's own note of a starter's name may be filed in a subfolder (loadAll walks them all):
+       a second one at the top would double the exercise. */
+    const have = (await readNotesIn(paths.exercises())).map(f => f.basename);
+    for (const { pattern, difficulty, explosive, ...ex } of SEED_EXERCISES) {
+      if (!have.some(n => sameName(n, safeName(ex.name)))) await createExercise(ex);
+    }
     /* The starter plan arrives ACTIVE only when nothing else could drive
        Today. Re-running setup used to re-create a deleted starter flagged
        active beside the user's own plan, and Today switched to it. (An
