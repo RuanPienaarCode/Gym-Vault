@@ -724,7 +724,7 @@ const SEED_EXERCISES = [
   /* ---- Added 28 Dec 2026: the four barbell lifts. No photo: each has its own
      moving clip (exercise-clips.js). ---- */
   { name: 'Barbell Deadlift', type: 'strength', muscles: ['hamstrings', 'glutes', 'back', 'forearms'], equipment: 'barbell', unit: 'kg',
-    pattern: 'hinge', difficulty: 4, explosive: false,
+    pattern: 'hinge', difficulty: 5, explosive: false,
     note: [
       '1. Stand with the bar over the middle of your feet and bend until you can grip it: the bar at about mid-shin height, hips back, back flat, arms straight.',
       '2. Push the floor away and drag the bar up close to your legs until you are standing tall.',
@@ -733,19 +733,19 @@ const SEED_EXERCISES = [
       '**Cue:** the arms only hold the bar. If the back starts to round, the set is over or the weight is too heavy.',
     ].join('\n') },
   { name: 'Barbell Bench Press', type: 'strength', muscles: ['chest', 'triceps', 'shoulders'], equipment: 'barbell, bench', unit: 'kg',
-    pattern: 'push', difficulty: 3, explosive: false,
+    pattern: 'push', difficulty: 4, explosive: false,
     note: [
       '1. Lie on a flat bench with your feet flat on the floor and your hands a little wider than your shoulders.',
       '2. Lower the bar to your lower chest, elbows about halfway out from your sides.',
       '3. Press until your arms are straight and the bar is over your shoulders.',
       '',
-      '**Cue:** with a heavy bar, have someone spot you or use safety arms.',
+      '**Cue:** never bench alone without safety arms, even with a light bar. Set them just below chest height, or have someone spot you.',
     ].join('\n') },
   { name: 'Barbell Squat', type: 'strength', muscles: ['quads', 'glutes', 'hamstrings', 'core'], equipment: 'barbell', unit: 'kg',
-    pattern: 'squat', difficulty: 4, explosive: false,
+    pattern: 'squat', difficulty: 5, explosive: false,
     note: [
-      '1. Rest the bar across your upper back, not on your neck, and stand with a flat back.',
-      '2. Sit your hips down between your heels until your thighs are about level with the floor, knees following your toes and heels staying down.',
+      '1. Set the bar in a rack at chest height, with the safety arms just below your lowest position. Rest it across your upper back, not on your neck, then step back and stand with a flat back.',
+      '2. Sit your hips down between your heels, as low as you can with a flat back, up to thighs level with the floor. Knees follow your toes and heels stay down.',
       '3. Drive through your feet to stand tall again.',
       '',
       '**Cue:** brace your middle before each rep. Start light and only add weight while the depth and flat back hold.',
@@ -753,7 +753,7 @@ const SEED_EXERCISES = [
   { name: 'Barbell Floor Press', type: 'strength', muscles: ['chest', 'triceps'], equipment: 'barbell', unit: 'kg',
     pattern: 'push', difficulty: 3, explosive: false,
     note: [
-      '1. Lie on the floor with your knees bent, no bench, holding the bar with straight arms over your shoulders.',
+      '1. Lie on the floor with your knees bent, no bench. Take the bar from a low rack or have someone hand it to you, and hold it with straight arms over your shoulders.',
       '2. Lower it until the backs of your upper arms touch the floor, and pause.',
       '3. Press back up to straight arms.',
       '',
