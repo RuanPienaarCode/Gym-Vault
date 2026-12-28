@@ -26,7 +26,7 @@ desktop and mobile.
   frames play by themselves; off keeps them still and you can still step
   through them. Reduced motion always starts paused. Push-ups, the bodyweight
   squat and pull-ups also have an animated *muscle map* — see *Muscle map*
-  below, and twenty-five others a moving 3D body — see *Moving exercise clips*.
+  below, and twenty-nine others a moving 3D body — see *Moving exercise clips*.
 - **Plans** — weekly training plans as readable notes (`## Day (mon)` +
   `- Exercise | 4 x 8-12 @ 20kg`); one plan is *active* and drives the
   dashboard. Star the ones you like and they move up the Plans list. The full
@@ -449,16 +449,23 @@ Photos** button switches between the map and the photos.
 
 ## Moving exercise clips
 
-Twenty-five exercises show a moving 3D body doing the exercise, with the main
+Twenty-nine exercises show a moving 3D body doing the exercise, with the main
 muscles in bright green and the helping ones in a darker green: Kettlebell
 Deadlift, Reverse Lunge, Single-leg Glute Bridge, Band Lateral Walk, Dead Bug,
 Kettlebell Suitcase Carry, Kettlebell Box Squat, Box Step-ups, Single-leg
 Sit-to-Stand, Single-leg Calf Raise, Side Plank, Bird Dog, Farmer's Carry,
 Romanian Deadlift, One-arm Dumbbell Row, Standing Dumbbell Press, Dumbbell Curl,
 Lateral Raise, Plank, Bulgarian Split Squat, Chin-ups, Overhead Triceps
-Extension, Tricep Dips (or Bench Dips), Goblet Squat and Dumbbell Floor Press.
+Extension, Tricep Dips (or Bench Dips), Goblet Squat, Dumbbell Floor Press,
+Barbell Deadlift, Barbell Bench Press, Barbell Squat and Barbell Floor Press.
 You see it on the live set, on the exercise page and full screen, where a
 **Movement / Photos** button switches between the clip and the photos.
+
+The four barbell lifts are part of the starter library, with a clip and no
+photos. A new gym gets them. In an existing one, Settings → **Create starter
+files** adds them, along with any other starter file that is missing, and leaves
+every note you already have as it is. Or add an exercise yourself under one of
+those exact names: the clip goes by the name.
 
 - **Your own picture comes first.** The clip takes the place of the starter
   pictures only. Set your own `image:` on the note and that is what you see. (A
@@ -469,12 +476,13 @@ You see it on the live set, on the exercise page and full screen, where a
 - Settings → **Animate exercise images** off, *Calm motion* and reduced motion
   show one still frame. You can still press Play full screen.
 - The clips are not part of the plugin's own files. Each one is downloaded the
-  first time it is needed (about 100 to 200 KB) and kept in
+  first time it is needed (about 100 to 230 KB) and kept in
   `Gym/Attachments/Exercise clips/`. Until it arrives, or with no connection,
-  the exercise shows its usual pictures. No note is changed. You can delete the
+  the exercise shows its usual pictures (the barbell lifts have none). No note is
+  changed. You can delete the
   folder at any time; a clip is downloaded again when next needed.
 - Some of the exercises also have a larger, sharper clip (about
-  180 to 290 KB) for full screen only. It is downloaded and kept the first time you open that
+  180 to 390 KB) for full screen only. It is downloaded and kept the first time you open that
   exercise full screen. The usual clip plays until it arrives, and carries on with
   no connection.
 
@@ -506,8 +514,8 @@ file you asked for. To stop that, use Settings → *Download images for offline*
 (the *Download images* button): it fetches every remote image once, stores it
 in `Gym/Attachments/` and points the notes at the local copies, so nothing is
 fetched for images afterwards. It also downloads the moving clips your exercises
-use, for the body you chose, for both the light and the dark theme (about 7 MB if
-you have all twenty-five). It does not fetch the larger full-screen clips, so opening
+use, for the body you chose, for both the light and the dark theme (about 9 MB if
+you have all twenty-nine). It does not fetch the larger full-screen clips, so opening
 an exercise full screen can still download one of those. Videos keep streaming because they are large.
 
 The music button opens Spotify or Apple Music in a new window only when you tap
