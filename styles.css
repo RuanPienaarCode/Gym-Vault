@@ -3630,8 +3630,9 @@ body.is-mobile .gv-app .gv-tile-ico .gv-ico svg,
 /* A transition is a breather, not a set — it reads quieter than the work
    interval it leads into, so the two are never mistaken for each other at a
    glance from across a mat. */
-.gv-timed-transition .gv-timed-count { color: var(--gv-lime-deep); }
-.theme-dark .gv-app .gv-timed-transition .gv-timed-count { color: var(--gv-lime); }
+.gv-timed-transition .gv-timed-count, .gv-timed-switch .gv-timed-count { color: var(--gv-lime-deep); }
+.theme-dark .gv-app .gv-timed-transition .gv-timed-count,
+.theme-dark .gv-app .gv-timed-switch .gv-timed-count { color: var(--gv-lime); }
 
 .gv-timed-figures {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
@@ -3680,6 +3681,12 @@ body.is-phone .gv-app .gv-timed-play { width: 68px; height: 68px; }
 .gv-app .gv-timed-dial .gv-rc-hint {
   position: absolute; left: 0; right: 0; bottom: 14%;
   margin: 0; padding: 0; pointer-events: none;
+}
+/* The side being worked (two-sided sets): read at arm's length, so the 17 token in full ink. */
+.gv-app .gv-timed-dial .gv-timed-side {
+  position: absolute; left: 0; right: 0; top: 14%;
+  font-size: var(--gv-fs-17); font-weight: 700; line-height: 1.2; color: var(--gv-ink);
+  pointer-events: none;
 }
 
 /* THE TIMED SCREEN GIVES ITS HEIGHT TO THE CLOCK AND THE CONTROLS (25 Nov 2026).
