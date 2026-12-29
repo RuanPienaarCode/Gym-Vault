@@ -116,6 +116,7 @@ function simpleMatch(n, s) {
 const docListeners = {};
 const document = {
   createElement: t => new N(t), createElementNS: (_ns, t) => new N(t), createTextNode: t => new T(t),
+  createRange: () => ({ selectNodeContents() {}, getBoundingClientRect: () => ({ width: 0 }) }),   // no layout here
   addEventListener(ev, fn) { (docListeners[ev] = docListeners[ev] || []).push(fn); },
   removeEventListener(ev, fn) { const l = docListeners[ev]; if (l) { const i = l.indexOf(fn); if (i >= 0) l.splice(i, 1); } },
   visibilityState: 'visible', activeElement: null,

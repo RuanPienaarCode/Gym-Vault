@@ -28,7 +28,11 @@ const frames = [{ src: 'https://example.invalid/0.jpg', tag: 'start' }, { src: '
 /* The fake page has no layout: say how wide the name is, and how much room it has on one row and with the buttons below. */
 const room = { name: 0, row: 999, stacked: 999 };
 const isTitle = n => n.classList && n.classList.contains('gv-mv-title');
-Object.defineProperty(H.N.prototype, 'scrollWidth', { configurable: true, get() { return isTitle(this) ? Math.max(room.name, this.clientWidth) : 0; } });
+Object.defineProperty(H.N.prototype, 'scrollWidth', { configurable: true, get() { return isTitle(this) ? Math.round(Math.max(room.name, this.clientWidth)) : 0; } });   // whole pixels, as a browser gives them
+/* the unrounded widths: the box, and the text itself through a Range */
+const box = H.N.prototype.getBoundingClientRect;
+H.N.prototype.getBoundingClientRect = function () { return isTitle(this) ? { width: this.clientWidth } : box.call(this); };
+H.document.createRange = () => { let n; return { selectNodeContents: x => { n = x; }, getBoundingClientRect: () => ({ width: isTitle(n) ? room.name : 0 }) }; };
 Object.defineProperty(H.N.prototype, 'clientWidth', { configurable: true, get() { return !isTitle(this) ? 0 : this.parentNode.classList.contains('gv-mv-bar-stack') ? room.stacked : room.row; } });
 const phone = name => Object.assign(room, { name, row: 8, stacked: 238 });
 const viewer = async (name, over) => {
@@ -77,6 +81,13 @@ check('F1 a name that fits is left on one row, and a viewer with no clip is neve
   bar = await viewer('Pull-ups', { clip: null });
   assert.ok(!stacked(bar) && !wraps(bar), 'the Muscle Map and photos: as before');
   assert.deepStrictEqual(order(bar), ['name', 'mode', 'close']);
+  close();
+});
+
+check('F1 a name too wide by less than a pixel still draws an ellipsis, so it counts as cut', async () => {
+  Object.assign(room, { name: 100.4, row: 100, stacked: 238 });
+  const bar = await viewer('Pull-ups');
+  assert.ok(stacked(bar));
   close();
 });
 

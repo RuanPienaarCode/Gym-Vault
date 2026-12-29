@@ -185,7 +185,12 @@ class MediaViewerModal extends Modal {
     const { bar, titleEl: title, closeBtn } = this;
     if (this.closed || !this._hasClip || !bar) return;   // without a clip the bar is as it always was
     const held = document.activeElement === closeBtn;
-    const cut = () => title.scrollWidth > title.clientWidth;
+    /* Not scrollWidth against clientWidth: both are whole pixels, and a fraction over already draws the ellipsis. */
+    const cut = () => {
+      const text = document.createRange();
+      text.selectNodeContents(title);
+      return text.getBoundingClientRect().width > title.getBoundingClientRect().width + 0.01;
+    };
     bar.classList.remove('gv-mv-bar-stack');
     bar.classList.remove('gv-mv-bar-wrap');
     bar.append(closeBtn);
