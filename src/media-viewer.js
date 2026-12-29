@@ -44,8 +44,8 @@ const { QUIET_CLASS, quietMotionOn } = require('./quiet-motion');
 const { Modal } = require('obsidian');
 const { el, ico, clear } = require('./dom');
 const { skinClasses } = require('./constants');
-const { mountMuscleMap } = require('./muscle-map');
-const { mountClip } = require('./exercise-clip-player');
+const { mountMuscleMap, holdMuscleMaps } = require('./muscle-map');
+const { mountClip, holdClips } = require('./exercise-clip-player');
 const { visualPrefs, noteSteps } = require('./motion-library');
 const { prefersReducedMotion } = require('./confetti');
 const { nextFrameIndex, prevFrameIndex, firstFrameIndex, framePosition, frameLabel, swipeDirection, autoPlayMedia, MEDIA_CYCLE_MS, PHOTO_WAIT_MS } = require('./media-cycle');
@@ -117,7 +117,10 @@ class MediaViewerModal extends Modal {
     this.swapBtn = this.muscle && this.clip
       ? el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-mv-mode gv-clip-switch', type: 'button' }) : null;
     if (this.swapBtn) this.swapBtn.addEventListener('click', () => this._swapPicture());
-    const bar = el('div', { class: 'gv-mv-bar' }, el('h2', { class: 'gv-display gv-mv-title' }, this.name), this.swapBtn || '', this.modeBtn || '', closeBtn);
+    this.closeBtn = closeBtn;
+    this._hasClip = !!this.clip;   // and stays so if it fails: the bar has to settle again
+    this.titleEl = el('h2', { class: 'gv-display gv-mv-title' }, this.name);
+    const bar = this.bar = el('div', { class: 'gv-mv-bar' }, this.titleEl, this.swapBtn || '', this.modeBtn || '', closeBtn);
 
     this.stage = el('div', { class: 'gv-mv-stage' });
     this.mapHost = this.map ? el('div', { class: 'gv-mv-map' }) : null;
@@ -166,8 +169,32 @@ class MediaViewerModal extends Modal {
     /* Opens paused under reduced motion or with Settings -> "Animate exercise
        images" off (autoPlayMedia); the Play button is still the user's to press
        for this viewing, and does not change the setting. */
+    /* Both kinds of picture: whatever moves under this dialog rests until it closes, whichever of them it is showing. */
+    this._release = this.swapBtn ? [holdClips(), holdMuscleMaps()] : [];
     this._enter(this.mode);
+    /* The name's room changes with the screen's width and once the skin's font has arrived. */
+    this._onResize = () => this._fitBar();
+    window.addEventListener('resize', this._onResize);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(this._onResize);
     modalEl.focus();
+  }
+
+  /* A clip's name is never cut off: the picture buttons move to a second row (the close button stays beside the name, and
+     moves there in the page's order too, so the keys follow what is seen), and a name still too wide takes two lines. */
+  _fitBar() {
+    const { bar, titleEl: title, closeBtn } = this;
+    if (this.closed || !this._hasClip || !bar) return;   // without a clip the bar is as it always was
+    const held = document.activeElement === closeBtn;
+    const cut = () => title.scrollWidth > title.clientWidth;
+    bar.classList.remove('gv-mv-bar-stack');
+    bar.classList.remove('gv-mv-bar-wrap');
+    bar.append(closeBtn);
+    if (cut() && bar.querySelector('.gv-mv-mode')) {
+      bar.classList.add('gv-mv-bar-stack');
+      bar.insertBefore(closeBtn, title.nextSibling);
+    }
+    if (cut()) bar.classList.add('gv-mv-bar-wrap');
+    if (held) closeBtn.focus();
   }
 
   onClose() {
@@ -176,6 +203,8 @@ class MediaViewerModal extends Modal {
     this._stopTimer();
     window.clearTimeout(this._late);
     this._stopMap();
+    for (const release of this._release || []) release();
+    if (this._onResize) window.removeEventListener('resize', this._onResize);
     if (active === this) active = null;
     this.contentEl.empty();
     const back = this._returnFocus;
@@ -380,6 +409,10 @@ class MediaViewerModal extends Modal {
       this.modeBtn.append(ico(toPhotos ? 'image' : 'person-standing'), el('span', {}, toPhotos ? 'Photos' : this.isClip ? 'Movement' : 'Muscle map'));
       this.modeBtn.setAttribute('aria-label', toPhotos ? 'Show the original photos' : this.isClip ? 'Show the movement' : 'Show the muscle map');
     }
+    /* After the labels, which are what takes the room. Only when they change: _sync also runs on every photo, and moving a
+       focused close button each time would have a screen reader announce it over and over. */
+    const labels = [this.swapBtn, this.modeBtn].map(b => (b ? b.textContent : '')).join('|');
+    if (labels !== this._labels) { this._labels = labels; this._fitBar(); }
     if (this.mode === 'map') {
       const on = !!(this.mapStop && this.mapStop.isPlaying());
       this.tagEl.textContent = this.isClip ? 'Movement' : 'Muscle map';

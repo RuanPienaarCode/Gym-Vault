@@ -317,10 +317,18 @@ function pictureBlock(ctx, ex, { figure = false, noClip = false } = {}) {
   };
   /* the clip failed by itself: the keys follow only if they were in what goes */
   const held = () => (block && block.contains(document.activeElement) ? '.gv-mm-stage' : null);
-  const clip = figure ? null : pageClip(ctx, ex, resolveExerciseImages(ctx, ex), () => mediaBlock(ctx, ex, { videoOnly: true }), motion ? {
+  /* A clip shows the note's video under it, as it always has; one that has the map beside it (Pull-ups, Push-ups) offers
+     a button instead, as the map does, so opening the page loads nothing it did not before. */
+  const video = () => {
+    if (!motion) return mediaBlock(ctx, ex, { videoOnly: true });
+    if (!(ex.fm.video || '').toString().trim()) return null;
+    return el('div', { class: 'gv-mm-photos-host' });
+  };
+  const clip = figure ? null : pageClip(ctx, ex, resolveExerciseImages(ctx, ex), video, motion ? {
     viewer: { ex, motion, steps: noteSteps(ex.body), onDetail: d => rememberDetail(ctx, d) },
     show: () => swap({ figure: true }, '.gv-clip-switch'),
     instead: () => swap({ figure: true, noClip: true }, held()),
+    videoButton: (ex.fm.video || '').toString().trim() ? host => videoButton(ctx, ex, host) : null,
   } : null);
   if (clip) {
     stopDetailMap = clip.stop;
@@ -374,20 +382,23 @@ function motionBlock(ctx, ex, motion, toClip) {
     btn.addEventListener('click', () => openViewer('photos', btn));
     wrap.append(btn);
   }
-  if (video) {
-    let shown = null;
-    const label = el('span', {}, 'Video');
-    const vbtn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-mm-photos', type: 'button', 'aria-expanded': 'false' }, ico('play'), label);
-    vbtn.addEventListener('click', () => {
-      /* built when asked for, so a page that never opens it never loads it */
-      if (shown) { shown.remove(); shown = null; } else { shown = mediaBlock(ctx, ex, { videoOnly: true }); if (shown) extra.append(shown); }
-      vbtn.setAttribute('aria-expanded', String(!!shown));
-      label.textContent = shown ? 'Hide video' : 'Video';
-    });
-    wrap.append(vbtn);
-  }
+  if (video) wrap.append(videoButton(ctx, ex, extra));
   if (clip) wrap.append(switchButton('clip', toClip));
   return block;
+}
+
+/* "Video" / "Hide video" for a card that does not show the video by itself: built when asked for, into `host`, so a page
+   that never opens it never loads it. */
+function videoButton(ctx, ex, host) {
+  let shown = null;
+  const label = el('span', {}, 'Video');
+  const btn = el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-mm-photos', type: 'button', 'aria-expanded': 'false' }, ico('play'), label);
+  btn.addEventListener('click', () => {
+    if (shown) { shown.remove(); shown = null; } else { shown = mediaBlock(ctx, ex, { videoOnly: true }); if (shown) host.append(shown); }
+    btn.setAttribute('aria-expanded', String(!!shown));
+    label.textContent = shown ? 'Hide video' : 'Video';
+  });
+  return btn;
 }
 
 function watchBtn(url) {

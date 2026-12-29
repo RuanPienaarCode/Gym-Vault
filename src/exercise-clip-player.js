@@ -78,6 +78,13 @@ async function openSheet(plugin, sheet, stillWanted) {
 const LIVE = new Set();
 let exclusiveOpen = 0;
 
+/* Rest every clip that is not exclusive, until the returned release: a viewer that can also show the Muscle Map must not
+   let a clip under it wake while it does. */
+function holdClips() {
+  exclusiveOpen++; LIVE.forEach(f => f());
+  return () => { exclusiveOpen--; LIVE.forEach(f => f()); };
+}
+
 const canPlay = () => { try { return !!document.createElement('canvas').getContext('2d'); } catch (e) { return false; } };
 
 /* opts: { plugin, clip, name, autoPlay, theme, exclusive, clock, onReady, onFail }
@@ -229,4 +236,4 @@ function mountClip(host, opts) {
   return stop;
 }
 
-module.exports = { mountClip, canPlay, decode, isDark, PATIENCE_MS };
+module.exports = { mountClip, holdClips, canPlay, decode, isDark, PATIENCE_MS };

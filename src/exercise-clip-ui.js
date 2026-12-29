@@ -137,6 +137,8 @@ function pageClip(ctx, ex, frames, video, map) {
     btn.addEventListener('click', () => openViewer(ctx, ex, clip, frames, btn, { start: 'photos', muscleMap: map && map.viewer }));
     card.append(btn);
   }
+  const under = video() || '';
+  if (map && map.videoButton) card.append(map.videoButton(under));
   if (map) card.append(switchButton('map', map.show));
   const on = yes => card.classList.toggle('gv-clip-on', yes);
   const stop = mount(ctx, ex, clip, stage, {
@@ -146,7 +148,7 @@ function pageClip(ctx, ex, frames, video, map) {
       failed = true; on(false); photosInstead(wait, ex, frames.slice(0, 2), frames.length ? el('span', {}, 'Images unavailable offline') : ico(typeIcon(ex)));
     },
   });
-  return { block: el('div', { class: 'gv-mm-block' }, card, video() || ''), stop };
+  return { block: el('div', { class: 'gv-mm-block' }, card, under), stop };
 }
 
 /* THE LIBRARY PREVIEW. `frames` are the photos to fall back on; `instead()`, when given, takes over when there are none.
