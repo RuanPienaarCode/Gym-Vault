@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { CLIPS } = createRequire(import.meta.url)('../src/exercise-clips.js');
-const COLS = 4, ROWS = 3, VARIANTS = ['male-dark', 'male-light', 'female-dark', 'female-light'], BODIES = ['male', 'female'];
+const VARIANTS = ['male-dark', 'male-light', 'female-dark', 'female-light'], BODIES = ['male', 'female'];
 
 const args = process.argv.slice(2);
 const checkOnly = args.includes('--check');
@@ -44,18 +44,18 @@ function shape(b) {
   return null;
 }
 /* One sheet's { w, h, bytes }, or null with the fault noted. */
-function measure(name) {
+function measure(name, { cols, rows }) {
   const no = why => { faults.push(`${name}: ${why}`); return null; };
   if (!files.has(name)) return no('missing');
   const b = readFileSync(files.get(name));
   if (b.length < 30 || b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP' || b.readUInt32LE(4) + 8 !== b.length) return no('not a whole WebP');
   const s = shape(b);
-  if (!s || s[0] % COLS || s[1] % ROWS) return no(`${s ? s.join(' x ') : 'unknown size'}, not ${COLS} x ${ROWS} whole frames`);
-  return { w: s[0] / COLS, h: s[1] / ROWS, bytes: b.length };
+  if (!s || s[0] % cols || s[1] % rows) return no(`${s ? s.join(' x ') : 'unknown size'}, not ${cols} x ${rows} whole frames`);
+  return { w: s[0] / cols, h: s[1] / rows, bytes: b.length };
 }
 /* A clip's sheets as one entry; they must share one frame size. */
-function entry(names) {
-  const got = names.map(([id, name]) => [id, name, measure(name)]);
+function entry(names, clip) {
+  const got = names.map(([id, name]) => [id, name, measure(name, clip)]);
   if (got.some(g => !g[2])) return null;
   const { w, h } = got[0][2];
   for (const [, name, m] of got) if (m.w !== w || m.h !== h) faults.push(`${name}: frames of ${m.w} x ${m.h}, but ${got[0][1]} has ${w} x ${h}`);
@@ -67,14 +67,15 @@ const usual = {}, large = {};
 for (const [k, c] of Object.entries(CLIPS)) {
   const l = list[k];
   if (!l) { faults.push(`${k}: not in clips.json`); continue; }
+  for (const f of ['frames', 'cols', 'rows']) if (l[f] !== undefined && l[f] !== c[f]) faults.push(`${k}: ${f} is ${l[f]} in clips.json and ${c[f]} in src/exercise-clips.js`);
   for (const f of ['name', 'play', 'stepMs', 'dwellMs', 'still']) if (l[f] !== c[f]) faults.push(`${k}: ${f} is ${l[f]} in clips.json and ${c[f]} in src/exercise-clips.js`);
-  const u = entry(VARIANTS.map(v => [v, `${k}-${v}.webp`]));
+  const u = entry(VARIANTS.map(v => [v, `${k}-${v}.webp`]), c);
   if (!u) continue;
   if (u.w !== l.w || u.h !== l.h) faults.push(`${k}: frames of ${u.w} x ${u.h}, but clips.json says ${l.w} x ${l.h}`);
   usual[k] = u;
   const names = BODIES.map(b => [b, `${k}-${b}-dark-large.webp`]);
   if (!names.some(([, n]) => files.has(n))) continue;
-  const g = entry(names);
+  const g = entry(names, c);
   if (!g) continue;
   if (Math.abs(g.w - u.w * 1.5) > 1 || Math.abs(g.h - u.h * 1.5) > 1) faults.push(`${k}: large frames of ${g.w} x ${g.h}, not 1.5 times ${u.w} x ${u.h}`);
   large[k] = g;

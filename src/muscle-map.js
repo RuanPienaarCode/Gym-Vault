@@ -598,4 +598,10 @@ function mountOne(host, o) {
    this exists so a page can fall back to photos instead of failing. */
 const canDraw = () => typeof document !== 'undefined' && typeof document.createElementNS === 'function';
 
-module.exports = { mountMuscleMap, canDraw };
+/* The same for maps (holdClips in exercise-clip-player.js): rest every one that is not exclusive, until the release. */
+function holdMuscleMaps() {
+  exclusiveOpen++; wakeAll();
+  return () => { exclusiveOpen--; wakeAll(); };
+}
+
+module.exports = { mountMuscleMap, holdMuscleMaps, canDraw };

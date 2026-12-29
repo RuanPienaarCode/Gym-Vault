@@ -759,6 +759,28 @@ const SEED_EXERCISES = [
       '',
       '**Cue:** the floor stops the bar early, which is kinder on the shoulders than a full bench press.',
     ].join('\n') },
+  {
+    name: 'Seated Cable Row', type: 'strength', muscles: ['back', 'shoulders', 'biceps', 'forearms'], equipment: 'cable machine', unit: 'kg',
+    pattern: 'pull', difficulty: 2, explosive: false,
+    note: [
+      '1. Sit with your feet on the plates, knees slightly bent and back flat. Start with your arms straight and reaching slightly forward, shoulder blades spread.',
+      '2. Pull the handle to your stomach, elbows close to your body, chest up.',
+      '3. Finish sitting upright, without leaning back past upright. Return slowly.',
+      '',
+      'Start light. Sit tall, and do not lean or round your back to move the weight. Stop if your back or shoulder hurts.',
+    ].join('\n'),
+  },
+  {
+    name: 'Kettlebell Push Press', type: 'strength', muscles: ['shoulders', 'quads', 'glutes', 'triceps'], equipment: 'kettlebell', unit: 'kg',
+    pattern: 'push', difficulty: 2, explosive: true,
+    note: [
+      '1. Hold one kettlebell at your shoulder: elbow close to your body, wrist straight, feet about hip width.',
+      '2. Dip your knees a little with your chest up, then push hard through your legs and let your arm finish the press.',
+      '3. End with a straight arm over your shoulder, ribs down. Lower to the shoulder and stop there before the next dip.',
+      '',
+      'Do both sides. Learn it with a light kettlebell first: this lift takes more skill than its difficulty rating suggests.',
+    ].join('\n'),
+  },
 ];
 
 const SEED_PLAN = {

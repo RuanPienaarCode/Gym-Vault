@@ -24,7 +24,7 @@ const { copyName, duplicateFm } = require('./workout-builder-logic');
 const { openBuilder } = require('./workout-builder');
 const { usesPhoneHome, goButton, ghostButton, textButton, titleWords, titleFit } = require('./page-home');
 const thumb = require('./exercise-thumb');
-const { hasClip } = require('./exercise-still');
+const { hasClip, goesAhead } = require('./exercise-still');
 const { room, roomTitle, roomLabel, iconSlab, rowText, searchField, brightCard, pair } = require('./phone-ui');
 
 /* SAVES OF ONE PLAN ARE SERIAL, AND THE REFRESH WAITS FOR THEM (L2-01).
@@ -502,15 +502,24 @@ const slotIcon = ex => TYPE_ICON[String((ex && ex.fm && ex.fm.type) || '').trim(
 function pictureSlot(ctx, src, ex, exs) {
   const slot = el('span', { class: 'gv-plan-slot', 'aria-hidden': 'true' });
   const neutral = () => { slot.className = 'gv-plan-slot gv-plan-slot-neutral'; clear(slot); slot.append(ico(slotIcon(ex))); };
+  const still = from => {
+    const lazy = ctx.state.planPictures;
+    if (lazy && from.some(x => x && hasClip(ctx, x))) lazy.watch(slot, () => thumb.addStill(slot, ctx, from, lazy));
+  };
   if (!src) {
     neutral();
-    const lazy = ctx.state.planPictures;
-    if (lazy && exs.some(x => x && hasClip(ctx, x))) lazy.watch(slot, () => thumb.addStill(slot, ctx, exs, lazy));
+    still(exs);
     return slot;
   }
+  const over = !!ex && goesAhead(ctx, ex);
   const img = el('img', { class: 'gv-plan-slot-img', src, alt: '', loading: 'lazy', decoding: 'async' });
-  img.addEventListener('error', neutral);
+  img.addEventListener('error', () => {
+    if (!slot.querySelector('.gv-still')) { neutral(); return; }
+    img.remove();
+    slot.append(ico(slotIcon(ex)));   // under the still, for when it goes
+  });
   slot.append(img);
+  if (over) still([ex]);   // the clip's still goes over this photo
   return slot;
 }
 

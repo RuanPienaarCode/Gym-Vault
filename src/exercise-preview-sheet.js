@@ -4,7 +4,8 @@
    A bottom sheet (an Obsidian Modal wearing .gv-sheet, the way the filter sheet does) so the list, its scroll
    position and the search stay exactly where they were underneath. It shows:
      - its moving clip and nothing else, when it has one (exercise-clip-ui.js; never for an exercise with the user's own
-       picture or a Muscle Map, exercise-clips.js clipFor). Its photos only when the clip cannot be had;
+       picture, exercise-clips.js clipFor). Its photos only when the clip cannot be had. With a Muscle Map too (Pull-ups,
+     Push-ups), a button to the map and back;
      - otherwise the exercise's pictures, the first two frames side by side (start and finish) when it has them;
      - otherwise its Muscle Map, when the exercise is one of the moves the plugin can draw;
      - otherwise a plain "No pictures yet";
@@ -15,7 +16,7 @@
    animation clock running. Photos are not auto-played, and the clip and the map ask autoPlayMedia, so reduced motion is respected. */
 
 const { Modal } = require('obsidian');
-const { el, ico, focusOpener, restoreFocus } = require('./dom');
+const { el, ico, clear, focusOpener, restoreFocus } = require('./dom');
 const { wearApp } = require('./modals');
 const thumb = require('./exercise-thumb');
 
@@ -68,8 +69,7 @@ class ExercisePreviewSheet extends Modal {
   fill(body) {
     const { ctx, ex, resolve } = this.o;
     const frames = thumb.frames(ctx, ex, resolve).slice(0, 2);
-    this.stopMap = this.mountClip(body, frames);
-    if (this.stopMap) return;
+    if (this.showClip(body, frames)) return;
     if (frames.length) {
       const row = el('div', { class: 'gv-pv-frames' });
       let alive = frames.length;
@@ -118,13 +118,42 @@ class ExercisePreviewSheet extends Modal {
     }
   }
 
-  /* Required at call time, as the map is. */
-  mountClip(body, frames) {
-    try { return require('./exercise-clip-ui').previewClip(this.o.ctx, this.o.ex, body, frames); } catch (e) { console.error('gym-vault preview clip', e); return null; }
+  /* The clip, with its button to the Muscle Map when there is one; false when there is no clip to show. Required at call
+     time, as the map is. */
+  showClip(body, frames) {
+    try {
+      const ui = require('./exercise-clip-ui'), { ctx, ex } = this.o;
+      const { canDraw } = require('./muscle-map'), map = canDraw() && require('./motion-library').motionFor(ex);
+      this.stopMap = ui.previewClip(ctx, ex, body, frames, map ? () => this.swap(body, () => this.mountMap(body)) : null);
+      if (!this.stopMap) return false;
+      if (map) body.append(this.switchTo(ui, 'map', body, frames));
+      return true;
+    } catch (e) { console.error('gym-vault preview clip', e); return false; }
+  }
+
+  switchTo(ui, to, body, frames) {
+    return ui.switchButton(to, () => {
+      this.swap(body, () => {
+        if (to === 'clip') { if (!this.showClip(body, frames)) this.fill(body); }
+        else if (this.mountMap(body) && ui.clipToShow(this.o.ctx, this.o.ex)) body.append(this.switchTo(ui, 'clip', body, frames));
+      });
+      (body.querySelector('.gv-clip-switch') || this.modalEl).focus();
+    });
+  }
+
+  /* Stops what is showing and draws `draw()` in its place. */
+  swap(body, draw) {
+    this.stop();
+    clear(body);
+    draw();
+  }
+
+  stop() {
+    if (this.stopMap) { try { this.stopMap(); } catch (e) { console.error('gym-vault preview map stop', e); } this.stopMap = null; }
   }
 
   onClose() {
-    if (this.stopMap) { try { this.stopMap(); } catch (e) { console.error('gym-vault preview map stop', e); } this.stopMap = null; }
+    this.stop();
     restoreFocus(this.modalEl, this.opener);
     this.contentEl.empty();
   }

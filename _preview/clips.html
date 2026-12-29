@@ -17,7 +17,7 @@
 /* The real app on a small made-up library, with the clips coming from a LOCAL folder: they are not in this repo.
      ?view=set|page|viewer|preview|list|plans|day (list, plans, day: what a list shows; &stored=1 puts the sheets in the vault first, &all=1 every clip) 
      &ex=Dead Bug  &skin=apex|lockin|floor|editorial|calm  &theme=dark|light  &body=male|female
-     &still=1 (Animate exercise images off)  &offline=1 (every download fails)  &slow=3000 (each download takes this many ms)  &photos=1 (give it the starter photos)
+     &still=1 (Animate exercise images off; with &all=1, &photos=1 gives the starter photos to clips that go ahead of them)  &offline=1 (every download fails)  &slow=3000 (each download takes this many ms)  &photos=1 (give it the starter photos)
      &clips=/clips (where the sheets are served; nothing is ever asked of the real address) */
 const P = new URLSearchParams(location.search), get = (k, d) => P.get(k) || d;
 const C = window.__clips;
@@ -63,7 +63,7 @@ const plan = '## Day A (any)\n\n- ' + name + ' | 3 x 10\n- Wall Sit | 2 x 30s\n'
     plans: [{ name: 'Sample plan', fm: { active: 'true' }, file: { path: 'Gym/Plans/Sample plan.md' }, model: C.parsePlanBody(plan) }] };
   ctx.loadError = null;
   const view = get('view', 'set');
-  if (P.get('all')) ctx.data.exercises = Object.values(C.list.CLIPS).map(c => ex(c.name)).concat(ex('Wall Sit', { unit: 'seconds' }));
+  if (P.get('all')) ctx.data.exercises = Object.values(C.list.CLIPS).map(c => ex(c.name, P.get('photos') && c.ahead ? { image: c.stock.map(s => s[0]) } : {})).concat(ex('Wall Sit', { unit: 'seconds' }));
   if (P.get('stored')) for (const e of ctx.data.exercises) for (const th of ['dark', 'light']) {
     const c = C.list.clipNamed(e.name); if (!c) continue;
     const s = C.list.sheetFor(c, settings, th), r = await fetch(get('clips', '/clips') + '/' + s.file);

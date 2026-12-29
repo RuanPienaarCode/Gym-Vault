@@ -19,7 +19,7 @@ const LIB = [
 const names = o => S.offers({ name: 'Test Squat', entries: [{ exercise: 'Test Squat' }], exercises: LIB, have: [], because: 'other', held: () => false, ...o }).map(x => x.name);
 
 check('the 68 built-in exercises of the mapping carry the pattern, difficulty and explosive of the mapping', () => {
-  assert.strictEqual(MAP.length, 68); assert.strictEqual(SEED_EXERCISES.length, 72);   // the four barbell lifts came later: barbell-library.test.cjs
+  assert.strictEqual(MAP.length, 68); assert.strictEqual(SEED_EXERCISES.length, 74);   // four barbell lifts and two clip exercises came later: barbell-library, exercise-clips-six-library
   for (const m of MAP) {
     const e = SEED_EXERCISES.find(x => x.name === m.name);
     assert.ok(e, m.name);

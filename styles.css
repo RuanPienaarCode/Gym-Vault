@@ -1320,7 +1320,14 @@ body.is-phone.auto-full-screen .gv-app .gv-page {
 body.is-phone .gv-app .gv-mv-map .gv-mm-svg,
 body.is-phone .gv-app .gv-mv-map .gv-mm-detailed .gv-mm-svg { max-height: 48vh; }
 .gv-mv-map .gv-card { border: 0; padding: 0; background: transparent; }
+.gv-app .gv-clip-switch { min-height: 44px; }
+.gv-app .gv-still-on img { display: none; }
 .gv-app .gv-mv-mode { flex: 0 0 auto; min-height: 44px; }
+/* a clip's name that the buttons would cut off (media-viewer.js, _fitBar): name and close button, then the buttons */
+.gv-mv-bar.gv-mv-bar-stack { flex-wrap: wrap; }
+.gv-mv-bar.gv-mv-bar-stack .gv-mv-title { flex: 1 1 calc(100% - 54px); }
+.gv-mv-bar.gv-mv-bar-stack .gv-mv-mode { flex: 1 1 0; }
+.gv-mv-bar.gv-mv-bar-wrap .gv-mv-title { white-space: normal; }
 
 /* ---------- moving exercise clips (src/exercise-clip-ui.js, exercise-clip-player.js) ----------
    A canvas of one frame, over the picture the exercise already had, in a box whose size never changes: the set screen's own

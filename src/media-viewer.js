@@ -44,8 +44,8 @@ const { QUIET_CLASS, quietMotionOn } = require('./quiet-motion');
 const { Modal } = require('obsidian');
 const { el, ico, clear } = require('./dom');
 const { skinClasses } = require('./constants');
-const { mountMuscleMap } = require('./muscle-map');
-const { mountClip } = require('./exercise-clip-player');
+const { mountMuscleMap, holdMuscleMaps } = require('./muscle-map');
+const { mountClip, holdClips } = require('./exercise-clip-player');
 const { visualPrefs, noteSteps } = require('./motion-library');
 const { prefersReducedMotion } = require('./confetti');
 const { nextFrameIndex, prevFrameIndex, firstFrameIndex, framePosition, frameLabel, swipeDirection, autoPlayMedia, MEDIA_CYCLE_MS, PHOTO_WAIT_MS } = require('./media-cycle');
@@ -56,14 +56,16 @@ let active = null;
 
 class MediaViewerModal extends Modal {
   /* opts: { name, frames: [{src, tag}], startIndex, skin, accent, settings,
-     returnFocus, cycleMs, muscleMap, clip, start }. `settings` is the plugin's, read
+     returnFocus, cycleMs, muscleMap, clip, start, behind }. `settings` is the plugin's, read
      for `animateMedia` (autoPlayMedia) and the map's body and detail.
      returnFocus is the element focus goes back to on close (default: whatever
      had focus when this was opened).
      muscleMap: { ex, motion, steps, startMs, onDetail } puts the exercise's
      Muscle Map in the dialog; `start: 'photos'` opens on the photos instead of
      the map (the exercise page's "Photos" link).
-     clip: { plugin, clip } puts its moving clip there instead of a map. */
+     clip: { plugin, clip } puts its moving clip there instead of a map. With
+     both, the clip comes first and a button switches between the two
+     (`behind: 'muscle'`: the map comes first, also behind the photos). */
   constructor(app, opts) {
     super(app);
     opts = opts || {};
@@ -74,8 +76,10 @@ class MediaViewerModal extends Modal {
     this.settings = opts.settings || {};
     this.cycleMs = opts.cycleMs || MEDIA_CYCLE_MS;
     this.startIndex = opts.startIndex;
-    this.map = opts.muscleMap && opts.muscleMap.motion ? opts.muscleMap : opts.clip || null;
-    this.isClip = !!this.map && this.map === opts.clip;
+    this.muscle = opts.muscleMap && opts.muscleMap.motion ? opts.muscleMap : null;
+    this.clip = opts.clip || null;
+    this.map = (opts.behind === 'muscle' && this.muscle) || this.clip || this.muscle;
+    this.isClip = !!this.map && this.map === this.clip;
     /* Which picture is showing. No photos at all means the map, and no map the photos. */
     this.mode = this.map && (opts.start !== 'photos' || !this.frames.length) ? 'map' : 'photos';
     this.mapStop = null;
@@ -110,7 +114,13 @@ class MediaViewerModal extends Modal {
     this.modeBtn = this.map && this.frames.length
       ? el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-mv-mode', type: 'button' }) : null;
     if (this.modeBtn) this.modeBtn.addEventListener('click', () => this._setMode(this.mode === 'map' ? 'photos' : 'map'));
-    const bar = el('div', { class: 'gv-mv-bar' }, el('h2', { class: 'gv-display gv-mv-title' }, this.name), this.modeBtn || '', closeBtn);
+    this.swapBtn = this.muscle && this.clip
+      ? el('button', { class: 'gv-btn gv-btn-ghost gv-btn-small gv-mv-mode gv-clip-switch', type: 'button' }) : null;
+    if (this.swapBtn) this.swapBtn.addEventListener('click', () => this._swapPicture());
+    this.closeBtn = closeBtn;
+    this._hasClip = !!this.clip;   // and stays so if it fails: the bar has to settle again
+    this.titleEl = el('h2', { class: 'gv-display gv-mv-title' }, this.name);
+    const bar = this.bar = el('div', { class: 'gv-mv-bar' }, this.titleEl, this.swapBtn || '', this.modeBtn || '', closeBtn);
 
     this.stage = el('div', { class: 'gv-mv-stage' });
     this.mapHost = this.map ? el('div', { class: 'gv-mv-map' }) : null;
@@ -159,8 +169,37 @@ class MediaViewerModal extends Modal {
     /* Opens paused under reduced motion or with Settings -> "Animate exercise
        images" off (autoPlayMedia); the Play button is still the user's to press
        for this viewing, and does not change the setting. */
+    /* Both kinds of picture: whatever moves under this dialog rests until it closes, whichever of them it is showing. */
+    this._release = this.swapBtn ? [holdClips(), holdMuscleMaps()] : [];
     this._enter(this.mode);
+    /* The name's room changes with the screen's width and once the skin's font has arrived. */
+    this._onResize = () => this._fitBar();
+    window.addEventListener('resize', this._onResize);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(this._onResize);
     modalEl.focus();
+  }
+
+  /* A clip's name is never cut off: the picture buttons move to a second row (the close button stays beside the name, and
+     moves there in the page's order too, so the keys follow what is seen), and a name still too wide takes two lines. */
+  _fitBar() {
+    const { bar, titleEl: title, closeBtn } = this;
+    if (this.closed || !this._hasClip || !bar) return;   // without a clip the bar is as it always was
+    const held = document.activeElement === closeBtn;
+    /* Not scrollWidth against clientWidth: both are whole pixels, and a fraction over already draws the ellipsis. */
+    const cut = () => {
+      const text = document.createRange();
+      text.selectNodeContents(title);
+      return text.getBoundingClientRect().width > title.getBoundingClientRect().width + 0.01;
+    };
+    bar.classList.remove('gv-mv-bar-stack');
+    bar.classList.remove('gv-mv-bar-wrap');
+    bar.append(closeBtn);
+    if (cut() && bar.querySelector('.gv-mv-mode')) {
+      bar.classList.add('gv-mv-bar-stack');
+      bar.insertBefore(closeBtn, title.nextSibling);
+    }
+    if (cut()) bar.classList.add('gv-mv-bar-wrap');
+    if (held) closeBtn.focus();
   }
 
   onClose() {
@@ -169,6 +208,8 @@ class MediaViewerModal extends Modal {
     this._stopTimer();
     window.clearTimeout(this._late);
     this._stopMap();
+    for (const release of this._release || []) release();
+    if (this._onResize) window.removeEventListener('resize', this._onResize);
     if (active === this) active = null;
     this.contentEl.empty();
     const back = this._returnFocus;
@@ -207,6 +248,21 @@ class MediaViewerModal extends Modal {
     this._enter(mode);
   }
 
+  /* Clip to muscle map, or back. */
+  _swapPicture() {
+    if (this.closed) return;
+    this.map = this.isClip ? this.muscle : this.clip;
+    this.isClip = this.map === this.clip;
+    this._enter('map');
+  }
+
+  /* A button that goes would take the keys with it. */
+  _drop(btn) {
+    if (!btn) return;
+    if (document.activeElement === btn) this.modalEl.focus();
+    btn.remove();
+  }
+
   /* A map that cannot build (any exception) leaves the photos, and the dialog
      still works: a visual must never cost the user the check they came for. */
   _startMap() {
@@ -240,13 +296,13 @@ class MediaViewerModal extends Modal {
   /* The clip is on its way: there is nothing to play or step yet. */
   _loading() { return this.isClip && !!this.mapStop && !this.mapStop.isReady(); }
 
-  /* No clip after all: the photos, with nothing to switch to; or the line that says so. */
+  /* No clip after all: the muscle map where there is one, else the photos, with nothing to switch to; or the line that
+     says so. */
   _clipFailed() {
     if (this.closed) return;
-    if (this.modeBtn) {
-      if (document.activeElement === this.modeBtn) this.modalEl.focus();   // a button that goes would take the keys with it
-      this.modeBtn.remove(); this.modeBtn = null;
-    }
+    this._drop(this.swapBtn); this.swapBtn = this.clip = null;
+    if (this.muscle) { this.map = this.muscle; this.isClip = false; this._enter('map'); return; }
+    this._drop(this.modeBtn); this.modeBtn = null;
     this._enter('photos');
   }
 
@@ -347,12 +403,21 @@ class MediaViewerModal extends Modal {
   _sync() {
     if (!this.tagEl) return;
     this._syncMissing();
+    if (this.swapBtn) {
+      clear(this.swapBtn);
+      this.swapBtn.append(ico(this.isClip ? 'person-standing' : 'box'), el('span', {}, this.isClip ? 'Muscle map' : '3D clip'));
+      this.swapBtn.setAttribute('aria-label', this.isClip ? 'Show the muscle map' : 'Show the 3D clip');
+    }
     if (this.modeBtn) {
       clear(this.modeBtn);
       const toPhotos = this.mode === 'map';
       this.modeBtn.append(ico(toPhotos ? 'image' : 'person-standing'), el('span', {}, toPhotos ? 'Photos' : this.isClip ? 'Movement' : 'Muscle map'));
       this.modeBtn.setAttribute('aria-label', toPhotos ? 'Show the original photos' : this.isClip ? 'Show the movement' : 'Show the muscle map');
     }
+    /* After the labels, which are what takes the room. Only when they change: _sync also runs on every photo, and moving a
+       focused close button each time would have a screen reader announce it over and over. */
+    const labels = [this.swapBtn, this.modeBtn].map(b => (b ? b.textContent : '')).join('|');
+    if (labels !== this._labels) { this._labels = labels; this._fitBar(); }
     if (this.mode === 'map') {
       const on = !!(this.mapStop && this.mapStop.isPlaying());
       this.tagEl.textContent = this.isClip ? 'Movement' : 'Muscle map';
